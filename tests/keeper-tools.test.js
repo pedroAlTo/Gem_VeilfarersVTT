@@ -342,3 +342,18 @@ test('the token controls live in the portrait selection: one window, applied at 
   picker.querySelector('[data-done]').click();
   assert.equal(picker.isConnected, false);
 });
+
+test('the Keeper renames a scene from the Scenes panel (v2.65.5)', async () => {
+  const { openSceneEditor } = await import('../src/sceneCreator.js');
+  store.update({ userRole: 'keeper' });
+  const map = store.getActiveMap(), before = map.imageUrl;
+  const modal = openSceneEditor(map.id);
+  assert.ok(modal, 'the editor opens');
+  modal.querySelector('#scene_edit_name').value = 'Hangar 04 · renombrado';
+  modal.querySelector('form').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise(r => setTimeout(r, 20));
+  const after = store.state.maps.find(m => m.id === map.id);
+  assert.equal(after.name, 'Hangar 04 · renombrado');
+  assert.equal(after.imageUrl, before, 'without a new image, the map keeps its image');
+  assert.equal(document.querySelector('#scene_edit_form'), null, 'the editor closes');
+});

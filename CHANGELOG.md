@@ -1,10 +1,18 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.4**.
-Paquete: `VeilFarers_VTT_v2.65.4.zip`.
+Versión actual del VTT: **v2.65.5**.
+Paquete: `VeilFarers_VTT_v2.65.5.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.5] — 2026-11-29
+
+V4 · Editar escenas: nombre e imagen del mapa
+
+### Escenas
+
+- Cada escena del panel Escenas tiene un botón ✎ para cambiarle el nombre y, si se quiere, la imagen del mapa (un archivo, subido a Cloudinary si está configurado, o una URL). Muros, luces, tokens y lo demás se quedan donde están.
 
 ## [2.65.4] — 2026-11-29
 

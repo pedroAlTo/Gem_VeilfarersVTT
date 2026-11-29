@@ -1,6 +1,14 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.65.5', date: '2026-11-29', title: 'V4 · Editar escenas: nombre e imagen del mapa',
+    sections: [
+      { title: 'Escenas', items: [
+        'Cada escena del panel Escenas tiene un botón ✎ para cambiarle el nombre y, si se quiere, la imagen del mapa (un archivo, subido a Cloudinary si está configurado, o una URL). Muros, luces, tokens y lo demás se quedan donde están.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.4', date: '2026-11-29', title: 'V4 · Una sala nueva empieza de cero',
     sections: [
       { title: 'Salas', items: [
