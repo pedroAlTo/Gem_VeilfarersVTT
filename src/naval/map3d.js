@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
-import { freighter, contactModel, ghostModel, disposeObjects } from './models.js';
+import { createShipModels, disposeObjects } from './models.js';
 import { ARCS, bandLabel } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
@@ -22,7 +22,9 @@ export function createMap3D(root, onPick, onLoss) {
   renderer.setClearColor(0x000000,0); renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.32;
   root.prepend(renderer.domElement);
-  const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group(), ghost=ghostModel(), own=freighter();
+  const models = createShipModels();
+  const { own, ghost } = models;
+  const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks,ghost);
   scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
   const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
@@ -100,9 +102,13 @@ export function createMap3D(root, onPick, onLoss) {
     own.position.copy(v(layout.own));own.rotation.y=headingYaw(layout.own,layout.points.get(next.n.contacts.find(c=>c.kind==='ship')?.id) || layout.center,next.n.heading);
     label(next.ship.name,own.position.clone().add(v([0,.75,.25])),'ally');
     arcs(layout.own,1.82,next.ship.shieldArcs,next.role==='pilot'?next.arc:next.n.pilotEffect.exposed,false,own.rotation.y);
-    for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);disposeObjects(m);contacts.delete(id);}
+    for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
-      let m=contacts.get(c.id);if(!m){m=contactModel(c.kind);m.userData.contact=c.id;contacts.set(c.id,m);ships.add(m);}
+      let m=contacts.get(c.id);
+      if (m?.userData.kind !== c.kind) {
+        if (m) ships.remove(m);
+        m=models.contact(c.kind);m.userData.contact=c.id;m.userData.kind=c.kind;contacts.set(c.id,m);ships.add(m);
+      }
       m.position.copy(v(layout.points.get(c.id)));m.rotation.y=Math.PI+.22;
       label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position.clone().add(v([0,.66,-.35])),c.kind==='beacon'?'neutral':'hostile',c.id);
       if(c.kind==='ship') arcs(layout.points.get(c.id),1.7,next.keeper?c.privateShip?.shieldArcs:null,next.role==='gunner'?next.arc:null,true,m.rotation.y);
@@ -121,12 +127,12 @@ export function createMap3D(root, onPick, onLoss) {
   let down=null;
   function press(e){down={x:e.clientX,y:e.clientY};}
   function pick(e){if(!down || Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;const r=root.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
-    const hit=ray.intersectObjects([...contacts.values()],true)[0];let m=hit?.object;while(m && !m.userData.contact)m=m.parent;if(m)onPick(m.userData.contact);}
+    const hit=ray.intersectObjects([...contacts.values()],true).find(h=>h.object.name!=='plume');let m=hit?.object;while(m && !m.userData.contact)m=m.parent;if(m)onPick(m.userData.contact);}
   function lost(e){e.preventDefault();onLoss();}
   renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointerup',pick);
   renderer.domElement.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera(mode){camera=mode==='top'?top:orbital;controls.enabled=camera===orbital;invalidate();},
     dispose(){gone=true;cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
-      disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
+      scene.remove(ships,ghost);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

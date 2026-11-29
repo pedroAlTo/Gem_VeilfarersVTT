@@ -1,0 +1,23 @@
+import * as T from 'three';
+import { alloy, lamp } from './materials.js';
+
+const graphite = alloy(0x222735);
+const titanium = alloy(0x849298);
+
+// The exit plane is at x. The mounting collar extends forward and the exhaust trails aft.
+export function driveBell(b, at, radius, length, trim, glow, hot) {
+  const [x,y,z] = at;
+  const ring = (finish, profile) => b.turned(finish,at,profile.map(([u,r])=>[u*length,r*radius]),22);
+  ring(graphite, [[.32,.47],[.10,.68],[0,.91],[.04,1],[.34,1.04],[.56,.85],[.87,.80],[1,.65]]);
+  ring(trim, [[.016,.89],[.016,.99],[.06,1.035],[.13,1.035],[.16,.99]]);
+  b.traceNozzle(at,radius);
+  ring(titanium, [[.38,.96],[.42,1.02],[.48,1.02],[.5,.93]]);
+  ring(lamp(glow), [[.22,.49],[.16,.61],[.16,.73],[.20,.72]]);
+  ring(lamp(hot), [[.245,0],[.245,.32],[.20,.42]]);
+  for (let j=0; j<10; j++) {
+    const a = j*Math.PI/5, dy = Math.sin(a), dz = Math.cos(a);
+    b.strut(titanium,[x+.075*length,y+dy*radius*.99,z+dz*radius*.99],
+      [x+.29*length,y+dy*radius*1.05,z+dz*radius*1.05],radius*.043,5);
+  }
+  b.exhaust([x+.13*length,y,z],radius*.84,radius*3.4,new T.Color(glow));
+}
