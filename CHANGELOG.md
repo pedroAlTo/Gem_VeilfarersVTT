@@ -1,10 +1,37 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.2**.
-Paquete: `VeilFarers_VTT_v2.65.2.zip`.
+Versión actual del VTT: **v2.65.5**.
+Paquete: `VeilFarers_VTT_v2.65.5.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.5] — 2026-11-29
+
+V4 · Editar escenas: nombre e imagen del mapa
+
+### Escenas
+
+- Cada escena del panel Escenas tiene un botón ✎ para cambiarle el nombre y, si se quiere, la imagen del mapa (un archivo, subido a Cloudinary si está configurado, o una URL). Muros, luces, tokens y lo demás se quedan donde están.
+
+## [2.65.4] — 2026-11-29
+
+V4 · Una sala nueva empieza de cero
+
+### Salas
+
+- Crear una partida nueva (inicio o panel Salas) ya no copia la partida que estaba abierta: empieza con una escena en blanco, sin tokens, dossieres, relojes ni registro. Los módulos (Hearts in the Void) siguen trayendo su propia campaña.
+- En el panel Salas, la casilla «Copiar la partida local actual» crea la sala con una copia, para quien la quiera.
+
+## [2.65.3] — 2026-11-29
+
+V4 · Crear actor manual funciona otra vez
+
+### Corrección
+
+- «Crear actor manual» (Reparto) daba «Cannot read properties of undefined (reading 'trim')» y no creaba el PNJ: el campo del nombre se perdía al preparar la ventana. Ahora se crea con el nombre escrito.
+- Por la misma causa, el «Call sign» al crear una cuenta nueva no se guardaba; ahora sí.
+- Una prueba revisa todos los formularios para que no vuelva a pasar.
 
 ## [2.65.2] — 2026-11-28
 

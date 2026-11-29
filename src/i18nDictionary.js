@@ -2106,6 +2106,19 @@ export const PAIRS = [
   ["PARA LOS JUGADORES", "FOR THE PLAYERS"],
   ["🔒 SOLO PARA KEEPER", "🔒 KEEPER ONLY"],
   ["⟳ ACTUALIZAR MÓDULO", "⟳ UPDATE MODULE"],
+  // Editing a scene (v2.65.5)
+  ["EDITAR ESCENA", "EDIT SCENE"],
+  ["Nombre de la escena", "Scene name"],
+  ["Imagen actual", "Current image"],
+  ["Nueva imagen del mapa (opcional)", "New map image (optional)"],
+  ["O una URL de imagen", "Or an image URL"],
+  ["Subir y optimizar con Cloudinary", "Upload and optimise with Cloudinary"],
+  ["Los muros, luces, tokens y demás se quedan donde están. Si la imagen nueva tiene otro tamaño, revisa que siguen encajando.", "Walls, lights, tokens and the rest stay where they are. If the new image has another size, check they still fit."],
+  ["Guardar cambios", "Save changes"],
+  ["Cambiar el nombre o la imagen del mapa", "Change the name or the map image"],
+  // New rooms start from nothing (v2.65.4)
+  ["Crea una sala nueva que empieza de cero: una escena en blanco, sin tokens, dossieres ni relojes.", "Creates a new room that starts from nothing: a blank scene, no tokens, dossiers or clocks."],
+  ["Copiar la partida local actual (arcos, escenas, tokens y dossieres)", "Copy the current local game (arcs, scenes, tokens and dossiers)"],
   // Module notice in the dossier list (v2.64.5)
   ["tiene contenido nuevo para esta partida:", "has new content for this game:"],
   ["dossieres con su versión actual: imagen, parte pública y «Solo para Keeper»", "dossiers with their current version: image, public part and «Keeper only»"],

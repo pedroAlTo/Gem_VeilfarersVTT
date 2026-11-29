@@ -1,6 +1,33 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.65.5', date: '2026-11-29', title: 'V4 · Editar escenas: nombre e imagen del mapa',
+    sections: [
+      { title: 'Escenas', items: [
+        'Cada escena del panel Escenas tiene un botón ✎ para cambiarle el nombre y, si se quiere, la imagen del mapa (un archivo, subido a Cloudinary si está configurado, o una URL). Muros, luces, tokens y lo demás se quedan donde están.',
+      ] },
+    ],
+  },
+  {
+    version: '2.65.4', date: '2026-11-29', title: 'V4 · Una sala nueva empieza de cero',
+    sections: [
+      { title: 'Salas', items: [
+        'Crear una partida nueva (inicio o panel Salas) ya no copia la partida que estaba abierta: empieza con una escena en blanco, sin tokens, dossieres, relojes ni registro. Los módulos (Hearts in the Void) siguen trayendo su propia campaña.',
+        'En el panel Salas, la casilla «Copiar la partida local actual» crea la sala con una copia, para quien la quiera.',
+      ] },
+    ],
+  },
+  {
+    version: '2.65.3', date: '2026-11-29', title: 'V4 · Crear actor manual funciona otra vez',
+    sections: [
+      { title: 'Corrección', items: [
+        '«Crear actor manual» (Reparto) daba «Cannot read properties of undefined (reading \'trim\')» y no creaba el PNJ: el campo del nombre se perdía al preparar la ventana. Ahora se crea con el nombre escrito.',
+        'Por la misma causa, el «Call sign» al crear una cuenta nueva no se guardaba; ahora sí.',
+        'Una prueba revisa todos los formularios para que no vuelva a pasar.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.2', date: '2026-11-28', title: 'V4 · Menos código al entrar en la mesa',
     sections: [
       { title: 'Carga', items: [

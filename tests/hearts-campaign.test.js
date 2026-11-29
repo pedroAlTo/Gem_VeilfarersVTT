@@ -317,3 +317,22 @@ test('a room made before the images gets them on the Keeper’s screen, and the 
     pane.remove();
   }
 });
+
+test('a new room starts from nothing; copying the open game is only on request (v2.65.4)', async () => {
+  const { RoomController } = await import('../src/roomController.js');
+  let sent = null;
+  const service = { ready: async () => {}, create: async (name, campaign) => { sent = campaign; return { id: 'room-new', inviteCode: 'NEW-123' }; } };
+  const controller = new RoomController({ service, stateStore: store, networkManager: { disconnect() {} } });
+  controller.enter = async () => {};
+  // An open game with things in it.
+  await store.changeSession(() => store.normalizeCampaign({ ...structuredClone(file), campaignId: 'open-game' }));
+  assert.ok(store.state.tokens.length && store.state.handouts.length && store.state.clocks.length);
+  await controller.create('Partida nueva');
+  assert.equal(sent.campaignName, 'Partida nueva');
+  assert.deepEqual([sent.tokens.length, sent.handouts.length, sent.clocks.length, sent.logs.length, sent.maps.length], [0, 0, 0, 0, 1], 'one blank scene and nothing else');
+  // The Salas panel's box copies the open game.
+  await store.changeSession(() => store.normalizeCampaign({ ...structuredClone(file), campaignId: 'open-game-2' }));
+  await controller.create('Copia', { copy: true });
+  assert.equal(sent.maps.length, file.maps.length);
+  assert.equal(sent.handouts.length, file.handouts.length);
+});
