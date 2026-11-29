@@ -1,10 +1,20 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.2**.
-Paquete: `VeilFarers_VTT_v2.65.2.zip`.
+Versión actual del VTT: **v2.65.3**.
+Paquete: `VeilFarers_VTT_v2.65.3.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.3] — 2026-11-29
+
+V4 · Crear actor manual funciona otra vez
+
+### Corrección
+
+- «Crear actor manual» (Reparto) daba «Cannot read properties of undefined (reading 'trim')» y no creaba el PNJ: el campo del nombre se perdía al preparar la ventana. Ahora se crea con el nombre escrito.
+- Por la misma causa, el «Call sign» al crear una cuenta nueva no se guardaba; ahora sí.
+- Una prueba revisa todos los formularios para que no vuelva a pasar.
 
 ## [2.65.2] — 2026-11-28
 

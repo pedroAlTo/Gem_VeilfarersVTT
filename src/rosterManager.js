@@ -257,7 +257,7 @@ export class RosterManager {
     const modal = dossierDialog('CREAR ACTOR MANUAL', `
       <p class="dossier-muted">Introduce los valores de tu ficha. Los valores iniciales son editables, no una plantilla de clase o especie. Para una ficha del creador, usa Importar personajes JSON.</p>
       <form id="manual_actor"><div class="dossier-identity">
-        <label class="dossier-field"><span>Nombre</span><input class="hud-input" name="name" required value="Nuevo actor"></label>
+        <label class="dossier-field"><span>Nombre</span><input class="hud-input" name="actor_name" required value="Nuevo actor"></label>
         <label class="dossier-field"><span>Tipo</span><vf-select name="kind" id="manual_kind" class="hud-select"><option value="player">Personaje</option><option value="npc">PNJ</option><option value="drone">Drone · shared control</option><option value="adversary">Adversario</option></vf-select></label>
         ${[['hp', 'HP máximo', 6, 1], ['stress', 'Stress máximo', 6, 0], ['armor', 'Armor máximo', 0, 0], ['evasion', 'Evasion', 10, 0], ['major', 'Umbral Major', 5, 0], ['severe', 'Umbral Severe', 10, 0]].map(([key, label, value, min]) => `<label class="dossier-field"><span>${label}</span><input name="${key}" class="hud-input" type="number" required min="${min}" max="100" value="${value}"></label>`).join('')}
       </div><p class="dossier-error" role="alert"></p><footer class="dossier-footer"><button class="hud-btn hud-btn-primary">Crear y abrir ficha</button></footer></form>
@@ -268,7 +268,8 @@ export class RosterManager {
         const values = Object.fromEntries(new FormData(event.target));
         const kind = modal.querySelector('#manual_kind').value;
         const cv = window.veilCanvas, center = cv?.screenToWorld(cv.displayWidth / 2, cv.displayHeight / 2) || { x: 600, y: 400 };
-        const token = store.addToken({ name: values.name.trim(), actorType: kind, isPlayer: kind === 'player', path: kind === 'player' ? 'Awakened' : '', evasion: Number(values.evasion), hp: { current: Number(values.hp), max: Number(values.hp), majorThreshold: Number(values.major), severeThreshold: Number(values.severe) }, armor: { current: Number(values.armor), max: Number(values.armor) }, stress: { current: 0, max: Number(values.stress) }, ...center });
+        // The field is not called «name»: the sanitizer drops a field named «name» (it would clobber form.name) (v2.65.3).
+        const token = store.addToken({ name: String(values.actor_name || '').trim() || 'Nuevo actor', actorType: kind, isPlayer: kind === 'player', path: kind === 'player' ? 'Awakened' : '', evasion: Number(values.evasion), hp: { current: Number(values.hp), max: Number(values.hp), majorThreshold: Number(values.major), severeThreshold: Number(values.severe) }, armor: { current: Number(values.armor), max: Number(values.armor) }, stress: { current: 0, max: Number(values.stress) }, ...center });
         if (!token) throw new Error('No se pudo crear el actor.');
         store.update({ selectedTokenId: token.id });
         modal.remove();

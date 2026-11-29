@@ -1,6 +1,16 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.65.3', date: '2026-11-29', title: 'V4 · Crear actor manual funciona otra vez',
+    sections: [
+      { title: 'Corrección', items: [
+        '«Crear actor manual» (Reparto) daba «Cannot read properties of undefined (reading \'trim\')» y no creaba el PNJ: el campo del nombre se perdía al preparar la ventana. Ahora se crea con el nombre escrito.',
+        'Por la misma causa, el «Call sign» al crear una cuenta nueva no se guardaba; ahora sí.',
+        'Una prueba revisa todos los formularios para que no vuelva a pasar.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.2', date: '2026-11-28', title: 'V4 · Menos código al entrar en la mesa',
     sections: [
       { title: 'Carga', items: [
