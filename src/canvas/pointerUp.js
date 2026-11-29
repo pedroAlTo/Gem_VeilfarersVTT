@@ -5,13 +5,13 @@ import { network } from '../networkManager.js';
 import { audio } from '../audioEngine.js';
 import { undoManager } from '../undoManager.js';
 import { notify } from '../ui.js';
-import { approachBlock } from '../combatState.js';
-import { grantActorSpotlight } from '../gameActions.js';
+import { grantActorSpotlight, approachBlock } from '../combatState.js';
 import { simplifyPath } from './helpers.js';
 
 export const pointerUpMethods = {
 // Releasing the press: dropping a token, finishing a wall, a template or a stroke (registered in initEvents).
   onMouseUp(e) {
+    if (store.getActiveMap()?.naval) return;
       if (this.freehand.finish()) return;
       if (this.fogBrush.finish()) return;
       const state = store.getState();

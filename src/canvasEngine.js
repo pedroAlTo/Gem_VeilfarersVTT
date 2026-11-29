@@ -27,6 +27,7 @@ import { canvasFont } from './fontSets.js';
 import { network } from './networkManager.js';
 import { MonochromeLayers, monochromeViewer } from './ancestryVision.js';
 import { partyEyes, sharesSight } from './canvas/helpers.js';
+import { renderLoopMethods } from './canvas/renderLoop.js';
 import { inputMethods } from './canvas/input.js';
 import { keyboardMethods } from './canvas/keyboard.js';
 import { pointerDownMethods } from './canvas/pointerDown.js';
@@ -409,15 +410,6 @@ export class CanvasEngine {
     return inside;
   }
 
-  startLoop() {
-    if (typeof requestAnimationFrame === 'undefined') return;
-    const loop = (now) => {
-      this.render(now);
-      this.animFrameId = requestAnimationFrame(loop);
-    };
-    this.animFrameId = requestAnimationFrame(loop);
-  }
-
   render(now) {
     const dt = (now - this.lastTime) / 1000;
     this.lastTime = now;
@@ -752,4 +744,4 @@ function mixin(target, ...parts) {
     }
   }
 }
-mixin(CanvasEngine, inputMethods, keyboardMethods, pointerDownMethods, pointerMoveMethods, pointerUpMethods, dropMenuMethods, touchMethods, tokenMotionMethods, actionMethods, visionMethods, sceneLayerMethods, tokenMethods, templateMethods, overlayMethods);
+mixin(CanvasEngine, renderLoopMethods, inputMethods, keyboardMethods, pointerDownMethods, pointerMoveMethods, pointerUpMethods, dropMenuMethods, touchMethods, tokenMotionMethods, actionMethods, visionMethods, sceneLayerMethods, tokenMethods, templateMethods, overlayMethods);

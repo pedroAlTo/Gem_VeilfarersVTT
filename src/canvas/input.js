@@ -11,6 +11,18 @@ import { network } from '../networkManager.js';
 import { notify } from '../ui.js';
 
 export const inputMethods = {
+  cancelSceneInput() {
+    this.cancelTokenDrag();
+    this.cancelWaterDrawing();
+    this.freehand.cancel();
+    this.fogBrush.stroke = null;
+    this.isPanning = this.isSpacePressed = false;
+    this.rulerStart = this.rulerCurrent = this.wallStart = this.wallCurrent = null;
+    this.gridCalibStart = this.gridCalibCurrent = null;
+    this.draggedWall = this.draggedLight = this.draggedEffect = this.draggedSwitch = null;
+    this.draggedWater = this.draggedTemplate = this.preDragSnapshot = null;
+  },
+
   initEvents() {
     this.freehand = new FreehandTool(this, store, network, notify);
     this.fogBrush = new FogBrush(this, store);

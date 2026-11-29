@@ -47,6 +47,7 @@ import { store } from './state.js';
 import './roundConditions.js';
 import { audio } from './audioEngine.js';
 import { network, getActiveSession, clearActiveSession } from './networkManager.js';
+import { bindNavalScene } from './naval/sceneView.js';
 import { CanvasEngine } from './canvasEngine.js';
 import { FearMeterHUD } from './fearMeter.js';
 import { ClocksManager } from './clocksManager.js';
@@ -100,7 +101,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const canvasEl = document.getElementById('tactical_canvas');
   const canvasEngine = new CanvasEngine(canvasEl);
   window.veilCanvas = canvasEngine;
-
+  bindNavalScene({ store, network, canvas: canvasEngine, viewport: canvasEl.parentElement, notify });
   // 2. Initialize Header Fear Meter
   const fearContainer = document.getElementById('fear_meter_container');
   new FearMeterHUD(fearContainer);

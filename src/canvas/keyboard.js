@@ -8,6 +8,7 @@ import { confirmAction, notify } from '../ui.js';
 export const keyboardMethods = {
 // The map's keyboard shortcuts (registered in initEvents).
   onKeyDown(e) {
+    if (store.getActiveMap()?.naval) return;
     if(e.defaultPrevented || e.target.closest?.('vf-select,.orbital-listbox,.veil-modal-backdrop,[contenteditable="true"]'))return;
       if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
       if (e.target.closest?.('button') && (e.key === 'Enter' || e.code === 'Space')) return;
