@@ -47,6 +47,7 @@ import { store } from './state.js';
 import './roundConditions.js';
 import { audio } from './audioEngine.js';
 import { network, getActiveSession, clearActiveSession } from './networkManager.js';
+import { bindNavalScene } from './naval/sceneView.js';
 import { CanvasEngine } from './canvasEngine.js';
 import { FearMeterHUD } from './fearMeter.js';
 import { ClocksManager } from './clocksManager.js';
@@ -60,7 +61,6 @@ import { LayerManagerHUD } from './layerManager.js';
 import { HandoutManager } from './handoutManager.js';
 import { ElementInspectorHUD } from './inspectorHUD.js';
 import { GridScalerHUD } from './gridScalerHUD.js';
-import { StarshipManager } from './starshipManager.js';
 import { RulesCompendiumModal } from './rulesCompendium.js';
 import { undoManager } from './undoManager.js';
 
@@ -101,21 +101,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const canvasEl = document.getElementById('tactical_canvas');
   const canvasEngine = new CanvasEngine(canvasEl);
   window.veilCanvas = canvasEngine;
-  // Load the naval HUD and its renderer only when the selected scene needs them.
-  let navalView = null, navalScene = null;
-  const syncNaval = () => {
-    const map = store.getActiveMap(), id = map?.naval ? map.id : null;
-    if (navalScene === id) return;
-    navalScene = id;
-    navalView?.dispose(); navalView = null;
-    if (!id) return;
-    import('./naval/screen.js').then(({ mountNavalScreen }) => {
-      if (navalScene === id && !navalView) navalView = mountNavalScreen(document.getElementById('canvas_viewport_root'), store, network);
-    }).catch(error => { if (navalScene === id) { navalScene = null; notify(error.message, 'error'); } });
-  };
-  store.subscribe((_s, keys) => { if (keys.includes('maps') || keys.includes('activeMapId')) syncNaval(); });
-  syncNaval();
-
+  bindNavalScene({ store, network, canvas: canvasEngine, viewport: canvasEl.parentElement, notify });
   // 2. Initialize Header Fear Meter
   const fearContainer = document.getElementById('fear_meter_container');
   new FearMeterHUD(fearContainer);
@@ -165,9 +151,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   new CombatLogView(logPane);
   new ChatPanel(document.getElementById('tab_pane_chat'));
 
-  // Starship tab inside sidebar
+  // Starship tab inside sidebar: its panel loads the first time the tab is opened (v2.65.2; the 3D
+  // ship combat will hang from it too, and nobody needs it to enter the table).
   const shipPane = document.getElementById('tab_pane_ship');
-  if (shipPane) new StarshipManager(shipPane);
+  if (shipPane) window.veilMountShip = () => (window.veilShipReady ??= import('./starshipManager.js').then(({ StarshipManager }) => new StarshipManager(shipPane)));
 
   // Clocks tab inside sidebar
   const clocksPane = document.getElementById('tab_pane_clocks');
@@ -749,6 +736,7 @@ function setupSidebarTabNavigation() {
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const targetKey = tab.dataset.tab;
+      if (targetKey === 'ship') window.veilMountShip?.();
 
       Object.keys(panes).forEach(k => {
         if (panes[k]) {

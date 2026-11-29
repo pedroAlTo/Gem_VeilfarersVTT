@@ -14,7 +14,7 @@ import { normalizeConditions, specialState, SPECIAL_PREFIX, visibleConditions } 
 import { isPartyToken } from './tokenPermissions.js';
 import { resolveNavalAction } from './naval/actions.js';
 import { resolveJump } from './starshipJump.js';
-import { checkEdge, disciplinedDefense, markMeleeDefense, requireActive, lifeStage, lifePatch, roundKey, canReceiveHealing, BLAZE_CHOICES, LIFE_STATES, helplessTarget, rangedTargetBlock } from './combatState.js';
+import { grantSpotlight, grantActorSpotlight, checkEdge, disciplinedDefense, markMeleeDefense, requireActive, lifeStage, lifePatch, roundKey, canReceiveHealing, BLAZE_CHOICES, LIFE_STATES, helplessTarget, rangedTargetBlock } from './combatState.js';
 import { validFaces, facesRoller } from './tableDice.js';
 import { newRest, chooseMoves, restComplete, resolveRest, REST_NAMES } from './rest.js';
 import { cardData } from './cardData.js';
@@ -33,24 +33,8 @@ import { characterCards, playCard, recallPower, learnPower, costLabel, COMMON_EF
 const lastRoll = new Map();
 const closingStrike = actor => ({ id: 'breaking-point', branch: pathBranch(actor), label: 'Breaking Point' + (pathBranch(actor) ? ' · ' + pathBranch(actor) : ''), dice: Math.max(1, Math.min(10, actor.proficiency || 1)) + 'd6' });
 const clamp = (n, max) => Math.max(0, Math.min(max, n));
-// The table that resolves an action (the Keeper's, local or hosting) applies it even while its
-// own screen previews the Player view, whose edit guard would otherwise drop the change silently.
-// tableActing lifts only that guard; saving and broadcasting work as usual.
-// A player who finishes an active action (an attack, a Power or Move played, a move on the map)
-// takes the Spotlight. Only the table gives it; a cancelled action never reaches here.
-// (User decision, 18 Nov 2026.)
-export function grantSpotlight(store, tokenId) {
-  const token = store.state.tokens.find(t => t.id === tokenId);
-  if (!token || token.isPlayer === false || token.actorType === 'drone' || token.hasSpotlight || typeof store.setTokenSpotlight !== 'function') return false;
-  const before = store.tableActing; store.tableActing = true;
-  try { return store.setTokenSpotlight(tokenId, true) !== false; } finally { store.tableActing = before; }
-}
-// Whoever acts takes the Spotlight (v2.43.2, user decision): moving a drone is its operator acting.
-export function grantActorSpotlight(store, tokenId) {
-  const token = store.state.tokens.find(t => t.id === tokenId);
-  const operatorId = token?.actorType === 'drone' ? token.drone?.operatorId : '';
-  return grantSpotlight(store, operatorId || tokenId);
-}
+export { grantSpotlight, grantActorSpotlight } from './combatState.js';
+
 export const ACTIVE_CARD_KINDS = new Set(['power', 'archive', 'move', 'feature']);
 // The cards that are Powers (casting one ends Vanish).
 const POWER_KINDS = new Set(['power', 'archive']);

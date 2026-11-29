@@ -1,14 +1,18 @@
-import DiceBox from './dice-box.es.min.js';
+// The dice engine (~200 KB) is fetched the first time the dice start (v2.65.2), not with the page.
 import DisplayResults from './display-results.js';
 
-// DiceBox's resizeWorld registers a window listener. Its non-WebGL world has no canvas.
-class TableDiceBox extends DiceBox {
-  resizeWorld() {
-    if (!this.canvas || this.resizeBound) return;
-    this.resizeBound = true;
-    super.resizeWorld();
-  }
+async function loadTableDiceBox() {
+  const { default: DiceBox } = await import('./dice-box.es.min.js');
+  // resizeWorld installs a window listener. The non-WebGL world has no canvas.
+  return class TableDiceBox extends DiceBox {
+    resizeWorld() {
+      if (!this.canvas || this.resizeBound) return;
+      this.resizeBound = true;
+      super.resizeWorld();
+    }
+  };
 }
+
 let lastCanvasSize = '';
 const THEME_COLORS = {
   vfHope: '#f4c542', vfFear: '#8b5cf6', vfDamage: '#c92a38', vfNeutral: '#168ca8',
@@ -249,6 +253,7 @@ async function init(){
   ensureStage();
   initPromise=(async()=>{
     await assertWebAssemblyExecutionAllowed();
+    const TableDiceBox = await loadTableDiceBox();
     syncStageBounds();
     const candidate=new TableDiceBox({
       container:'#vf-dice3d-box', assetPath:ASSET_PATH, origin:'', theme:'vfNeutral', preloadThemes:PRELOAD_THEMES,

@@ -223,9 +223,14 @@ export class StarshipManager {
       </div>
     `);
 
-    this.container.querySelector('[data-create-naval]')?.addEventListener('click', async () => {
-      try { const { createNavalScene } = await import('./sceneCreator.js'); createNavalScene(); }
-      catch (err) { notify(err.message, 'error'); }
+    this.container.querySelector('[data-create-naval]')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const { createNavalScene } = await import('./naval/createScene.js');
+        if (button.isConnected) createNavalScene();
+      } catch (error) { notify(error.message, 'error'); }
+      finally { button.disabled = false; }
     });
     this.attachEvents(ship);
     if(store.sessionRole==='player')this.container.querySelectorAll('button:not(.maneuver-btn):not(#ftl_jump_btn),input:not(#ftl_destination):not(#ftl_under_fire),vf-select').forEach(el=>el.disabled=true);

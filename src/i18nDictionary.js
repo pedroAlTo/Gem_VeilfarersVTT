@@ -4,6 +4,7 @@
 // in both languages, as the books print them. Book content (Powers, abilities, modules, names)
 // is not here: it is the text of the books.
 export const PAIRS = [
+  ['Reintentar vista espacial','Retry space view'],
   ['Crear escena de combate espacial 3D','Create 3D space combat scene'], ['Combate espacial','Space combat'],
   ['Cenital','Top-down'], ['Asignar puestos','Assign stations'], ['Puesto sin asignar','Unassigned station'],
   ['Tirar maniobra','Roll maneuver'], ['Fijar blanco','Lock target'], ['Sin fijar','Unlocked'],

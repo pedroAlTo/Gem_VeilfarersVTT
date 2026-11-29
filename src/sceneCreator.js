@@ -1,8 +1,9 @@
-import { createEncounter, NAVAL_SKY } from './naval/encounter.js';
 import { store } from './state.js';
+import { createNavalScene } from './naval/createScene.js';
+export { createNavalScene };
 import { account, cloudConfigured, storageConfigured } from './cloudAccount.js';
 import { openAccount } from './accountUI.js';
-import { dossierDialog } from './dossierUI.js';
+import { dossierDialog } from './dossierDialog.js';
 import { escapeHTML as e, sanitizeHTML, notify } from './ui.js';
 import { getCloudinaryConfig, uploadToCloudinary } from './cloudinaryService.js';
 
@@ -15,13 +16,6 @@ export function imageDimensions(src) {
     image.src = src;
   });
 }
-export function createNavalScene(name, arcId) {
-  if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') throw new Error('Solo el Keeper puede crear una escena.');
-  const state = store.state;
-  return store.addMap({ name: name?.trim() || 'Vagrant Star · Crimson Skarrh', arcId,
-    imageUrl: NAVAL_SKY, width: 1600, height: 900, naval: createEncounter(state.tokens, state.activeMapId, state.selectedTokenId) });
-}
-
 export function openSceneCreator({ arcId } = {}) {
   if (store.sessionRole === 'player') return;
   const cConfig = getCloudinaryConfig();

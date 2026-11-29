@@ -102,6 +102,25 @@ export function checkEdge(actor, target, advantage = false, disadvantage = false
   return netEdge(advantage || unseen || proneTarget || allRollsAdv || field?.edge === 'advantage' || (!!trait && activePath(actor)?.trait === trait) || !!actor?.pendingAdvantage || !!target?.conditions?.includes('Vulnerable'), disadvantage || field?.edge === 'disadvantage' || nextAttack || nextAction || allRollsDis || probabilityDefense(target) || conditionPenalty || jolt || !!overwhelmed);
 }
 
+// The table that resolves an action (the Keeper's, local or hosting) applies it even while its
+// own screen previews the Player view, whose edit guard would otherwise drop the change silently.
+// tableActing lifts only that guard; saving and broadcasting work as usual.
+// A player who finishes an active action (an attack, a Power or Move played, a move on the map)
+// takes the Spotlight. Only the table gives it; a cancelled action never reaches here.
+// (User decision, 18 Nov 2026.)
+export function grantSpotlight(store, tokenId) {
+  const token = store.state.tokens.find(t => t.id === tokenId);
+  if (!token || token.isPlayer === false || token.actorType === 'drone' || token.hasSpotlight || typeof store.setTokenSpotlight !== 'function') return false;
+  const before = store.tableActing; store.tableActing = true;
+  try { return store.setTokenSpotlight(tokenId, true) !== false; } finally { store.tableActing = before; }
+}
+// Whoever acts takes the Spotlight (v2.43.2, user decision): moving a drone is its operator acting.
+export function grantActorSpotlight(store, tokenId) {
+  const token = store.state.tokens.find(t => t.id === tokenId);
+  const operatorId = token?.actorType === 'drone' ? token.drone?.operatorId : '';
+  return grantSpotlight(store, operatorId || tokenId);
+}
+
 export const roundKey = (map = {}) => `${map.id}/${map.spotlightRound || 1}`;
 
 export function disciplinedDefense(target, attacker, map, tokens) {
