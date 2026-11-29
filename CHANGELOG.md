@@ -1,10 +1,19 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.3**.
-Paquete: `VeilFarers_VTT_v2.65.3.zip`.
+Versión actual del VTT: **v2.65.4**.
+Paquete: `VeilFarers_VTT_v2.65.4.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.4] — 2026-11-29
+
+V4 · Una sala nueva empieza de cero
+
+### Salas
+
+- Crear una partida nueva (inicio o panel Salas) ya no copia la partida que estaba abierta: empieza con una escena en blanco, sin tokens, dossieres, relojes ni registro. Los módulos (Hearts in the Void) siguen trayendo su propia campaña.
+- En el panel Salas, la casilla «Copiar la partida local actual» crea la sala con una copia, para quien la quiera.
 
 ## [2.65.3] — 2026-11-29
 

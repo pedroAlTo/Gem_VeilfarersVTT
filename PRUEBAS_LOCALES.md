@@ -2,7 +2,7 @@
 
 ## Versión instalada y changelog
 
-El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.3.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.65.3**, separado de **Corebook 12.06**. Cambia a **Changelog · v2.65.3** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.65.3.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
+El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.4.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.65.4**, separado de **Corebook 12.06**. Cambia a **Changelog · v2.65.4** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.65.4.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
 
 `npm run release:check` comprueba que la versión de la aplicación, el historial y el changelog generado coinciden. El build ejecuta esta comprobación automáticamente.
 
@@ -214,6 +214,7 @@ El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.3.zip**. Abre **AYUDA
 199. **(V3) El mapa sigue igual tras dividirlo en módulos.** Como Keeper: selecciona y arrastra un token con el ratón; muévelo con las flechas; zoom con la rueda; desplaza con espacio + arrastrar; dibuja un muro, una luz, agua y un trazo libre; coloca y borra una plantilla; mide con la regla; abre una puerta y usa un interruptor con doble clic; haz ping; suelta una imagen en el mapa; usa el botón derecho. Como jugador en tablet: arrastra con un dedo y haz zoom con dos. Todo funciona como en la v2.64.6 y no aparecen errores en la consola.
 200. **(V4) Lo que se carga al abrirlo.** Entra en la mesa y abre la ficha de un personaje (desde su panel o con doble clic en el token): se abre, también la pestaña de equipo. Abre la pestaña Nave: aparece el centro táctico. Haz una tirada con dados 3D: los dados caen. Con la red lenta en las herramientas del navegador, la ficha y la Nave tardan un instante la primera vez y ninguna vez dan error.
 201. **(V4) Crear actor manual.** Como Keeper, en Reparto → «Crear actor manual», escribe un nombre, elige PNJ y pulsa «Crear y abrir ficha»: se crea con ese nombre, sin error, y se abre su ficha. Al crear una cuenta nueva con «Call sign», la cuenta muestra ese nombre.
+202. **(V4) Sala nueva desde cero.** Con una partida llena abierta, ve al inicio y pulsa «Crear partida»: la sala nueva tiene una escena en blanco, sin tokens, dossieres, relojes ni registro. En el panel Salas, «Crear sala» también empieza vacía; con la casilla «Copiar la partida local actual» marcada, copia la partida abierta.
 
 Verificación automatizada de V2: `npm test` y `npm run build`, ambos en verde; con emulador, `npm run test:account` y `npm run test:rooms`. El ataque, el daño en 3D, la pila de resultados y la niebla se han revisado en un navegador en local. **No se ha probado una partida online con dos navegadores reales** ni el guardado contra el proyecto Firebase de producción.
 
