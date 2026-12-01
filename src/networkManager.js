@@ -399,6 +399,8 @@ export class NetworkManager {
     );
     // A secret light switch is the Keeper's: players never receive it.
     if (Array.isArray(map.switches)) map.switches = map.switches.filter(sw => !sw.secret);
+    // Nor the Keeper's notes on the scene (v2.65.6, «una capa adicional con información solo para el Keeper»).
+    if (Array.isArray(map.drawings)) map.drawings = map.drawings.filter(d => !d.keeperOnly);
     const memberId = this.members.get(peerId)?.id || peerId;
     return {
       ...this.store.serializeCampaign(),
@@ -647,7 +649,11 @@ export class NetworkManager {
     const map = this.store.getActiveMap(), previous = map.drawings || []; let drawings, result;
     if (data.operation === 'add') {
       if (previous.length >= 500) throw new Error('Esta escena ya tiene 500 trazos. Borra algunos antes de añadir más.');
-      const source = data.drawing || {}, drawing = validateDrawing({ id: id(), authorId: memberId, color: source.color, width: source.width, points: source.points?.map(p => ({ x: p.x, y: p.y })) });
+      const source = data.drawing || {};
+      // Only the Keeper writes on the Keeper's own layer (v2.65.6); a player's request cannot.
+      if (source.keeperOnly && memberId !== 'keeper') throw new Error('Solo el Keeper puede escribir en sus notas.');
+      const drawing = validateDrawing({ id: id(), authorId: memberId, color: source.color, width: source.width, points: source.points?.map(p => ({ x: p.x, y: p.y })),
+        ...(source.kind === 'text' ? { kind: 'text', text: String(source.text ?? '').trim() } : {}), ...(source.keeperOnly ? { keeperOnly: true } : {}) });
       drawings = [...previous, drawing]; result = { id: drawing.id };
     } else if (data.operation === 'erase') {
       if (!Array.isArray(data.ids) || data.ids.length > 500 || data.ids.some(x => typeof x !== 'string')) throw new Error('Selección de trazos no válida.');

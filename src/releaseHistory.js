@@ -1,6 +1,15 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.65.6', date: '2026-12-01', title: 'V4 · Texto en el mapa y notas solo para el Keeper',
+    sections: [
+      { title: 'Dibujo', items: [
+        'La herramienta de dibujo tiene un modo «🔤 Texto»: un clic en el mapa abre una ventana para escribir y el texto queda donde se pulsó, con el color elegido y el tamaño del grosor (fino, medio o grueso). El borrador también borra textos.',
+        'Nueva capa «Notas del Keeper» (panel Capas y botón «🔒 Solo Keeper» de la herramienta de dibujo): los trazos y textos que el Keeper pone ahí solo los ve él, con un brillo ámbar, y nunca se envían a los jugadores. Se puede ocultar o bloquear como las demás capas.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.5', date: '2026-11-29', title: 'V4 · Editar escenas: nombre e imagen del mapa',
     sections: [
       { title: 'Escenas', items: [

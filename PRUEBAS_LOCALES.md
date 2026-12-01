@@ -2,7 +2,7 @@
 
 ## Versión instalada y changelog
 
-El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.5.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.65.5**, separado de **Corebook 12.06**. Cambia a **Changelog · v2.65.5** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.65.5.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
+El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.6.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.65.6**, separado de **Corebook 12.06**. Cambia a **Changelog · v2.65.6** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.65.6.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
 
 `npm run release:check` comprueba que la versión de la aplicación, el historial y el changelog generado coinciden. El build ejecuta esta comprobación automáticamente.
 
@@ -216,6 +216,7 @@ El paquete de esta entrega se llama **VeilFarers_VTT_v2.65.5.zip**. Abre **AYUDA
 201. **(V4) Crear actor manual.** Como Keeper, en Reparto → «Crear actor manual», escribe un nombre, elige PNJ y pulsa «Crear y abrir ficha»: se crea con ese nombre, sin error, y se abre su ficha. Al crear una cuenta nueva con «Call sign», la cuenta muestra ese nombre.
 202. **(V4) Sala nueva desde cero.** Con una partida llena abierta, ve al inicio y pulsa «Crear partida»: la sala nueva tiene una escena en blanco, sin tokens, dossieres, relojes ni registro. En el panel Salas, «Crear sala» también empieza vacía; con la casilla «Copiar la partida local actual» marcada, copia la partida abierta.
 203. **(V4) Editar escena.** En Escenas, pulsa ✎ en una escena: cambia el nombre y guarda (la tarjeta y la cabecera muestran el nuevo). Vuelve a abrirla y elige otra imagen (archivo o URL): el mapa cambia y los muros, luces y tokens siguen en su sitio. Un jugador no ve el botón.
+204. **(V4) Texto y notas del Keeper.** Como Keeper, en la herramienta de dibujo pulsa «🔤 Texto», haz clic en el mapa, escribe y pulsa Enter: el texto aparece. Pulsa «🔒 Solo Keeper» y escribe otra nota y un trazo: brillan en ámbar. En una partida online, el jugador ve el primer texto pero no la nota ni el trazo del Keeper. En Capas, «Notas del Keeper» se oculta con el ojo. El borrador borra textos de la capa elegida. Un jugador no ve la fila «Mesa / Solo Keeper» ni la capa.
 
 Verificación automatizada de V2: `npm test` y `npm run build`, ambos en verde; con emulador, `npm run test:account` y `npm run test:rooms`. El ataque, el daño en 3D, la pila de resultados y la niebla se han revisado en un navegador en local. **No se ha probado una partida online con dos navegadores reales** ni el guardado contra el proyecto Firebase de producción.
 

@@ -1,10 +1,19 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.5**.
-Paquete: `VeilFarers_VTT_v2.65.5.zip`.
+Versión actual del VTT: **v2.65.6**.
+Paquete: `VeilFarers_VTT_v2.65.6.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.6] — 2026-12-01
+
+V4 · Texto en el mapa y notas solo para el Keeper
+
+### Dibujo
+
+- La herramienta de dibujo tiene un modo «🔤 Texto»: un clic en el mapa abre una ventana para escribir y el texto queda donde se pulsó, con el color elegido y el tamaño del grosor (fino, medio o grueso). El borrador también borra textos.
+- Nueva capa «Notas del Keeper» (panel Capas y botón «🔒 Solo Keeper» de la herramienta de dibujo): los trazos y textos que el Keeper pone ahí solo los ve él, con un brillo ámbar, y nunca se envían a los jugadores. Se puede ocultar o bloquear como las demás capas.
 
 ## [2.65.5] — 2026-11-29
 

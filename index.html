@@ -369,7 +369,12 @@
             <div class="flyout-section-title">DIBUJO Y BORRADOR</div>
             <div class="flyout-btn-row" role="group" aria-label="Modo de dibujo">
               <button type="button" class="flyout-btn active" data-drawing-mode="draw" aria-pressed="true">✏️ Dibujar</button>
+              <button type="button" class="flyout-btn" data-drawing-mode="draw_text" aria-pressed="false">🔤 Texto</button>
               <button type="button" class="flyout-btn" data-drawing-mode="erase_draw" aria-pressed="false">🧹 Borrar</button>
+            </div>
+            <div class="flyout-btn-row" role="group" aria-label="Capa del dibujo" id="drawing_layer_row">
+              <button type="button" class="flyout-btn active" data-drawing-layer="table" aria-pressed="true" title="Lo ve toda la mesa">👥 Mesa</button>
+              <button type="button" class="flyout-btn" data-drawing-layer="keeper" aria-pressed="false" title="Notas del Keeper: los jugadores no las reciben">🔒 Solo Keeper</button>
             </div>
             <div class="drawing-color-label">Color <button id="drawing_color" type="button" class="insp-fx-color-button" style="background-color:#00dfff" aria-label="Color del dibujo"><span>#00dfff</span></button></div>
             <div class="flyout-btn-row" role="group" aria-label="Grosor del dibujo">
@@ -377,7 +382,7 @@
               <button type="button" class="flyout-btn active" data-drawing-width="5" aria-pressed="true">Medio</button>
               <button type="button" class="flyout-btn" data-drawing-width="10" aria-pressed="false">Grueso</button>
             </div>
-            <p class="water-draw-hint">Arrastra para dibujar. El borrador elimina trazos completos; conserva el resto de los elementos. Esc cancela.</p>
+            <p class="water-draw-hint">Arrastra para dibujar; con Texto, haz clic donde quieras escribir. El grosor da el tamaño del texto. El borrador elimina trazos y textos completos de la capa elegida. Esc cancela.</p>
           </div>
 
           <!-- Flyout Sub-Toolbars for Template & FX -->

@@ -372,7 +372,7 @@ function updateKeeperUIVisibility(isKeeper) {
 
 // --- Toolbar Events ---
 function setupToolbarEvents() {
-  const tools = ['select', 'measure', 'template', 'fx', 'ping', 'wall', 'light', 'fx_emitter', 'water', 'fog_brush', 'draw', 'erase_draw'];
+  const tools = ['select', 'measure', 'template', 'fx', 'ping', 'wall', 'light', 'fx_emitter', 'water', 'fog_brush', 'draw', 'erase_draw', 'draw_text'];
   const templateFlyout = document.getElementById('template_flyout');
   const fxFlyout = document.getElementById('fx_flyout');
   const waterFlyout = document.getElementById('water_flyout');
@@ -413,6 +413,20 @@ function setupToolbarEvents() {
     const mode = button.dataset.drawingMode;
     store.update({ activeTool: mode });
   });
+  // The Keeper's own layer (v2.65.6): what is drawn or written there never reaches the players.
+  const showDrawingLayer = () => {
+    const keeper = store.state.userRole === 'keeper' && store.sessionRole !== 'player';
+    const row = document.getElementById('drawing_layer_row');
+    if (row) row.hidden = !keeper;
+    const layer = keeper ? store.state.drawingLayer || 'table' : 'table';
+    drawingFlyout.querySelectorAll('[data-drawing-layer]').forEach(b => { const active = b.dataset.drawingLayer === layer; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
+  };
+  drawingFlyout.querySelectorAll('[data-drawing-layer]').forEach(button => button.onclick = () => {
+    const layer = button.dataset.drawingLayer;
+    store.update({ drawingLayer: layer, ...(layer === 'keeper' ? { layerVisibility: { ...store.state.layerVisibility, keeper_notes: true } } : {}) });
+  });
+  store.subscribe((state, keys) => { if (!Array.isArray(keys) || keys.includes('drawingLayer') || keys.includes('userRole')) showDrawingLayer(); });
+  showDrawingLayer();
 
   tools.forEach(toolName => {
     const btn = document.getElementById(`tool_${toolName}`);
@@ -643,7 +657,7 @@ function setupToolbarEvents() {
       updateSnapUI();
     }
     if (keys.includes('activeTool')) {
-      const isDrawing = ['draw', 'erase_draw'].includes(state.activeTool);
+      const isDrawing = ['draw', 'erase_draw', 'draw_text'].includes(state.activeTool);
       drawingFlyout.style.display = isDrawing ? 'flex' : 'none';
       document.querySelectorAll('.left-toolbar .tool-btn').forEach(b => {
         if (b.dataset.tool === 'draw') b.classList.toggle('active', isDrawing);
