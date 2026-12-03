@@ -10,7 +10,10 @@ export const LAYERS = [
   { id: 'water', name: 'Water & Hazard', icon: '🌊', desc: 'Aquatic depths (0-5) and environmental hazards' },
   { id: 'walls_lights', name: 'Walls & Lights', icon: '💡', desc: 'Barrier walls, doors, and dynamic lighting' },
   { id: 'tokens', name: 'Tokens & Operatives', icon: '♟️', desc: 'Player characters, NPCs, ships, and monsters' },
-  { id: 'overlay', name: 'Overlay & FX', icon: '✨', desc: 'Blast templates, rulers, notes, and particles' }
+  { id: 'overlay', name: 'Overlay & FX', icon: '✨', desc: 'Blast templates, rulers, notes, and particles' },
+  // The Keeper's own layer (v2.65.6, user request: «una capa adicional sobre la escena con información
+  // solo para el Keeper»): texts and strokes the players never receive.
+  { id: 'keeper_notes', name: 'Notas del Keeper', icon: '🗒️', desc: 'Solo la ves tú: textos y trazos privados sobre la escena', keeperOnly: true }
 ];
 
 export class LayerManagerHUD {
@@ -124,7 +127,7 @@ export class LayerManagerHUD {
         </div>
 
         <div class="layer-buttons-list" style="${this.isMinimized ? 'display: none;' : ''}">
-          ${LAYERS.map(layer => {
+          ${LAYERS.filter(layer => isKeeper || !layer.keeperOnly).map(layer => {
             const isActive = layer.id === activeLayer;
             const isVisible = state.layerVisibility[layer.id] !== false;
             const isLocked = state.layerLocked[layer.id] === true;
@@ -234,6 +237,9 @@ export class LayerManagerHUD {
       btn.onclick = () => {
         const layerId = btn.dataset.layerId;
         store.setActiveLayer(layerId);
+        // Choosing the Keeper's notes opens the drawing tool on that layer.
+        if (layerId === 'keeper_notes') store.update({ drawingLayer: 'keeper', activeTool: 'draw' });
+        else if (store.state.drawingLayer === 'keeper') store.update({ drawingLayer: 'table' });
       };
     });
 

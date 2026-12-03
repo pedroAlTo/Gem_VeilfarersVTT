@@ -82,3 +82,37 @@ test('drawing selections can be copied by their author but players cannot duplic
   clipboard.content = null; store.state.selectedTokenId = store.state.tokens[0].id;
   clipboard.copy(); assert.equal(clipboard.content, null); assert.match(reports.at(-1), /Solo puedes copiar tus dibujos/);
 });
+
+test('text on the map and the Keeper notes layer: the players never receive the notes (v2.65.6)', async () => {
+  store.sessionRole = 'local'; store.state.userRole = 'keeper'; store.state.isHosting = true;
+  const mapId = store.state.activeMapId;
+  // A text for the whole table and a note only for the Keeper.
+  const { id: textId } = network.acceptDrawing({ operation: 'add', mapId, drawing: { kind: 'text', text: '  Puerta sellada  ', color: '#ffffff', width: 5, points: [{ x: 100, y: 100 }] } }, 'keeper');
+  const { id: noteId } = network.acceptDrawing({ operation: 'add', mapId, drawing: { kind: 'text', text: 'Emboscada aquí', color: '#f5b942', width: 10, points: [{ x: 300, y: 300 }], keeperOnly: true } }, 'keeper');
+  const saved = store.getActiveMap().drawings;
+  assert.equal(saved.find(d => d.id === textId).text, 'Puerta sellada');
+  assert.equal(saved.find(d => d.id === noteId).keeperOnly, true);
+  assert.throws(() => network.acceptDrawing({ operation: 'add', mapId, drawing: { color: '#ffffff', width: 5, points: [{ x: 1, y: 1 }], keeperOnly: true } }, 'pilot-a'), /Solo el Keeper/);
+  assert.throws(() => validateDrawing({ ...saved[0], text: '' }), /válido/);
+  // What a player receives.
+  const sent = network.snapshotFor('guest').maps[0].drawings.map(d => d.id);
+  assert.deepEqual(sent, [textId], 'the Keeper note is not sent');
+  // A text is hit by its box (to select or erase it).
+  assert.equal(strokeHit(saved.find(d => d.id === textId), { x: 120, y: 90 }, 2), true);
+  assert.equal(strokeHit(saved.find(d => d.id === textId), { x: 120, y: 200 }, 2), false);
+  // The Keeper's screen shows the note while its layer is visible; a player's screen never does.
+  assert.equal(drawing.shown(saved.find(d => d.id === noteId)), true);
+  store.state.layerVisibility.keeper_notes = false;
+  assert.equal(drawing.shown(saved.find(d => d.id === noteId)), false);
+  store.state.layerVisibility.keeper_notes = true; store.state.userRole = 'player';
+  assert.equal(drawing.shown(saved.find(d => d.id === noteId)), false);
+  store.state.userRole = 'keeper';
+  // The eraser works on the chosen layer: on the table's layer it leaves the note.
+  store.update({ activeTool: 'erase_draw', drawingLayer: 'table' });
+  drawing.start({ x: 310, y: 290 }); drawing.finish(); await tick();
+  assert.ok(store.getActiveMap().drawings.some(d => d.id === noteId), 'the note stays');
+  store.update({ drawingLayer: 'keeper' });
+  drawing.start({ x: 310, y: 290 }); drawing.finish(); await tick();
+  assert.ok(!store.getActiveMap().drawings.some(d => d.id === noteId), 'erased on its own layer');
+  store.update({ drawingLayer: 'table' }); store.state.isHosting = false;
+});

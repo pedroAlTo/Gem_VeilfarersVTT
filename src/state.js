@@ -57,15 +57,19 @@ class StateStore {
         water: true,
         walls_lights: true,
         tokens: true,
-        overlay: true
+        overlay: true,
+        keeper_notes: true
       },
       layerLocked: {
         map: true,
         water: false,
         walls_lights: false,
         tokens: false,
-        overlay: false
+        overlay: false,
+        keeper_notes: false
       },
+      // Where the drawing tool writes: 'table' (everyone) or 'keeper' (the Keeper's notes, v2.65.6).
+      drawingLayer: 'table',
 
       // Client / User context
       userRole: 'keeper', // 'keeper' or 'player'
@@ -244,7 +248,7 @@ class StateStore {
   }
 
   toggleLayerVisibility(layerName) {
-    const layerVisibility = { ...this.state.layerVisibility, [layerName]: !this.state.layerVisibility[layerName] };
+    const layerVisibility = { ...this.state.layerVisibility, [layerName]: this.state.layerVisibility[layerName] === false };
     this.update({ layerVisibility });
   }
 
