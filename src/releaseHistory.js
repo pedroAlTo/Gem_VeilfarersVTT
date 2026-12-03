@@ -1,6 +1,15 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.65.7', date: '2026-12-03', title: 'V4 · Editar, mover y borrar los textos del mapa',
+    sections: [
+      { title: 'Dibujo', items: [
+        'Con «🔤 Texto», un clic sobre un texto ya puesto lo abre para editarlo, con un botón «🗑️ Borrar»; arrastrarlo lo mueve.',
+        'Con la flecha de selección se arrastran trazos y textos (su autor o el Keeper), doble clic sobre un texto lo edita y Supr borra lo seleccionado.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.6', date: '2026-12-01', title: 'V4 · Texto en el mapa y notas solo para el Keeper',
     sections: [
       { title: 'Dibujo', items: [

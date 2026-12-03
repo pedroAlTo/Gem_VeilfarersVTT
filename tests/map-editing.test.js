@@ -116,3 +116,28 @@ test('text on the map and the Keeper notes layer: the players never receive the 
   assert.ok(!store.getActiveMap().drawings.some(d => d.id === noteId), 'erased on its own layer');
   store.update({ drawingLayer: 'table' }); store.state.isHosting = false;
 });
+
+test('a text can be rewritten, moved and erased by hand; only by its author or the Keeper (v2.65.7)', async () => {
+  store.sessionRole = 'local'; store.state.userRole = 'keeper'; store.state.isHosting = true;
+  const mapId = store.state.activeMapId;
+  const { id } = network.acceptDrawing({ operation: 'add', mapId, drawing: { kind: 'text', text: 'Puerta', color: '#ffffff', width: 5, points: [{ x: 500, y: 500 }] } }, 'pilot-a');
+  const find = () => store.getActiveMap().drawings.find(d => d.id === id);
+  // Rewriting: its author can, another player cannot; an empty text is refused.
+  network.acceptDrawing({ operation: 'update', mapId, id, text: '  Puerta sellada ' }, 'pilot-a');
+  assert.equal(find().text, 'Puerta sellada');
+  assert.throws(() => network.acceptDrawing({ operation: 'update', mapId, id, text: 'Mío' }, 'pilot-b'), /propios/);
+  assert.throws(() => network.acceptDrawing({ operation: 'update', mapId, id, text: '   ' }, 'keeper'), /válido/);
+  assert.throws(() => network.acceptDrawing({ operation: 'update', mapId, id, points: [{ x: 1, y: 1 }, { x: 2, y: 2 }] }, 'keeper'), /válido/);
+  // With Texto, dragging the text moves it; a plain click opens it to edit.
+  store.update({ activeTool: 'draw_text', drawingLayer: 'table' });
+  assert.equal(drawing.start({ x: 510, y: 490 }), true);
+  drawing.move({ x: 610, y: 540 }); drawing.finish(); await tick();
+  assert.deepEqual(find().points, [{ x: 600, y: 550 }]);
+  drawing.start({ x: 610, y: 540 }); drawing.finish(); await tick(); await tick();
+  const modal = document.querySelector('#map_text_value')?.closest('.veil-modal-backdrop') || document.querySelector('#map_text_form')?.parentElement;
+  assert.equal(document.querySelector('#map_text_value').value, 'Puerta sellada', 'the editor shows the text');
+  document.querySelector('#map_text_delete').click(); await tick();
+  assert.equal(find(), undefined, 'erased from the editor');
+  modal?.remove?.();
+  store.update({ activeTool: 'select' }); store.state.isHosting = false;
+});

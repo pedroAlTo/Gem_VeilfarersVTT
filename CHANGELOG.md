@@ -1,10 +1,19 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.6**.
-Paquete: `VeilFarers_VTT_v2.65.6.zip`.
+Versión actual del VTT: **v2.65.7**.
+Paquete: `VeilFarers_VTT_v2.65.7.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.65.7] — 2026-12-03
+
+V4 · Editar, mover y borrar los textos del mapa
+
+### Dibujo
+
+- Con «🔤 Texto», un clic sobre un texto ya puesto lo abre para editarlo, con un botón «🗑️ Borrar»; arrastrarlo lo mueve.
+- Con la flecha de selección se arrastran trazos y textos (su autor o el Keeper), doble clic sobre un texto lo edita y Supr borra lo seleccionado.
 
 ## [2.65.6] — 2026-12-01
 

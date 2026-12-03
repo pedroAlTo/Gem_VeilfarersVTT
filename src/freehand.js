@@ -86,35 +86,53 @@ export class FreehandTool {
     if (drawing.keeperOnly) return s.userRole === 'keeper' && this.store.sessionRole !== 'player' && s.layerVisibility[KEEPER_LAYER] !== false;
     return s.layerVisibility.overlay !== false;
   }
-  cancel() { this.draft = null; this.erasing = false; this.previous = null; this.eraseIds.clear(); this.pending.clear(); }
+  cancel() { this.draft = null; this.erasing = false; this.previous = null; this.drag = null; this.eraseIds.clear(); this.pending.clear(); }
+  // The drawing under the pointer that this screen may change: its own, shown and, unless any layer
+  // will do, on the layer being drawn on (v2.65.7: texts are edited, moved and erased by hand).
+  editableAt(point, { textOnly = false, anyLayer = false } = {}) {
+    const keeper = onKeeperLayer(this.store);
+    return [...(this.store.getActiveMap().drawings || [])].reverse().find(d => (!textOnly || d.kind === 'text') && (anyLayer || !!d.keeperOnly === keeper) &&
+      this.shown(d) && this.owns(d) && strokeHit(d, point, 7 / this.engine.zoom));
+  }
+  // Pressing on a drawing picks it up: dragging moves it, a plain click (with Texto) edits it.
+  grab(drawing, point, editOnClick) { this.drag = { drawing, start: { ...point }, dx: 0, dy: 0, moved: false, editOnClick }; }
   start(point) {
     const s = this.store.state;
     if (!DRAW_TOOLS.includes(s.activeTool)) return false;
     const keeper = onKeeperLayer(this.store);
     if (!canAnnotate(this.store, keeper)) { this.report(keeper ? 'La capa «Notas del Keeper» está oculta o bloqueada.' : 'No puedes dibujar ahora. Comprueba la conexión y la capa de superposición.', 'error'); return true; }
     this.store.update({ selectedDrawingId: null });
+    if (s.activeTool === 'draw_text') {
+      const text = this.editableAt(point, { textOnly: true, anyLayer: true });
+      if (text && canAnnotate(this.store, !!text.keeperOnly)) { this.store.update({ selectedDrawingId: text.id }); this.grab(text, point, true); return true; }
+    }
     if (s.activeTool === 'draw') this.draft = { color: s.drawingColor || '#00dfff', width: s.drawingWidth || 5, points: [{ ...point }], ...(keeper ? { keeperOnly: true } : {}) };
     else if (s.activeTool === 'draw_text') this.askText(point, keeper);
     else { this.erasing = true; this.previous = point; this.move(point); }
     return true;
   }
   // A short dialog for the text, placed where the map was clicked.
-  async askText(point, keeper) {
+  async askText(point, keeper, existing = null) {
     const { dossierDialog } = await import('./dossierDialog.js');
     const s = this.store.state, mapId = s.activeMapId;
-    const modal = dossierDialog(keeper ? 'NOTA DEL KEEPER' : 'TEXTO EN EL MAPA', `
+    const modal = dossierDialog(existing ? 'EDITAR TEXTO' : keeper ? 'NOTA DEL KEEPER' : 'TEXTO EN EL MAPA', `
       <form id="map_text_form">
         <label class="dossier-field">${keeper ? 'Texto (solo lo ves tú)' : 'Texto (lo ve toda la mesa)'}<textarea class="hud-input" id="map_text_value" rows="2" maxlength="${MAX_TEXT_LENGTH}" required></textarea></label>
         <p class="dossier-error" role="alert"></p>
-        <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Poner en el mapa</button></div>
+        <div class="session-actions">${existing ? '<button type="button" class="hud-btn" id="map_text_delete">🗑️ Borrar</button>' : ''}<button type="submit" class="hud-btn hud-btn-primary">${existing ? 'Guardar' : 'Poner en el mapa'}</button></div>
       </form>`);
     const input = modal.querySelector('#map_text_value');
-    setTimeout(() => input?.focus(), 30);
+    if (existing) input.value = existing.text;
+    setTimeout(() => { input?.focus(); input?.select(); }, 30);
+    const fail = e => { const box = modal.querySelector('.dossier-error'); if (box && modal.isConnected) box.textContent = e.message; else this.report(e.message, 'error'); };
+    const deleteButton = modal.querySelector('#map_text_delete');
+    if (deleteButton) deleteButton.onclick = () => this.network.editDrawing('erase', { mapId, ids: [existing.id] }).then(() => modal.remove()).catch(fail);
     input.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); modal.querySelector('form').requestSubmit(); } };
     modal.querySelector('form').onsubmit = event => {
       event.preventDefault();
       const text = input.value.trim().slice(0, MAX_TEXT_LENGTH);
       if (!text) return;
+      if (existing) { this.network.editDrawing('update', { mapId, id: existing.id, text }).then(() => modal.remove()).catch(fail); return; }
       const drawing = { kind: 'text', text, color: s.drawingColor || '#00dfff', width: s.drawingWidth || 5, points: [{ x: point.x, y: point.y }], ...(keeper ? { keeperOnly: true } : {}) };
       modal.remove();
       const key = crypto.randomUUID(); this.pending.set(key, drawing);
@@ -123,6 +141,11 @@ export class FreehandTool {
     return modal;
   }
   move(point) {
+    if (this.drag) {
+      const d = this.drag; d.dx = point.x - d.start.x; d.dy = point.y - d.start.y;
+      if (Math.hypot(d.dx, d.dy) > 4 / this.engine.zoom) d.moved = true;
+      return true;
+    }
     if (this.draft) {
       const last = this.draft.points.at(-1);
       if (Math.hypot(point.x - last.x, point.y - last.y) > 2 / this.engine.zoom && this.draft.points.length < MAX_DRAWING_POINTS) this.draft.points.push({ ...point });
@@ -137,6 +160,17 @@ export class FreehandTool {
     return false;
   }
   finish() {
+    if (this.drag) {
+      const { drawing, dx, dy, moved, editOnClick } = this.drag, mapId = this.store.state.activeMapId;
+      this.drag = null;
+      if (moved) {
+        const points = drawing.points.map(p => ({ x: Math.round(p.x + dx), y: Math.round(p.y + dy) }));
+        const key = crypto.randomUUID(); this.pending.set(key, { ...drawing, points }); this.eraseIds.add(drawing.id);
+        this.network.editDrawing('update', { mapId, id: drawing.id, points }).catch(e => this.report(e.message, 'error'))
+          .finally(() => { this.pending.delete(key); this.eraseIds.delete(drawing.id); });
+      } else if (editOnClick) this.askText(drawing.points[0], !!drawing.keeperOnly, drawing);
+      return true;
+    }
     if (!this.draft && !this.erasing) return false;
     const draft = this.draft, ids = [...this.eraseIds], mapId = this.store.state.activeMapId;
     this.draft = null; this.erasing = false;
@@ -150,11 +184,21 @@ export class FreehandTool {
   select(point) {
     const drawing = [...(this.store.getActiveMap().drawings || [])].reverse().find(d => this.shown(d) && strokeHit(d, point, 7 / this.engine.zoom));
     if (!drawing) return false;
+    // Its author (or the Keeper) can drag it somewhere else straight away.
+    if (this.owns(drawing) && canAnnotate(this.store, !!drawing.keeperOnly)) this.grab(drawing, point, false);
     this.store.update({ selectedDrawingId: drawing.id, selectedTokenId: null, selectedWallId: null, selectedLightId: null, selectedWaterId: null, selectedEffectId: null, selectedTemplateId: null }); return true;
   }
   render(ctx) {
-    for (const drawing of this.store.getActiveMap().drawings || []) if (!this.eraseIds.has(drawing.id) && this.shown(drawing)) paintDrawing(ctx, drawing, drawing.id === this.store.state.selectedDrawingId);
+    for (const drawing of this.store.getActiveMap().drawings || []) if (!this.eraseIds.has(drawing.id) && !(this.drag?.moved && this.drag.drawing.id === drawing.id) && this.shown(drawing)) paintDrawing(ctx, drawing, drawing.id === this.store.state.selectedDrawingId);
     for (const draft of this.pending.values()) paintDrawing(ctx, draft);
     if (this.draft) paintDrawing(ctx, this.draft);
+    if (this.drag?.moved) { const { drawing, dx, dy } = this.drag; paintDrawing(ctx, { ...drawing, points: drawing.points.map(p => ({ x: p.x + dx, y: p.y + dy })) }, true); }
+  }
+  // Double-clicking a text with the selection tool opens it to edit.
+  editAt(point) {
+    if (this.store.state.activeTool !== 'select') return false;
+    const text = this.editableAt(point, { textOnly: true, anyLayer: true });
+    if (!text || !canAnnotate(this.store, !!text.keeperOnly)) return false;
+    this.drag = null; this.store.update({ selectedDrawingId: text.id }); this.askText(text.points[0], !!text.keeperOnly, text); return true;
   }
 }

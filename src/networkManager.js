@@ -659,6 +659,16 @@ export class NetworkManager {
       if (!Array.isArray(data.ids) || data.ids.length > 500 || data.ids.some(x => typeof x !== 'string')) throw new Error('Selección de trazos no válida.');
       if (memberId !== 'keeper' && previous.some(d => data.ids.includes(d.id) && d.authorId !== memberId)) throw new Error('Solo puedes borrar tus propios dibujos.');
       drawings = previous.filter(d => !data.ids.includes(d.id)); result = { removed: previous.length - drawings.length };
+    } else if (data.operation === 'update') {
+      // Moving a drawing or rewriting a text (v2.65.7): only its author or the Keeper.
+      const old = previous.find(d => d.id === data.id);
+      if (!old) throw new Error('Ese dibujo ya no está en la escena.');
+      if (memberId !== 'keeper' && old.authorId !== memberId) throw new Error('Solo puedes cambiar tus propios dibujos.');
+      if (data.text !== undefined && old.kind !== 'text') throw new Error('Solo se puede reescribir un texto.');
+      const changed = validateDrawing({ ...old,
+        ...(data.text !== undefined ? { text: String(data.text ?? '').trim() } : {}),
+        ...(data.points !== undefined ? { points: Array.isArray(data.points) && data.points.length === old.points.length ? data.points.map(p => ({ x: p?.x, y: p?.y })) : null } : {}) });
+      drawings = previous.map(d => d.id === old.id ? changed : d); result = { id: old.id };
     } else throw new Error('Acción de dibujo desconocida.');
     this.store.updateActiveMap({ drawings }); this.syncAll(); return result;
   }
