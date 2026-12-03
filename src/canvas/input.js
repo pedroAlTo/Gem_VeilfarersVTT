@@ -62,6 +62,7 @@ export const inputMethods = {
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
       const world = this.screenToWorld(sx, sy);
+      if (this.freehand.editAt(world)) return;
       this.handleDoubleAction(world.x, world.y, e);
     });
 
