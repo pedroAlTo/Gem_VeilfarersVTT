@@ -12,7 +12,8 @@ test('canonical chapters contain 15 macro, 24 micro and 17 complete boss state p
   assert.equal(catalog.environments.filter(e => e.layer === 'macro').length, 15);
   assert.equal(catalog.environments.filter(e => e.layer === 'micro').length, 24);
   assert.equal(catalog.bosses.length, 17);
-  assert.ok(catalog.environments.every(e => e.features.length >= 3 && e.line > 3600 && e.source.includes('12.06')));
+  assert.ok(catalog.environments.every(e => e.features.length >= 3 && e.line > 3600 && e.source.includes('12.7')));
+  assert.ok(catalog.bosses.every(b => b.traits), 'every phased boss prints its Traits (Keeper’s Companion 12.7)');
   assert.ok(catalog.bosses.every(p => p.states.length >= 2 && p.states.length <= 4));
   for (const p of catalog.bosses) validateBoss({ index: 0, states: p.states });
   assert.equal(catalog.bosses[0].states[1].stats.damageExpression, '1d8+2 Physical');

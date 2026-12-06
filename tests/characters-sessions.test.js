@@ -166,10 +166,12 @@ test('NPC quickbar shows Evasion and attack instead of Hope/Effort', () => {
   assert.match(root.textContent, /EVASION 13/); assert.doesNotMatch(root.textContent, /HOPE|EFFORT/);
   hud.isExpanded = true; hud.render(); assert.doesNotMatch(root.textContent, /BURNOUT|BEAR DOWN/);
 });
-test('NPC checks use the imported attack modifier, not a PC Trait', () => {
+test('an NPC check adds its printed Trait with the d20 (canon 12.7 + decision 6); +0 when unprinted', () => {
   const token = store.addToken({ actorType: 'adversary', isPlayer: false, attackModifier: 3, traits: { agility: -1 } });
   const result = performGameAction({ type: 'CHECK', actorId: token.id, options: { traitId: 'agility', dc: 15 } });
-  assert.equal(result.traitMod, 3); assert.equal(result.traitName, 'Attack');
+  assert.equal(result.traitMod, -1); assert.equal(result.traitName, 'agility'); assert.equal(result.keeperD20, true);
+  const unprinted = performGameAction({ type: 'CHECK', actorId: token.id, options: { traitId: 'presence', dc: 15 } });
+  assert.equal(unprinted.traitMod, 0);
 });
 test('dice actor and experiences reset when switching into an empty session', async () => {
   const token = store.addToken(parseCharacterJSON(fixture()).token); store.state.selectedTokenId = token.id;

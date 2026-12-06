@@ -1,6 +1,6 @@
 # Bestiario · propuestas para la próxima revisión del Core
 
-La referencia de reglas es el Corebook 12.06. Esta hoja alimenta las copias nuevas de los adversarios en el VTT y deja las decisiones de publicación para otra sesión. Los libros fuente se identifican como **AS** (*Alien Species*, «Threats and Adversaries») y **KC** (*Keeper’s Companion*, capítulo 12, sección A). *Rust & Steel*, §15.3, ya especifica las defensas de sus cuatro combatientes.
+La referencia de reglas es el Corebook 12.7 (el Keeper’s Companion 12.7 renombra Precursor Warden → Warden Avatar y War-Titan → Siege Titan). Esta hoja alimenta las copias nuevas de los adversarios en el VTT y deja las decisiones de publicación para otra sesión. Los libros fuente se identifican como **AS** (*Alien Species*, «Threats and Adversaries») y **KC** (*Keeper’s Companion*, capítulo 12, sección A). *Rust & Steel*, §15.3, ya especifica las defensas de sus cuatro combatientes.
 
 Cada cifra de la tabla es provisional y solo se usa si falta el valor impreso. Un guion en esta tabla deja el campo en manos de la fuente. Armor indica ranuras disponibles de protección natural o equipo. Los umbrales indican la resistencia del conjunto al daño. Son defensas distintas. La ficha del bestiario muestra el libro y la línea del perfil para facilitar la revisión editorial.
 
@@ -26,7 +26,7 @@ Cada cifra de la tabla es provisional y solo se usa si falta el valor impreso. U
 | AS | SERAPH | — | — | 1 | — | Los anillos de luz pueden absorber un impacto. Su defensa principal consiste en controlar la escena. |
 | KC | SKITTER-RAT SWARM | — | — | 0 | — | Pelaje ausente, mandíbulas especializadas. La defensa está en la horda. |
 | KC | VOID LEECH | — | — | 0 | — | El cuerpo gelatinoso queda expuesto al desprenderse del casco. |
-| KC | CINDER-MITE | — | 9 | 1 | — | Las placas de obsidiana absorben un impacto. Las grietas y la debilidad al frío limitan esa protección. Se respeta el Major 4 impreso. |
+| KC | CINDER-MITE | — | — | 0 | — | Desde el Keeper’s Companion 12.7 es un Minion de 1 HP sin umbrales: no lleva armadura. |
 | KC | SECURITY DRONE MODEL-V | — | — | 0 | — | La carcasa es de plástico económico. |
 | KC | NEON JELLY | — | — | 0 | — | La membrana y las bolsas de gas ceden al ser perforadas. |
 | KC | SCRAP-GHOUL | — | — | 1 | — | Las chapas de chatarra atadas al cuerpo cubren zonas vitales. |
@@ -43,10 +43,10 @@ Cada cifra de la tabla es provisional y solo se usa si falta el valor impreso. U
 | KC | PRECURSOR DRONE | — | — | 2 | — | La envoltura precursora protege el núcleo que se abre durante el ataque. |
 | KC | HOUSE KUROGANE CYBER-NINJA | — | — | 1 | — | Una protección flexible le permite mantener la movilidad de infiltración. |
 | KC | THE BROOD MOTHER | — | — | 3 | — | Los segmentos de quitina cubren el tórax y dejan expuestos los sacos. |
-| KC | PRECURSOR WARDEN | — | — | 2 | — | El avatar recompone su superficie de luz sólida. |
+| KC | WARDEN AVATAR | — | — | 2 | — | El avatar recompone su superficie de luz sólida. |
 | KC | VOID KRAKEN | — | — | 1 | — | Sus muchos HP representan la masa del cuerpo. La protección superficial es ligera. |
 | KC | THE HOLLOW PROPHET | — | — | 4 | — | La voluntad psiónica habita una armadura de poder pesada. |
-| KC | WAR-TITAN | — | — | 5 | — | Blindaje de máquina de guerra a gran escala. El reactor es un punto vulnerable. |
+| KC | SIEGE TITAN | — | — | 5 | — | Blindaje de máquina de guerra a gran escala. El reactor es un punto vulnerable. |
 | KC | THE BIOMANCER | — | — | 2 | — | La quitina Kryllian y los injertos protegen parte de la anatomía mutada. |
 | KC | THE ASCENDED | — | — | 0 | — | Entidad de energía con resolución especial impresa. |
 | KC | THE SWARM-LORD | — | — | 3 | — | La quitina protege los nodos. Su escala ya queda reflejada en la reserva de HP impresa. |

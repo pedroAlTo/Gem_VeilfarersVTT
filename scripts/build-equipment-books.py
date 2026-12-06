@@ -10,8 +10,8 @@ and stay out. Run from the repository root:  python3 scripts/build-equipment-boo
 import json, re, subprocess, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CORE = os.path.join(ROOT, 'System', 'VeilFarers_Corebook_12_06_Corrections_FULL_SOURCE.md')
-RS = os.path.join(ROOT, 'System', 'VeilFarers_Rust_and_Steel_12_06_Corrections_FULL_SOURCE.md')
+CORE = os.path.join(ROOT, 'System', 'VeilFarers_Corebook_12_7_FULL_SOURCE.md')
+RS = os.path.join(ROOT, 'System', 'VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md')
 OUT = os.path.join(ROOT, 'src', 'equipmentBooks.json')
 
 TIER_NAMES = {1: 'Common', 2: 'Military', 3: 'Experimental', 4: 'Precursor', 5: 'Precursor'}

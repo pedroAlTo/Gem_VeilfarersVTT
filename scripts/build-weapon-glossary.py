@@ -11,8 +11,8 @@ Rust & Steel adds the rest. The books in System/ are only read.
 import json, os, re, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CORE = os.path.join(ROOT, 'System', 'VeilFarers_Corebook_12_06_Corrections_FULL_SOURCE.md')
-RS = os.path.join(ROOT, 'System', 'VeilFarers_Rust_and_Steel_12_06_Corrections_FULL_SOURCE.md')
+CORE = os.path.join(ROOT, 'System', 'VeilFarers_Corebook_12_7_FULL_SOURCE.md')
+RS = os.path.join(ROOT, 'System', 'VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md')
 OUT = os.path.join(ROOT, 'src', 'weaponGlossary.json')
 
 def slug(value):

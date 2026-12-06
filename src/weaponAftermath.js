@@ -7,7 +7,7 @@
 // It runs only where the damage is applied: the Keeper's table.
 import { tokenInventory } from './equipment.js';
 import { weaponOutcomes } from './weaponFeatures.js';
-import { rollAdversaryCheck } from './attackFlow.js';
+import { rollAdversaryCheck, adversaryTrait } from './attackFlow.js';
 import { checkEdge } from './combatState.js';
 import { addClock, newClock } from './effectClocks.js';
 import { normalizeConditions } from './conditions.js';
@@ -39,12 +39,13 @@ export function outcomePatch(target, apply, source) {
   return { patch: { conditions, effectClocks: clocks }, named, immune };
 }
 
-// One NPC Reaction Roll: the d20 (and the Advantage or Disadvantage d6), against the DC.
+// One NPC Reaction Roll: the d20 (and the Advantage or Disadvantage d6) + its Trait (canon 12.7),
+// against the DC.
 export function npcSave(target, save, faces = []) {
   // Of the Traits the target may choose (Knockdown: Agility or Strength), one without Disadvantage.
   const trait = save.traits.find(t => !checkEdge(target, null, false, false, t, { reaction: true }).disadvantage) || save.traits[0];
   const edge = checkEdge(target, null, false, false, trait, { reaction: true });
-  const roll = rollAdversaryCheck({ actorName: target.name, modifier: target.attackModifier ?? 0, dc: save.dc, hasAdvantage: edge.advantage, hasDisadvantage: edge.disadvantage, forcedD20: faces[0] ?? null, forcedD6: faces[1] ?? null });
+  const roll = rollAdversaryCheck({ actorName: target.name, modifier: adversaryTrait(target, trait), traitMod: adversaryTrait(target, trait), dc: save.dc, hasAdvantage: edge.advantage, hasDisadvantage: edge.disadvantage, forcedD20: faces[0] ?? null, forcedD6: faces[1] ?? null });
   return { trait, edge, roll, failed: !roll.isCritical && roll.total < save.dc };
 }
 
@@ -85,7 +86,7 @@ export async function resolveWeaponAftermath(store, info, { throwDice = null } =
     const faces = throwDice ? await throwDice(groups, { label: `${o.label} · ${target.name}: ${TRAIT_NAME[preview.trait]} vs CD ${o.dc}`, actor: target, secret: !!info.secret,
       describe: v => { const r = npcSave(target, o, v); return { total: r.roll.total, outcome: r.failed ? 'FALLA' : 'RESISTE', modifiers: `d20 [${v[0]}] ${r.roll.totalMod >= 0 ? '+' : '−'} ${Math.abs(r.roll.totalMod)} vs CD ${o.dc}` }; } }).catch(() => []) : [];
     const { trait, roll, failed } = npcSave(target, o, faces);
-    const math = `${TRAIT_NAME[trait]} d20 [${roll.d20}]${roll.advVal ? ` + d6 [${roll.advVal}]` : roll.disadvVal ? ` − d6 [${roll.disadvVal}]` : ''} ${(target.attackModifier ?? 0) >= 0 ? '+' : '−'} ${Math.abs(target.attackModifier ?? 0)} = ${roll.total} vs CD ${o.dc}`;
+    const math = `${TRAIT_NAME[trait]} d20 [${roll.d20}]${roll.advVal ? ` + d6 [${roll.advVal}]` : roll.disadvVal ? ` − d6 [${roll.disadvVal}]` : ''} ${roll.traitMod >= 0 ? '+' : '−'} ${Math.abs(roll.traitMod)} = ${roll.total} vs CD ${o.dc}`;
     if (!failed) { lines.push(`${o.label}: ${math} → resiste.`); continue; }
     const { named, immune } = apply(o.fail, o.label);
     lines.push(`${o.label}: ${math} → falla: ${named.length ? o.failText : 'inmune a ' + immune.join(', ')}.`);

@@ -135,7 +135,7 @@ test('after the hit: an NPC rolls its Reaction Rolls and a failure applies the c
   assert.equal(weaponOutcomes({ tags: ['mind-lock'] }, { hit: true, hpLost: 1, stressLost: 0 }).length, 0, 'Mind-Lock needs Stress');
 
   const baton = { id: 'baton', name: 'Shock Baton', tier: 'Common (TT1)', damage: 'd6+1', range: 'Melee', tags: ['stunning', 'knockdown', 'stagger'] };
-  const s = table({ ...pc('pc'), inventory: { weapons: [baton], items: [], credits: 0 } }, { ...pc('foe'), isPlayer: false, actorType: 'adversary', name: 'Pirata', attackModifier: 1, x: 128 });
+  const s = table({ ...pc('pc'), inventory: { weapons: [baton], items: [], credits: 0 } }, { ...pc('foe'), isPlayer: false, actorType: 'adversary', name: 'Pirata', attackModifier: 1, traits: { strength: 1 }, x: 128 });
   // d20 3 + 1 = 4 vs DC 10: fails Stunning; 15 + 1 resists Knockdown.
   const faces = [[3], [15]];
   const lines = await resolveWeaponAftermath(s, { attackerId: 'pc', targetId: 'foe', weaponId: 'baton', hpLost: 1, critical: false }, { throwDice: async () => faces.shift() });
@@ -261,7 +261,7 @@ test('Automatic, Salvo Fire, Arc, Cleave and Quick after an attack, as the books
 test('Explosive, Area, Psionic and Spray: who is in the zone and what each one takes', async () => {
   const { zoneTargets, areaProcedure } = await import('../src/weaponFeatures.js');
   const { distanceInfo } = await import('../src/attackFlow.js');
-  const foe = (id, x, y = 64, patch = {}) => ({ ...pc(id), isPlayer: false, actorType: 'adversary', x, y, attackModifier: 0, evasion: 9, ...patch });
+  const foe = (id, x, y = 64, patch = {}) => ({ ...pc(id), isPlayer: false, actorType: 'adversary', x, y, attackModifier: 0, traits: {}, evasion: 9, ...patch });
   // The grenade lands on «a» (6 squares away): «b» next to it, the ally «c» two squares from it, «far» out of the blast.
   const tokens = [{ ...pc('pc') }, foe('a', 64 * 7), foe('b', 64 * 8), { ...pc('c'), x: 64 * 7, y: 64 * 3 }, foe('far', 64 * 13)];
   const dist = (a, b) => distanceInfo(a, b, scene);

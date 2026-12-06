@@ -53,11 +53,13 @@ export function powerArt(power) {
   if (upper) return { ...art, ...upper };
   const names = Object.hasOwn(domainSheetNames, power.d) && domainSheetNames[power.d];
   const cell = names ? names.indexOf(power.n) : -1;
-  if (cell >= 0 && Number(power.l) === 2 + Math.floor(cell / 2)) {
+  // A painting belongs to its Power, whatever its Level (Corebook 12.7 swapped Precision Strike to
+  // Kinetic 1 and Tactical Overwatch to Kinetic 4).
+  if (cell >= 0) {
     return { ...art, illustration: CARD_ART + 'powers/domains/' + lower(power.d) + '.webp', cell };
   }
   const slug = String(power.n).toLowerCase().replace(/['’]/g, '').replace(/ +/g, '-');
-  return Number(power.l) === 1 && illustratedPowers.has(slug) ? { ...art, illustration: '/assets/cards/powers/level-1/' + slug + '.webp' } : art;
+  return illustratedPowers.has(slug) ? { ...art, illustration: '/assets/cards/powers/level-1/' + slug + '.webp' } : art;
 }
 export const domainArt = domain => DOMAIN_COLORS[domain] ? { flag: `${CARD_ART}domain-${lower(domain)}-flag.png`, band: `${CARD_ART}domain-${lower(domain)}-band.png`, layout: 'band' } : { flag: '', band: `${CARD_ART}plain-band.png`, layout: 'band' };
 // Existing editorial scenes also illustrate the non-domain cards in a Sleeping hand.

@@ -6,6 +6,9 @@ import { placementMode, proposalSummary } from './bestiaryProfiles.js';
 
 const keeper = () => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const label = entry => [entry.tier && 'Tier ' + entry.tier, entry.role].filter(Boolean).join(' · ');
+// The printed Traits (Keeper's Companion 12.7): only those that are not +0, highest first.
+export const traitLine = traits => Object.entries(traits || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1])
+  .map(([k, v]) => k[0].toUpperCase() + k.slice(1) + ' ' + (v > 0 ? '+' : '') + v).join(' · ') || 'todos +0';
 const fold = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const inline = value => esc(value).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/_([^_\n]+)_/g, '<em>$1</em>');
 function bookText(value) {
@@ -19,7 +22,7 @@ function bookText(value) {
   }).join('');
 }
 
-const sourceHeading = entry => entry.book + ' 12.06 · ' + entry.section + '\n\n' + entry.name;
+const sourceHeading = entry => entry.book + ' ' + (entry.edition || '12.06') + ' · ' + entry.section + '\n\n' + entry.name;
 const proposalNote = (entry, values = entry.provisional) => 'Propuesta del VTT · ' + proposalSummary({ provisional: values }) + '\n' + entry.proposalReason;
 
 function missingLegacyTracks(token, entry) {
@@ -88,11 +91,12 @@ export async function openAdversaryLibrary(catalog) {
     const existing = store.getSelectedToken();
     const missing = missingLegacyTracks(existing, entry);
     const portrait = bestiaryPortrait(entry.name);
-    detail.innerHTML = `<div class="bestiary-heading"><div><span class="dossier-eyebrow">${esc(entry.book)} · 12.06</span><h3>${esc(entry.name)}</h3><p>${esc(label(entry))}</p>
+    detail.innerHTML = `<div class="bestiary-heading"><div><span class="dossier-eyebrow">${esc(entry.book)} · ${esc(entry.edition || '12.06')}</span><h3>${esc(entry.name)}</h3><p>${esc(label(entry))}</p>
       <p class="dossier-muted">${esc(entry.section)} · línea ${entry.line}</p></div>
       ${portrait ? `<a href="${portrait}" target="_blank" rel="noopener" aria-label="Ver ilustración de ${esc(entry.name)}"><img src="${portrait}" width="96" height="96" alt=""></a>` : ''}</div>
       <div class="bestiary-stats">${stats.filter(([,v]) => v != null).map(([k,v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>
       ${entry.damage ? `<p><strong>Daño</strong> ${esc(entry.damage)}</p>` : ''}
+      ${entry.traits ? `<p><strong>Traits</strong> ${esc(traitLine(entry.traits))}</p>` : ''}
       ${entry.proposalReason ? `<details class="bestiary-source"><summary>Valores provisionales del VTT · ${esc(proposalSummary(entry))}</summary><p>${esc(entry.proposalReason)}</p></details>` : ''}
       ${Object.keys(missing).length ? `<button type="button" class="hud-btn" data-apply-tracks>Aplicar a ${esc(existing.name)} · ${esc(proposalSummary({ provisional: missing }))}</button>` : ''}
       ${entry.placement === 'minion' ? '<p class="dossier-muted">Sin umbrales. Cada impacto que cause daño marca 1 HP.</p>' : ''}

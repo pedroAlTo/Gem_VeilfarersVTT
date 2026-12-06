@@ -15,7 +15,7 @@ const rows = (text, from, to, source, gradeOf) => {
   }
   return out;
 };
-const core = await read('VeilFarers_Corebook_12_06_Corrections_FULL_SOURCE.md'), steel = await read('VeilFarers_Rust_and_Steel_12_06_Corrections_FULL_SOURCE.md');
+const core = await read('VeilFarers_Corebook_12_7_FULL_SOURCE.md'), steel = await read('VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md');
 const modules = [
   ...rows(core, '## Common Modules', '## Flight and Stealth', 'Corebook', group => /Military/.test(group) ? 'military' : 'common'),
   // Rust & Steel prints no Grade column: its upgrades are Military unless the section or the

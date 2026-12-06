@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { readTraits } from './adversary-library.mjs';
 
-const bookPath = fileURLToPath(new URL('../System/VeilFarers_Keepers_Companion_12_06_Corrections_FULL_SOURCE.md', import.meta.url));
+const bookPath = fileURLToPath(new URL('../System/VeilFarers_Keepers_Companion_12_7_FULL_SOURCE.md', import.meta.url));
 const clean = text => text.replaceAll('*', '').replaceAll('_', '').trim();
 const cells = line => line.slice(1, -1).split('|').map(clean);
 export function fearCost(text) {
@@ -45,7 +46,7 @@ export function loadEncounters(watch = () => {}) {
       }
       environments.push({ ...entry, id, layer, chapter, features, tierRules,
         name: layer === 'micro' ? entry.name.replace(/\s+(?:SOCIAL|COMBAT|EXPLORATION|TRAVERSAL|INFILTRATION|SURVIVAL|CHASE|TENSION|MYSTIC|STEALTH|HAZARD|CLAUSTROPHOBIA|TECH|PUZZLE|WEIRD|SURREAL|ZERO-G|TIMER|HORROR|TACTICAL)\s.*$/, '') : entry.name,
-        source: `Keeper’s Companion 12.06 · Chapter ${chapter} · línea ${entry.line}`,
+        source: `Keeper’s Companion 12.7 · Chapter ${chapter} · línea ${entry.line}`,
       });
     }
   }
@@ -90,8 +91,11 @@ export function loadEncounters(watch = () => {}) {
         if (index && /(?:phase reaches 0 HP|At 0 HP)/i.test(procedure)) state.trigger = 'hp0';
         if (/clear only conditions/i.test(procedure)) state.clearMode = 'choose';
       });
+      // Keeper's Companion 12.7: «**Traits (all phases).**» (a phase may override some, in its notes).
+      const traitLine = entry.text.split('\n').find(line => /^\*\*Traits(?: \([^)]*\))?\.\*\*/.test(line));
       return { ...entry, id: `keeper-boss-${entry.number}`, states, trigger, requiresTiming: /next Spotlight/i.test(procedure),
-        source: `Keeper’s Companion 12.06 · The Bestiary of Phases · línea ${entry.line}` };
+        ...(traitLine ? { traits: readTraits(traitLine) } : {}),
+        source: `Keeper’s Companion 12.7 · The Bestiary of Phases · línea ${entry.line}` };
     });
   return { environments, bosses };
 }

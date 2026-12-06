@@ -32,7 +32,7 @@ export function cardStatus(card, token, state = store.state) {
   if (!token || card.zone === 'vault' || card.zone === 'catalog') return null;
   const clock = token.effectClocks?.find(c => c.name === card.name);
   if (clock && (NEXT_ROLL[card.name] || card.name === 'Kinetic Blast')) return { cls: 'ready', text: 'Preparada' };
-  if (clock) { const wall = card.name === 'Kinetic Barrier' && barrier(token); return { cls: 'active', text: wall ? `Activa · ${wall.left}/10` : 'Activa' }; }
+  if (clock) { const wall = card.name === 'Kinetic Barrier' && barrier(token); return { cls: 'active', text: wall ? `Activa · ${wall.charges} cargas` : 'Activa' }; }
   if (token.uncanny && card.kind === 'archive' && card.level <= token.uncanny.access) return { cls: 'ready', text: `Acceso ${token.uncanny.access}` };
   if (!card.playable) return card.reaction ? { cls: 'no', text: 'Reacción' } : null;
   if (usedBy(token, cardUse(card, state))) return { cls: 'no', text: 'Usada' };

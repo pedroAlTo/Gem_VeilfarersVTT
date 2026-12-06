@@ -200,13 +200,16 @@ test('all 48 combat profiles carry their printed attack or special procedure', (
   assert.equal(notable['THE BIOMANCER'].length, 3);
 });
 
-test('a thresholdless minion takes one HP per ordinary hit and its printed Stress attack never damages HP', async () => {
-  const jelly = deployAdversary(loadAdversaries().find(e => e.name === 'NEON JELLY'), { hidden: false });
+test('a thresholdless minion takes one HP per ordinary hit and a printed Stress attack never damages HP', async () => {
+  // Keeper's Companion 12.7: the Cinder-Mite is the true Minion (1 HP); the Neon Jelly is Standard (3 HP, 4/8).
+  const mite = deployAdversary(loadAdversaries().find(e => e.name === 'CINDER-MITE'), { hidden: false });
   const hero = character('Scout');
-  const hit = atTable(hero, jelly);
+  const hit = atTable(hero, mite);
   await applyDamage(hit.dice, hit.el, 40);
-  assert.equal(get(jelly).hp.current, 2);
+  assert.equal(get(mite).hp.current, 0);
   assert.match(hit.el.querySelector('#dmg_detail_text').textContent, /1 HP por impacto/);
+  const jelly = deployAdversary(loadAdversaries().find(e => e.name === 'NEON JELLY'), { hidden: false });
+  assert.deepEqual([get(jelly).hp.max, get(jelly).hp.majorThreshold, get(jelly).hp.severeThreshold], [3, 4, 8]);
 
   const sting = atTable(get(jelly), hero);
   await sting.dice.executeDamageCalc();

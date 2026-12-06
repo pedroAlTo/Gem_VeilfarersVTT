@@ -65,7 +65,10 @@ test('all 57 profiles can be placed and retained in a saved campaign', async () 
   const mites = profile('VOID MITE CLUSTER');
   assert.deepEqual(mites.provisional, { major: 5, severe: 10, armor: 0, stress: 2 });
   assert.deepEqual([mites.hp, mites.evasion, mites.attack, mites.damage], [8, 13, 3, '1d6 Void']);
-  assert.deepEqual(profile('CINDER-MITE').provisional, { severe: 9, armor: 1 });
+  // Keeper's Companion 12.7: the Cinder-Mite is a true Minion (1 HP, no thresholds); the Traits are printed.
+  assert.deepEqual(profile('CINDER-MITE').provisional, { armor: 0 });
+  assert.equal(profile('CINDER-MITE').hp, 1);
+  assert.deepEqual(profile('WARDEN AVATAR').traits, { agility: -1, strength: -2, finesse: 2, instinct: 0, presence: 4, knowledge: 6 });
   assert.equal(profile('NEON JELLY').armor, 0);
   assert.equal(profile('FERRO-BEAST').armor, 4);
   assert.equal(profile('VANKO THE VILE (AUGMENTATION SPECIALIST)').provisional, undefined);

@@ -1,8 +1,8 @@
 # VEILFARERS: RUST & STEEL
 
-**Canonical editorial release: 12.06. Rules canon: 12.06.**
+**Edition 12.7. Rules canon: VeilFarers 12.7.**
 
-Corebook 12.06 controls every repeated procedure; this supplement controls only the equipment, vehicle, naval, and optional-module material it introduces.
+Corebook 12.7 controls every repeated procedure; this supplement controls only the equipment, vehicle, naval, and optional-module material it introduces.
 
 # CONTENTS
 
@@ -46,7 +46,9 @@ Corebook 12.06 controls every repeated procedure; this supplement controls only 
 
 ## RULES AUTHORITY
 
-The VeilFarers Corebook is the authority for resolution, actions, Traits, damage, criticals, rests, Armor Slots, range bands, Technology Access, and combat timing. Rust & Steel adds equipment, modifications, specialist procedures, and clearly labelled optional alternatives. It never silently replaces a Core rule. When this supplement presents an optional alternative, the table must choose it explicitly before play. **Line-wide invariants:** Fear has a hard maximum of 12; every match of the Duality Dice, including 1+1, is a Critical Success; the worst nonmatching result is Failure with Fear.
+Corebook 12.7 and the Sacred System Bible govern shared rules. The Keeper's Companion 12.7 governs established adversary profiles and Keeper procedures. This book provides equipment, vehicles, trade and named optional systems. Adopt optional systems before using their rules.
+
+**Fear and criticals.** The Keeper starts each session with 1d4+2 Fear and the pool can hold at most 12. Matching Duality Dice always yield a Critical Success. A player uses the Path's critical payout and the printed critical damage procedure when applicable. Failure with Fear is the worst ordinary Duality result.
 
 ### CATALOG IDENTITY
 
@@ -117,7 +119,7 @@ The weapon you carry is not just a set of statistics, it is a statement about wh
 
 When choosing equipment, ask yourself: Where did this come from? How did my character acquire it? What does it mean to them? A weapon with a story is worth more than a weapon with a higher damage die.
 
-The ancestry chapters provide expanded options for playing members of the galaxy's major species, but they are starting points, not constraints. Your Kryx character might reject the philosophy of the Pack and struggle with the expectations of their culture. Your Synthetic might question their programming and search for meaning beyond their original purpose. Use the lore as a foundation, then build your character's individual truth upon it.
+The Alien Species mini-expansions provide expanded options for playing members of the galaxy's major species, but they are starting points, not constraints. Your Kryx character might reject the philosophy of the Pack and struggle with the expectations of their culture. Your Synthetic might question their programming and search for meaning beyond their original purpose. Use the lore as a foundation, then build your character's individual truth upon it.
 
 
 ### FOR TABLES NEW TO VEILFARERS
@@ -159,11 +161,11 @@ To ensure consistency, this expansion uses precisely the same terminology as the
 
 **The Duality Dice:** The Hope d12 and Fear d12 remain the engine of resolution. Every match, including 1+1, uses the Core Critical Success procedure. A malfunction, degradation, or backlash tied to a Core Trait Roll may trigger on Failure with Fear, never solely from a Hope- or Fear-die face. A separately printed secondary equipment die may resolve only its stated equipment procedure and never changes the Duality result.
 
-**Resource Tracks:** Hit Points (HP), Stress, Hope, and Armor Slots function exactly as described in the Core Rules. Some equipment in this expansion interacts with these resources in new ways, but the fundamental mechanics are unchanged.
+**Resources.** Awakened characters use Hope. Sleeping characters substitute Effort for every Hope cost and use Resolve as defined by their Path. Apply the Core procedures for HP, Stress, Armor Slots, and rest.
 
 **Proficiency Tiers:** Common, Military, Experimental, and Precursor. These four tiers describe both the complexity of equipment and the training required to use it effectively. The progression table in the Core Rules, which determines when each class gains access to higher tiers, remains the definitive reference.
 
-**Wealth and Cost:** The Wealth Tier system from the Core Rules governs economic interactions. The relationship between Tiers and Credit costs follows the established formula: Tier 1 items cost 1 Credit, Tier 2 items cost 4 Credits, Tier 3 items cost 9 Credits, Tier 4 items cost 16 Credits, and Tier 5 items cost 25 or more Credits. Where items in this expansion deviate from this formula, the deviation is intentional and noted (often representing Black Market markup or rarity premiums).
+**Wealth and Cost.** Wealth Tier measures purchasing power. The standard Credit equivalents for Wealth Tiers 1-5 are 1, 4, 9, 16, and 25. Technology Tier measures sophistication and access. Market Tier measures illegality. Use a catalog entry's printed price. See Chapter 16 for buying from a Broker.
 
 
 ### WHAT THIS BOOK ADDS
@@ -420,7 +422,7 @@ Overclocking is dangerous. It damages augmentations, harms the body, and can hav
 ### WHEN TO OVERCLOCK
 
 
-Overclocking is available when your Stress would exceed your maximum. Instead of becoming Overwhelmed when your Stress track fills (Disadvantage on all rolls until you clear a Stress slot, per the Core Rules), you can choose to Overclock.
+When an involuntary effect would mark more Stress than the character can hold, the player may Overclock if at least one installed augmentation is online. Mark Stress up to the maximum, then convert the excess only. At maximum Stress the character is still Overwhelmed. Overclocking cannot pay, reduce or replace a voluntary Stress cost.
 
 
 ### HOW OVERCLOCKING WORKS
@@ -436,15 +438,15 @@ You can mix and match, converting some excess Stress to HP damage and some to yo
 
 **Example:**
 
-*Kira is Awakened. She has Stress 4/5 and takes an effect that would give her 3 Stress, pushing her to 7/5 (2 over maximum). She chooses to Overclock instead of becoming Overwhelmed.*
+*Kira is Awakened. She has Stress 4/5 and takes an effect that would give her 3 Stress, pushing her to 7/5 (2 over maximum). She chooses to Overclock. She still becomes Overwhelmed at 5/5.*
 
-*She decides to convert 1 excess Stress to HP damage (taking 1 HP) and 1 excess Stress to Hope (spending 1 Hope). Her Stress stays at 5/5 (her maximum), she's taken 1 HP damage, and she's spent 1 Hope, but she's still standing.*
+*She decides to convert 1 excess Stress to HP damage (taking 1 HP) and 1 excess Stress to Hope (spending 1 Hope). Her Stress stays at 5/5 (her maximum), she's taken 1 HP damage, and she's spent 1 Hope, and she is Overwhelmed until she clears Stress.*
 
 
 ### THE COST OF OVERCLOCKING
 
 
-Overclocking is not free beyond the HP or path-resource cost. Each time you Overclock, **you choose one installed augmentation** to degrade by one step under the adopted Condition Track. If that module is inactive, the chosen augmentation goes offline until repaired with a Knowledge (Tech) Roll, DC 15, during a Long Rest. Matching dice do not alter this declared cost.
+Choose one online installed augmentation as the cost of Overclocking. With Condition Track active, it degrades one step on that track. Otherwise it goes offline until repaired with a Knowledge (Tech) Roll, DC 15, during a Long Rest. Every Stress point actually marked counts for effects such as Concentration. Apply the existing HP and resource procedures to converted excess.
 
 
 ## 2.3: THE HEAT SYSTEM
@@ -624,7 +626,9 @@ Heat increases through specific actions. The crew should always know what activi
 
 ### DECLARED TRIGGERS ONLY
 
-Use the values in **Standard Heat Triggers** exactly. Circumstances do not silently change a Heat number. A later rule may add or reduce Heat only when it prints an explicit trigger and amount. If an activity has no listed or adopted trigger, it generates no criminal Heat.
+Use the Standard Heat Triggers as printed. Apply each distinct trigger once per event. For a purchase, use its entry's Heat value if present, or the applicable Market Tier value in this chapter. The listed purchase value replaces the standard purchase value. A separately printed consequence applies only when its named trigger occurs. Use the same rule for all three Heat track options.
+
+*Example: At Heat 3 the crew buys a Black Market item without a printed Heat value (+1) and later leaves evidence at an established crime scene (+1). Its score is now 5. A qualifying Laying Low phase lowers it to 3. Venting the ship changes only ship Heat.*
 
 ### REDUCING HEAT
 
@@ -770,7 +774,7 @@ The following ammunition types are available through legitimate military supplie
 
 **Properties Added:** [NEW] Thermal
 
-**Effect:** Targets hit must succeed on a Strength Reaction Roll (DC 10) or catch fire. A burning target takes 1d4 damage at the start of each Spotlight until they spend an Action to extinguish the flames.
+**Effect:** On a hit, the target makes a Strength Reaction Roll, DC 10. On failure it gains the Core On Fire condition. Apply 1d4 Energy damage with the Fire tag at the end of each round and use the Core clearing methods.
 
 **Typical Usage Die:** d6
 
@@ -813,7 +817,7 @@ The following ammunition types are available through legitimate military supplie
 
 **Properties Added:** [CR] Armor Piercing (1)
 
-**Effect:** On damage, the target reduces their maximum Armor Slots by 1 until their next rest. Stacks with itself and with the Armor Piercing weapon property.
+**Effect:** Add Armor Piercing 1 to the weapon's printed Armor Piercing rating for this hit. After the hit deals HP loss, reduce the target's maximum Armor Slots by that combined rating, to a minimum of 0, and cap current Slots at the new maximum. Apply this reduction once per hit. Reductions from separate hits stack until the target's next Long Rest.
 
 **Typical Usage Die:** d6
 
@@ -893,7 +897,7 @@ Characters with appropriate class features or equipment modifications may reduce
 | **Toxic / Chemical / Poison** | Physical or Energy, as printed by the item | Armor resolves the delivery hit normally. Once a poison is delivered, its ongoing biological effect is not reduced with Armor Slots; sealed protection may prevent delivery. |
 | **Radiation** | Energy | Resolve the hit as Energy. An item may additionally reduce maximum HP or apply the Core Poisoned condition only when its complete entry states the trigger, amount, duration, and treatment. Radiation is not a separate universal condition. |
 | **Corrosive / Acid** | Energy | Resolve the hit as Energy. Armor-Eating and similar features handle persistent damage to equipment. |
-| **Neural / Psionic** | Neural | Use the Core Neural rules and any stated Stress effect. |
+| **Neural** | Neural | Use the Core Neural rules and any stated Stress effect. |
 
 ### DAMAGE-TYPE INTERACTIONS
 
@@ -1233,7 +1237,7 @@ Properties are listed alphabetically for easy reference.
 
 **At the table:** Ablative armor is designed to be destroyed protecting its wearer, explosive reactive armor, sacrificial plating, or modular systems designed for field replacement.
 
-**Interaction:** Track Ablative charges separately from Armor Slots. Repair All Armor restores every charge; no other rest move does. Ablative cannot reduce direct HP damage or be spent twice on one hit.
+**Interaction:** Track charges separately. Repair All Armor restores all charges. Use one charge as the single severity reduction in Chapter 7.1. It cannot combine with an Armor Slot or Reactive Plating on the same hit and cannot be used when the hit forbids Armor Slot expenditure or deals direct HP damage.
 
 
 ### [NEW] AUTO-INJECT
@@ -1293,7 +1297,7 @@ Properties are listed alphabetically for easy reference.
 
 **At the table:** Reactive Plating represents a disposable or self-resetting layer that absorbs one exceptional impact without consuming the armor's normal soak pool.
 
-**Interaction:** Decide after severity is determined and before HP is marked. It cannot reduce direct HP damage, applies at most once to a hit, and is not the Core Fortified property.
+**Interaction:** Use Reactive Plating as the single severity reduction in Chapter 7.1. It cannot combine with an Armor Slot or an Ablative charge on the same hit and cannot be used when the hit forbids Armor Slot expenditure or deals direct HP damage.
 
 
 ### [NEW] HARDENED (TYPE)
@@ -1456,6 +1460,7 @@ Rust & Steel uses these compatibility spellings:
 - **Curse** is a portrayal marker unless the table has adopted Chapter 18's complete Corruption module. By itself it causes no resource loss, compulsion, memory loss, or mechanical penalty.
 
 Accurate, Armor Piercing, Automatic, Concealable, Environmental, Messy, Reach, Reliable, and every other identically named Core property use their Core entries exactly. Loud, Melting, Biometric, Non-Lethal, Overcharge, Unstable, and other properties marked [NEW] use their complete definitions earlier in this chapter.
+
 # CHAPTER 3: MELEE WEAPONS
 
 *"There's something honest about a blade. No power cells to fail, no ammunition to run dry, no targeting systems to glitch. Just metal and will. The void is full of wonders, plasma rifles that can cut through bulkheads, railguns that can punch through armor at a kilometer, but when the lights go out and the tech fails, it's the person with the knife who walks away."*
@@ -1467,6 +1472,8 @@ Accurate, Armor Piercing, Automatic, Concealable, Environmental, Messy, Reach, R
 
 - **Traits modify attack rolls, never weapon damage.**
 - **Dual Wielding:** Holding one one-handed weapon in each hand does not grant an additional attack. Choose either weapon when you attack. A feature that grants a second attack or second target states its Action, Stress, Hope, and roll requirements explicitly.
+
+- **Unarmed strikes:** Make a Strength attack at Melee range for d4 Physical damage. Apply Proficiency as normal.
 - **Technology Access:** Use the Corebook Technology Access rules. Weapons outside your trained families impose Disadvantage on attacks. This supplement does not add flat -2 or -4 proficiency penalties.
 - **Actions:** Use the Corebook action economy. “free effect” and “Object Interaction” are descriptive terms only unless a specific feature defines a mechanical timing exception.
 - **Ranges:** Melee and Very Close are distinct. A Reach weapon may attack at Very Close range without entering Melee unless its entry explicitly states a different Core range band.
@@ -2250,7 +2257,7 @@ Exotic weapons (Tier 3) require Experimental proficiency. Precursor weapons (Tie
 | **Phase Sabre** | Exp. | 3 | 1d8+2 | 1 | Finesse, Phasing, Unstable | 9 Cr |
 | **Disruptor Maul** | Exp. | 3 | 1d10 | 2 | Two-Handed, Disruptor, EMP | 9 Cr |
 | **Arc Whip** | Exp. | 3 | 1d8 | 1 | Reach, Finesse, Arc, Stun | 9 Cr |
-| **Null-Blade** | Exp. | 3 | 1d8 | 1 | Finesse, Silent, Anti-Psionic | 9 Cr |
+| **Null-Blade** | Exp. | 3 | 1d8 | 1 | Finesse, Silent, Anti-Neural | 9 Cr |
 | **Molecular Sword** | Exp. | 3 | 1d10 | 1 | Finesse, Armor Piercing (2), Fragile | 9 Cr |
 | **Impact Gauntlets** | Exp. | 3 | 1d8+3 | 1 | Lightweight, Knockdown, Brutal | 9 Cr |
 
@@ -2294,7 +2301,7 @@ Against a Synthetic, drone, or exposed electronic device, the Disruptor property
 
 *The Disruptor Maul is specialized for anti-tech warfare. Against Synthetics or augmented enemies, it's devastating; against organic opponents with minimal technology, it's merely adequate.*
 
-**[NEW] EMP Property:** On hit, resolve the complete EMP pulse procedure in Chapter 5 against every exposed electronic device, augmentation user, drone, vehicle, and Synthetic within Very Close range. Friendly and hostile systems are affected equally.
+**[NEW] EMP Property:** On hit, resolve the complete EMP pulse procedure in Chapter 6.2 against every exposed electronic device, augmentation user, drone, vehicle, and Synthetic within Very Close range. Friendly and hostile systems are affected equally.
 
 
 ### ARC WHIP
@@ -2310,13 +2317,13 @@ The Arc property (damage chains to a second target within Very Close range) make
 ### NULL-BLADE
 
 
-The Null-Blade is forged from materials that absorb psychic energy. It makes no sound when drawn, reflects no light along its edge, and exist in a bubble of silence. Against psionic opponents, it disrupts their abilities and deals additional damage.
+The Null-Blade is forged from materials that absorb psychic energy. It makes no sound when drawn, reflects no light along its edge, and exist in a bubble of silence. Against opponents with active Neural abilities, it disrupts their abilities and deals additional damage.
 
-The Anti-Psionic property (below) makes it effective against the rare psionic threats that exist in the post-Silence galaxy. The Silent property ensures it never gives away the wielder's position.
+The Anti-Neural property (below) makes it effective against the rare Neural threats that exist in the post-Silence galaxy. The Silent property ensures it never gives away the wielder's position.
 
-*The Null-Blade is specialized for anti-psionic combat. In campaigns where psionics are rare, it's simply a very good silent weapon; where psionics are common, it's essential.*
+*The Null-Blade is specialized for combat against Neural users. In campaigns where Neural abilities are rare, it's simply a very good silent weapon; where Neural abilities are common, it's essential.*
 
-**[NEW] Anti-Psionic Property:** Add +1d6 Neural damage against a target with a printed Veil-Touched or Veil-Aligned trait, or a target that has activated a Domain Power since the end of its previous Spotlight. While the weapon is drawn, the wielder has Advantage on Instinct and Presence Reaction Rolls against Domain Powers; it grants no immunity and does not alter ordinary Neural attacks.
+**[NEW] Anti-Neural Property (formerly Anti-Psionic):** Add +1d6 Neural damage against a target with a printed Veil-Touched or Veil-Aligned trait, or a target that has activated a Domain Power since the end of its previous Spotlight. While the weapon is drawn, the wielder has Advantage on Instinct and Presence Reaction Rolls against Domain Powers; it grants no immunity and does not alter ordinary Neural attacks.
 
 
 ### MOLECULAR SWORD
@@ -3757,7 +3764,7 @@ The weapons in this section represent cutting-edge technology, systems that push
 | **Disintegrator Rifle** | Exp. | 3 | 2d12 | Close | 3 | Two-Handed, Energy, Disintegrating, Unstable | 9 Cr |
 | **Quantum Laser** | Exp. | 3 | 2d8 | Far | 2 | Two-Handed, Energy, Phasing, Accurate | 9 Cr |
 | **Void Projector** | Exp. | 3 | 2d8 | Close | 2 | Two-Handed, Energy, Blast (Close), Unstable | 9 Cr |
-| **Neural Disruptor** | Exp. | 3 | 1d8+4 | Close | 1 | Energy, Stun, Anti-Psionic | 9 Cr |
+| **Neural Disruptor** | Exp. | 3 | 1d8+4 | Close | 1 | Energy, Stun, Anti-Neural | 9 Cr |
 | **Singularity Pistol** | Exp. | 3 | 2d8 | Very Close | 1 | Energy, Blast (Very Close), Heavy | 9 Cr |
 | **Annihilation Beam** | Exp. | 3 | 3d8 | Far | 3 | Two-Handed, Energy, Sustained Fire, Heavy | 9 Cr |
 
@@ -3817,11 +3824,11 @@ The Blast (Close) property creates an area effect. The Unstable property reflect
 ### NEURAL DISRUPTOR
 
 
-The neural disruptor fires targeted energy that disrupts nervous systems and psionic abilities. It's particularly effective against Veil-sensitive targets.
+The neural disruptor fires targeted energy that disrupts nervous systems and Neural abilities. It's particularly effective against Veil-sensitive targets.
 
-The Anti-Psionic property grants bonus damage against psionic entities. The Stun property allows incapacitation rather than killing.
+The Anti-Neural property grants bonus damage against qualifying Veil-linked targets. The Stun property allows incapacitation rather than killing.
 
-*The Neural Disruptor is the anti-psionic option, essential for campaigns featuring Veil threats.*
+*The Neural Disruptor is the anti-Neural option, essential for campaigns featuring Veil threats.*
 
 
 ### SINGULARITY PISTOL
@@ -4087,6 +4094,8 @@ Throwing a grenade spends an **Action** and uses Strength or Finesse. Name the i
 ### BLAST SIZE AND RESOLUTION
 
 Each grenade prints one blast size: **Small** affects a Very Close zone, **Standard** affects a Close zone, **Large** affects a Far zone, and **Massive** states a set-piece area and warning procedure. Every creature in the area makes an **Agility Reaction Roll against the grenade's Feature DC**: Common 10, Military 15, Experimental 20, Precursor 25. Failure takes the listed effect in full; success takes half damage and avoids any secondary Condition. Total Cover blocks the blast.
+
+Use one blast Reaction per creature. An entry can name a different Trait or DC for that Reaction. On success halve each damage pool, rounding down, and apply no listed secondary Conditions. Roll an additional Reaction only when the entry expressly requires it and names its trigger.
 
 ### REACTING TO A TIMED GRENADE
 
@@ -4355,13 +4364,13 @@ Concussive grenades (also called stun grenades or flashbangs) produce overwhelmi
 | **Proficiency** | Common |
 | **Blast Radius** | Standard (Close) |
 | **Damage** | 1d6 Stress (non-lethal) |
-| **Properties** | [CR] Blast, [NEW] Non-Lethal, [NEW] Disorienting |
+| **Properties** | [CR] Blast, [NEW] Disorienting |
 | **Activation** | Timed (2 seconds) |
 | **Cost** | 1 Credit |
 | **Burden** | 1 (6 grenades = 1 Burden slot) |
 
 
-**[NEW] Disorienting Property:** Creatures that fail a Strength Reaction Roll (DC 10) against this effect are Disoriented until the end of their next Spotlight. Disoriented creatures have Disadvantage on all rolls and cannot take Reactions.
+**Disorienting (these grenades):** Use Strength instead of Agility for the single blast Reaction. A failed Reaction applies the printed damage and Disoriented through the end of the target's next Spotlight. Disoriented gives Disadvantage on Rolls and prevents Reactions. It does not stack or extend beyond a fresh application ending at the same stated point.
 
 **Tactical Application:** Room-clearing, arrest operations, and any situation where you want enemies incapacitated rather than dead. Flashbangs are standard issue for security forces across the galaxy. They're less effective against enemies with sealed helmets, audio/visual dampening systems, or non-human sensory configurations.
 
@@ -4376,16 +4385,16 @@ Concussive grenades (also called stun grenades or flashbangs) produce overwhelmi
 | **Tier** | 2 |
 | **Proficiency** | Military |
 | **Blast Radius** | Small (Very Close) |
-| **Damage** | 2d6 Stress (non-lethal) + 1d6 HP |
-| **Properties** | [CR] Blast, [NEW] Non-Lethal, [NEW] Disorienting, [NEW] Knockdown |
+| **Damage** | 2d6 Stress and 1d6 Physical |
+| **Properties** | [CR] Blast, [NEW] Disorienting, [NEW] Knockdown (blast rider) |
 | **Activation** | Impact |
 | **Cost** | 4 Credits |
 | **Burden** | 1 (4 grenades = 1 Burden slot) |
 
 
-**Tactical Application:** When you need them down *now*. The combination of stress damage, HP damage, and the Knockdown effect (targets must make an Agility Reaction Roll or fall prone) creates a devastating incapacitation package. The HP damage isn't enough to kill healthy targets but can push wounded enemies into unconsciousness.
+**Blast:** Each exposed target makes one Strength Reaction Roll, DC 15. On failure apply full Stress and Physical damage, Disoriented and Prone. On success apply half of each damage pool, rounded down, and neither condition. Physical damage uses normal Thresholds and Armor Slots. The Knockdown rider uses this same Reaction.
 
-**Note:** Despite the Non-Lethal property, the HP damage component means this grenade *can* kill wounded targets. Use with awareness of target condition.
+**Lethal component:** The Physical damage can reduce a target to 0 HP. Apply normal Dying. This model does not have the Non-Lethal property.
 
 **Availability:** Military and law enforcement suppliers. Some civilian restrictions.
 
@@ -5406,7 +5415,7 @@ Understanding armor requires understanding several interconnected systems:
 
 **Damage Thresholds (Major / Severe)** determine how hard a hit lands once it connects. Every armor lists two thresholds, Major and Severe (add your level to both). A hit that lands but falls below your Major Threshold marks 1 HP; at or above Major (below Severe) it marks 2 HP; at or above Severe it marks 3 HP; Overkill adds 1 HP more per full 10 points over Severe. Good armor raises both thresholds, so the same shot that staggers a civilian barely scuffs a hardened Voidwalker.
 
-Your armor's **Armor Slots** are its active soak pool. Spend 1 Armor Slot to drop a hit one severity tier (Severe to Major, Major to Minor, Minor to no HP). This is the value weapon Features reduce when they "reduce
+Armor Slots are active soak. Spend one eligible Slot to lower the hit one severity step, from Overkill to Severe to Major to Minor to no HP. Chapter 7.1 gives the full sequence and alternatives.
 
 your Armor Slots," and follows the Corebook Armor Slot rules. Restore spent slots through Repair Armor during a Short Rest or Repair All Armor during a Long Rest; special gear may restore more.
 
@@ -5442,19 +5451,19 @@ Every armor lists two **Damage Thresholds**, **Major** and **Severe** (add your 
 
 **Overkill:** for every full **10 points** by which the damage total exceeds the Severe Threshold, mark **1 additional HP**: Severe plus 10 marks 4 HP, plus 20 marks 5, and so on. Rust & Steel does not replace this Core interval.
 
-The *amount* of damage rolled sets the *severity* of the wound, not an HP-by-HP total: a 6-point hit and an 11-point hit hurt the same if both fall below Major. A hit marks no HP only when an Armor Slot soaks it away (see below).
+Resolve personal damage in order: raw absorption, fixed and fractional reductions (including Resistance), Penetration, Thresholds and Overkill, then one eligible severity reduction. Apply remaining HP loss to Temporary HP before the target's own HP. Damage reduced to zero by absorption or reductions causes no HP loss.
 
 **Example:**
 
-*Kira wears Combat Armor (Major Threshold 8, Severe Threshold 16). She takes a hit dealing 10 damage. That is at or above her Major (8) but below her Severe (16): a Major hit, so she marks 2 HP. She could spend 1 Armor Slot to drop it to a Minor hit (1 HP) instead.*
+*Kira has final Major 8 / Severe 16. A hit deals 20 Energy and her field absorbs 4. Energy Resistance halves the remaining 16 to 8. Energy Penetration lowers her thresholds to 6 / 14 for this hit. The hit is Major (2 HP). Kira spends one Armor Slot to make it Minor (1 HP); that loss consumes her last Temporary HP first.*
 
-*Later she takes a hit dealing 18 damage. That meets her Severe Threshold (16): a Severe hit, so she marks 3 HP. No knockback or Condition is added unless the attack prints one.*
+*Later a hit deals 26 Physical against Kira's 8 / 16 thresholds. That is Overkill (4 HP). Spending one eligible Armor Slot lowers it to Severe (3 HP).*
 
 
 ### ARMOR SLOTS (SOAK)
 
 
-Each suit of armor has an **Armor Slot pool**. Spend 1 Armor Slot to **drop a hit one severity tier** (Severe to Major, Major to Minor, Minor to no HP). This is the value weapon Features reduce when they “reduce your Armor Slots.” Restore spent slots through Repair Armor during a Short Rest or Repair All Armor during a Long Rest. When the pool is spent, only your thresholds protect you.
+Spend one available Armor Slot to lower a hit one step (Overkill to Severe, Severe to Major, Major to Minor, Minor to no HP). For a single hit choose at most one Armor Slot, one Ablative charge, or Reactive Plating. All three are barred by an effect that prevents Armor Slot expenditure for that hit, and none reduces direct HP damage. Normal limits on how many Slots are available still apply to actual Armor Slots. See Keeper's Companion Appendix B for the explicit exceptions.
 
 
 ### IMPROVEMENT CAPACITY
@@ -5466,7 +5475,7 @@ Separately, each weapon and armor has an **Improvement Capacity**, the number of
 ### EVASION AND ARMOR WEIGHT
 
 
-Armor no longer grants a flat Evasion bonus. Your Evasion is set by your class and Agility; armor changes it only through weight tags, applied by the suit's Burden: light, flexible suits may carry *Flexible* (+1 Evasion); heavy suits carry *Heavy* (-1 Evasion); powered or siege-grade suits carry *Very Heavy* or *Massive* (-2 Evasion). That is the only way armor changes how hard you are to hit.
+Personal Evasion starts at the value printed for the class. Advancement, explicit Features and armor weight tags may modify it. Agility does not add to Evasion. Apply the printed armor weight tag, such as Flexible (+1), Heavy (-1) or Very Heavy (-2). The Pilot's Instinct bonus to Ship Evasion is a distinct naval rule.
 
 **Armor Slot Recovery:**
 
@@ -5654,7 +5663,7 @@ combat, they're expected to observe, report, and withdraw. The protection is suf
 | **Cost** | 9 Credits |
 
 
-**[NEW] Thermoptic Camouflage Property:** The suit bends light around the wearer. While stationary or after moving no more than one band during the current Spotlight, it is effectively invisible to visual detection. Moving two bands or taking an aggressive Action creates visible distortion; use an Agility Roll to avoid visual detection with Advantage. It operates for 1 hour before requiring 10 minutes to recharge.
+**[NEW] Thermoptic Camouflage Property:** Use the Chapter 7.7 property. Activate as an Action and gain Advantage on Agility Rolls to avoid visual detection while stationary or after moving no more than one band in the current Spotlight. An aggressive Action ends the effect. It lasts up to one hour, then requires ten minutes to recharge. Detection remains possible.
 
 **[NEW] Sensor-Baffling Property:** The suit incorporates countermeasures against electronic detection, radar absorption, thermal masking, and electromagnetic dampening. Sensor-based detection suffers Disadvantage against the wearer.
 
@@ -6174,7 +6183,7 @@ Heavy armor is not appropriate for:
 | **Cost** | 9 Credits |
 
 
-**[NEW] Ablative (X) Property:** The armor has X Ablative charges. After a hit's severity is determined but before HP is marked, spend at most 1 charge to lower that hit one severity step, even if ordinary Armor Slots are empty. Repair All Armor restores all charges. Ablative never lowers maximum Armor Slots, reduces direct HP damage, or applies twice to one hit.
+**[NEW] Ablative (X) Property:** Use the registered property in Chapter 2.6. A charge works when Armor Slots are empty, subject to the single severity reduction and bypass rules in Chapter 7.1.
 
 **Description:** Battle plate represents the full realization of the heavy armor concept, comprehensive coverage from helmet to boots, with the thickest practical plates protecting every vital area. Wearing battle plate is a commitment; the weight is substantial, and the wearer is not moving quickly. But within that weight, they are nearly invulnerable to infantry weapons.
 
@@ -6798,7 +6807,7 @@ This section consolidates all armor properties introduced in this chapter for qu
 ### STANDARD PROPERTIES
 
 
-**[NEW] Ablative (X):** Track X charges separately from Armor Slots. After severity is determined but before HP is marked, spend at most 1 charge to lower the hit one severity step. Repair All Armor restores all charges; the property never lowers maximum Armor Slots or reduces direct HP damage.
+**[NEW] Ablative (X):** Track X charges separately. Repair All Armor restores all charges. Spend one charge as the single severity reduction under Chapter 7.1, subject to the same eligibility limits.
 
 **[NEW] Augment-Sync:** After each Long Rest, choose one installed augmentation that grants a printed flat bonus to a Core Trait Roll; increase that one bonus by +1 while this armor is worn. If no augmentation grants such a bonus, this property has no effect. It never increases damage, Evasion, Thresholds, HP, Armor Slots, resources, dice, duration, or number of targets.
 
@@ -6830,7 +6839,7 @@ This section consolidates all armor properties introduced in this chapter for qu
 
 **[NEW] Flight (Limited):** The armor includes anti-gravity or thruster systems for flight. 10 minutes continuous flight, then 1 hour recharge.
 
-**[NEW] Reactive Plating:** Once per scene after severity is determined but before HP is marked, lower the hit one severity step without spending an Armor Slot. It cannot reduce direct HP damage or apply twice to one hit.
+**[NEW] Reactive Plating:** Once per scene, lower one eligible hit by one severity step as the single reduction under Chapter 7.1.
 
 **[NEW] Hardened (Type):** Increase Major and Severe Thresholds by 2 against the canonical damage type in parentheses: Physical, Energy, Void, Neural, or All. Hardened is not Resistance and never halves damage.
 
@@ -6966,11 +6975,7 @@ You are not hard-capped. Each augment installed beyond your Capacity costs **-1 
 
 
 In emergencies, characters can push past safe limits by **Overclocking**, redirecting stress through their augmentations. When Stress would exceed maximum:
-
-- Convert each excess Stress to either 1 HP damage or 1 path resource spent - Hope if Awakened, Effort if Sleeping.
-
-- Choose one installed augmentation to suffer 1 level of Degradation.
-
+Use the complete optional procedure in Chapter 2.2. Overclocking redirects involuntary excess Stress, leaves the character Overwhelmed at maximum Stress, and affects one chosen online augmentation. Use its degradation or shutdown procedure according to the adopted Condition Track setting.
 See Chapter 2 for complete Overclocking rules.
 
 
@@ -7789,7 +7794,7 @@ significant; users sometimes struggle to define where "they" end and their conne
 
 - **Combat Synchronization:** Execute perfectly coordinated attacks and maneuvers
 
-**Mechanical Benefit:** All gestalt-linked characters act on the highest Spotlight position in the group. Coordinated attacks gain +2 to attack Rolls. Flanking bonuses doubled. Once per encounter, the entire gestalt may act simultaneously on a single Spotlight order.
+**Mechanical Benefit:** Up to six willing, linked characters may share sight and sound while their interfaces are online in the same scene. Once per round, when handing the Spotlight to an eligible linked ally, name one threat both characters can perceive. The recipient may add +2 to the first attack Roll against that threat during that Spotlight. The bonus ends after that Roll or when that Spotlight ends. It does not stack with Combat Synchronization or another Gestalt bonus. Each participant uses their own Actions and the ordinary Keeper handoff still applies.
 
 **Description:** The tactical gestalt processor enables a form of technological hive mind, a shared consciousness that allows linked individuals to function as a single tactical entity. The experience is profound and somewhat unsettling; gestalt members describe feeling each other's intentions, sharing perceptions, and acting in perfect coordination without conscious communication. Strong gestalt bonds can persist even when the implants are deactivated.
 
@@ -8377,7 +8382,7 @@ life-or-death situations, the consequences are tomorrow's problem.
 
 - **Burst Capability:** Short periods of extreme acceleration
 
-**Mechanical Benefit:** +2 Agility for Evasion. Once per combat, take one additional Action during your current Spotlight. During every Spotlight, you may move one additional range band.
+**Mechanical Benefit:** Once per scene, as a Reaction before a personal attack Roll the wearer can perceive, gain +2 Evasion against that attack. Once per combat, the wearer may take one additional Action on their own Spotlight. The wearer may move one additional personal range band on each of their Spotlights. Each Action resolves separately with normal costs and Keeper handoff. If the Keeper takes the Spotlight before the extra Action, the wearer may use the still-unspent benefit on a later Spotlight in the same combat.
 
 **Description:** Military-grade wired reflexes represent the upper tier of speed enhancement, nervous system modifications that push reaction time and movement speed to the edge of what human physiology can support. Users describe combat as a different experience entirely; enemies seem to move in slow motion, allowing time for analysis and response that would be impossible at normal speeds.
 
@@ -8410,7 +8415,7 @@ life-or-death situations, the consequences are tomorrow's problem.
 
 - **Instinctive Coordination:** Move as one without explicit communication
 
-**Mechanical Benefit:** All synchronized fighters act on the highest Spotlight position in the group. Coordinated attacks gain +3 to attack Rolls. Synchronized flanking grants +4 bonus instead of standard flanking bonus. Cannot be surprised as a group if any member is not surprised.
+**Mechanical Benefit:** Linked, willing fighters in the same scene may share sensory information while their interfaces are online. Once per scene, when handing the Spotlight to an eligible linked ally, name a threat both fighters can perceive. The recipient may add +3 to the first attack Roll against it that Spotlight. The bonus ends after that Roll or when that Spotlight ends. It does not stack with Tactical Gestalt or another Synchronization bonus. Sharing a warning lets linked allies know about the perceived threat. Each fighter uses their own Actions and normal Spotlight timing.
 
 **Description:** The combat synchronization system links multiple fighters into a shared tactical consciousness. Each member perceives what all members perceive, thinks with the collective's enhanced processing power, and acts in perfect coordination. The experience of synchronized combat is unlike normal fighting, there is no self, only the group; no individual action, only coordinated purpose.
 
@@ -8528,17 +8533,7 @@ life-or-death situations, the consequences are tomorrow's problem.
 | **Cost** | 4 Credits |
 
 
-**Effect:** Colony of medical nanites permanently hosted in the body:
-
-- **Accelerated Healing:** Recover HP at twice normal rate
-
-- **Wound Stabilization:** Cannot bleed out; wounds automatically stabilize
-
-- **Disease Resistance:** Advantage on Reaction Rolls against disease
-
-- **Toxin Processing:** Advantage on Reaction Rolls against poisons and toxins (stacks with Toxin Filter)
-
-**Mechanical Benefit:** Heal 2 HP per Short Rest instead of 1. Automatically stabilized when reduced to 0 HP. Advantage on disease and poison Reaction Rolls.
+**Mechanical Benefit:** When you choose Tend Wounds during a Short Rest, add 1 to the HP it restores, up to maximum HP. Once per Long Rest, if you enter Dying at exactly 0 HP and the implant is online, you may use its reserve to stabilize immediately at 0 HP. Clear Dying and Final Progress and remain Incapacitated until healed above 0 HP. This is automatic stabilization only after the user elects to spend the reserve. It cannot reverse death or a Death Move. Gain Advantage on Reaction Rolls against disease and poison; it does not stack with a Toxin Filter.
 
 **Description:** Medical nanites are microscopic machines that circulate through the bloodstream, repairing damage, fighting infections, and maintaining optimal biological function. The nanites are self-replicating and self-maintaining; once installed, they persist indefinitely. Users sometimes describe a sense of robust health, an awareness that their body is constantly being optimized and repaired.
 
@@ -8621,19 +8616,7 @@ life-or-death situations, the consequences are tomorrow's problem.
 | **Cost** | 9 Credits |
 
 
-**Effect:** Enhanced nanite colony provides all Basic benefits plus:
-
-- **Rapid Healing:** Recover HP at four times normal rate
-
-- **Limb Regrowth:** Can regenerate lost limbs over time (1 month)
-
-- **Trauma Response:** Automatic emergency treatment for critical injuries
-
-- **Aging Resistance:** Significantly slowed biological aging
-
-**Mechanical Benefit:** Heal 4 HP per Short Rest. Automatically receive emergency medical treatment when critically injured (equivalent to Tier 2 medical attention). Regenerate lost limbs and organs over time. Biological aging slowed to approximately 1/4 normal rate.
-
-**Description:** Advanced medical nanites represent the upper tier of regenerative technology. The nanite colony is large enough and sophisticated enough to rebuild lost tissue from scratch, given time. Users effectively cannot die from blood loss or organ failure unless the nanite colony itself is destroyed. The anti-aging effects are a side benefit, the nanites simply keep the body at optimal function regardless of chronological age.
+**Mechanical Benefit:** Use the standard Medical Nanite Reservoir rules, increasing the Tend Wounds bonus to +2. This replaces the basic reservoir and uses the same once-per-Long-Rest stabilization reserve. With a month of supervised recovery it can regrow a lost limb or organ. Aging slows to approximately one quarter of normal as a long-term narrative effect.
 
 **Availability:** House Kurogane medical specialists. Expensive and rare.
 
@@ -10225,7 +10208,7 @@ mechanical locks remain common in older facilities, low-tech areas, and as backu
 
 **Description:** Basic restraints for securing prisoners, handcuffs, zip ties, or similar devices. Standard restraints are effective against unaugmented humans but can be defeated by sufficient strength or cybernetic enhancement.
 
-**Effect:** Restrained characters cannot use their hands or move faster than a slow walk. Escaping requires Strength Roll (DC 15) or Agility Roll (DC 15). Augmented strength may reduce DC.
+**Effect:** While secured, the target is Restrained under the Core condition rules and cannot use its bound hands. Use the normal Strength Roll, DC 15, to escape on the target's Spotlight, or an adjacent ally's Action with the key or a suitable tool. Condition and blocked hands end when the restraints are removed.
 
 **Availability:** Universal.
 
@@ -10245,7 +10228,7 @@ mechanical locks remain common in older facilities, low-tech areas, and as backu
 
 **Description:** Heavy-duty restraints designed for augmented subjects, reinforced construction, electronic locks, and optional shock deterrent. These restraints resist the enhanced strength that defeats standard restraints.
 
-**Effect:** Escape DC 20 (Strength) or DC 20 (Agility). Shock deterrent can be activated to inflict 1d4 Stress on struggling subject.
+**Effect:** Apply the standard restraints rules, with Strength DC 20 to escape. When the wearer attempts that escape, the operator at Melee may use a Reaction before the Roll to arm the deterrent. On failure the wearer marks 1d4 Stress as the printed consequence. Use the normal Stress maximum. Removing the restraints ends the effect.
 
 **Availability:** Security suppliers.
 
@@ -11228,7 +11211,7 @@ Optical modifications enhance aiming capability through magnification, targeting
 | **Cost** | 9 Credits |
 
 
-**Effect:** User can switch between normal vision, low-light amplification, thermal imaging, and ultraviolet modes. +1 to attack rolls in any mode. Can detect cloaked targets using thermoptic camouflage at -2 to normal detection DC.
+**Effect:** User can switch between normal vision, low-light amplification, thermal imaging, and ultraviolet modes. +1 to attack rolls in any mode. Can detect cloaked targets using thermoptic camouflage with Advantage on the pertinent detection Roll at its normal DC.
 
 **Description:** An integrated optic system that combines multiple vision modes into a single sight. The user can switch modes instantly, adapting to changing conditions. The sight's sensor fusion can detect anomalies that defeat single-mode detection, including some stealth systems.
 
@@ -12586,66 +12569,66 @@ These modifications apply specifically to melee weapons.
 | WEAPON MODIFICATION SUMMARY | HP | TIER | DC | EFFECT | COST |
 | --- | --- | --- | --- | --- | --- |
 | **Optical Systems** |  |  |  |  |  |
-| **Iron Sights (Improved)** | 0 | 1 | 10 | +1 attack (Close) | 0.5 |
+| **Iron Sights (Improved)** | 0 | 1 | None | +1 attack (Close) | 0.5 |
 | **Reflex Sight** | 1 | 1 | 10 | +1 attack, fast draw | 1 |
-| **Holographic Sight** | 1 | 2 | 15 | +2 attack (Close), +1 (Far) | 4 |
-| **Telescopic Scope** | 1 | 2 | 15 | +2 attack (Far+), -1 (Close) | 4 |
-| **Sniper Scope (Advanced)** | 2 | 3 | 20 | +3 attack (Far+), ignore environment | 9 |
+| **Holographic Sight** | 1 | 2 | 10 | +2 attack (Close), +1 (Far) | 4 |
+| **Telescopic Scope** | 1 | 2 | 10 | +2 attack (Far+), -1 (Close) | 4 |
+| **Sniper Scope (Advanced)** | 2 | 3 | 15 | +3 attack (Far+), ignore environment | 9 |
 | **Thermal Imaging Sight** | 1 | 2 | 15 | See heat signatures | 4 |
-| **Smart-Link Interface** | 2 | 3 | 20 | +2 attack, blind fire at -1 | 9 |
-| **Multi-Spectrum Sight** | 2 | 3 | 20 | Multiple vision modes, detect stealth | 9 |
+| **Smart-Link Interface** | 2 | 3 | 15 | +2 attack, blind fire at -1 | 9 |
+| **Multi-Spectrum Sight** | 2 | 3 | 15 | Vision modes; Advantage to detect thermoptic concealment | 9 |
 | **Barrel/Muzzle** |  |  |  |  |  |
-| **Sound Suppressor (Standard)** | 1 | 2 | 15 | Silent property, -1 damage | 4 |
-| **Sound Suppressor (Advanced)** | 2 | 3 | 20 | Silent, no damage penalty | 9 |
+| **Sound Suppressor (Standard)** | 1 | 2 | 10 | Silent property, -1 damage | 4 |
+| **Sound Suppressor (Advanced)** | 2 | 3 | 15 | Silent, no damage penalty | 9 |
 | **Muzzle Brake** | 1 | 1 | 10 | Negate High-Recoil | 1 |
-| **Compensator** | 1 | 2 | 15 | +1 attack (auto fire) | 4 |
-| **Flash Hider** | 0 | 1 | 10 | No muzzle flash | 0.5 |
+| **Compensator** | 1 | 2 | 10 | +1 attack (auto fire) | 4 |
+| **Flash Hider** | 0 | 1 | None | No muzzle flash | 0.5 |
 | **Extended Barrel** | 1 | 2 | 15 | +1 damage, +1 range | 4 |
 | **Heavy Barrel** | 1 | 2 | 15 | +1 attack, +1 Burden | 4 |
 | **Ported Barrel** | 1 | 2 | 15 | +1 attack (rapid fire) | 4 |
 | **Magazine/Ammo** |  |  |  |  |  |
-| **Extended Magazine** | 1 | 1 | - | +50% capacity | 1 |
-| **Drum Magazine** | 1 | 2 | - | Double capacity, +1 Burden | 4 |
-| **Quick-Change Mag** | 1 | 2 | 15 | Reload as free effect | 4 |
-| **Magazine Coupler** | 0 | 1 | - | Two magazines linked | 0.5 |
-| **Selective Feed** | 2 | 3 | 20 | Two ammo types | 9 |
+| **Extended Magazine** | 1 | 1 | None | +50% capacity | 1 |
+| **Drum Magazine** | 1 | 2 | None | Double capacity, +1 Burden | 4 |
+| **Quick-Change Mag** | 1 | 2 | 10 | Reload as free effect | 4 |
+| **Magazine Coupler** | 0 | 1 | None | Two magazines linked | 0.5 |
+| **Selective Feed** | 2 | 3 | 15 | Two ammo types | 9 |
 | **Stock/Grip** |  |  |  |  |  |
-| **Ergonomic Grip** | 0 | 1 | 10 | +1 attack (sustained) | 0.5 |
-| **Custom-Fit Grip** | 1 | 2 | 15 | +1 attack (owner only) | 4 |
+| **Ergonomic Grip** | 0 | 1 | None | +1 attack (sustained) | 0.5 |
+| **Custom-Fit Grip** | 1 | 2 | 10 | +1 attack (owner only) | 4 |
 | **Folding Stock** | 0 | 1 | 10 | Compact storage | 1 |
 | **Adjustable Stock** | 0 | 1 | 10 | +1 attack (adjusted) | 1 |
-| **Recoil-Absorbing Stock** | 1 | 2 | 15 | Negate High-Recoil | 4 |
-| **Vertical Foregrip** | 0 | 1 | 10 | +1 attack (auto fire) | 0.5 |
-| **Bipod** | 0 | 1 | 10 | +2 attack (deployed) | 1 |
+| **Recoil-Absorbing Stock** | 1 | 2 | 10 | Negate High-Recoil | 4 |
+| **Vertical Foregrip** | 0 | 1 | None | +1 attack (auto fire) | 0.5 |
+| **Bipod** | 0 | 1 | None | +2 attack (deployed) | 1 |
 | **Firing Mechanism** |  |  |  |  |  |
 | **Match Trigger** | 1 | 2 | 15 | +1 attack | 4 |
 | **Hair Trigger** | 1 | 2 | 15 | +1 to the first attack Roll in each combat | 4 |
 | **Selective Fire** | 1 | 2 | 15 | Add Automatic property | 4 |
 | **Binary Trigger** | 1 | 2 | 15 | Double shots per action | 4 |
 | **Integrated Systems** |  |  |  |  |  |
-| **Flashlight** | 0 | 1 | 10 | Illumination, dazzle | 0.5 |
+| **Flashlight** | 0 | 1 | None | Illumination, dazzle | 0.5 |
 | **Laser Sight** | 0 | 1 | 10 | +1 attack (Close) | 1 |
-| **IR Laser** | 1 | 2 | 15 | +1 attack, invisible | 4 |
-| **UB Grenade Launcher** | 2 | 2 | 15 | Add grenade capability | 4 |
-| **UB Shotgun** | 2 | 2 | 15 | Add shotgun capability | 4 |
-| **Bayonet Mount** | 0 | 1 | 10 | Melee backup | 0.5 |
+| **IR Laser** | 1 | 2 | 10 | +1 attack, invisible | 4 |
+| **UB Grenade Launcher** | 2 | 2 | 15 | One grenade; +1 Burden | 4 |
+| **UB Shotgun** | 2 | 2 | 15 | Three rounds; +1 Burden | 4 |
+| **Bayonet Mount** | 0 | 1 | None | Melee backup | 0.5 |
 | **Weapon Link** | 1 | 2 | 15 | Share targeting data | 4 |
 | **Frame/Structure** |  |  |  |  |  |
 | **Reinforced Frame** | 1 | 2 | 15 | Ignore first environmental degradation trigger; +1 Burden | 4 |
 | **Lightweight Frame** | 1 | 2 | 15 | -1 Burden, Fragile property | 4 |
-| **Corrosion Resistance** | 0 | 2 | 15 | Environmental protection | 2 |
-| **Modular Construction** | 1 | 3 | 20 | Reconfigurable | 9 |
-| **Collapsible Design** | 2 | 3 | 20 | Concealable when folded | 9 |
+| **Corrosion Resistance** | 0 | 2 | 10 | Environmental protection | 2 |
+| **Modular Construction** | 1 | 3 | 15 | Reconfigurable | 9 |
+| **Collapsible Design** | 2 | 3 | 15 | Concealable when folded | 9 |
 | **Energy Weapon** |  |  |  |  |  |
 | **Power Cell Expansion** | 1 | 2 | 15 | +50% capacity | 4 |
 | **Quick-Change Power** | 1 | 2 | 15 | Reload as free effect | 4 |
-| **Beam Splitter** | 2 | 3 | 20 | Multiple targets | 9 |
-| **Overcharge Capacitor** | 2 | 3 | 20 | Overcharge property | 9 |
+| **Beam Splitter** | 2 | 3 | 15 | Multiple targets | 9 |
+| **Overcharge Capacitor** | 2 | 3 | 15 | Overcharge property | 9 |
 | **Heat Sink Upgrade** | 1 | 2 | 15 | Sustained fire capability | 4 |
-| **Variable Yield** | 2 | 3 | 20 | Adjustable power | 9 |
+| **Variable Yield** | 2 | 3 | 15 | Adjustable power | 9 |
 | **Melee Weapon** |  |  |  |  |  |
-| **Mono-Molecular Edge** | 1 | 3 | 20 | AP (2) | 9 |
-| **Powered Enhancement** | 2 | 3 | 20 | +1d6 damage | 9 |
+| **Mono-Molecular Edge** | 1 | 3 | 15 | AP (2) | 9 |
+| **Powered Enhancement** | 2 | 3 | 15 | +1d6 damage | 9 |
 | **Shock Emitter** | 1 | 2 | 15 | Stun on hit | 4 |
 | **Thermal Edge** | 1 | 2 | 15 | Thermal property | 4 |
 | **Toxin Reservoir** | 1 | 2 | 15 | Poison delivery | 4 |
@@ -12707,7 +12690,7 @@ These modifications improve the armor's basic protective function.
 | **Cost** | 9 Credits |
 
 
-**Effect:** Armor gains **[NEW] Ablative (2)**: two separate charges, each able to lower one incoming hit one severity step after severity is determined. Spend at most one per hit; Repair All Armor restores both.
+**Effect:** Armor gains **[NEW] Ablative (2)**. Spend a charge under Chapter 7.1. Repair All Armor restores both charges.
 
 **Description:** Sacrificial outer layers designed to absorb extreme damage by vaporizing on impact. The ablative material is consumed but protects the wearer from hits that would otherwise be devastating.
 
@@ -12851,7 +12834,7 @@ These modifications improve the armor's basic protective function.
 | **Cost** | 9 Credits |
 
 
-**Effect:** Armor gains the [NEW] Reactive Plating property. Once per scene after a hit's severity is determined but before HP is marked, lower that hit one severity step without spending an Armor Slot. It cannot reduce direct HP damage and applies at most once to a hit.
+**Effect:** Armor gains **[NEW] Reactive Plating**. Use it once per scene under Chapter 7.1.
 
 
 **Description:** Comprehensive structural reinforcement that allows the armor to absorb exceptional impacts without degrading. The reactive layer holds together under stress that would compromise lesser protection.
@@ -13286,7 +13269,7 @@ These modifications enhance the armor's stealth capabilities.
 | **Cost** | 16 Credits |
 
 
-**Effect:** Armor gains the [NEW] Thermoptic Camouflage property. While stationary or after moving no more than one range band during the current Spotlight, the wearer is effectively invisible. Moving two bands or taking an aggressive Action causes visible distortion, replacing automatic concealment with Advantage on Agility Rolls to avoid visual detection.
+**Effect:** Armor gains the Chapter 7.7 **Thermoptic Camouflage** property with its stated Action, duration, recharge, movement limit and ending conditions.
 
 **Description:** Meta-material panels that bend light around the wearer, creating near-perfect invisibility. The technology is power-hungry and delicate, limiting it to light armor applications.
 
@@ -13803,13 +13786,13 @@ These modifications improve comfort and add utility functions.
 | --- | --- | --- | --- | --- | --- |
 | **Protective** |  |  |  |  |  |
 | **Reinforced Plating** | 1 | 2 | 15 | +1 Thresholds | 4 |
-| **Ablative Layer** | 2 | 3 | 20 | Ablative (2) property | 9 |
-| **Trauma Padding** | 1 | 2 | 15 | +2 vs. bludgeoning | 4 |
-| **Hardened (Energy)** | 2 | 3 | 20 | Resist Energy damage | 9 |
-| **Hardened (Physical)** | 2 | 3 | 20 | Resist Physical damage | 9 |
-| **Reactive Armor** | 2 | 4 | 25 | Reduce damage 50% (4 uses) | 16 |
+| **Ablative Layer** | 2 | 3 | 15 | Ablative (2) property | 9 |
+| **Trauma Padding** | 1 | 2 | 10 | +2 vs. bludgeoning | 4 |
+| **Hardened (Energy)** | 2 | 3 | 15 | Resist Energy damage | 9 |
+| **Hardened (Physical)** | 2 | 3 | 15 | Resist Physical damage | 9 |
+| **Reactive Armor** | 2 | 4 | 20 | Reduce damage 50% (4 uses) | 16 |
 | **Extra Armor Slots** | 1 | 2 | 15 | +2 maximum Armor Slots | 4 |
-| **Reactive Plating Retrofit** | 2 | 3 | 20 | Reactive Plating property | 9 |
+| **Reactive Plating Retrofit** | 2 | 3 | 15 | Reactive Plating property | 9 |
 | **Environmental** |  |  |  |  |  |
 | **Vacuum Seal Enhancement** | 1 | 2 | 15 | Double life support, self-seal | 4 |
 | **Radiation Hardening** | 1 | 2 | 15 | Complete radiation protection | 4 |
@@ -13818,40 +13801,40 @@ These modifications improve comfort and add utility functions.
 | **Underwater Package** | 1 | 2 | 15 | Full underwater capability | 4 |
 | **Pressure Compensation** | 1 | 2 | 15 | Extreme pressure tolerance | 4 |
 | **Mobility** |  |  |  |  |  |
-| **Servo-Assistance** | 2 | 3 | 20 | -2 Burden, +1 Strength | 9 |
-| **Jump Jets** | 2 | 3 | 20 | 10m vertical / 20m horizontal jump | 9 |
-| **Thruster Pack** | 3 | 4 | 25 | Flight capability | 16 |
-| **Mag-Lock System** | 1 | 2 | 15 | Magnetic property | 4 |
-| **Speed Enhancement** | 2 | 3 | 20 | +1 movement band per Spotlight | 9 |
+| **Servo-Assistance** | 2 | 3 | 15 | -2 Burden, +1 Strength | 9 |
+| **Jump Jets** | 2 | 3 | 15 | 10m vertical / 20m horizontal jump | 9 |
+| **Thruster Pack** | 3 | 4 | 20 | Flight capability | 16 |
+| **Mag-Lock System** | 1 | 2 | 10 | Magnetic property | 4 |
+| **Speed Enhancement** | 2 | 3 | 15 | +1 movement band per Spotlight | 9 |
 | **Grappling System** | 1 | 2 | 15 | 30m grapple | 4 |
 | **Stealth** |  |  |  |  |  |
 | **Sound Dampening** | 1 | 2 | 15 | Silent property | 4 |
 | **Low-Profile Design** | 1 | 2 | 15 | +1 to Agility Rolls to avoid detection; concealable | 4 |
-| **Thermal Masking** | 1 | 2 | 15 | Invisible to thermal | 4 |
-| **Active Camouflage** | 2 | 3 | 20 | +1 to +4 on Agility Rolls to avoid visual detection, as its entry states | 9 |
-| **Thermoptic Camouflage** | 3 | 4 | 25 | Near-invisibility | 16 |
+| **Thermal Masking** | 1 | 2 | 15 | Blocks thermal detection beyond Very Close | 4 |
+| **Active Camouflage** | 2 | 3 | 15 | +1 to +4 on Agility Rolls to avoid visual detection, as its entry states | 9 |
+| **Thermoptic Camouflage** | 3 | 4 | 20 | Advantage in the Chapter 7.7 window | 16 |
 | **Sensor Baffling** | 1 | 2 | 15 | Sensor-Baffling property | 4 |
 | **Integrated Systems** |  |  |  |  |  |
 | **Communications** | 0 | 1 | 10 | Built-in comms | 1 |
 | **Tactical HUD** | 1 | 2 | 15 | Info display; +1 Knowledge to analyze an established threat with linked allies | 4 |
 | **Medical Monitoring** | 1 | 2 | 15 | Vital signs tracking | 4 |
 | **Auto-Injector** | 1 | 2 | 15 | Automatic drug delivery | 4 |
-| **Integrated Medical** | 1 | 2 | 15 | Trauma Kit (3 uses) | 4 |
-| **Extended Power** | 1 | 2 | 15 | Double system duration | 4 |
+| **Integrated Medical** | 1 | 2 | 10 | Trauma Kit (3 uses) | 4 |
+| **Extended Power** | 1 | 2 | 10 | Double system duration | 4 |
 | **Tool Integration** | 1 | 2 | 15 | Built-in toolkit | 4 |
 | **Sensor Integration** | 1 | 2 | 15 | +2 to Instinct Rolls to detect threats | 4 |
-| **Enhanced Sensors** | 2 | 3 | 20 | +3 to Instinct Rolls to detect threats; cannot be surprised | 9 |
+| **Enhanced Sensors** | 2 | 3 | 15 | +3 to Instinct Rolls to detect threats; cannot be surprised | 9 |
 | **Drone Uplink** | 1 | 2 | 15 | Control up to 3 drones | 4 |
 | **Defensive** |  |  |  |  |  |
-| **Personal Shield** | 2 | 3 | 20 | 10-point damage shield | 9 |
+| **Personal Shield** | 2 | 3 | 15 | 10-point damage shield | 9 |
 | **Countermeasures** | 1 | 2 | 15 | Defeat guided weapons | 4 |
-| **Decoy Projector** | 2 | 3 | 20 | Holographic duplicate | 9 |
-| **Emergency Displacement** | 3 | 4 | 25 | Teleport to avoid attack | 16 |
+| **Decoy Projector** | 2 | 3 | 15 | Holographic duplicate | 9 |
+| **Emergency Displacement** | 3 | 4 | 20 | Teleport to avoid attack | 16 |
 | **Comfort/Utility** |  |  |  |  |  |
 | **Climate Control** | 0 | 1 | 10 | Temperature comfort | 1 |
-| **Comfort Padding** | 0 | 1 | 10 | Extended wear comfort | 0.5 |
+| **Comfort Padding** | 0 | 1 | None | Extended wear comfort | 0.5 |
 | **Waste Reclamation** | 1 | 2 | 15 | Indefinite sealed operation | 4 |
-| **Storage Compartments** | 0 | 1 | 10 | Extra small item storage | 1 |
+| **Storage Compartments** | 0 | 1 | None | Extra small item storage | 1 |
 | **Quick-Release** | 0 | 1 | 10 | 1 Action emergency doff | 1 |
 
 
@@ -13870,7 +13853,7 @@ Some modifications push equipment beyond legal limits, bypassing safety restrict
 
 **Technical Risk:** Black Market modifications often bypass safety systems, use unreliable components, or push equipment beyond design limits. They're more prone to malfunction than legal modifications, and failures can be dangerous.
 
-**Heat Generation:** Acquiring and using Black Market modifications generates Heat (see Chapter 2). Simply purchasing generates +1 to +3 Heat depending on the modification's severity. Being caught with illegal modifications generates additional Heat.
+**Heat Generation:** Apply Chapter 2.3. Use a catalog entry's purchase Heat if printed, or that chapter's Market Tier value. Identification or evidence generates Heat only through the applicable listed trigger.
 
 
 ### BLACK MARKET WEAPON MODIFICATIONS FULL-AUTO CONVERSION (MILITARY)
@@ -14260,11 +14243,11 @@ Beyond specific modifications, the Black Market offers services that support ill
 ### HEAT REDUCTION SERVICES
 
 
-**Cost:** 5 Credits per point of Heat
+**Cost:** See the chosen method in Chapter 2.3.
 
-**Effect:** The Black Market can help reduce Heat through various means, bribery, false evidence, frame jobs. Each 5 Credits spent reduces Heat by 1 point.
+**Effect:** Contacts can arrange the Bribe, identify a target for a Frame Job or offer Services Rendered. Use the costs, conditions and reductions in Chapter 2.3.
 
-**Risk:** If the acquisition Roll for the service resolves Failure with Fear, no Heat is removed and the crew gains 1 Heat instead.
+**Resolution:** Apply the named Chapter 2.3 procedure, including its printed consequence on Failure with Fear when relevant.
 
 
 ## 10.5: QUIRKS & CHARACTER (COSMETIC OPTIONS)
@@ -14671,7 +14654,7 @@ Examples:
 - the Soldier marks a target, then the Medic uses the drone to reach a wounded ally;
 - the Scholar scans a device, then the Pilot extracts the drone through a collapsing route.
 
-On a Fear-dominant noncritical result while using the Tactical Neural Mesh, worsen the drone's signal by one step until the end of the next round and log every registered operator identity on the hostile or public network already carrying the signal.
+Before the follow-up Roll benefiting from the Mesh, disclose how interference can worsen its signal. On Failure with Fear on that Roll, worsen the drone's current signal by one step, to Lost at worst, through the end of the next round. Resolve the operator's Action under the ordinary Spotlight rules.
 
 ### Distributed Command Buffer
 
@@ -14683,7 +14666,7 @@ An experimental command buffer that lets the drone hold partial intent from seve
 
 This does not grant extra actions. It preserves a setup across a dangerous handoff.
 
-On a Fear-dominant noncritical result while using the Distributed Command Buffer, the preserved setup ends before the second Action and the drone's signal becomes Unstable until the end of the next round.
+Declare the Buffer before the second operator's follow-up Roll. If the follow-up resolves Failure with Fear, it loses the preserved setup after resolving and the drone's Stable signal becomes Unstable through the end of the next round. If the signal was already Unstable it stays Unstable. This consequence does not undo the first operator's resolved Action. The drone cannot itself hold the Spotlight.
 
 ---
 
@@ -14995,17 +14978,15 @@ Every ship is defined by a stat block that is easy to read and use at a glance. 
 
 **Core Power [OPTIONAL ADVANCED MODULE]:** This subsystem is inactive in base Core play. If the table adopts it before play, a ship has Core Power equal to its Tier and allocates those points at the start of combat. Core Power entries in stat blocks are ignored when the module is not active. Allocate among four systems:
 
-- **Weapons:**+1 damage per point allocated
+- **Weapons:** +1 to a naval damage total per point allocated, before Mount Rating. Add it once even on a Critical Success.
 
-- **Shields:**+1 Armor Slot per arc per point allocated
+- **Shields:** +1 maximum and current Armor Slot per arc per point allocated, once when assigned. Reallocation away lowers the maximum and caps current Slots at that maximum.
 
-- **Engines:**+1 Maneuver (and thus Evasion) per point allocated
+- **Engines:** +1 to the ship's Maneuver modifier per point allocated. Apply it to Pilot maneuver Rolls. Ship Evasion is calculated separately below.
 
-- **Sensors:**+1 Sensor Rating per point allocated
+- **Sensors:** +1 Sensors rating per point allocated. It applies to Active Scan. Sensor Lock remains an unmodified Knowledge Roll.
 
-This single decision sets the crew's strategy. Are they going all-in on offense? Turtling up to survive? The Engineer can **Overcharge** once per combat, spending 1
-
-personal Stress to immediately reallocate one Core Power point.
+The allocation lasts until combat ends. Once per combat, the Engineer may spend their station Action and mark 1 Stress to move one point to a different allocation. Remove all temporary allocation bonuses when combat ends.
 
 **Hull Integrity (Hull):** The ship's structural HP, on the Core Rules ship scale (a courier sits around 10, a line frigate around 30). At 0 Hull, the ship is **Dying** (see Damage Resolution, below).
 
@@ -15054,15 +15035,15 @@ When an attack hits (Attack Roll ≥ Evasion), damage resolves in sequence:
 
 On a player attack Critical Success, double the printed weapon dice, add the flat modifier once, then multiply by the firing hull's **MR**. On a Keeper attack Critical Success, maximize the printed dice, add the flat modifier once, then multiply by the firing hull's **MR**. Before every attack Roll, name its targeted arc and at most one target System; the target crew confirms that System is reachable through that arc or names one reachable alternative before dice are rolled. If that Critical Success causes Hull loss, the declared System loses 1 Integrity once. If no System was declared before the Roll, no System Integrity is lost. A noncritical hit causes no System loss unless a printed property says so.
 
-**Step 3, The Dying Ship:** At 0 Hull, the ship is **Dying**: critically damaged, dead in space, breaking apart. The crew faces a final choice:
+**Step 3, The Dying Ship:** At 0 Hull, the ship is **Dying**: critically damaged, dead in space, breaking apart. Choose one option before the next enemy Spotlight. If the ship suffers another hit that would remove Hull, resolve the chosen option's immediate trigger. Abandon Ship advances Breakup as specified below:
 
-- **Fight On:** One last spectacular action. Ram the enemy. Fire the overloaded guns. Go down fighting.
+- **Fight On:** One last spectacular action. Ram the enemy. Fire the overloaded guns. Go down fighting. The ship is destroyed after that Action. Occupants still aboard face the hazard described under Abandon Ship.
 
-- **Abandon Ship:** Start a visible four-segment Escape clock and identify one printed ship or environment Feature that threatens the route. Each crew Spotlight may attempt one relevant Action; a success marks one segment, a Critical Success marks two, Failure with Hope reveals a safer route without progress, and Failure with Fear marks no segment and triggers the identified Feature through its normal procedure. The crew escapes at four segments; if a stated destruction clock fills first, resolve its established consequences.
+- **Abandon Ship:** Start a visible four-segment **Escape** clock. Name one printed danger on the route and announce a separate **Breakup** clock, with four segments by default. On each relevant crew Spotlight, spend the Action and attempt the task with the printed DC or a fixed Core DC set before the Roll. A Critical Success marks two Escape segments, any other success marks one, Failure with Hope marks none, and Failure with Fear marks none and activates the declared danger as the Roll's consequence. At four Escape segments, those using that route reach safety. At the end of each round mark one Breakup segment. When it fills, occupants still aboard take 6d10 Energy damage through the personal damage and Dying rules. If a ship at 0 Hull suffers another hit that would remove Hull, mark one Breakup segment immediately, at most once per hit. A clock filled first resolves before the other advances. If all occupants escape, end their involvement in the scene. Keep ordinary Spotlight rounds running until both clocks cease to matter.
 
-- **Survive, Scarred:** Against odds, hold the ship together. She's saved but permanently crippled, gain a negative Quirk.
+- **Survive, Scarred:** Against odds, hold the ship together. She's saved but permanently crippled, gain a negative Quirk. Resolve it immediately if another hit would remove Hull before that choice is resolved. End ship combat when the ship withdraws or the opponent takes control.
 
-Ship-scale harm follows Core 12.03: a character reduced to 0 HP becomes Dying and retains the normal Final, stabilization, and voluntary Death Move procedures. The Dying Ship choice belongs to the vessel and crew as a whole and never removes an individual player's choice.
+**Naval weapons against personnel.** See Corebook Chapter 17. Attack with Disadvantage and no Sensor Lock. Resolve the printed damage with the normal Critical procedure, apply Mount Rating, and multiply by 5. Apply ship-rated cover as printed, then resolve raw absorption and fixed or fractional reductions. Halve the personal armor thresholds, rounding each up, then apply the normal personal Penetration, severity, Overkill, Armor Slot and Temporary HP sequence. Naval properties affect personal targets only when expressly stated. Apply HP loss without stopping at zero. At exactly 0 HP, use normal Dying and the voluntary Death Move. At -1 HP or lower, the character dies immediately under the ship-weapon exception. A breakup hazard that deals ordinary personal damage uses the ordinary Dying procedure.
 
 
 ## 12.2: TIER 1: SMALL CRAFT
@@ -15986,7 +15967,7 @@ For independent operators, acquiring a frigate transforms capability. A frigate-
 
 | HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **26** | 8 | 17 | 12 | ×2 | 4W / 2S | +1 | +1 |
+| **30** | 9 | 16 | 12 | ×2 | 4W / 2S | +1 | +1 |
 
 
 **Core Power:** 3
@@ -16000,7 +15981,7 @@ For independent operators, acquiring a frigate transforms capability. A frigate-
 
 **Wealth Tier:** 5 \| **Credits:** 30
 
-**Description:** The destroyer is a dedicated offensive platform, a warship built to close with enemies and destroy them through overwhelming firepower. Faster and more maneuverable than frigates, destroyers sacrifice some protection for speed and hitting power. They're the wolves of fleet action, hunting in packs to bring down larger prey.
+**Description:** The destroyer is a dedicated offensive platform, a warship built to close with enemies and destroy them through overwhelming firepower. Faster and more maneuverable than frigates, destroyers trade some flexibility for speed and hitting power. They're the wolves of fleet action, hunting in packs to bring down larger prey.
 
 Destroyer tactics emphasize aggression. These ships close range rapidly, deliver devastating salvos, and maneuver to exploit weaknesses before enemies can respond. Defensive operations are possible but suboptimal, the destroyer's advantages lie in attack. Commanders who try to use destroyers defensively often find themselves outperformed by purpose-built defenders.
 
@@ -16013,6 +15994,8 @@ destroyer captains develop an instinct for enemy weakness, sensing the moment wh
 **The Scavenger's Notes:** *"Destroyer captains are a special breed. They've got to be aggressive enough to close with enemies who are shooting at them, and controlled enough to break off when the math doesn't work. The ones who survive long enough to matter learn to feel the battle, knowing when to push and when to run on instinct. The ones who don't learn become debris."*, Rear Admiral Yuki Tanaka (Ret.)
 
 **Variants:**
+
+- **Assault-Pattern Destroyer:** Hull 26, 8 Armor Slots per arc and Heat Cap 17. Otherwise use this Destroyer profile.
 
 - **House Volkov "Ravager":** 5W/1S, +2d6 at Engagement range or closer. Maximum aggression. WT 5 / 33 Credits.
 
@@ -16210,7 +16193,8 @@ The relationship between assault ship crews and their embarked troops is unique.
 | SHIP | HULL | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Line Frigate** | 30 | 9 | 16 | 12 | ×2 | 3W/3S | Rugged | 5 | 25 |
-| **Destroyer** | 26 | 8 | 17 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
+| **Destroyer** | 30 | 9 | 16 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
+| **Assault-Pattern Destroyer** | 26 | 8 | 17 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
 | **Blockade Runner** | 22 | 6 | 18 | 12 | ×2 | 2W/4S | Ghost Ship | 5 | 35 |
 | **Heavy Freighter** | 30 | 8 | 16 | 12 | ×2 | 2W/5S | Bulk Hauler | 4 | 22 |
 | **Escort Carrier** | 26 | 8 | 17 | 12 | ×2 | 2W/4S | Carrier Ops | 5 | 35 |
@@ -18124,11 +18108,11 @@ A Gunner operates one weapon station and rolls Finesse or Knowledge as the weapo
 
 ### SENSOR OFFICER
 
-**Scan:** Spend the Spotlight and roll Knowledge to identify a target, system, or threat at a DC from the standard ladder.
+**Active Scan:** Use the Chapter 12.1 procedure. Spend the Sensors station Spotlight, roll Knowledge plus Sensors against the range DC, and apply the printed concealment contest if the target is actively hiding. An offline Sensor Array cannot scan.
 
-**Sensor Lock:** Spend the Spotlight and roll Knowledge: Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one pending Lock. Evasive movement breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also drops if the locking Sensor Array goes offline. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
+**Sensor Lock:** Spend the Sensors station Spotlight and make an unmodified Knowledge Roll against a target using vehicle- or starship-scale statistics. Personal-scale creatures cannot carry a Lock. Use the range DC: Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one pending Lock. Evasive movement breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also drops if the locking Sensor Array goes offline. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
 
-**Jam or Decoy:** Spend the Sensors station Spotlight before an enemy attempts Active Scan or Sensor Lock and make an opposed Knowledge Roll. On success, the next such enemy Roll before your next Spotlight has Disadvantage. This never removes a pending Lock, alters matching dice, or imposes a permanent attack modifier.
+**Jam or Decoy:** As a Sensors station Action with a working Sensor Array, select one target ship within Standard range and a mode: Active Scan or Sensor Lock. Roll Knowledge, DC 15. On success, the next Roll of that mode by the target against your ship before your next Spotlight has Disadvantage, then the effect ends. It never removes an established Lock.
 
 ### ENGINEER
 
@@ -18513,7 +18497,7 @@ The most straightforward transaction medium. Credits are anonymous, portable, an
 
 **Disadvantages:** Large quantities attract attention. Moving significant credit sums through any channel, even criminal ones, creates patterns that surveillance systems can detect. Credits are also finite; you can only spend what you have.
 
-**Black Market Pricing:** Items cost their normal Credit value multiplied by the Market Tier:
+**Black Market Pricing:** Prices printed in the contraband catalog already include their premium. For unpriced stock, use the legitimate price and agree on a single premium before the Roll:
 
 - **Grey Market (Tier 1):** Base Cost × 1.5
 
@@ -19290,7 +19274,7 @@ The following NPCs are ready for immediate use, complete with personalities, spe
 
 - Communication security (one month): 15 Credits
 
-- Record manipulation (reduce Heat by 2): 30 Credits
+- Record investigation: 30 Credits. If it leads to a reduction in criminal Heat, use an established Chapter 2.3 procedure.
 
 **Relationship Hooks:**
 
@@ -19608,6 +19592,8 @@ This chapter provides the mechanical framework for Black Market transactions. It
 
 Every significant Black Market deal passes through three phases: The Ask, The Approach, and The Resolution.
 
+**Choose one purchase procedure.** Outside a negotiation module, use the Black-Market Wealth Check in Corebook Chapter 15, with a contact, Disadvantage and the ceiling of two Wealth Tiers above the buyer. Resolve Heat through Chapter 2.3. If the table adopts this optional Negotiation procedure or the simplified Chapter 23 version, use its one Roll for the acquisition in place of the Wealth Check. Preserve the same contact and Wealth Tier ceiling when acquisition draws on Wealth Tier. If the table pays from a Credit ledger, use the actual Credit price and verify the funds, with no separate Wealth Check. In every case establish availability and Technology Access separately. A price and terms must be known before the Roll.
+
 
 ### STEP 1: THE ASK (SETTING THE DC)
 
@@ -19624,7 +19610,7 @@ Position modifies the Roll, never the number: a major criminal hub or Broker Rel
 ### STEP 2: THE APPROACH (CHOOSING THE ROLL)
 
 
-The player chooses how they approach the negotiation. This determines which Trait and Domain (if applicable) applies to the roll.
+The player chooses how they approach the negotiation. This determines which Trait applies to the roll.
 
 
 ### THE HAGGLE (PRESENCE)
@@ -19662,7 +19648,7 @@ Demonstrating expertise. You know the goods better than the seller, spotting fla
 
 using your standing. "You know who I work for. You know what happens to people who disappoint them."
 
-- **Best use:** May request an item one Tier above normal access when Relationship 3+ is established.
+- **Best use:** The Broker provides access to otherwise unavailable stock up to the normal Black-Market Wealth Tier ceiling.
 
 - **Risk:** Requires actual reputation (Relationship 3+ with relevant faction)
 
@@ -19696,7 +19682,7 @@ The deal is exceptional. Choose two:
 
 - Establish improved relationship with Broker (+1 level)
 
-- No Heat generated (even for normally Heat-generating purchases)
+- Secure one stated favor in the delivery terms, such as a named delivery window. Apply the printed purchase Heat as normal.
 
 **Success with Hope:**
 
@@ -19708,7 +19694,7 @@ The deal is favorable. Choose one:
 
 - Ask one specific question about the item's history and receive a truthful answer
 
-- Heat generated is reduced by 1
+- Agree a discreet pickup at an established location. Apply the printed purchase Heat as normal.
 
 **Success with Fear:**
 
@@ -19740,11 +19726,11 @@ The deal doesn't happen, but it's not a disaster. Choose one:
 
 Before the Negotiation Roll, the Keeper also declares one fitting failure consequence from this list. On Failure with Fear, the deal ends and that declared consequence applies; nothing is chosen after seeing the dice:
 
-- The deal ends, the crew gains 2 criminal Heat, and one authority or rival established as present in the location confronts them
+- One authority or rival already established in the scene confronts the crew. Apply any separately triggered Heat from Chapter 2.3.
 
 - The Broker is offended; relationship decreases by 1 level
 
-- +2 Heat immediately as word spreads
+- Word of this attempted purchase reaches a named authority. Add 2 Heat when the named witness reports it. Count the same identification event only once under Chapter 2.3.
 
 - Lose Credits equal to 25% of the item's listed price, rounded up; no other item is taken
 
@@ -20063,15 +20049,7 @@ Convert stolen or illegal goods into Credits through your network.
 
 Deliberately reducing Heat through inactivity and discretion.
 
-**Time Required:** 1 week minimum
-
-**Location:** Remote or lawless area required
-
-**Cost:** Living expenses (2-5 Credits per week depending on comfort)
-
-**Effect:** Reduce Heat by 2 per week of laying low (maximum -6 per downtime period).
-
-**Complication:** If crew engages in any criminal activity during this period, Heat reduction is negated.
+Use **Laying Low** in Chapter 2.3. On completing a qualifying Downtime phase, reduce the adopted criminal Heat score by 2, to a minimum of 0. Use the prerequisites and time reduction rules in that section.
 
 
 ### RUNNING JOBS
@@ -20318,14 +20296,14 @@ These armors are banned because they're military-exclusive, dangerously unstable
 
 **[Concealed-Carry]:** Armor includes hidden compartments that defeat standard scans. Can conceal 2 Burden worth of items.
 
-**[Psi-Null]:** Wearer is invisible to psionic senses and immune to telepathic contact. Also prevents beneficial psionic effects.
+**[Psi-Null]:** Wearer is invisible to Neural detection and immune to telepathic contact. Also prevents beneficial Neural effects.
 
 
 **[Emotion-Dead]:** Wearer cannot be read empathically. Celestiari perceive only void. Disturbing to empathic species.
 
 **[Partial Phase]:** Once per scene, use a Maneuver to pass through one barrier no thicker than Very Close range and arrive in a known open space. Under immediate pressure, make an Agility Roll, DC 15: failure leaves you at the origin; Failure with Fear also takes this property offline until the next Long Rest. Matching dice remain Critical Success.
 
-**[Regenerating]:** During a Long Rest, consume one unit of organic supply to restore all Armor Slots. If the optional equipment Condition Track is active, also improve the armor one step from Damaged to Worn; this property does not repair Broken. Without the supply, it provides no repair.
+**[Regenerating]:** During a Long Rest, consume one unit of organic supply to restore all Armor Slots. If the optional equipment Condition Track is active, also improve the armor one step from Glitchy to Worn; this property does not repair Broken. Without the supply, it provides no repair.
 
 **[Bonded]:** The armor prevents wearing another suit. Remove it during a Long Rest with specialized equipment and a Knowledge (Medicine) or Knowledge (Tech) Roll, DC 20; on failure it remains attached and no harm occurs.
 
@@ -20431,8 +20409,8 @@ These substances are banned because they're dangerously addictive, militarily re
 
 | SUBSTANCE | TIER | PROCEDURE | COST | HEAT |
 | --- | --- | --- | --- | --- |
-| **Military Trauma Pak** | GREY | Spend an Action and one dose on a stabilized target; it clears 3d8 HP, up to maximum. A patient benefits once per Long Rest. | 5 Cr | +0 |
-| **Regeneration Serum** | BLACK | A stabilized target clears 1 HP after each complete minute for up to 1 hour. It cannot affect Dying or Final before stabilization. | 10 Cr | +1 |
+| **Military Trauma Pak** | GREY | Spend an Action and one dose on a stabilized target; it clears 2d4 HP, up to maximum. A patient benefits once per Long Rest. | 5 Cr | +0 |
+| **Regeneration Serum** | BLACK | A stabilized target clears 1 HP after each complete ten minutes for one hour, up to 6 HP total. No benefit while Dying or Final. Additional doses replace the running duration without stacking. | 10 Cr | +1 |
 | **Anti-Rad** | GREY | Spend an Action and one dose to clear a radiation-defined Poisoned effect and gain Advantage on radiation Reaction Rolls for 24 hours. | 4 Cr | +0 |
 | **Resuscitation Compound** | RED | Spend an Action and one dose on an adjacent Dying or Final target, then make Knowledge (Medicine), DC 20. On success, stabilize it at 1 HP and 3 Stress. On failure it remains in that state. One attempt per patient per scene. It cannot revive the dead or reverse a Death Move. | 50 Cr | +3 |
 
@@ -20505,9 +20483,9 @@ Some things cannot be purchased as items, they must be purchased as services, pe
 
 | LEVEL | DESCRIPTION | COST | HEAT REDUCTION |
 | --- | --- | --- | --- |
-| **Surface** | New documents, basic history. Defeats casual checks. | 20 Cr | -1 |
-| **Deep** | Full digital presence, employment history, references. Defeats investigation. | 50 Cr | -3 |
-| **Complete** | Genetic records altered, biometric databases updated. Defeats House inquiry. | 150 Cr | Reset to 0 |
+| **Surface** | New documents, basic history. Defeats casual checks. | 20 Cr | No automatic reduction |
+| **Deep** | Full digital presence, employment history, references. Defeats investigation. | 50 Cr | No automatic reduction |
+| **Complete** | New identity backed by House-level records. | 150 Cr | Reset under New Identity in Chapter 2.3 |
 
 
 **Limitations:**
@@ -20527,13 +20505,15 @@ Some things cannot be purchased as items, they must be purchased as services, pe
 **Service Menu:**
 
 
-| TASK | DESCRIPTION | COST | HEAT REDUCTION |
+| TASK | DESCRIPTION | COST | CRIMINAL HEAT |
 | --- | --- | --- | --- |
-| **Body Disposal** | Single body, no traces. | 5 Cr | -1 |
-| **Scene Cleaning** | Crime scene sanitization. No forensic evidence remains. | 15 Cr | -2 |
-| **Data Purge** | Eliminate specific records from systems. | 20 Cr | -1 per system |
-| **Witness Handling** | Convince witness to forget (non-lethal). | 10 Cr | -1 |
-| **Witness Elimination** | Permanent solution. | 30 Cr | Variable |
+| **Body Disposal** | Single body, no traces. | 5 Cr | See 2.3 |
+| **Scene Cleaning** | Crime scene sanitization. No forensic evidence remains. | 15 Cr | See 2.3 |
+| **Data Purge** | Eliminate specific records from systems. | 20 Cr | See 2.3 |
+| **Witness Handling** | Convince witness to forget (non-lethal). | 10 Cr | See 2.3 |
+| **Witness Elimination** | Permanent solution. | 30 Cr | See 2.3 |
+
+Services may change evidence available in the fiction. Apply Chapter 2.3 for gains and reductions.
 
 
 **Limitations:**
@@ -20640,22 +20620,15 @@ Some things cannot be purchased as items, they must be purchased as services, pe
 **Job Types:**
 
 
-| CATEGORY | TYPICAL PAY (PER |
-| --- | --- |
-
-
-**CATEGORYTYPICAL PAY (PER PERSON) TYPICAL HEAT GAIN**
-
-**Courier** 5-10 Cr+0 to +1 **Muscle** 10-20 Cr+1 to +2 **B&E** 20-40 Cr+1 to +2 **Heist** 50-100 Cr+2 to +3 **Wetwork** 80-200 Cr+3 to +4
-
-
-|  |  | TYPICAL HEAT GAIN |
+| CATEGORY | TYPICAL PAY PER PERSON | STAKES TO DECLARE |
 | --- | --- | --- |
-| **Courier** | 5-10 Cr | +0 to +1 |
-| **Muscle** | 10-20 Cr | +1 to +2 |
-| **B&E** | 20-40 Cr | +1 to +2 |
-| **Heist** | 50-100 Cr | +2 to +3 |
-| **Wetwork** | 80-200 Cr | +3 to +4 |
+| **Courier** | 5-10 Cr | Identification or confiscation |
+| **Muscle** | 10-20 Cr | Escalation or public attention |
+| **B&E** | 20-40 Cr | Identification or a trace left behind |
+| **Heist** | 50-100 Cr | Response to theft and exposure |
+| **Wetwork** | 80-200 Cr | Law-enforcement and faction response |
+
+Apply Chapter 2.3 only to the listed triggers that occur.
 
 
 **Limitations:**
@@ -20669,13 +20642,10 @@ Some things cannot be purchased as items, they must be purchased as services, pe
 
 ## 17.7: PURCHASING PROCEDURES
 
-1. Establish a Broker and verify availability.
-2. Use the single Negotiation DC matrix in Chapter 16; this chapter has no second DC table.
-3. Choose one Core Trait justified by the approach and make one Duality Roll.
-4. Resolve exactly one of the five Core outcomes. A Critical Success secures the item and one stated favorable term; Success with Hope secures it cleanly; Success with Fear secures it with the declared complication; Failure with Hope provides one concrete lead elsewhere; Failure with Fear ends this attempt and applies the declared complication.
-5. Pay the stated price and apply only Heat generated by the adopted Heat module or a printed item rule.
-
-Margins of failure never create extra result bands, and no result changes a future DC by an intermediate amount. A retry requires a new seller, concession, asset, or fictional position.
+1. Establish a Broker, stock, price, Market Tier and Technology Access. Check resources from the Wealth route or the Credit ledger, as appropriate.
+2. Select the transaction procedure in Chapter 16.1 and make its single Roll.
+3. Pay the agreed price after resolving the Roll and apply Chapter 2.3. If the catalog lists Heat for this purchase, use it in place of the default purchase gain. Apply other separately triggered gains only when their printed triggers occur.
+4. A retry requires a new seller, position, asset or concession.
 
 ## 17.8: QUICK REFERENCE TABLES
 
@@ -20696,14 +20666,7 @@ Margins of failure never create extra result bands, and no result changes a futu
 ### HEAT GENERATION SUMMARY
 
 
-| ACTIVITY | HEAT GENERATED |
-| --- | --- |
-| **Grey Market purchase** | +0 |
-| **Black Market purchase** | +1 |
-| **Red Market purchase** | +2 to +5 |
-| **Using forbidden weapon in public** | +2 |
-| **Evidence of forbidden tech found** | +2 |
-| **Black Market contact compromised** | +1 |
+Use Chapter 2.3. A recorded purchase adds its printed Heat or, when unlisted, the default for its Market Tier. Evidence, public violence and identification apply only when the corresponding listed trigger occurs.
 
 
 ### ADDICTION DC SUMMARY
@@ -21205,7 +21168,7 @@ These artifacts cannot be purchased. They must be found in ruins, stolen from se
 
 - **Push:** Look through the Eye to see into other times, past or future. The visions are accurate but fragmentary.
 
-*The Curse:* On a Fear-dominant noncritical result while using an active Eye Power, or when the Keeper spends 1 Fear specifically on this consequence, something in the Veil notices. The Keeper states one sign immediately and may introduce the observer later. Permanent vision loss occurs only as an agreed campaign consequence; the Corruption module handles mechanical deterioration.
+*The Curse:* If Corruption is active and a Roll to use an active Eye Power could draw attention, declare that risk before the Roll. On Failure with Fear, something in the Veil notices the user. Describe one immediate sign as the declared consequence. Any later encounter uses its ordinary rules. Other Corruption changes follow Chapter 18.3. With the module inactive, use the curse as a portrayal prompt.
 
 *Value:* Cannot be purchased. House Volkov would exterminate populations for it. The Church considers it sacred.
 
@@ -21682,7 +21645,7 @@ Crystal Growth creates urgency. Unlike Time-Loops, there's no infinite retry, th
 - **Muffled Sound:** Agility Rolls to avoid auditory detection have Advantage; speech carries only within Very Close range.
 - **Dimmed Light:** unassisted visual detection beyond Close range is impossible.
 - **Stress:** At the end of each minute, each exposed character marks 1 Stress. Before marking it, an Instinct Roll, DC 15, prevents that minute's Stress on success. At maximum use Overwhelmed normally.
-- **No Veil:** Void, Psionic, and Veil-based Powers cannot be activated inside. Ongoing effects pause and resume only if their duration remains when the character leaves.
+- **No Veil:** Void, Neural and other Veil-based Powers cannot be activated inside. Ongoing effects pause and resume only if their duration remains when the character leaves.
 
 **Navigation:** Crossing is a Strength Roll, DC 15. Success crosses one band; Failure leaves the character in place. A Knowledge Roll, DC 15, identifies the suppression device if one is in the scene.
 
@@ -21734,9 +21697,9 @@ Gravity Wells make standard tactics impossible. They're excellent for forcing cr
 
 **Looking into a reflection:** After more than ten seconds, make an Instinct Roll, DC 15. On success, learn one true visual detail about a nearby possible timeline. On Failure with Hope, learn nothing. On Failure with Fear, become **Mirror-Marked** until the scene ends. Mirror-Marked is a state defined only by the Crossing attempt below and has no hidden penalty.
 
-**The Crossing attempt:** Once per round, the Breach may target one Mirror-Marked character. That character makes a Presence Reaction Roll, DC 15. On success, clear Mirror-Marked. On failure, the original is pulled behind the surface and a hostile Mirror Echo appears in their former zone. The player keeps control of the original and every decision.
+**The Crossing attempt:** Once per round, choose one Mirror-Marked character and tell the player what the Breach would do. The player chooses before the Presence Reaction Roll (DC 15) whether a failed Roll may pull their character through and leave a hostile Echo. On success, clear Mirror-Marked. On failure with that consent, clear the mark, move the original behind the surface and place the Echo in their former zone. The player continues to control the original. If the player declines the crossing, a failure clears the mark and applies Dazed to the original, who remains in place. Apply only the chosen consequence.
 
-**Mirror Echo:** Tier equals the original's Tier; Evasion `10 + Tier`; HP `4 × Tier`; Attack `+2 + Tier`; damage `Tier d6 Neural`; no Stress; immune to identity-changing effects. It may copy ordinary movement and attacks but cannot copy path resources, once-per-use features, artifacts, or a Death Move.
+**Mirror Echo:** Tier equals the original's Tier; Evasion `10 + Tier`; HP `4 × Tier`; Attack `+2 + Tier`; damage `Tier d6 Neural`; no Stress; immune to identity-changing effects. It may copy ordinary movement and attacks but cannot copy path resources, once-per-use features, artifacts, or a Death Move. It checks defenses and contests with the original's Traits, using +0 where none is printed. The Keeper rolls its attacks with its printed Attack modifier.
 
 **Returning:** At the start of each trapped character's Spotlight, make a Presence Roll, DC 15. On success, return to the Echo's zone and remove the Echo. On Failure with Hope, communicate one sentence through the surface. On Failure with Fear, mark 1 Stress. An ally may spend an Action to cover or break the relevant surface, granting Advantage on the next return Roll. The character does not die from elapsed time and no Roll changes which character the player controls.
 
@@ -21827,11 +21790,7 @@ When you need to create a Precursor site quickly, use the following tables.
 ### ORIGINAL PURPOSE TABLE (D10)
 
 
-| D10 | THE PRECURSORS BUILT THIS |
-| --- | --- |
-
-
-|  | FOR\... |
+| D10 | THE PRECURSORS BUILT THIS FOR\... |
 | --- | --- |
 | **1** | Research (scientific facility) |
 | **2** | Residence (living space) |
@@ -21886,11 +21845,7 @@ When you need to create a Precursor site quickly, use the following tables.
 ### GUARDIANS TABLE (D8)
 
 
-| D8 | WHAT STILL PROTECTS THIS |
-| --- | --- |
-
-
-|  | PLACE? |
+| D8 | WHAT STILL PROTECTS THIS PLACE? |
 | --- | --- |
 | **1** | Nothing (defenses long failed) |
 | **2** | Automated systems (damaged but functional) |
@@ -22086,7 +22041,7 @@ What happens after you sell an artifact?
 
 - Reputation change with buyer (improved) and their rivals (worsened)
 
-- Heat reduction (selling to Houses is "legitimate")
+- Discretion may open the door to Services Rendered. Apply the Chapter 2.3 reduction only when it was agreed as a mission reward and that mission succeeds.
 
 **Long-term:**
 
@@ -22361,15 +22316,13 @@ When you need an NPC instantly, these tables provide personality, motivation, an
 | --- | --- |
 | **1** | Money, Credits solve all problems |
 | **2** | Power, Influence over others |
-| **3** | Safety, Protection from specific |
-|  | threat |
+| **3** | Safety, Protection from specific threat |
 | **4** | Revenge, Someone must pay |
 | **5** | Knowledge, Information they need |
 | **6** | Freedom, Escape from constraint |
 | **7** | Love, Person they care about |
 | **8** | Redemption, Making up for past sins |
-| **9** | Legacy, Being remembered after |
-|  | death |
+| **9** | Legacy, Being remembered after death |
 | **10** | Survival, Living another day |
 
 
@@ -22400,7 +22353,7 @@ When you need mechanical statistics quickly, choose values inside the listed ran
 | Tier 2 Standard | 12-15 | +3 to +5 | 1d8+1 or 2d6 | 8-14 | 3-6 | Major 7-12 / Severe 14-22 | 0 Armor Slots unless a Feature says otherwise. |
 | Tier 3 Elite | 14-18 | +5 to +8 | 2d8+2 or 3d6 | 15-30 | 6-10 | Major 9-15 / Severe 18-30 | 1 Fear Ability. |
 | Tier 4 Boss | 13-19 | +6 to +9 | 3d8+4 or 4d6+5 | 35-80 | 8-15 | Major 12-30 / Severe 24-60 | 2-3 Fear Abilities. |
-
+The Keeper's Companion Chapter 12 provides the Trait benchmarks for each Tier and role. Assign a signature and secondary Trait and a weakness below +0 where required. Omit unprinted +0 Traits and give Minions no Trait block. Traits govern Reaction, contested and relevant skill Rolls; attacks still use the printed Attack modifier.
 NPC Traits are descriptive selectors for Rolls, not a substitute for Evasion, Attack, Stress, Thresholds, or Armor Slots.
 
 
@@ -22441,7 +22394,7 @@ These fully detailed NPCs can be dropped into any campaign as allies, enemies, o
 - Evasion: 14 | HP: 28 | Stress: 8
 - Thresholds: Major 15 / Severe 30 | Armor Slots: 5
 
-- Strength +3, Agility +2, Finesse +1, Knowledge +2, Instinct +3, Presence +2
+- Strength +3, Agility +2, Finesse -1, Knowledge +2, Instinct +3, Presence +2
 
 - Attack: +5, Damage 2d6+3
 
@@ -22480,7 +22433,7 @@ These fully detailed NPCs can be dropped into any campaign as allies, enemies, o
 - Evasion: 13 | HP: 14 | Stress: 6
 - Thresholds: Major 10 / Severe 18 | Armor Slots: 2
 
-- Strength +0, Agility +2, Finesse +3, Knowledge +2, Instinct +2, Presence +4
+- Strength -1, Agility +2, Finesse +2, Knowledge +2, Instinct +2, Presence +3
 
 - Attack: +3, Damage 1d6 Physical (holdout pistol)
 
@@ -22519,7 +22472,7 @@ These fully detailed NPCs can be dropped into any campaign as allies, enemies, o
 - Evasion: 13 | HP: 10 | Stress: 5
 - Thresholds: Major 8 / Severe 15 | Armor Slots: 0
 
-- Strength +0, Agility +2, Finesse +4, Knowledge +4, Instinct +2, Presence +1
+- Strength -1, Agility +2, Finesse +2, Knowledge +3, Instinct +2, Presence +1
 
 - Attack: +1, Damage 1d4 Physical (surgical tools, improvised)
 
@@ -22559,11 +22512,11 @@ These fully detailed NPCs can be dropped into any campaign as allies, enemies, o
 - Evasion: 16 | HP: 24 | Stress: 10
 - Thresholds: Major 12 / Severe 24 | Armor Slots: 3 (blessed robes)
 
-- Strength +1, Agility +1, Finesse +1, Knowledge +3, Instinct +4, Presence +4
+- Strength +1, Agility +1, Finesse -1, Knowledge +3, Instinct +4, Presence +4
 
 - Attack: +6, Damage 2d6 Neural (faith-weapon)
 
-- **Special:** Voice of Authority (once per scene, command must be obeyed unless target succeeds on a DC 15 Instinct Reaction Roll)
+- **Voice of Authority:** Once per scene on Thrace's Spotlight, spend an Action and name a demand to one creature within Close range that can hear him. On a failed Instinct Reaction Roll, DC 15, the target becomes Dazed under the Core clearing rule. The target's controller decides whether they obey. On success there is no effect.
 
 - **Special:** See the Corruption (automatically detects Veil-touched abilities and Precursor artifacts within 10m)
 
@@ -22602,7 +22555,7 @@ Decorated with salvaged tech woven into fur. Moves with predator confidence.
 - Evasion: 14 | HP: 32 | Stress: 6
 - Thresholds: Major 15 / Severe 30 | Armor Slots: 4 (salvage armor)
 
-- Strength +4, Agility +3, Finesse +1, Knowledge +1, Instinct +3, Presence +3
+- Strength +4, Agility +3, Finesse +1, Knowledge -1, Instinct +3, Presence +3
 
 - Attack: +5, Damage 2d8+4 Physical (power-claw)
 
@@ -22627,16 +22580,11 @@ These hooks are tailored to specific ancestries, providing adventure seeds that 
 | **1** | A pre-Silence human colony ship has been detected, with life signs aboard. But it's in contested space, and multiple factions are racing to reach it. |
 | **2** | Someone is selling genetic samples from "pure human" bloodlines untouched since before the Silence. The buyers include House Kurogane. |
 | **3** | A human settlement is demanding independence from House control. They're asking for help, but success means making enemies of a Great House. |
-| **4** | Ancient human religious texts have been discovered that contradict Church of the Eternal Veil doctrine. The Church wants them destroyed; scholars want them |
-|  | preserved. |
-| **5** | A human criminal syndicate is kidnapping members of other species for unknown purposes. Investigation reveals they're trying to cure a human-specific disease |
-|  | using alien biology. |
-| **6** | Someone claiming to be the last descendant of a pre-Silence government is |
-|  | asserting authority over human systems. Their claim might be legitimate. |
-| **7** | Human refugees from a destroyed colony are being denied settlement rights. |
-|  | They're getting desperate, and desperate people do desperate things. |
-| **8** | A human supremacist group is planning an attack on a multi-species station. They |
-|  | have inside help from someone in station security. |
+| **4** | Ancient human religious texts have been discovered that contradict Church of the Eternal Veil doctrine. The Church wants them destroyed; scholars want them preserved. |
+| **5** | A human criminal syndicate is kidnapping members of other species for unknown purposes. Investigation reveals they're trying to cure a human-specific disease using alien biology. |
+| **6** | Someone claiming to be the last descendant of a pre-Silence government is asserting authority over human systems. Their claim might be legitimate. |
+| **7** | Human refugees from a destroyed colony are being denied settlement rights. They're getting desperate, and desperate people do desperate things. |
+| **8** | A human supremacist group is planning an attack on a multi-species station. They have inside help from someone in station security. |
 
 
 ### KRYLLIAN HOOKS (D8)
@@ -22644,12 +22592,9 @@ These hooks are tailored to specific ancestries, providing adventure seeds that 
 
 | D8 | PLOT HOOK |
 | --- | --- |
-| **1** | A Kryllian Matriarch's eggs have been stolen. She'll pay anything, or destroy |
-|  | anyone, to recover them before they hatch into someone else's influence. |
-| **2** | Two Kryllian trading clans are approaching war. If it starts, the economic disruption |
-|  | will devastate the sector. Someone needs to mediate, or pick a side. |
-| **3** | A young Kryllian believes they've discovered evidence that the species' origin myths are wrong, that Kryllians aren't native to their homeworld. The Matriarchy |
-|  | wants them silenced. |
+| **1** | A Kryllian Matriarch's eggs have been stolen. She'll pay anything, or destroy anyone, to recover them before they hatch into someone else's influence. |
+| **2** | Two Kryllian trading clans are approaching war. If it starts, the economic disruption will devastate the sector. Someone needs to mediate, or pick a side. |
+| **3** | A young Kryllian believes they've discovered evidence that the species' origin myths are wrong, that Kryllians aren't native to their homeworld. The Matriarchy wants them silenced. |
 | **4** | Kryllian mercenaries are being hired in unusual numbers by an unknown employer. Investigation reveals they're being sent to a Precursor site. |
 | **5** | A Kryllian debt-bond is being enforced against someone who doesn't deserve it. The documentation is technically legitimate but morally corrupt. |
 | **6** | The Matriarch of a major trading clan has died without clear succession. Multiple heirs are competing, and outsiders are being recruited as proxies. |
@@ -22814,14 +22759,11 @@ When a crew member spends downtime specifically pursuing a Connection (per Chapt
 
 | D8 | RESULT |
 | --- | --- |
-| **1** | The Connection is unavailable; the crew member learns why and the why is |
-|  | concerning. |
+| **1** | The Connection is unavailable; the crew member learns why and the why is concerning. |
 | **2** | The Connection has a problem they need help with before they can be of use. |
-| **3** | Brief, formal exchange. The Connection remains at current standing; +1 to next |
-|  | interaction. |
+| **3** | Brief, formal exchange. The Connection remains at current standing; +1 to next interaction. |
 | **4** | A useful piece of information is shared. The Keeper provides 1 actionable fact. |
-| **5** | The Connection introduces the crew member to one of their own Connections, |
-|  | expanding the network. |
+| **5** | The Connection introduces the crew member to one of their own Connections, expanding the network. |
 | **6** | A favor is owed in either direction, depending on what the crew member needed. |
 | **7** | A genuine moment of human connection, the kind that makes the relationship matter. Connection standing increases. |
 | **8** | An unexpected gift, a piece of useful equipment, a name, an opportunity worth 1d4 Credits or a future Favor. |
@@ -22830,21 +22772,21 @@ When a crew member spends downtime specifically pursuing a Connection (per Chapt
 ### STRESS RECOVERY ACTIVITY (D10)
 
 
-When a crew member spends downtime on stress recovery, roll to determine the activity's character:
+Use this optional table to describe how a crew member decompresses during Downtime. Resolve the Core recovery procedure separately. The table changes neither the amounts restored nor the session reset to 2 Hope or Effort.
 
 
 | D10 | ACTIVITY |
 | --- | --- |
-| **1** | Solitary meditation, contemplation, or prayer. -2 Stress. |
-| **2** | A physical regimen that doubles as conditioning. -1 Stress, +1 to first Strength roll next mission. |
-| **3** | Time with a romantic interest. -2 Stress, generates a Connection check the next time the relationship matters. |
-| **4** | Drinking, gambling, or other vices. Clear 2 Stress, then roll d6: on 1-3 record one declared social or financial complication that appears during the next mission; on 4-6 there is no complication. |
-| **5** | Crafting, repair work, hobby maintenance. -1 Stress, restore a Damaged piece of personal equipment. |
-| **6** | Time spent with one specific crew member, deepening that relationship. -1 Stress for both. |
-| **7** | An unscheduled adventure that becomes a memory, the kind of side-quest the table will reference years later. -3 Stress, but no mechanical benefit. |
-| **8** | A confrontation with a personal flaw, examined deliberately. -1 Stress, gain 1 path resource (Hope, or 1 Effort if Sleeping) at start of next mission. |
-| **9** | Productive rest. Full Stress recovery and one extra Hope. |
-| **10** | Disrupted rest. -1 Stress, but the crew member was working on something useful; gain 1 Resource or 1d4 Credits worth of progress on a personal project. |
+| **1** | Solitary meditation, contemplation or a quiet ritual. |
+| **2** | A physical regimen that doubles as conditioning. |
+| **3** | Time with a romantic interest or a trusted friend. |
+| **4** | An evening of drinking, games or other indulgence. |
+| **5** | Crafting, repair work or a personal maintenance ritual. |
+| **6** | Time with one crew member, deepening that relationship. |
+| **7** | An unscheduled adventure that becomes a shared memory. |
+| **8** | A deliberate conversation about a personal flaw. |
+| **9** | Productive rest in a familiar place. |
+| **10** | Rest interrupted by an idea for a personal project. |
 
 
 ## 20.8: MISSION COMPLICATION GENERATOR
@@ -22856,11 +22798,7 @@ Use these tables when a mission needs a mid-act surprise that wasn't planned. Ro
 ### COMPLICATION TRIGGER (D6)
 
 
-| D6 | WHEN THE COMPLICATION |
-| --- | --- |
-
-
-|  | ENTERS |
+| D6 | WHEN THE COMPLICATION ENTERS |
 | --- | --- |
 | **1** | At mission start, during briefing or preparation. |
 | **2** | At approach, while the crew is moving toward the objective. |
@@ -23172,7 +23110,7 @@ Something always goes wrong. Roll when the job is going too smoothly, or at the 
 
 - Expose whatever manipulation was used (if any exists)
 
-**Heat Generated:** +2 minimum (Church involvement); +4 if violence occurs
+**Criminal Heat:** Use Chapter 2.3. For example, public violence at a civilized port adds 2 and being identified during illegal activity adds 2 when each occurs. The Church's involvement alone changes the fiction.
 
 
 ### MISSION 2: THE DEAD MAN'S CARGO
@@ -23212,7 +23150,7 @@ Something always goes wrong. Roll when the job is going too smoothly, or at the 
 
 - Stage the prisoner's death and help them disappear (complex but rewarding)
 
-**Heat Generated:** +1 for smuggling; +3 if prisoner situation becomes public
+**Criminal Heat:** Apply Chapter 2.3 to listed triggers such as being identified during illegal activity (+2). The cargo's discovery matters when it establishes a listed trigger.
 
 
 ### MISSION 3: THE MEMORY THIEF
@@ -23253,7 +23191,7 @@ Something always goes wrong. Roll when the job is going too smoothly, or at the 
 
 - Expose the client's intentions to appropriate authorities (trade client for reduced Heat)
 
-**Heat Generated:** +3 minimum (Kurogane involvement); +5 if anyone dies
+**Criminal Heat:** Use the Chapter 2.3 triggers that actually occur. For example, killing a House official adds 4 if that occurs. Kurogane's involvement alone changes the fiction.
 
 
 ### MISSION 4: ONE NIGHT IN NEON-CITY
@@ -23293,7 +23231,7 @@ Something always goes wrong. Roll when the job is going too smoothly, or at the 
 
 - Extract client before assassination can occur (contract fulfilled differently)
 
-**Heat Generated:** +2 if violence occurs; +4 if someone important dies
+**Criminal Heat:** Apply the relevant Chapter 2.3 triggers when they occur. Public violence at a civilized port adds 2; use the printed amount for any separate listed casualty trigger.
 
 
 ### MISSION 5: THE LAST VOYAGE OF THE STELLAR DREAM
@@ -23334,7 +23272,7 @@ Something always goes wrong. Roll when the job is going too smoothly, or at the 
 
 - Retreat (the ship is too dangerous; take what you can and run)
 
-**Heat Generated:** +0 (it's technically a rescue mission); +3 if you bring back Veil-touched survivors without reporting them
+**Criminal Heat:** Rescue itself adds no Heat. Follow Chapter 2.3 if an observable listed trigger occurs, such as being identified during an illegal transaction (+2).
 
 
 ## 21.5: CREATING CUSTOM BLACK MARKET ADVENTURES
@@ -23457,7 +23395,7 @@ Consequences should:
 
 □ Determine reward based on difficulty and client resources
 
-□ Calculate Heat based on job type and potential complications
+- List the Chapter 2.3 Heat triggers the crew might encounter, with their printed amounts. Tell the players the relevant stakes before resolution.
 
 □ Connect to campaign themes or player backstories if possible
 
@@ -23609,6 +23547,10 @@ For short sessions, *cut twists*. For long campaigns, *layer them*. The framewor
 - Keeper criticals use maximum normal damage and resolve against thresholds and Armor Slots normally.
 - Armor Slots recover through the Repair Armor Short Rest move or Repair All Armor Long Rest move.
 - The Corebook remains authoritative. Optional alternatives in this supplement apply only when explicitly adopted by the table.
+- In combat, players pass Spotlight among eligible PCs, who can hold it more than once in a round. A failed or Fear-dominant player Action Roll gives the Keeper one Spotlight at no Fear cost. Otherwise taking it costs 1 Fear, except for the free closing Spotlight if all eligible PCs have acted and the Keeper has yet to act. The Keeper resolves one block of actions. When all eligible PCs and the Keeper have taken a Spotlight, close the round and resolve end-of-round effects once.
+- Resolve damage in the Chapter 7.1 order. Use either an eligible Armor Slot or one eligible armor Feature to lower severity once. Apply Temporary HP before the target's own HP.
+- See Chapter 12.1 for naval attacks against personnel and Abandon Ship, and Chapter 2.3 for criminal Heat.
+- **12.7 compatibility note.** Use Chapter 2.3 with the Sacred System Bible for Criminal Heat. The personal 0-6 passage in the Corebook Chapter 15 is superseded. Use the two-clock Abandon Ship procedure in Chapter 12.1 for the Corebook Chapter 17 reference. The standard Tier 3 Destroyer uses Hull 30, Armor 9 per arc and Heat Cap 16.
 
 # CHAPTER 23: OPTIONAL RULES & CRUNCH TIERS
 
@@ -23639,7 +23581,7 @@ Higher crunch is not better or worse. It measures table overhead.
 | Three Tiers of Illegality | 14.1 | 1 | Core | Category and availability reference. |
 | Black Market Geography | 14.2 | 1 | Optional | Locations and atmosphere. |
 | Shadow Currencies | 14.3 | 2 | Optional | Credits, Favors, Information, and Blood. |
-| Heat System | 14.4 | 3 | Optional | Persistent crew-wide criminal attention. |
+| Criminal Heat | 2.3 | 3 | Core | Crew-wide 0-10 by default. See 2.3 for Individual or Factional replacements. |
 | Broker Archetypes | 15.2 | 1 | Optional | Narrative shorthand. |
 | Broker Profiles | 15.3 and 15.6 | 1 | Optional | Ready-to-use characters. |
 | Broker Relationships | 15.5 and 15.7 | 3 | Optional | Track only recurring Brokers. |
@@ -23680,19 +23622,17 @@ Higher crunch is not better or worse. It measures table overhead.
 For tables that want specific subsystems with less complexity, these simplified variants maintain the core experience with reduced tracking.
 
 
-### SIMPLIFIED HEAT SYSTEM
+### DESCRIBING CRIMINAL HEAT
 
-> **OPTIONAL ALTERNATIVE:** Adopt this before play instead of the full 0-10 Heat track. Do not run both.
+Use the 0-10 procedure in Chapter 2.3 and its adopted track. To brief players quickly, group the printed bands for narration.
 
-| HEAT LEVEL | STATUS | EFFECT |
+| BRIEFING | HEAT | PRINTED BANDS |
 | --- | --- | --- |
-| **Low** | Cold | No mechanical consequence. |
-| **Medium** | Warm | Presence Rolls with lawful NPCs who recognize the crew have Disadvantage; bribes cost twice the stated amount. |
-| **High** | Hot | Active pursuit. Covert entry or docking in a major lawful station requires an appropriate Action Roll, DC 15; Failure with Fear brings the pursuer into the current scene. |
+| Low attention | 0-2 | Cold |
+| Growing attention | 3-6 | Warm, Hot |
+| Pursuit | 7-10 | Burning, Inferno, Burned |
 
-**Gain Heat:** A moderate public crime or Black Market transaction moves Heat up one level. Killing an official, exposing Red Market activity, or another explicitly named major trigger moves it directly to High. Petty crime with no witness or record does not move it.
-
-**Reduce Heat:** One uninterrupted week Laying Low moves it down one level. A 20-Credit bribe or equivalent operation that erases the named records moves it down one level. A 50-Credit identity rebuild resets it to Low only when the crew also abandons the exposed identity and transponder.
+Use the exact band and printed consequences in Chapter 2.3 during play.
 
 ### SIMPLIFIED CORRUPTION SYSTEM
 
@@ -23726,10 +23666,10 @@ For tables that want specific subsystems with less complexity, these simplified 
 **Outcomes:**
 
 - **Critical Success:** The transaction succeeds; choose a 20% discount, one Tier-appropriate accessory, or one useful fact, and apply the normal critical payout.
-- **Success with Hope:** The transaction succeeds at the standard price; choose one useful detail or reduce transaction Heat by 1.
-- **Success with Fear:** The transaction succeeds at the standard price and adds 1 transaction Heat or a clearly disclosed complication.
+- **Success with Hope:** The purchase succeeds at the standard price. Choose one useful detail about the stock or seller.
+- **Success with Fear:** The purchase succeeds at the standard price. Resolve the one consequence disclosed before the Roll.
 - **Failure with Hope:** The item is unavailable here, but learn one specific lead to another seller.
-- **Failure with Fear:** The item is unavailable and the seller refuses further negotiation this scene; add 1 transaction Heat if the approach exposed illegal intent.
+- **Failure with Fear:** The purchase fails. Resolve the one consequence disclosed before the Roll. Apply Chapter 2.3 to any completed purchase and other listed triggers.
 
 
 ### SIMPLIFIED ANOMALIES
@@ -23753,9 +23693,9 @@ A retry requires a new route, tool, sacrifice, or other fictional change. Matchi
 
 ### NOVICE: LOW CRUNCH
 
-Use the illegality tiers and locations from Chapter 14 as fiction, named Brokers from Chapter 15, the simplified Heat and Negotiation rules, artifact tiers and the catalog from Chapter 18, simplified Corruption and Anomalies, NPC quick-build tools from Chapter 20, and the references in Chapter 22. Track no more than one campaign state and one character state at a time.
+Use the illegality tiers and locations from Chapter 14 as fiction, named Brokers from Chapter 15, Chapter 2.3 Heat and the simplified Negotiation rules, artifact tiers and the catalog from Chapter 18, simplified Corruption and Anomalies, NPC quick-build tools from Chapter 20, and the references in Chapter 22. Track no more than one campaign state and one character state at a time.
 
-Skip full Heat, Broker Relationships, shadow currencies, Addiction, full Corruption, full Anomaly mechanics, and mechanical species tension until the group asks for them.
+Skip optional Broker Relationships, shadow currencies, Addiction, full Corruption, full Anomaly mechanics, and mechanical species tension until the group asks for them.
 
 ### INITIATED: MEDIUM CRUNCH
 
@@ -23779,7 +23719,7 @@ Use the complete Chapters 14-22 catalog, including all shadow currencies, five-s
 
 | FULL SYSTEM | SIMPLIFIED ALTERNATIVE | GUIDANCE |
 | --- | --- | --- |
-| Heat 0-10 | Heat in three levels | Start simplified; expand when pursuit becomes a campaign engine. |
+| Criminal Heat 0-10 | Three briefing labels | Brief with the labels if helpful. Resolve the printed band from Chapter 2.3. |
 | Corruption in five stages | Corruption in three stages | Use full for long artifact arcs. |
 | Negotiation in three phases | One Deal Roll | Use full when the market is central to play. |
 | Full Anomaly procedure | One approach Roll | Use full for exploration set pieces. |
@@ -23787,8 +23727,8 @@ Use the complete Chapters 14-22 catalog, including all shadow currencies, five-s
 
 ## CAMPAIGN LENGTH
 
-- **One-shots and 1-5 sessions:** use Novice. Ignore Heat or use three levels. Treat artifacts and anomalies as focused scenario elements.
-- **Standard campaigns, 6-20 sessions:** use Initiated. Introduce Heat after the base rules are familiar and Corruption when the first artifact appears.
+- **One-shots and 1-5 sessions:** use Novice. Keep the Chapter 2.3 score when crimes trigger it. Treat artifacts and anomalies as focused scenario elements.
+- **Standard campaigns, 6-20 sessions:** use Initiated. Introduce Corruption when the first artifact appears.
 - **Extended campaigns, 20+ sessions:** begin with Initiated and add Expert modules that repeatedly create useful choices.
 - **Rotating casts:** track Heat and Broker Relationships at crew level; use simplified Corruption for consistent handoff.
 
@@ -23800,7 +23740,7 @@ Use full Heat, Broker Relationships, shadow currencies, Negotiation, Black Marke
 
 ### THE RELIC HUNTERS
 
-Use full Attunement, Corruption, Anomalies, ruin generation, Artifact Economy, and random artifacts. Use simplified Heat unless underworld pursuit becomes central.
+Use full Attunement, Corruption, Anomalies, ruin generation, Artifact Economy, and random artifacts. Use the Chapter 2.3 procedure when criminal activity generates Heat.
 
 ### THE FULL EXPERIENCE
 
@@ -23962,7 +23902,7 @@ Rust and Steel contains content that may require safety tools:
 ### SESSIONS 4-6: FIRST TASTE
 
 
-- Introduce ONE expansion system (suggest: simplified Heat or first artifact encounter)
+- Introduce ONE expansion system (suggest: a first artifact encounter or a named Broker)
 
 - Keep it simple, one or two mechanics only
 
@@ -24224,25 +24164,9 @@ Corruption should feel meaningful, not inevitable. A character reaching Corrupti
 ### CONNECTING EXPANSION SYSTEMS TO CORE RULES
 
 
-**Heat + Stress:**
+**Heat and Stress.** Use the Chapter 2.3 bands for criminal attention. If that attention establishes a risky encounter, use its printed Feature or the normal procedure for declaring one consequence before an Action Roll. Recognition, a Heat score or the start of a session does not itself mark Stress.
 
-When a character is at Heat 7+, consider:
-
-- Adding 1 Stress at the start of sessions in "hot" territory
-
-- Social failures with authority figures cause 1 Stress
-
-- Being recognized triggers Stress gain
-
-**Corruption + Death Moves:**
-
-When a high-Corruption character makes a Death Move:
-
-- The artifact may intervene (Keeper spends Fear)
-
-- Survival might advance Corruption
-
-- The nature of the Death Move may reflect artifact influence
+**Corruption and Death Moves.** The player may describe their artifact in the scene. The artifact and any Keeper Fear spend leave the voluntary Death Move, its outcome and the Core Dying procedure intact.
 
 **Broker Relationships + Downtime:**
 
@@ -24560,7 +24484,7 @@ If players are coming from other systems, these notes may help:
 
 - Force engagement through necessity (something they need is only available illegally)
 
-- Reduce Heat gain initially to show that crime can be manageable
+- Offer early jobs whose known stakes leave room to use Chapter 2.3's reductions.
 
 - Have a friendly NPC demonstrate the benefits
 
@@ -24584,15 +24508,15 @@ If players are coming from other systems, these notes may help:
 
 **Solutions:**
 
-- Reduce Heat gain by 1 across the board
+- Review which Chapter 2.3 triggers actually occurred and apply each once.
 
 - Every time Heat increases, explicitly mention reduction options
 
-- Delay severe consequences (bounty hunters, etc.) until Heat 8+
+- Introduce the printed response for the current Heat band and offer a practical route to a lower band.
 
 - Let players narrate how they're managing Heat
 
-- Consider the simplified 3-level Heat system
+- Use the Chapter 23 briefing labels to explain the current pressure and consult the exact Chapter 2.3 band during play.
 
 
 ### "CORRUPTION FEELS LIKE A TRAP"
@@ -24732,6 +24656,8 @@ Good hunting.
 
 # APPENDIX A: VERSION CONTROL
 
+**12.7** - Aligned Spotlight, personal defense, naval targeting, Dying Ship options and criminal Heat with the 12.7 line. Reconciled gear Properties, consolidation of blast Reactions, augmentation costs and timing, Broker purchases, NPC Traits, and Damage Threshold references. Added separate Escape and Breakup clocks. The Destroyer now matches the Core profile; the previous statistics remain available as the Assault-Pattern Destroyer. Rebuilt chapter navigation, reference tables and the worked damage example.
+
 **12.01** - DC-ladder normalization pass. The Weapon and Armor Modification Summary Installation DC columns, previously on an off-ladder two-point scale (8/10/12/14/16/18) that duplicated and sometimes contradicted the Tier column, were set to the standard ladder as a function of Tier (Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25): 92 cells corrected. The Heat System, previously stated three times with a four-band scale in Chapter 2 and a six-band scale in Chapters 14 and 16, was unified to a single six-band track (Cold / Warm / Hot / Burning / Inferno / Burned); flat '-N Social' Heat penalties became Disadvantage. Terminology and table cleanup: two residual 'save' constructions became Reaction Rolls; the Overclock description was aligned to the Core Overwhelmed rule (Stress overflow is Overwhelmed/Disadvantage, not unconsciousness); the corrupted Prohibited Consumables tables (merged Cost/Duration cells, a collapsed Effect/Duration column) were repaired. No other rules changed; the flat-modifier normalization is tracked separately.
 
 ## 11.1-RC2 DRAFT 3 - EQUIPMENT CANONICALIZATION
@@ -24780,7 +24706,7 @@ Core authority and additive catalog identity are explicit. Trait-to-damage langu
 
 Project rules in force across all versions: no em dashes; single-Trait Rolls; matching Duality Dice always resolve as Critical Success; the worst nonmatching result is Failure with Fear; the present day is about 103 years after the Great Silence.
 
-**This copy: VeilFarers: Rust & Steel 12.06 canonical editorial release. Rules canon: 12.06.**
+**This copy: VeilFarers: Rust & Steel 12.7. Rules canon: VeilFarers 12.7.**
 
 Versioning note: the whole line shares a unified decimal version. Increments of 0.01 mark minor revisions; increments of 0.1 mark major ones.
 

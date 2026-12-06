@@ -238,7 +238,7 @@ export class DiceRollerSidebar {
     const actor = this.currentActor || store.getSelectedToken() || (store.sessionRole === 'player' ? (store.state.tokens.find(t => t.id === store.state.claimedTokenId) || store.getControlledTokens()[0]) : null);
     const traitObj = TRAITS.find(t => t.id === this.selectedTraitId);
     const traitName = traitObj ? traitObj.name : 'Finesse';
-    const traitMod = actor ? (actor.traits?.[this.selectedTraitId] ?? (actor.attackModifier ?? 0)) : 0;
+    const traitMod = actor ? (actor.isPlayer === false && actor.attackModifier !== undefined ? Number(actor.traits?.[this.selectedTraitId]) || 0 : actor.traits?.[this.selectedTraitId] ?? (actor.attackModifier ?? 0)) : 0;
     const customMod = parseInt(this.container.querySelector('#dice_custom_mod')?.value, 10) || 0;
     const totalMod = traitMod + customMod;
     const sign = totalMod >= 0 ? `+${totalMod}` : `${totalMod}`;
@@ -1265,7 +1265,7 @@ export class DiceRollerSidebar {
     };
 
     try { requireActive(actor); } catch (error) { notify(error.message, 'error'); return null; }
-    const traitMod = actor.traits?.[this.selectedTraitId] ?? (actor.attackModifier ?? 0);
+    const traitMod = actor.isPlayer === false && actor.attackModifier !== undefined ? Number(actor.traits?.[this.selectedTraitId]) || 0 : actor.traits?.[this.selectedTraitId] ?? (actor.attackModifier ?? 0);
     const subtraitId = this.container.querySelector('#dice_subtrait_select').value;
     const subtraitMod = subtraitId ? (actor.subtraits?.[subtraitId] ?? 0) : 0;
     // An attack is a Trait Roll against the target's Evasion; range may add Disadvantage.
@@ -1292,9 +1292,10 @@ export class DiceRollerSidebar {
 
     audio.playDiceRoll();
 
-    // An adversary's roll is 1d20 + modifier (decision 6); a character's, the Duality dice.
+    // An adversary's roll is 1d20 + modifier (decision 6): its Trait outside an attack (canon 12.7);
+    // a character's, the Duality dice.
     const keeperRoll = actor.isPlayer === false && !attack;
-    if (keeperRoll) traitName = 'd20 + Attack';
+    if (keeperRoll) traitName = 'd20 + ' + traitName;
     // Prepare 3D dice groups
     const groups = keeperRoll ? [{ qty: 1, sides: 20, theme: 'vfNeutral', role: 'Attack' }] : [
       { qty: 1, sides: 12, theme: 'vfHope', role: 'Hope' },
@@ -1565,16 +1566,18 @@ export class DiceRollerSidebar {
       // the enemies in the area roll Instinct (DC 10) at once and a failure gives this attack Disadvantage.
       const flash = await offerReaction('Blinding Flash', attacker, `${attacker.name} va a atacar a ${target.name}. Blinding Flash: los enemigos a alcance Close tiran Instinct DC 10; si fallan, Desventaja en su ataque.`);
       if (flash) await castReaction(flash, 'Blinding Flash');
-      const overwatch = await offerReaction('Tactical Overwatch', target, `${attacker.name} ataca a ${target.name}: Ventaja en su defensa (el ataque tira con Desventaja) y +2 Armor Slots temporales.`);
+      const overwatch = await offerReaction('Tactical Overwatch', target, `${attacker.name} ataca a ${target.name}: +2 Evasion y +2 Armor Slots temporales.`);
       if (overwatch) await network.requestAction({ type: 'REACTION_PAY', actorId: overwatch.id, name: 'Tactical Overwatch', targetId: target.id }).catch(error => notify(error.message, 'error'));
-      const edge = checkEdge(attacker, target, q('#dice_advantage').checked, q('#dice_disadvantage').checked || range.disadvantage || !!guard?.penalty || !!overwatch, '', { ranged: !swarm && !meleeAttack });
+      const edge = checkEdge(attacker, target, q('#dice_advantage').checked, q('#dice_disadvantage').checked || range.disadvantage || !!guard?.penalty, '', { ranged: !swarm && !meleeAttack });
+      // Tactical Overwatch (Corebook 12.7): +2 Evasion against this attack (and until the giver's Spotlight).
+      const guardedEvasion = evasion + (overwatch ? 2 : 0);
       const groups = [{ qty: 1, sides: 20, theme: 'vfNeutral', role: 'Attack' }];
       if (edge.advantage || edge.disadvantage) groups.push({ qty: 1, sides: 6, theme: 'vfNeutral', role: edge.advantage ? 'Advantage' : 'Disadvantage' });
       const attackLabel = `${attacker.name} · Ataque vs ${target.name}`;
       const faces = await this.roll3D(groups, attackLabel);
       rolled3D = !!faces;
       const conditional = target.conditions?.includes('Incapacitated') && /\+1 on attacks against an Incapacitated target/i.test(weapon?.features || '') ? 1 : 0;
-      const roll = rollAdversaryAttack({ attackModifier: (attacker.attackModifier ?? 0) + conditional + bloodiedAttack(attacker).attack, evasion, hasAdvantage: edge.advantage, hasDisadvantage: edge.disadvantage, forcedD20: faces?.[0] ?? null, forcedD6: faces?.[1] ?? null });
+      const roll = rollAdversaryAttack({ attackModifier: (attacker.attackModifier ?? 0) + conditional + bloodiedAttack(attacker).attack, evasion: guardedEvasion, hasAdvantage: edge.advantage, hasDisadvantage: edge.disadvantage, forcedD20: faces?.[0] ?? null, forcedD6: faces?.[1] ?? null });
       if (guard) markMeleeDefense(store,target,guard);
       // A «Disadvantage on their next attack» is spent by this attack.
       // (and a «next action» one: Stagger, Disorienting).
@@ -1609,7 +1612,7 @@ export class DiceRollerSidebar {
       store.addLog({ ...(secret ? { visibility: 'keeper' } : {}), type: 'ROLL', sender: 'Keeper', title: `Ataque · ${attacker.name}`, details: summary,
         // The full calculation (v2.51.0).
         calc: [`d20: ${roll.d20}`, `Modificador de ataque: ${roll.attackModifier >= 0 ? '+' : '−'} ${Math.abs(roll.attackModifier)}`, ...(roll.edge ? [`${roll.edge === 'Advantage' ? 'Ventaja' : 'Desventaja'} d6: ${roll.edge === 'Advantage' ? '+' : '−'} ${roll.d6}`] : []),
-          ...(edge.advantage || edge.disadvantage ? [`${edge.advantage ? 'Ventaja' : 'Desventaja'} por: ${[q('#dice_advantage').checked && 'elegida', q('#dice_disadvantage').checked && 'elegida', range.disadvantage && range.reason, guard?.penalty && 'defensa disciplinada', overwatch && 'Tactical Overwatch'].filter(Boolean).join(', ') || 'efectos o condiciones'}`] : []),
+          ...(edge.advantage || edge.disadvantage ? [`${edge.advantage ? 'Ventaja' : 'Desventaja'} por: ${[q('#dice_advantage').checked && 'elegida', q('#dice_disadvantage').checked && 'elegida', range.disadvantage && range.reason, guard?.penalty && 'defensa disciplinada'].filter(Boolean).join(', ') || 'efectos o condiciones'}`] : []),
           `Evasion de ${target.name}: ${evasion}${held.notes.length ? ` (${held.notes.join(', ')})` : ''}${shielded ? ` + 3 (Force Shield de ${shielded.name})` : ''}`,
           `Total ${roll.total} → ${critical ? 'CRÍTICO (20 natural)' : hit ? 'IMPACTO' : 'FALLO'}`, ...(helpless && !roll.hit ? [`${target.name} está Incapacitated: impacta automáticamente.`] : [])] });
       if (!secret) network.sendChat({ text: summary, recipientId: 'table' }).catch(() => store.addChatMessage?.({ senderName: attacker.name, text: summary, channel: 'table' }));
@@ -2175,7 +2178,7 @@ export class DiceRollerSidebar {
           return;
         }
         applyFinalDamage(n, reaction, adjust);
-        if (reaction) network.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount }).catch(error => notify(error.message, 'error'));
+        if (reaction) network.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }).catch(error => notify(error.message, 'error'));
       }, { shields: spentShieldsChoice ?? (useArmor ? 1 : 0), onCancel: () => { awaitingKeeper = false; } });
     };
     pending.apply = applyBtn.onclick;

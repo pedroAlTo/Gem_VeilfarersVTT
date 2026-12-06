@@ -347,7 +347,7 @@ test('reaction Powers: who can use them, what they take off the damage and what 
   const physical = [{ amount: 9, types: ['physical', 'kinetic'] }, { amount: 4, types: ['neural'] }];
   const found = damageReactions({ target: hero, attacker: foe, components: physical, tokens, map: scene, data, random: () => 0.5 });
   const photon = found.find(r => r.name === 'Photon Shield'), impact = found.find(r => r.name === 'Impact Absorption'), mind = found.find(r => r.name === 'Mind Shield');
-  assert.equal(photon.amount, 8, 'Tier 2 + 2, doubled against a Veil-Touched creature');
+  assert.equal(photon.amount, 20, 'Tier 2 × 5, doubled when the attacker is Veil-Touched (Corebook 12.7)');
   assert.equal(impact.amount, 2 * 4 + 2, '(Proficiency 2)d6 + 2');
   assert.equal(mind.amount, 8);
   assert.deepEqual(reduceComponents(physical, impact.amount, impact.types).map(p => p.amount), [0, 4], 'Impact Absorption only touches Physical');
@@ -376,17 +376,22 @@ test('Powers in effect do the sums: Kinetic Barrier, Velocity Surge, Aura of Cla
   const { damageProtection } = await import('../src/damageProtection.js');
   const { damageReactions } = await import('../src/powerReactions.js');
   const { pathImmune } = await import('../src/statePowers.js');
-  // Kinetic Barrier: +1 Evasion, Resistance to Physical, absorbs up to 10 and dissipates.
-  const s = table({ ...withPower('Kinetic Barrier'), evasion: 10 }, hostile('foe'));
+  // Kinetic Barrier (Corebook 12.7): +1 Evasion and charges equal to Proficiency; each hit rolls
+  // (Proficiency) Field Dice (d6 at Tier 1) off the damage, and each natural 1 spends a charge.
+  const { barrier } = await import('../src/powerEffects.js');
+  const s = table({ ...withPower('Kinetic Barrier'), evasion: 10, level: 1, proficiency: 2 }, hostile('foe'));
   play(s, 'caster', 'Kinetic Barrier');
   assert.equal(droneEvasion(get(s, 'caster')), 11);
-  assert.equal(damageProtection(get(s, 'caster'), new Set(['physical'])), 'resistant');
-  const [wall] = damageReactions({ target: get(s, 'caster'), attacker: get(s, 'foe'), components: [{ amount: 6, types: ['physical'] }], tokens: s.state.tokens, map: scene, data });
-  assert.deepEqual([wall.name, wall.amount, wall.free], ['Kinetic Barrier', 6, true]);
-  performGameAction({ type: 'REACTION_PAY', actorId: 'caster', name: 'Kinetic Barrier', amount: 6 }, s);
-  assert.equal(get(s, 'caster').effectClocks.find(c => c.name === 'Kinetic Barrier').absorbed, 4);
-  performGameAction({ type: 'REACTION_PAY', actorId: 'caster', name: 'Kinetic Barrier', amount: 9 }, s);
-  assert.equal(droneEvasion(get(s, 'caster')), 10, 'spent: it dissipates');
+  assert.equal(damageProtection(get(s, 'caster'), new Set(['physical'])), '', 'no Resistance any more');
+  assert.deepEqual(barrier(get(s, 'caster')) && [barrier(get(s, 'caster')).charges, barrier(get(s, 'caster')).dice, barrier(get(s, 'caster')).sides], [2, 2, 6]);
+  const [wall] = damageReactions({ target: get(s, 'caster'), attacker: get(s, 'foe'), components: [{ amount: 12, types: ['physical'] }], tokens: s.state.tokens, map: scene, data, random: () => 0.5 });
+  assert.deepEqual([wall.name, wall.amount, wall.ones, wall.free], ['Kinetic Barrier', 8, 0, true], '2d6 [4, 4]');
+  const [eroded] = damageReactions({ target: get(s, 'caster'), attacker: get(s, 'foe'), components: [{ amount: 12, types: ['physical'] }], tokens: s.state.tokens, map: scene, data, random: () => 0 });
+  assert.deepEqual([eroded.amount, eroded.ones], [2, 2], '2d6 [1, 1]: two charges');
+  performGameAction({ type: 'REACTION_PAY', actorId: 'caster', name: 'Kinetic Barrier', amount: 8, ones: 1 }, s);
+  assert.equal(get(s, 'caster').effectClocks.find(c => c.name === 'Kinetic Barrier').charges, 1);
+  performGameAction({ type: 'REACTION_PAY', actorId: 'caster', name: 'Kinetic Barrier', amount: 2, ones: 1 }, s);
+  assert.equal(droneEvasion(get(s, 'caster')), 10, 'no charges left: it dissipates');
   // Velocity Surge: +2 on Agility Rolls once cast.
   const v = table(withPower('Velocity Surge'));
   const cast = play(v, 'caster', 'Velocity Surge');
@@ -412,11 +417,11 @@ test('Powers in effect do the sums: Kinetic Barrier, Velocity Surge, Aura of Cla
   const talk = check(t, 'caster', { traitId: 'presence', dc: 15, forcedHope: 11, forcedFear: 12 });
   assert.equal(talk.isCritical, true);
   assert.equal(get(t, 'caster').effectClocks.some(c => c.name === 'Silver Tongue'), false, 'spent by that roll');
-  // Vector Calculus: Agility + Level, Hope 10 or lower counts as 11.
+  // Vector Calculus (Corebook 12.7): Agility + Tier (1-3), a Hope die of 1 counts as 2.
   const n = table(withPower('Vector Calculus'));
   play(n, 'caster', 'Vector Calculus');
-  const pilot = check(n, 'caster', { traitId: 'agility', dc: 15, forcedHope: 3, forcedFear: 4 });
-  assert.equal(pilot.total, 11 + 4 + 2 + 5, 'Hope 3 → 11, Agility 2, Level 5');
+  const pilot = check(n, 'caster', { traitId: 'agility', dc: 15, forcedHope: 1, forcedFear: 4 });
+  assert.equal(pilot.total, 2 + 4 + 2 + 2, 'Hope 1 → 2, Agility 2, Tier 2 (level 5)');
   // Eyes of Truth: Advantage on Instinct to perceive for the scene.
   const { contextualEdges } = await import('../src/statePowers.js');
   const e = table(withPower('Eyes of Truth'));

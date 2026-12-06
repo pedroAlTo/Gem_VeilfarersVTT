@@ -8,7 +8,7 @@ import { cardTargets, createResolution, awaitingRoll, cardToAmend, completeCardR
 import { firstStrikeRider } from './damageRiders.js';
 import { REACTIONS, holdsReaction, canPay } from './powerReactions.js';
 import { rollBonus, armedRoll, NEXT_ROLL, barrier } from './powerEffects.js';
-import { weaponRangeBand, rollAdversaryCheck, distanceInfo, rangeCheck, isMeleeAttack } from './attackFlow.js';
+import { weaponRangeBand, rollAdversaryCheck, adversaryTrait, distanceInfo, rangeCheck, isMeleeAttack } from './attackFlow.js';
 import { finite } from './validation.js';
 import { normalizeConditions, specialState, SPECIAL_PREFIX, visibleConditions } from './conditions.js';
 import { isPartyToken } from './tokenPermissions.js';
@@ -410,13 +410,15 @@ function resolveGameAction(action, store) {
     // and leaves what lasts (the amount Impact Absorption keeps, Tactical Overwatch's Armor Slots).
     if (action.type === 'REACTION_PAY') {
       const name = String(action.name ?? ''), rule = REACTIONS[name];
-      // Kinetic Barrier absorbs from its pool; at 0 it dissipates (and its Evasion and Resistance go).
+      // Kinetic Barrier (Corebook 12.7): each natural 1 of the Field Dice spends a charge; with none
+      // left the field dissipates after this hit (and its +1 Evasion goes).
       if (name === 'Kinetic Barrier') {
         const wall = barrier(actor);
         if (!wall) throw new Error('La barrera ya no está.');
-        const used = Math.max(0, Math.min(wall.left, Math.round(Number(action.amount) || 0))), left = wall.left - used;
-        apply({ effectClocks: left > 0 ? actor.effectClocks.map(c => c.id === wall.clock.id ? { ...c, absorbed: left } : c) : actor.effectClocks.filter(c => c.id !== wall.clock.id) });
-        const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: Kinetic Barrier`, details: `Absorbe ${used} de daño.${left > 0 ? ` Quedan ${left}.` : ' La barrera se disipa.'}` };
+        const used = Math.max(0, Math.min(200, Math.round(Number(action.amount) || 0)));
+        const ones = Math.max(0, Math.min(wall.dice, Math.round(Number(action.ones) || 0))), left = wall.charges - ones;
+        apply({ effectClocks: left > 0 ? actor.effectClocks.map(c => c.id === wall.clock.id ? { ...c, charges: left } : c) : actor.effectClocks.filter(c => c.id !== wall.clock.id) });
+        const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: Kinetic Barrier`, details: `Absorbe ${used} de daño.${ones ? ` ${ones} × 1 en los Field Dice.` : ''}${left > 0 ? ` Quedan ${left} cargas.` : ' El campo se disipa.'}` };
         store.addLog(log);
         return { id: newId(), actorId: actor.id, log, summary: log.details };
       }
@@ -436,7 +438,7 @@ function resolveGameAction(action, store) {
         const armor = target.armor || { current: 0, max: 0 };
         store.updateToken(target.id, { armor: { ...armor, current: (armor.current || 0) + 2, max: (armor.max || 0) + 2 },
           effectClocks: addClock(target.effectClocks, { ...newClock({ name, segments: 1, tick: 'manual', scene: true }), tempArmor: 2, sourceId: actor.id }) });
-        details += ` ${target.name}: Ventaja en su defensa y +2 Armor Slots temporales hasta el próximo Spotlight de ${actor.name}.`;
+        details += ` ${target.name}: +2 Evasion y +2 Armor Slots temporales hasta el próximo Spotlight de ${actor.name}.`;
       }
       const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: ${name}`, details };
       store.addLog(log);
@@ -720,10 +722,13 @@ function resolveGameAction(action, store) {
       powerNotes.push(`${armed.clock.name}: +${armed.rule.bonus(actor)}${forcedHope !== face ? ` · Hope ${face} cuenta como ${forcedHope}` : ''}`);
     }
     const powerMod = surge + (armed ? armed.rule.bonus(actor) : 0);
+    // An adversary attacks with its Attack modifier; any other roll adds the named Trait (canon 12.7).
+    const keeperMod = ownAttack || !o.traitId ? actor.attackModifier ?? 0 : adversaryTrait(actor, o.traitId);
     const result = keeperRoll ? rollAdversaryCheck({
       actorName: actor.name,
-      modifier: (actor.attackModifier ?? 0) + (o.customMod || 0) + (actor.pendingCheckBonus || 0),
-      traitMod: actor.attackModifier ?? 0,
+      traitName: ownAttack || !o.traitId ? 'Attack' : o.traitId,
+      modifier: keeperMod + (o.customMod || 0) + (actor.pendingCheckBonus || 0),
+      traitMod: keeperMod,
       dc: o.dc,
       hasAdvantage: edge.advantage,
       hasDisadvantage: edge.disadvantage,
