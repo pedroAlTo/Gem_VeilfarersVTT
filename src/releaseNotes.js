@@ -6,7 +6,7 @@ export function changelogMarkdown() {
     '# VeilFarers VTT — Changelog', '',
     `Versión actual del VTT: **v${APP_VERSION}**.`,
     `Paquete: \`${RELEASE_BASENAME}.zip\`.`,
-    'Reglas de referencia: **Corebook 12.06** (numeración independiente).', '',
+    'Reglas de referencia: **Corebook 12.7** (numeración independiente).', '',
     'Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.', '',
   ];
   for (const release of RELEASES) {

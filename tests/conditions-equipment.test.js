@@ -24,7 +24,7 @@ const mount = () => { const el=document.createElement('div');document.body.appen
 beforeEach(async () => { await store.saveQueue.catch(() => {}); store.state=structuredClone(original); store.listeners.clear(); store.state.userRole='keeper'; store.sessionRole='local'; store.remoteApplying=false; store.sessionBusy=false; document.body.replaceChildren(); delete window.veilDiceRoller; });
 after(async () => { await store.saveQueue.catch(() => {});dom.window.close(); });
 
-test('the 18 condition definitions match Corebook 12.06 verbatim; aliases and duplicate applications do not stack', () => {
+test('the 18 condition definitions match Corebook 12.7 verbatim; aliases and duplicate applications do not stack', () => {
   const book=readFileSync(new URL('../System/VeilFarers_Corebook_12_7_FULL_SOURCE.md',import.meta.url),'utf8').replaceAll('\r','');
   assert.equal(CONDITIONS.length,18);
   for(const c of CONDITIONS) assert.ok(book.includes(`- **${c.name}.** ${c.rule}`),c.name);

@@ -1,6 +1,17 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.9', date: '2026-12-07', title: 'V4 · Pantalla del Keeper en AYUDA',
+    sections: [
+      { title: 'Ayuda', items: [
+        'AYUDA tiene una tercera pestaña, «Pantalla del Keeper»: la referencia rápida de la mesa en una sola página, en español y en inglés.',
+        'Reúne Duality Roll y sus cinco resultados (con el pago del crítico de Awakened y Sleeping), las DC del libro, Advantage y tipos de tirada, Hope, Fear (gastos y Soft/Hard/Devastating moves), Spotlight y ronda, ataque y orden del daño, tipos de daño, Stress, Dying/Final y Blaze of Glory, distancias y cobertura (con la regla de medir del VTT), acciones especiales, áreas y curación, descansos, y Effort/Resolve de los Sleeping.',
+        'Las 18 condiciones estándar salen del mismo texto canónico que usa el selector de condiciones.',
+        'Todo procede del Corebook 12.7 (cap. 7, 9 y 10) y del Keeper’s Companion 12.7; la cabecera de AYUDA indica ya Corebook 12.7.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.8', date: '2026-12-07', title: 'V4 · Libros 12.7 corregidos: Alien Species y Hearts in the Void pasan a 12.7',
     sections: [
       { title: 'Libros', items: [
