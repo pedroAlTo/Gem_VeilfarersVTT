@@ -1,10 +1,45 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.2**.
-Paquete: `VeilFarers_VTT_v2.68.2.zip`.
+Versión actual del VTT: **v2.68.5**.
+Paquete: `VeilFarers_VTT_v2.68.5.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.5] — 2026-12-07
+
+V4 · Rapid Regeneration y los demás efectos por turno al pasar de ronda; revisión de poderes y estados
+
+### Rondas
+
+- Los efectos que duran turnos (Rapid Regeneration y los que dicen «for N turns / rounds») cuentan un turno por ronda: cuando el objetivo toma el foco, como antes, o, si la ronda se cierra sin que lo haya tomado, al cerrarse. Rapid Regeneration cura +1 HP en ese momento. Nunca cuenta dos veces en la misma ronda.
+- Si el efecto empieza después de que el objetivo ya haya tenido su turno de esta ronda, empieza a contar en la siguiente.
+- Los efectos que dicen Spotlight (Path to Nirvana, Nurturing Touch, «hasta tu próximo Spotlight») siguen contando solo cuando el token toma el foco.
+- Protective Dome: con Éxito con Hope, todos los que estén dentro (Very Close) recuperan 1 HP al final de cada ronda. Antes no se aplicaba.
+- La lista «FIN» de la barra de rondas incluye ahora: los efectos por turno que aún no han contado (💚 Rapid Regeneration · +1 HP · quedan N turnos), Protective Dome (🫧), y los estados que actúan al final de la ronda pero se aplican a mano: Bleeding (🩸 +1 Stress, decisión 18), Infected (🦠 según su fuente) y Stunned puesto a mano (💫 se quita tras la ronda siguiente).
+
+## [2.68.4] — 2026-12-07
+
+V4 · Cambiar la clase cambia los Poderes de dominio; desplegables también en los Ajustes del token
+
+### Personajes
+
+- Al cambiar la clase de un personaje Awakened (o el Veil Alignment de un Mystic, o la rama de un Vanguard) cambian sus Dominios, y la ficha lista los Poderes de los Dominios nuevos hasta su nivel.
+- Quedan marcados los que ya conocía de esos Dominios y, hasta completar el mismo número (mínimo 2), los primeros por nivel, alternando los dos Dominios. Puedes cambiar la selección antes de guardar.
+- Al guardar, los marcados sustituyen a los Poderes anteriores: los primeros van al Loadout (hasta su límite) y el resto al Vault. Los Poderes de fuera de los Dominios nuevos desaparecen y se avisa de cuáles.
+- El Mystic tiene un desplegable «Veil Alignment» (Lux o Void): sus Dominios son Neural y el elegido.
+- Los Ajustes del token de un personaje usan los mismos desplegables que la ficha (Clase, Veil Alignment, Subclase, Rango, Ancestry, Community) en lugar del texto libre. Los PNJ y adversarios siguen con texto libre.
+
+## [2.68.3] — 2026-12-07
+
+V4 · Los efectos de fin de ronda, al final de la barra de rondas
+
+### Rondas
+
+- Al final de la barra de rondas aparece «FIN»: los efectos que actúan al cerrarse la ronda, con su icono y cuántos son (🔥 On Fire, ☠️ Poisoned, ⚡ Energy Cascade, 🛡️ Inviolable Sanctum, ⌛ estados y relojes de duración en rondas).
+- Al pulsarlo se listan: qué efecto, sobre quién y qué hará (1d4 Energy (Fire), +1 Stress, «termina · +2 Stress», «quedan 2 rondas»…). Clic en una fila: centra el token.
+- Los jugadores no ven los efectos de tokens ocultos ni de enemigos aún no descubiertos.
+- La zona izquierda de la cabecera (marca y escena) ya no se encoge: el selector de escena no tapa «RONDA».
 
 ## [2.68.2] — 2026-12-07
 

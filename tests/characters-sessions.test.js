@@ -350,3 +350,70 @@ test('the Ficha picks Class, Subclass, rank, Ancestry and Community from the Cor
   assert.ok(moves.some(c => c.kind === 'Resolve Move'), 'a Sleeping class gives its Resolve Moves');
   assert.ok(moves.some(c => /Effort Feature/.test(c.subtitle)), 'and its Effort Feature');
 });
+
+test('a new Class brings the Powers of its Domains, in the Ficha and in the token settings (v2.68.4)', async () => {
+  const { loadCardData } = await import('../src/cardData.js');
+  const { domainPowerChoice, applyDomainPowers, currentIdentity } = await import('../src/identityPicker.js');
+  const { loadoutNames, vaultNames } = await import('../src/loadoutCards.js');
+  const rules = await loadCardData();
+  const l1 = d => rules.powers.filter(p => p.d === d && p.l === 1);
+  const local = store.state.tokens.find(t => t.isPlayer && !t.sourceCharacter);
+  const [k, s] = [l1('Kinetic')[0], l1('Synthesis')[0]];
+  Object.assign(local, { path: 'Awakened', level: 1, characterClass: 'Soldier', subclass: '', advancement: {}, sheetFields: {
+    a_domain_ref: 'Kinetic & Synthesis', a_loadout_cap: '5', a_vault: '',
+    a_pwr_0_n: k.n, a_pwr_0_d: 'Kinetic · L1', a_pwr_0_rc: '0', a_pwr_1_n: s.n, a_pwr_1_d: 'Synthesis · L1', a_pwr_1_rc: '0' } });
+  // Same Domains: nothing to choose.
+  assert.equal(domainPowerChoice(local, currentIdentity(local, rules), rules), null);
+  const pilot = domainPowerChoice(local, { ...currentIdentity(local, rules), characterClass: 'Pilot' }, rules);
+  assert.deepEqual(pilot.domains, ['Void', 'Tech']);
+  assert.equal(pilot.ticked.length, 2, 'as many Powers as it had, in level order');
+  assert.ok(pilot.ticked.every(n => ['Void', 'Tech'].includes(rules.powers.find(p => p.n === n).d)));
+  assert.deepEqual(new Set(pilot.ticked.map(n => rules.powers.find(p => p.n === n).d)), new Set(['Void', 'Tech']), 'one of each Domain');
+  assert.deepEqual(pilot.removed, [k.n, s.n]);
+  assert.ok(pilot.candidates.every(p => p.l <= 1), 'up to the character level');
+  // In the Ficha: the Class selector shows the Domain Powers; saving rewrites Loadout and Domains.
+  const modal = openDossier(local, () => {});
+  const pick = key => modal.querySelector(`[data-identity="${key}"]`);
+  const powers = modal.querySelector('[data-domain-powers]');
+  assert.equal(powers.hidden, true, 'hidden while the Domains stay');
+  pick('characterClass').value = 'Pilot'; pick('characterClass').dispatchEvent(new Event('change'));
+  assert.equal(powers.hidden, false);
+  assert.match(powers.textContent, /Poderes de dominio · Void & Tech/);
+  assert.match(powers.textContent, new RegExp(`Salen: ${k.n}`));
+  assert.equal(powers.querySelectorAll('[data-domain-power]:checked').length, 2);
+  modal.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  let saved = store.state.tokens.find(t => t.id === local.id);
+  assert.equal(saved.characterClass, 'Pilot');
+  assert.deepEqual(loadoutNames(saved).sort(), [...pilot.ticked].sort());
+  assert.equal(saved.sheetFields.a_domain_ref, 'Void & Tech');
+  // A Mystic needs its Veil Alignment first; Void gives Neural & Void.
+  const mystic = domainPowerChoice(saved, { ...currentIdentity(saved, rules), characterClass: 'Mystic' }, rules, '');
+  assert.equal(mystic.complete, false);
+  // In the token settings the same selectors replace the free text of a character.
+  const { TokenHUD } = await import('../src/tokenSheet.js');
+  const root = document.createElement('div'); document.body.append(root);
+  new TokenHUD(root).openTokenSettingsModal(saved);
+  const sheet = document.querySelector('.sheet-modal-box').closest('.veil-modal-backdrop');
+  assert.equal(sheet.querySelector('#sheet_role'), null, 'no free text for a character');
+  const sel = key => sheet.querySelector(`[data-identity="${key}"]`);
+  sel('characterClass').value = 'Mystic'; sel('characterClass').dispatchEvent(new Event('change'));
+  const veil = sheet.querySelector('[data-identity-veil]');
+  assert.equal(sheet.querySelector('[data-veil-field]').hidden, false, 'a Mystic shows its Veil Alignment');
+  assert.match(sheet.querySelector('[data-domain-powers]').textContent, /Veil Alignment/);
+  veil.value = 'Void'; veil.dispatchEvent(new Event('change'));
+  const boxes = [...sheet.querySelectorAll('[data-domain-power]')];
+  assert.ok(boxes.length && boxes.every(b => ['Neural', 'Void'].includes(rules.powers.find(p => p.n === b.dataset.domainPower).d)));
+  // A third Power ticked by hand: with a cap of 5 all go to the Loadout.
+  boxes.find(b => !b.checked).click();
+  const chosen = [...sheet.querySelectorAll('[data-domain-power]:checked')].map(b => b.dataset.domainPower);
+  assert.equal(chosen.length, 3);
+  sheet.querySelector('#sheet_save_btn').click();
+  saved = store.state.tokens.find(t => t.id === local.id);
+  assert.equal(saved.characterClass, 'Mystic'); assert.equal(saved.roleTag, 'Mystic');
+  assert.equal(saved.sheetFields.a_domain_ref, 'Neural & Void · Veil Alignment — Void');
+  assert.deepEqual(loadoutNames(saved).sort(), chosen.sort());
+  // Over the cap, the rest goes to the Vault.
+  const capped = applyDomainPowers({ ...saved, sheetFields: { ...saved.sheetFields, a_loadout_cap: '2' } }, rules, { domains: ['Neural', 'Void'], veil: 'Void', chosen });
+  assert.equal(loadoutNames(capped).length, 2); assert.equal(vaultNames(capped).length, 1);
+  assert.throws(() => applyDomainPowers(saved, rules, { domains: ['Neural'], chosen }), /Veil Alignment/);
+});

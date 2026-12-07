@@ -550,6 +550,14 @@ export function roundEffects(store, round) {
     store.addLog({ sender: caster.name, type: 'EFFECT', title: 'Inviolable Sanctum', details: line });
     said.push(line);
   }
+  for (const caster of store.state.tokens.filter(t => t.mapId === map.id && !t.inReserve && t.effectClocks?.some(c => c.dome && c.domeHeal))) {
+    const inside = store.state.tokens.filter(t => t.mapId === map.id && !t.inReserve && t.hp && t.hp.current < t.hp.max && canReceiveHealing(t) &&
+      (t.id === caster.id || RANGE_BANDS.indexOf(distanceInfo(caster, t, map).band) <= RANGE_BANDS.indexOf('Very Close')));
+    for (const t of inside) store.updateToken(t.id, { hp: { ...t.hp, current: Math.min(t.hp.max, t.hp.current + 1) } });
+    const line = `Protective Dome (${caster.name}): ${inside.length ? inside.map(t => t.name).join(', ') + ' recuperan 1 HP' : 'nadie dentro con HP que recuperar'}.`;
+    store.addLog({ sender: caster.name, type: 'EFFECT', title: 'Protective Dome', details: line });
+    said.push(line);
+  }
   return said;
 }
 onRoundChange(roundEffects);
@@ -599,6 +607,15 @@ export function completeCardRoll(store, record, roll, previous = null) {
     const live = store.state.tokens.find(t => t.id === actor.id);
     store.updateToken(actor.id, { effectClocks: addClock((live.effectClocks || []).filter(c => c.name !== record.name), clock) });
     notes.push(record.name === 'Flux Field' ? 'Flux Field activo (' + clock.modes.join(' y ') + '): toca la carta para usarlo, una vez por ronda.' : 'Objeto enlazado: toca la carta para lanzarlo como acción.');
+  }
+  // Protective Dome (v2.68.5, user: «revisa el resto de poderes y estados»): the dome lasts the
+  // scene (10 minutes); on a Success with Hope everyone inside clears 1 HP at the end of each round.
+  if (success && record.name === 'Protective Dome' && actor) {
+    const hope = roll.dominance === 'Hope' || !!roll.isCritical;
+    const clock = { ...newClock({ name: 'Protective Dome', segments: 1, tick: 'manual', scene: true }), dome: true, ...(hope ? { domeHeal: true } : {}) };
+    const live = store.state.tokens.find(t => t.id === actor.id);
+    store.updateToken(actor.id, { effectClocks: addClock((live.effectClocks || []).filter(c => c.name !== 'Protective Dome'), clock) });
+    notes.push(hope ? 'Protective Dome activo: al final de cada ronda, quien esté dentro (Very Close) recupera 1 HP.' : 'Protective Dome activo (sin la curación por ronda: hace falta Éxito con Hope).');
   }
   // Mind-Slip: Stagger leaves an NPC Prone; Compel asks it a Presence Reaction Roll (DC 15) and
   // the table moves it on a failure; Field of Hesitation marks its Very Close zone.

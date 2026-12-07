@@ -14,6 +14,8 @@
 import { isPartyToken } from './tokenPermissions.js';
 import { isEncounterMarker } from './bestiaryProfiles.js';
 import { distanceInfo } from './attackFlow.js';
+import { visibleConditions } from './conditions.js';
+import { isTurnClock } from './effectClocks.js';
 
 export const DEFAULT_ROUND_RULES = Object.freeze({ seen: true, touched: true, agro: false, agroMeters: 20, agroWalls: true });
 export const roundRules = map => ({ ...DEFAULT_ROUND_RULES, ...(map?.roundRules || {}) });
@@ -149,4 +151,50 @@ export function resetRoundState(map, maps, tokens, mode = 'round') {
     return next;
   });
   return { maps: nextMaps, tokens: nextTokens, round: combat ? 1 : (map.spotlightRound || 1) };
+}
+
+// What happens when the round ends (v2.68.3, user request: «pon los efectos que activan al final de
+// la ronda al final»): shown at the end of the round bar (conditions and Powers, then durations).
+//   · On Fire: 1d4 Energy (Fire); Poisoned: 1 Stress (roundConditions.js).
+//   · Energy Cascade: Agility DC 15 or its damage; Inviolable Sanctum: allies Close clear 1 Stress
+//     (cardResolution.roundEffects).
+//   · Effects that last rounds (Stunned, Blinded, Solar Avatar…): one round less, or they end
+//     (with their cost, e.g. Solar Avatar's 2 Stress) (advanceRoundState).
+// `forPlayers`: only what the players can see (no hidden tokens, no undiscovered adversaries).
+export function endOfRoundEffects(map, tokens = [], { forPlayers = false } = {}) {
+  if (!map) return [];
+  const out = [];
+  const shown = t => t.mapId === map.id && !t.inReserve && !(forPlayers && (t.hidden || (!isPartyToken(t) && !(t.inRound && t.roundSeen))));
+  const alive = t => (t.hp?.current ?? 1) > 0 && !dead(t);
+  for (const t of tokens.filter(shown)) {
+    const now = visibleConditions(t);
+    if (alive(t) && t.hp && now.includes('On Fire')) out.push({ tokenId: t.id, token: t.name, kind: 'fire', icon: '🔥', label: 'On Fire', detail: '1d4 Energy (Fire)' });
+    if (alive(t) && t.hp && now.includes('Poisoned')) out.push({ tokenId: t.id, token: t.name, kind: 'poison', icon: '☠️', label: 'Poisoned', detail: '+1 Stress' });
+    // v2.68.5 (user: «revisa el resto de poderes y estados»): what the rules make act at the end of
+    // the round but the table leaves to the Keeper, shown so it is not forgotten.
+    if (alive(t) && now.includes('Bleeding')) out.push({ tokenId: t.id, token: t.name, kind: 'bleed', icon: '🩸', label: 'Bleeding', detail: '+1 Stress · a mano (decisión 18)' });
+    if (alive(t) && now.includes('Infected')) out.push({ tokenId: t.id, token: t.name, kind: 'infected', icon: '🦠', label: 'Infected', detail: 'lo que diga su fuente (a menudo +1 Stress) · a mano' });
+    if ((t.conditions || []).includes('Stunned') && !(t.effectClocks || []).some(c => c.condition === 'Stunned')) out.push({ tokenId: t.id, token: t.name, kind: 'stunned', icon: '💫', label: 'Stunned', detail: 'se quita tras la ronda siguiente · a mano' });
+    for (const c of t.effectClocks || []) {
+      if (c.cascade) out.push({ tokenId: t.id, token: t.name, kind: 'cascade', icon: '⚡', label: 'Energy Cascade', detail: 'Agility DC 15 o daño' });
+      if (c.sanctum) out.push({ tokenId: t.id, token: t.name, kind: 'sanctum', icon: '🛡️', label: 'Inviolable Sanctum', detail: '−1 Stress a los aliados cerca' });
+      if (c.dome && c.domeHeal) out.push({ tokenId: t.id, token: t.name, kind: 'dome', icon: '🫧', label: 'Protective Dome', detail: '+1 HP a quien esté dentro (Very Close)' });
+    }
+  }
+  // Effects counted in turns (Rapid Regeneration…) whose target has not had this round's turn: the
+  // turn counts when the round closes (effectClockRuntime.closeRoundTurns).
+  for (const t of tokens.filter(shown)) for (const c of t.effectClocks || []) {
+    if (!isTurnClock(c) || c.turnRound === roundKeyOf(map)) continue;
+    const left = c.segments - (c.filled || 0) - 1, name = String(c.name || 'Efecto');
+    const what = [c.perTick?.hp && `+${c.perTick.hp} HP`, c.perTick?.stress && `+${c.perTick.stress} Stress`].filter(Boolean).join(' · ');
+    out.push({ tokenId: t.id, token: t.name, kind: left > 0 ? 'turn' : 'ends', icon: c.perTick?.hp ? '💚' : left > 0 ? '⏳' : '⌛', label: name,
+      detail: [what || 'cuenta un turno', left > 0 ? (left > 1 ? `quedan ${left} turnos` : 'queda 1 turno') : 'termina', 'si no toma el foco antes'].join(' · ') });
+  }
+  for (const t of tokens.filter(shown)) for (const c of t.effectClocks || []) {
+    if (c.expiry !== 'round') continue;
+    const last = !(Number(c.rounds) > 1), name = String(c.name || c.condition || 'Efecto');
+    out.push({ tokenId: t.id, token: t.name, kind: last ? 'ends' : 'clock', icon: last ? '⌛' : '⏳', label: name,
+      detail: last ? `termina${c.endStress ? ` · +${c.endStress} Stress` : ''}` : Number(c.rounds) - 1 > 1 ? `quedan ${Number(c.rounds) - 1} rondas` : 'queda 1 ronda' });
+  }
+  return out;
 }

@@ -7,7 +7,7 @@ const dom = new JSDOM('<body></body>', { url: 'http://localhost/', pretendToBeVi
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'MutationObserver', 'localStorage', 'Event', 'CustomEvent', 'FormData', 'NodeFilter']) globalThis[key] = dom.window[key];
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 
-const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf, roundEligible, inCurrentRound, roundTogglePatch } = await import('../src/roundTracker.js');
+const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf, roundEligible, inCurrentRound, roundTogglePatch, endOfRoundEffects } = await import('../src/roundTracker.js');
 const { unarmedStrike } = await import('../src/attackFlow.js');
 
 const map = { id: 'm', spotlightRound: 1, gridSize: 64, walls: [] };
@@ -135,4 +135,66 @@ test('the Keeper adds a token to the round or takes it out from its bar, also a 
   assert.deepEqual(roundTogglePatch(away, map), { roundOut: false });
   assert.deepEqual(touchedPatch(away, { ...away, hasSpotlight: true }, map), { roundOut: false });
   assert.equal(resetRoundState(map, [map], [away], 'combat').tokens[0].roundOut, false, 'a new combat brings every character back');
+});
+
+test('the effects that act when the round ends, last in the bar', () => {
+  const tokens = [
+    pc('A', { conditions: ['On Fire'], effectClocks: [{ id: 'sa', name: 'Solar Avatar', expiry: 'round', rounds: 1, endStress: 2 }] }),
+    pc('B', { conditions: ['Poisoned'], effectClocks: [{ id: 'st', name: 'Stunned', condition: 'Stunned', expiry: 'round', rounds: 3 }] }),
+    foe('C', { inRound: true, roundSeen: true, effectClocks: [{ id: 'ec', name: 'Energy Cascade', cascade: true }] }),
+    foe('Hidden', { hidden: true, conditions: ['On Fire'] }), foe('Unseen', { inRound: true, conditions: ['Poisoned'] }),
+    pc('Down', { conditions: ['On Fire'], hp: { current: 0, max: 5 } }), pc('Other', { mapId: 'x', conditions: ['On Fire'] }),
+  ];
+  const keeper = endOfRoundEffects(map, tokens);
+  assert.deepEqual(keeper.map(x => `${x.icon} ${x.label} · ${x.token} · ${x.detail}`), [
+    '🔥 On Fire · A · 1d4 Energy (Fire)', '☠️ Poisoned · B · +1 Stress', '⚡ Energy Cascade · C · Agility DC 15 o daño',
+    '🔥 On Fire · Hidden · 1d4 Energy (Fire)', '☠️ Poisoned · Unseen · +1 Stress',
+    '⌛ Solar Avatar · A · termina · +2 Stress', '⏳ Stunned · B · quedan 2 rondas']);
+  const players = endOfRoundEffects(map, tokens, { forPlayers: true }).map(x => x.token);
+  assert.ok(!players.includes('Hidden') && !players.includes('Unseen'), 'players do not see hidden or undiscovered tokens');
+  assert.deepEqual(endOfRoundEffects(map, [pc('A')]), []);
+});
+
+test('turns, per-round powers and manual states at the end of the round (v2.68.5)', async () => {
+  const { store } = await import('../src/state.js');
+  await store.ready;
+  await import('../src/effectClockRuntime.js');
+  await import('../src/cardResolution.js');
+  const { nextSpotlightRound } = await import('../src/combatState.js');
+  const { cardDuration, newClock } = await import('../src/effectClocks.js');
+  // Rapid Regeneration is counted in turns; Path to Nirvana stays in Spotlights.
+  const rr = cardDuration({ name: 'Rapid Regeneration', text: 'Roll 1d4: the result is the number of additional turns the effect lasts. At the start of the target\'s turn, they recover +1 HP.' }, {}, () => 3);
+  assert.equal(newClock(rr).unit, 'turn');
+  assert.equal(newClock(cardDuration({ name: 'Nirvana', text: 'It lasts a number of Spotlights equal to your Proficiency.' }, { proficiency: 2 })).unit, undefined);
+  store.update({ userRole: 'keeper' });
+  const m = store.getActiveMap(), others = store.state.tokens.filter(t => t.mapId !== m.id);
+  const regen = { ...newClock(rr, { id: 'rr1' }) };
+  store.update({ maps: store.state.maps.map(x => x.id === m.id ? { ...x, spotlightRound: 1, keeperBlock: null, keeperRound: null, lastSpotlightId: undefined } : x),
+    tokens: [...others,
+      pc('P1', { mapId: m.id, x: 3000, hp: { current: 5, max: 10 }, effectClocks: [regen] }),
+      pc('P2', { mapId: m.id, x: 6000, conditions: ['Bleeding', 'Stunned'], effectClocks: [{ id: 'old', name: 'Rapid Regeneration', segments: 2, filled: 0, tick: 'spotlight', perTick: { hp: 1 } }], hp: { current: 4, max: 10 } }),
+      pc('Dome', { mapId: m.id, x: 64, hp: { current: 3, max: 10 }, effectClocks: [{ id: 'dm', name: 'Protective Dome', segments: 1, filled: 0, tick: 'manual', scene: true, dome: true, domeHeal: true }] })] });
+  const get = id => store.state.tokens.find(t => t.id === id);
+  const fin = () => endOfRoundEffects(store.getActiveMap(), store.state.tokens).map(x => `${x.icon} ${x.label} · ${x.token} · ${x.detail}`);
+  assert.ok(fin().includes('💚 Rapid Regeneration · P1 · +1 HP · quedan 2 turnos · si no toma el foco antes'), fin().join('\n'));
+  assert.ok(fin().includes('🩸 Bleeding · P2 · +1 Stress · a mano (decisión 18)'));
+  assert.ok(fin().includes('💫 Stunned · P2 · se quita tras la ronda siguiente · a mano'));
+  assert.ok(fin().includes('🫧 Protective Dome · Dome · +1 HP a quien esté dentro (Very Close)'));
+  // Round 1 closes and nobody took the Spotlight: the turn counts now, +1 HP.
+  nextSpotlightRound(store);
+  assert.equal(get('P1').hp.current, 6); assert.equal(get('P1').effectClocks[0].filled, 1);
+  assert.equal(get('P2').hp.current, 5, 'a clock saved before turns existed counts too (by name)');
+  assert.equal(get('Dome').hp.current, 4, 'Protective Dome: everyone inside clears 1 HP');
+  assert.ok(store.state.logs.some(l => l.title === 'Rapid Regeneration' && /Recupera 1 HP \(5 → 6\)/.test(l.details)));
+  // Round 2: P1 takes the Spotlight, the turn counts then, and the close does not count it again.
+  store.setTokenSpotlight('P1', true);
+  assert.equal(get('P1').hp.current, 7); assert.equal(get('P1').effectClocks[0].filled, 2);
+  assert.ok(!fin().some(x => x.startsWith('💚 Rapid Regeneration · P1')), 'already counted this round');
+  nextSpotlightRound(store);
+  assert.equal(get('P1').hp.current, 7, 'once per round');
+  assert.equal(get('P2').effectClocks.length, 0, 'the old clock of two turns has ended');
+  // Round 3 closes without its Spotlight: the last turn, and the effect ends.
+  nextSpotlightRound(store);
+  assert.equal(get('P1').hp.current, 8); assert.equal(get('P1').effectClocks.length, 0);
+  assert.ok(store.state.logs.some(l => l.title === 'Fin de Rapid Regeneration'));
 });

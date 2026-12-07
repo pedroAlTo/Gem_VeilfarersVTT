@@ -49,3 +49,17 @@
 .round-tracker.is-compact .rt-chip:not(.is-now) .rt-name { display: none; }
 .round-tracker.is-compact .rt-chip { padding: 2px; }
 @media (max-width: 1100px) { .rt-name, .rt-count { display: none; } .rt-chip { padding: 2px; } }
+
+/* v2.68.3 · End of round: the effects that act when the round closes, last in the bar. */
+.rt-end { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border: 1px solid #7a3a52; border-radius: 15px; background: #2a1020aa; color: #ffb3c7; cursor: pointer; white-space: nowrap; }
+.rt-end b { font: 700 9px var(--font-mono, monospace); letter-spacing: .14em; color: #ff8fae; }
+.rt-end .rt-end-icons { font-size: 13px; letter-spacing: 1px; }
+.rt-end small { font: 600 10px var(--font-mono, monospace); color: #ffd0dc; }
+.rt-end:hover, .rt-end:focus-visible { border-color: #ff8fae; background: #3a1428; }
+.rt-pop .rt-end-row { display: flex; align-items: flex-start; gap: 8px; text-align: left; white-space: normal; max-width: 340px; }
+.rt-pop .rt-end-row .rt-end-icon { font-size: 15px; line-height: 1.2; }
+.rt-pop .rt-end-row small { display: block; color: #9d95bd; font-size: 11px; }
+/* The left of the header (brand + scene) no longer holds the session strip (v2.68.0, session
+   menu): it keeps its width, so the scene picker never runs over the round bar; the bar's
+   participants scroll instead. */
+.header-hud:has(.round-tracker) .header-left { flex-shrink: 0 !important; min-width: max-content !important; }

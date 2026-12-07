@@ -11,7 +11,7 @@ import { store } from './state.js';
 import { escapeHTML as e } from './ui.js';
 import { actorPortrait } from './tokenAvatars.js';
 import { nextSpotlightRound, keeperSpotlightPrice } from './combatState.js';
-import { roundRoster, roundRules, roundActivations, roundKeyOf, resetRoundState, roundEligible, inCurrentRound, roundTogglePatch, DEFAULT_ROUND_RULES } from './roundTracker.js';
+import { roundRoster, roundRules, roundActivations, roundKeyOf, resetRoundState, roundEligible, inCurrentRound, roundTogglePatch, endOfRoundEffects, DEFAULT_ROUND_RULES } from './roundTracker.js';
 import { partyEyes } from './canvas/helpers.js';
 
 const isKeeper = () => store.state.userRole === 'keeper' && store.sessionRole !== 'player';
@@ -47,10 +47,11 @@ export class RoundTrackerBar {
   render() {
     const map = store.getActiveMap(), keeper = isKeeper();
     const roster = roundRoster(map, store.state.tokens);
-    const signature = JSON.stringify([keeper, map?.id, roster.round, roster.done, roster.total, roster.entries.map(x => [x.key, x.name, x.done, x.doneCount, x.live, x.now, x.down, x.seen, x.dying, x.token.hideName, actorPortrait(x.token)])]);
+    const effects = endOfRoundEffects(map, store.state.tokens, { forPlayers: !keeper });
+    const signature = JSON.stringify([keeper, effects, map?.id, roster.round, roster.done, roster.total, roster.entries.map(x => [x.key, x.name, x.done, x.doneCount, x.live, x.now, x.down, x.seen, x.dying, x.token.hideName, actorPortrait(x.token)])]);
     if (signature === this.signature) return;
     this.signature = signature;
-    this.roster = roster;
+    this.roster = roster; this.effects = effects;
     if (!map) { this.root.innerHTML = ''; this.root.hidden = true; return; }
     this.root.hidden = false;
     // Many in the round: portraits only (the name is in the tooltip), the one acting keeps its name.
@@ -59,6 +60,7 @@ export class RoundTrackerBar {
     this.root.innerHTML = `<span class="rt-round" title="Ronda de Spotlight de esta escena"><b>RONDA</b><span>${roster.round}</span></span>
       <div class="rt-list">${pcs.map(x => chipHTML(x, keeper, map)).join('')}${pcs.length && foes.length ? '<span class="rt-sep" aria-hidden="true"></span>' : ''}${foes.map(x => chipHTML(x, keeper, map)).join('')}
       ${keeper ? '<button type="button" class="rt-add" data-rt-open="add" title="Añadir un token de la escena a la ronda" aria-label="Añadir a la ronda">+</button>' : ''}</div>
+      ${effects.length ? `<button type="button" class="rt-end" data-rt-open="end" title="Al final de la ronda: ${e(effects.map(x => `${x.label} (${x.token}) · ${x.detail}`).join(' · '))}" aria-label="Efectos de fin de ronda: ${effects.length}"><b>FIN</b><span class="rt-end-icons">${[...new Set(effects.map(x => x.icon))].join('')}</span><small>${effects.length}</small></button>` : ''}
       <span class="rt-progress ${roster.complete ? 'is-complete' : ''}" title="${roster.complete ? 'Ronda completa: el próximo foco abre la siguiente' : 'Participantes que ya han actuado'}">${roster.done} / ${roster.total}${roster.complete ? ' ✓' : ''}</span>
       ${keeper ? `<button type="button" class="rt-gear rt-reset" data-rt-open="reset" title="Reiniciar la ronda o el combate" aria-label="Reiniciar la ronda">↺</button>
       <button type="button" class="rt-gear" data-rt-open="rules" title="Cómo entran los enemigos en la ronda (esta escena)" aria-label="Reglas de entrada en la ronda">⚙</button>
@@ -128,6 +130,17 @@ export class RoundTrackerBar {
         if (!id) return;
         this.closePop();
         store.update({ tokens: store.state.tokens.map(t => { const patch = t.id === id ? roundTogglePatch(t, map) : null; return patch ? { ...t, ...patch } : t; }) });
+      };
+    } else if (kind === 'end') {
+      const list = this.effects || [];
+      pop.innerHTML = `<div class="rt-pop-title">Al final de la ronda ${map.spotlightRound || 1}</div>
+        ${list.map(x => `<button type="button" class="rt-end-row" data-token="${e(x.tokenId)}"><span class="rt-end-icon">${x.icon}</span><span><b>${e(x.label)}</b> · ${e(x.token)}<small>${e(x.detail)}</small></span></button>`).join('')}
+        <p class="rt-pop-note">Se resuelven solos al abrirse la ronda siguiente, salvo los marcados «a mano», que aplica el Keeper. Clic: centrar el token.</p>`;
+      pop.onclick = event => {
+        const id = event.target.closest('[data-token]')?.dataset.token, token = id && store.state.tokens.find(t => t.id === id);
+        if (!token) return;
+        this.closePop();
+        this.focusToken({ token });
       };
     } else if (kind === 'reset') {
       const round = map.spotlightRound || 1;

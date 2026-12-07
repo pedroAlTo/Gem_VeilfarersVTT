@@ -3,7 +3,7 @@ import { activePath, pathImmune } from './statePowers.js';
 import { isPartyToken } from './tokenPermissions.js';
 import { distanceInfo, netEdge } from './attackFlow.js';
 import { normalizeConditions, visibleConditions } from './conditions.js';
-import { tickClocks } from './effectClocks.js';
+import { tickClocks, isTurnClock } from './effectClocks.js';
 import { advanceRoundState } from './roundTracker.js';
 
 export const LIFE_STATES = ['Dead', 'Last Act', 'Final', 'Dying', 'Stabilized'];
@@ -171,7 +171,8 @@ export function combatTransition(previous, next, map) {
     if (next.effectClocks?.some(c => c.expiry === 'spotlight-end')) next.effectClocks = next.effectClocks.map(c => c.expiry === 'spotlight-end' ? { ...c, seenSpotlight:true } : c);
     if (next.effectClocks?.some(c => c.tick === 'spotlight')) {
       const { list, ticked } = tickClocks(next.effectClocks, { kind: 'spotlight' });
-      next.effectClocks = list;
+      // A clock counted in turns remembers the round of this turn (the round's close skips it).
+      next.effectClocks = list.map(c => isTurnClock(c) ? { ...c, turnRound: roundKey(map) } : c);
       const heal = ticked.reduce((n, c) => n + (c.perTick?.hp || 0), 0);
       if (heal && next.hp && canReceiveHealing(next)) next.hp = { ...next.hp, current: Math.min(next.hp.max, next.hp.current + heal) };
       // Continuous (a weapon): the target marks Stress at the start of its next Spotlight.
@@ -179,6 +180,9 @@ export function combatTransition(previous, next, map) {
       if (strain && next.stress) next.stress = { ...next.stress, current: next.stress.max > 0 ? Math.min(next.stress.max, (next.stress.current || 0) + strain) : (next.stress.current || 0) + strain };
     }
   }
+  // A turn clock that starts after its target already had this round's turn begins next round.
+  if (map && next.mapId === map.id && next.roundSpotlight === roundKey(map) && next.effectClocks?.some(c => isTurnClock(c) && !c.turnRound && !previous.effectClocks?.some(p => p.id === c.id)))
+    next = { ...next, effectClocks: next.effectClocks.map(c => isTurnClock(c) && !c.turnRound && !previous.effectClocks?.some(p => p.id === c.id) ? { ...c, turnRound: roundKey(map) } : c) };
   if (previous.hasSpotlight && !next.hasSpotlight && next.effectClocks?.some(c => c.seenSpotlight)) next = { ...next, effectClocks:next.effectClocks.filter(c => !(c.expiry === 'spotlight-end' && c.seenSpotlight)) };
   if (character(next) && previous.hp?.current === 0 && next.hp?.current > 0) {
     if (!canReceiveHealing(previous)) return { ...next, hp: { ...next.hp, current: 0 } };

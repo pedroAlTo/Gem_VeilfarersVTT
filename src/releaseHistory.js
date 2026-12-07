@@ -1,6 +1,41 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.5', date: '2026-12-07', title: 'V4 · Rapid Regeneration y los demás efectos por turno al pasar de ronda; revisión de poderes y estados',
+    sections: [
+      { title: 'Rondas', items: [
+        'Los efectos que duran turnos (Rapid Regeneration y los que dicen «for N turns / rounds») cuentan un turno por ronda: cuando el objetivo toma el foco, como antes, o, si la ronda se cierra sin que lo haya tomado, al cerrarse. Rapid Regeneration cura +1 HP en ese momento. Nunca cuenta dos veces en la misma ronda.',
+        'Si el efecto empieza después de que el objetivo ya haya tenido su turno de esta ronda, empieza a contar en la siguiente.',
+        'Los efectos que dicen Spotlight (Path to Nirvana, Nurturing Touch, «hasta tu próximo Spotlight») siguen contando solo cuando el token toma el foco.',
+        'Protective Dome: con Éxito con Hope, todos los que estén dentro (Very Close) recuperan 1 HP al final de cada ronda. Antes no se aplicaba.',
+        'La lista «FIN» de la barra de rondas incluye ahora: los efectos por turno que aún no han contado (💚 Rapid Regeneration · +1 HP · quedan N turnos), Protective Dome (🫧), y los estados que actúan al final de la ronda pero se aplican a mano: Bleeding (🩸 +1 Stress, decisión 18), Infected (🦠 según su fuente) y Stunned puesto a mano (💫 se quita tras la ronda siguiente).',
+      ] },
+    ],
+  },
+  {
+    version: '2.68.4', date: '2026-12-07', title: 'V4 · Cambiar la clase cambia los Poderes de dominio; desplegables también en los Ajustes del token',
+    sections: [
+      { title: 'Personajes', items: [
+        'Al cambiar la clase de un personaje Awakened (o el Veil Alignment de un Mystic, o la rama de un Vanguard) cambian sus Dominios, y la ficha lista los Poderes de los Dominios nuevos hasta su nivel.',
+        'Quedan marcados los que ya conocía de esos Dominios y, hasta completar el mismo número (mínimo 2), los primeros por nivel, alternando los dos Dominios. Puedes cambiar la selección antes de guardar.',
+        'Al guardar, los marcados sustituyen a los Poderes anteriores: los primeros van al Loadout (hasta su límite) y el resto al Vault. Los Poderes de fuera de los Dominios nuevos desaparecen y se avisa de cuáles.',
+        'El Mystic tiene un desplegable «Veil Alignment» (Lux o Void): sus Dominios son Neural y el elegido.',
+        'Los Ajustes del token de un personaje usan los mismos desplegables que la ficha (Clase, Veil Alignment, Subclase, Rango, Ancestry, Community) en lugar del texto libre. Los PNJ y adversarios siguen con texto libre.',
+      ] },
+    ],
+  },
+  {
+    version: '2.68.3', date: '2026-12-07', title: 'V4 · Los efectos de fin de ronda, al final de la barra de rondas',
+    sections: [
+      { title: 'Rondas', items: [
+        'Al final de la barra de rondas aparece «FIN»: los efectos que actúan al cerrarse la ronda, con su icono y cuántos son (🔥 On Fire, ☠️ Poisoned, ⚡ Energy Cascade, 🛡️ Inviolable Sanctum, ⌛ estados y relojes de duración en rondas).',
+        'Al pulsarlo se listan: qué efecto, sobre quién y qué hará (1d4 Energy (Fire), +1 Stress, «termina · +2 Stress», «quedan 2 rondas»…). Clic en una fila: centra el token.',
+        'Los jugadores no ven los efectos de tokens ocultos ni de enemigos aún no descubiertos.',
+        'La zona izquierda de la cabecera (marca y escena) ya no se encoge: el selector de escena no tapa «RONDA».',
+      ] },
+    ],
+  },
+  {
     version: '2.68.2', date: '2026-12-07', title: 'V4 · Añadir o quitar un token de la ronda desde su barra',
     sections: [
       { title: 'Rondas', items: [
