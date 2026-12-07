@@ -53,11 +53,13 @@ export function powerArt(power) {
   if (upper) return { ...art, ...upper };
   const names = Object.hasOwn(domainSheetNames, power.d) && domainSheetNames[power.d];
   const cell = names ? names.indexOf(power.n) : -1;
-  if (cell >= 0 && Number(power.l) === 2 + Math.floor(cell / 2)) {
+  // A painting belongs to its Power, whatever its Level (Corebook 12.7 swapped Precision Strike to
+  // Kinetic 1 and Tactical Overwatch to Kinetic 4).
+  if (cell >= 0) {
     return { ...art, illustration: CARD_ART + 'powers/domains/' + lower(power.d) + '.webp', cell };
   }
   const slug = String(power.n).toLowerCase().replace(/['’]/g, '').replace(/ +/g, '-');
-  return Number(power.l) === 1 && illustratedPowers.has(slug) ? { ...art, illustration: '/assets/cards/powers/level-1/' + slug + '.webp' } : art;
+  return illustratedPowers.has(slug) ? { ...art, illustration: '/assets/cards/powers/level-1/' + slug + '.webp' } : art;
 }
 export const domainArt = domain => DOMAIN_COLORS[domain] ? { flag: `${CARD_ART}domain-${lower(domain)}-flag.png`, band: `${CARD_ART}domain-${lower(domain)}-band.png`, layout: 'band' } : { flag: '', band: `${CARD_ART}plain-band.png`, layout: 'band' };
 // Existing editorial scenes also illustrate the non-domain cards in a Sleeping hand.
@@ -206,8 +208,9 @@ export function characterCards(token, data, options = {}) {
   } else if (isSleepingMystic(token)) {
     for (const [domain, level] of archivePackages(token)) for (const power of data.powers.filter(p => p.d === domain && p.l === level)) {
       const card = powerCard(power, 'archive');
-      // Uncanny Power cannot reproduce a Reaction or a Passive Power.
-      cards.push({ ...card, playable: card.playable && (!card.reaction || DUAL_REACTIONS.has(card.name)) && !/project/i.test(card.type) });
+      // Manifestation exclusions (12.7): no Reaction or Passive Power, no Long-Term Project, and no
+      // Power whose effect requires a Long-Term Project clock.
+      cards.push({ ...card, playable: card.playable && (!card.reaction || DUAL_REACTIONS.has(card.name)) && !/project/i.test(card.type) && !/long-term project/i.test(card.text) });
     }
   }
   if (sleeping) {
@@ -334,18 +337,26 @@ export function playCard(source, card, { resolveSpent = null, random = Math.rand
       if (!opened) throw new Error(`${card.name} es de nivel ${card.level} y tu acceso llega a ${pending.access}: elige un Poder de nivel ${pending.access} o menor.`);
       return { token, paid: { resolve: opened ? pending.spent : 0 }, fear, roll: null, failed: true, pending: true, summary: `${card.name} es de nivel ${card.level} y el acceso llega a ${pending.access}. El acceso sigue abierto: elige un Poder del Archivo de nivel ${pending.access} o menor.`, notes };
     }
+    // 12.7: the Power's printed Hope cost is paid in Effort (it is no longer ignored). Without the
+    // Effort the Power does not activate and the access stays open.
+    need(token.effort || 0, cost.hope || 0, 'Effort');
     if (cost.stress) { if (overwhelmed(token)) throw new Error('Overwhelmed: no puedes pagar costes de Stress.'); need((token.stress?.max ?? 6) - (token.stress?.current || 0), cost.stress, 'margen de Stress'); token.stress = { ...token.stress, current: (token.stress.current || 0) + cost.stress }; }
+    if (cost.hope) token.effort = (token.effort || 0) - cost.hope;
     if (cost.hp) token.hp = { ...token.hp, current: Math.max(0, token.hp.current - cost.hp) };
     token.uncanny = null;
     roll = { dc: 10 + card.level, traitId: 'knowledge' };
-    notes.push(`Acceso nivel ${pending.access}: ${card.name} (nivel ${card.level}). Ignora el coste de Hope. Acción completa. Spellcast de Knowledge contra DC ${roll.dc}; si la superas, el Poder se manifiesta. Con Critical Success recuperas los ${pending.spent} Resolve.`);
-    return { token, paid: { resolve: opened ? pending.spent : 0, stress: cost.stress, hp: cost.hp }, fear, roll, refundResolve: pending.spent, summary: `${card.name} · Uncanny Power`, notes };
+    notes.push(`Acceso nivel ${pending.access}: ${card.name} (nivel ${card.level}). ${cost.hope ? `Paga ${cost.hope} Effort (su coste de Hope). ` : ''}Acción completa. Spellcast de Knowledge contra DC ${roll.dc}; si la superas, el Poder se manifiesta. Con Critical Success recuperas los ${pending.spent} Resolve.`);
+    return { token, paid: { resolve: opened ? pending.spent : 0, effort: cost.hope || 0, stress: cost.stress, hp: cost.hp }, fear, roll, refundResolve: pending.spent, summary: `${card.name} · Uncanny Power`, notes };
   }
+  // Cost substitution (Corebook 12.7): a Sleeping character never ignores a Hope cost; it pays the
+  // same amount in Effort ("all remaining Hope" and its minimum read as Effort).
+  const sleeper = token.path === 'Sleeping' && card.kind !== 'effort';
   if (/all remaining Hope/i.test(card.costText)) {
     const minimum = Number(/minimum (\d+)/i.exec(card.costText)?.[1] || 1);
-    need(token.hope || 0, minimum, 'Hope');
-    cost.hope = token.hope;
+    need((sleeper ? token.effort : token.hope) || 0, minimum, sleeper ? 'Effort' : 'Hope');
+    cost.hope = sleeper ? token.effort : token.hope;
   }
+  if (sleeper && cost.hope) { cost.effort = (cost.effort || 0) + cost.hope; cost.hope = 0; }
   if (/^Long-Term Project/i.test(card.type) && /per (day|week) of maintenance/i.test(card.costText)) cost.stress = 0;
   if (cost.open && cost.resolve) cost.resolve = Math.max(cost.resolve, Number(resolveSpent) || cost.resolve);
   need(token.hope || 0, cost.hope, 'Hope'); need(token.effort || 0, cost.effort, 'Effort'); need(token.resolve?.current || 0, cost.resolve, 'Resolve');

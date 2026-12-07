@@ -80,6 +80,8 @@ export function validateCampaign(data) {
   for (const m of data.maps) {
     if (m.spotlightRound !== undefined) assert(Number.isSafeInteger(m.spotlightRound) && m.spotlightRound >= 1, 'Invalid Spotlight round.');
     if (m.lastSpotlightId !== undefined) assert(typeof m.lastSpotlightId === 'string' && m.lastSpotlightId.length <= 200, 'Invalid Spotlight holder.');
+    for (const stamp of [m.keeperBlock, m.keeperRound]) if (stamp != null) assert(typeof stamp === 'string' && stamp.length <= 220, 'Invalid Keeper Spotlight.');
+    if (m.keeperFree !== undefined) assert(typeof m.keeperFree === 'boolean', 'Invalid Keeper Spotlight.');
     validateEnvironment(m.environment);
     if (m.drawings !== undefined) {
       assert(Array.isArray(m.drawings) && m.drawings.length <= 500, 'Invalid drawings.');

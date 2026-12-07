@@ -7,7 +7,7 @@ import { audio } from './audioEngine.js';
 import { network } from './networkManager.js';
 import { keeperCards } from './loadoutCards.js';
 import { playKeeperMove } from './cardHandUI.js';
-import { nextSpotlightRound } from './combatState.js';
+import { nextSpotlightRound, keeperSpotlightPrice, sweepComplete } from './combatState.js';
 import { openEnvironment } from './environmentUI.js';
 import gsap from 'gsap';
 
@@ -16,7 +16,7 @@ export class FearMeterHUD {
     this.container = containerElement;
     this.render();
     store.subscribe((state, keys) => {
-      if (keys.includes('fear') || keys.includes('userRole')) {
+      if (keys.includes('fear') || keys.includes('userRole') || keys.includes('maps') || keys.includes('tokens')) {
         this.updateView();
       }
     });
@@ -150,11 +150,16 @@ export class FearMeterHUD {
 
     // Update Keeper Header Actions
     const controlsEl = this.container.querySelector('#fear_header_actions') || this.container.querySelector('#fear_controls');
-    if (controlsEl) {
+    const map = isKeeper ? store.getActiveMap?.() : null, keeperPrice = keeperSpotlightPrice(map, store.state.tokens), swept = isKeeper && sweepComplete(map, store.state.tokens);
+    // Token changes (a drag) re-run this view: rebuild the controls only when what they show changes.
+    const signature = `${isKeeper}|${keeperPrice.fear}|${swept}`;
+    if (controlsEl && (this.controlsSignature !== signature || !controlsEl.childElementCount)) {
+      this.controlsSignature = signature;
       if (isKeeper) {
         controlsEl.innerHTML = sanitizeHTML(`
           <button class="hud-btn hud-btn-xs hud-btn-amber" id="fear_spend_menu_btn" title="Gastar Miedo en Movimientos del Keeper">SPEND FEAR</button>
-          <button class="hud-btn hud-btn-xs" id="next_spotlight_round" title="Cerrar la ronda cuando hayan actuado sus participantes">Nueva ronda</button>
+          <button class="hud-btn hud-btn-xs ${swept ? 'hud-btn-amber' : ''}" id="next_spotlight_round" title="${swept ? 'Ronda completa: todos los personajes y el Keeper han tenido el Spotlight' : 'Cerrar la ronda cuando hayan actuado sus participantes'}">Nueva ronda${swept ? ' ✓' : ''}</button>
+          <span class="hud-role-badge" title="Precio del próximo Spotlight del Keeper (Corebook 12.7)">${keeperPrice.fear ? 'Spotlight · 1 Fear' : 'Spotlight · gratis'}</span>
           <button class="hud-btn hud-btn-xs" id="fear_session_reset_btn" title="Reinicio de Sesión (Tirar 1d4+2)">RESET</button>
         `);
 

@@ -1033,7 +1033,7 @@ export class NetworkManager {
             ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP → pierde ${loss}`].slice(0, 40) } : {}) };
         }
         // The reaction's price is paid by its owner (the table checks it holds and can pay it).
-        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount }); } catch (error) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: error.message })); return; } }
+        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }); } catch (error) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: error.message })); return; } }
         // A one-use approval: the table applies a player's damage only after this window.
         const approval = `dmg_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
         (this.approvedDamage ||= new Set()).add(approval);

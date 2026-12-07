@@ -18,10 +18,18 @@ export function resetCardUses(actor, scope) {
   if (!actor.cardUses || !Object.values(actor.cardUses).includes(scope)) return {};
   return { cardUses:Object.fromEntries(Object.entries(actor.cardUses).filter(([,v]) => v !== scope)) };
 }
-export function beginCardSession(store) {
+// A new game session (Corebook 12.7): Hope and Effort reset to 2 for every character, unless the
+// session resumes the same scene in medias res (the Keeper may let them keep what they hold); the
+// once-per-session uses renew either way.
+const SESSION_POOL = 2;
+const sessionPools = (token, keep) => {
+  if (keep || !(token.isPlayer || token.actorType === 'player') || token.actorType === 'drone') return {};
+  return token.path === 'Sleeping' ? { effort: SESSION_POOL } : { hope: Math.min(token.hopeMax ?? 6, SESSION_POOL) };
+};
+export function beginCardSession(store, { keepPools = false } = {}) {
   if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') throw new Error('Solo el Keeper puede abrir la sesión de juego.');
-  store.update({tokens:store.state.tokens.map(t=>({...t,...resetCardUses(t,'session')}))});
-  store.addLog({type:'SESSION',sender:'Keeper',title:'Nueva sesión de juego',details:'Se renuevan los poderes de un uso por sesión.'});
+  store.update({tokens:store.state.tokens.map(t=>({...t,...resetCardUses(t,'session'),...sessionPools(t,keepPools)}))});
+  store.addLog({type:'SESSION',sender:'Keeper',title:'Nueva sesión de juego',details:keepPools?'Se renuevan los poderes de un uso por sesión. La escena continúa: Hope y Effort se conservan.':'Hope y Effort vuelven a 2. Se renuevan los poderes de un uso por sesión.'});
 }
 export function beginUnassignedArc(store) {
   if (store.sessionRole === 'player' || store.state.userRole !== 'keeper' || currentArc(store.state) || store.state.rest) {

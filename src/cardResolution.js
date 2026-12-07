@@ -186,8 +186,11 @@ export const eligible = (actor, target, map, rule = {}) => {
   if (rule.who === 'machine' && !/drone|vehicle|starship|synthetic|vehículo|sintétic/i.test([target.actorType, target.species, target.roleTag, target.sourceCharacter?.document?.fields?.ancestry].join(' '))) return false;
   if (!rule.reach || actor.id === target.id) return true;
   const gap = distanceInfo(actor, target, map || {});
-  return !gap.blocked && RANGE_BANDS.indexOf(gap.band) <= RANGE_BANDS.indexOf(rule.reach);
+  return !gap.blocked && RANGE_BANDS.indexOf(gap.band) <= RANGE_BANDS.indexOf(reachOf(rule, actor));
 };
+// A reach that grows with the caster's Tier (Precision Strike, Corebook 12.7: Close, Far from Tier 2).
+export const reachOf = (rule, actor) => rule?.reachFromTier2 && levelTier(actor?.level) >= 2 ? rule.reachFromTier2 : rule?.reach;
+const levelTier = level => { const l = Number(level) || 1; return l <= 4 ? 1 : l <= 7 ? 2 : 3; };
 export function cardTargets(actor, card, ids, store) {
   const rule = TARGET_RULES[card.name], map = store.getActiveMap?.();
   if (!Array.isArray(ids) || ids.length > 50 || new Set(ids).size !== ids.length) throw new Error('Selección de objetivos inválida.');
@@ -195,7 +198,7 @@ export function cardTargets(actor, card, ids, store) {
   if (rule && !ids.length && rule.self && eligible(actor, actor, map, rule)) ids = [actor.id];
   if (rule && (ids.length > 1 || !ids.length && !rule.object)) throw new Error('Elige un objetivo válido para ' + card.name + '.');
   const targets = ids.map(id => store.state.tokens.find(t => t.id === id));
-  if (targets.some(t => !eligible(actor, t, map, rule))) throw new Error('Revisa el objetivo y la escena' + (rule?.reach ? ' · Alcance ' + rule.reach : '') + '.');
+  if (targets.some(t => !eligible(actor, t, map, rule))) throw new Error('Revisa el objetivo y la escena' + (rule?.reach ? ' · Alcance ' + reachOf(rule, actor) : '') + '.');
   if (['Emergency Repair', 'Rapid Regeneration'].includes(card.name) && targets.some(t => !canReceiveHealing(t))) throw new Error('Estabiliza al personaje antes de curarlo.');
   return targets;
 }
@@ -410,6 +413,8 @@ export function runProcedure(store, record, roll, actor) {
   const chosen = success ? chosenOptions(proc.choose, record.choices, { hope }) : [];
   if (chosen.length) notes.push('Opciones: ' + chosen.join(', ') + '.');
   for (const step of [...stepsFor(proc, { success, hope }), ...chosen.flatMap(name => proc.choose.options[name])]) {
+    // A «Tier N+» clause of the card reads the character's Tier (Corebook 12.7).
+    if (step.minTier && levelTier(actor?.level) < step.minTier) continue;
     const who = pick(step.to);
     if (step.do === 'note') { notes.push(step.text); continue; }
     // Steps on the caster that need no target: a weapon for the scene, a condition that ends.

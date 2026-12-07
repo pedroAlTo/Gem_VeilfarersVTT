@@ -1,5 +1,5 @@
-// Builds src/droneModules.json from the module tables of Corebook 12.06 (chapter 14) and
-// Rust & Steel 12.06. Run it again if those tables change: node scripts/drone-modules.mjs
+// Builds src/droneModules.json from the module tables of Corebook 12.7 (chapter 14) and
+// Rust & Steel 12.7. Run it again if those tables change: node scripts/drone-modules.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 
 const read = name => readFile(new URL(`../System/${name}`, import.meta.url), 'utf8');
@@ -15,7 +15,7 @@ const rows = (text, from, to, source, gradeOf) => {
   }
   return out;
 };
-const core = await read('VeilFarers_Corebook_12_06_Corrections_FULL_SOURCE.md'), steel = await read('VeilFarers_Rust_and_Steel_12_06_Corrections_FULL_SOURCE.md');
+const core = await read('VeilFarers_Corebook_12_7_FULL_SOURCE.md'), steel = await read('VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md');
 const modules = [
   ...rows(core, '## Common Modules', '## Flight and Stealth', 'Corebook', group => /Military/.test(group) ? 'military' : 'common'),
   // Rust & Steel prints no Grade column: its upgrades are Military unless the section or the

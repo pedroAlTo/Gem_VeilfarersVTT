@@ -82,15 +82,29 @@ test('critical pays Hope and clears Stress exactly once', () => {
   assert.equal(actor().hope, 3);
   assert.equal(actor().stress.current, 1);
 });
-test('Sleeping critical pays track and extra point, respecting caps', () => {
+test('Sleeping critical clears 1 Stress and gives 1 Effort and 1 Resolve, each capped (12.7)', () => {
   sleeping();
   actor().effort = 5;
   actor().resolve.current = 0;
   Math.random = () => 0;
-  check({ criticalChoice: 'effort' });
+  check();
   assert.equal(actor().effort, 6);
   assert.equal(actor().resolve.current, 1);
-  assert.deepEqual(actor().effortTrack, [false, false]);
+  assert.equal(actor().stress.current, 1);
+  actor().resolve.current = 2;
+  check();
+  assert.equal(actor().effort, 6);
+  assert.equal(actor().resolve.current, 2);
+});
+test('a meaningful Hope-dominant roll gives 1 Effort at once; a trivial one gives nothing (12.7)', () => {
+  sleeping();
+  check({ forcedHope: 9, forcedFear: 3 });
+  assert.equal(actor().effort, 3);
+  check({ forcedHope: 9, forcedFear: 3, meaningful: false });
+  assert.equal(actor().effort, 3);
+  check({ forcedHope: 2, forcedFear: 7 });
+  assert.equal(actor().effort, 3);
+  assert.equal(actor().effortTrack, undefined);
 });
 test('no free Experience at zero Hope, no Resolve on Awakened', () => {
   actor().path = 'Awakened';

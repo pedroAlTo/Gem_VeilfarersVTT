@@ -45,9 +45,11 @@ export const PROCEDURES = {
     'Physical Adaptation': [{ do: 'clock', to: 'self', clock: { name: 'Adaptive Evolution · Physical Adaptation' } }],
     'Metabolic Change': [{ do: 'clear', count: 1 }],
   } }, hope: [{ do: 'note', text: 'Con Hope dura 24 horas o hasta tu próximo Long Rest (la mesa la quita al acabar la escena: vuelve a ponerla si sigue).' }] },
-  'Precision Strike': { target: { who: 'creature', reach: 'Far', self: false },
-    success: [{ do: 'damage', dice: 'P*d10', type: 'physical', tag: 'Kinetic' }],
-    hope: [{ do: 'clock', clock: { name: 'Precision Strike · sin Reacciones', expiry: 'spotlight-end' } }] },
+  // Corebook 12.7: Kinetic 1, Close and (Proficiency)d8; from Tier 2 the range is Far, it ignores
+  // ordinary cover and, with Hope, the target takes no Reactions until the end of its next Spotlight.
+  'Precision Strike': { target: { who: 'creature', reach: 'Close', reachFromTier2: 'Far', self: false },
+    success: [{ do: 'damage', dice: 'P*d8', type: 'physical', tag: 'Kinetic' }],
+    hope: [{ do: 'clock', minTier: 2, clock: { name: 'Precision Strike · sin Reacciones', expiry: 'spotlight-end' } }] },
   'Solar Judgment': { zone: { shape: 'point', reach: 'Close', size: 'Very Close', who: 'enemies' },
     success: [{ do: 'damage', dice: 'P*d6', type: 'energy', tag: 'Radiant' },
       { do: 'note', text: 'Una criatura Veil-Touched o Void tira Instinct DC 15: si falla, Dazed y sin Poderes Void hasta el final de su próximo Spotlight.' }] },

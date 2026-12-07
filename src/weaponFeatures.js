@@ -338,7 +338,7 @@ const REMINDERS = [
   ['sundering', (dc, ctx) => ctx.critical && ctx.damaged ? 'Sundering: el objetivo elige: un escudo expuesto queda fuera de servicio o −2 Armor Slots máximos hasta Repair All Armor.' : ''],
   ['sustained-fire', (dc, ctx) => ctx.hit ? 'Sustained Fire: en tu próximo Spotlight, sin moverte y con el objetivo a tu alcance, gasta tu Acción para repetir este daño sin tirar.' : ''],
   ['emp', (dc, ctx) => ctx.hit ? 'EMP: resuelve el pulso EMP (Rust & Steel, cap. 5) contra los dispositivos expuestos, aumentos, drones y Sintéticos a su alcance.' : ''],
-  ['anti-psionic', (dc, ctx) => ctx.hit ? 'Anti-Psionic: +1d6 Neural si el objetivo es Veil-Touched o Veil-Aligned, o usó un Domain Power desde su último Spotlight.' : ''],
+  ['anti-neural', (dc, ctx) => ctx.hit ? 'Anti-Neural: +1d6 Neural si el objetivo es Veil-Touched o Veil-Aligned, o usó un Domain Power desde su último Spotlight.' : ''],
   ['temporal', () => 'Temporal: una vez por escena, tras una tirada sin dobles, puedes repetir el dado de Hope.'],
   // Rust & Steel 12.06, Forbidden
   ['lethal-toxin', (dc, ctx) => ctx.damaged ? 'Lethal Toxin: un objetivo orgánico tira Strength DC 15; si falla, Incapacitated y Poisoned (un segundo fallo, Dying). Los Sintéticos son inmunes.' : ''],

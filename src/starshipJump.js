@@ -26,7 +26,7 @@ export function resolveJump(store, actor, action, check) {
   const destination = calculate ? String(action.destination || '').trim() : solution.destination;
   if (!destination || destination.length > 120) throw new Error('Indica el destino del salto (máximo 120 caracteres).');
   const dc = calculate && action.underFire ? 15 : 10;
-  const result = check({ type: 'CHECK', actorId: actor.id, options: { traitId: calculate ? 'knowledge' : 'instinct', dc, criticalChoice: action.criticalChoice } }, store);
+  const result = check({ type: 'CHECK', actorId: actor.id, options: { traitId: calculate ? 'knowledge' : 'instinct', dc } }, store);
   const success = result.isCritical || result.total >= dc;
   const shipPatch = {};
   let detail;

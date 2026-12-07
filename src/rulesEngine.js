@@ -106,14 +106,14 @@ export function rollVeilfarersCheck({
     if (path === 'Awakened') {
       pathPayout = 'Awakened Payout: Clears 1 Stress and gains +1 Hope (capped at 6).';
     } else {
-      pathPayout = 'Sleeping Payout: Clears 1 Stress, marks 2 Effort track segments (clearing track for +1 Effort), and gains +1 extra point in Effort or Resolve.';
+      pathPayout = 'Sleeping Payout: Clears 1 Stress, gains +1 Effort and +1 Resolve (each capped).';
     }
   } else if (total >= dc) {
     if (dominance === 'Hope') {
       resultType = 'SUCCESS_WITH_HOPE';
       outcomeTitle = 'SUCCESS WITH HOPE';
       outcomeDesc = 'Action succeeds smoothly! No complication or consequence applies.';
-      pathPayout = path === 'Awakened' ? 'Awakened: +1 Hope gained.' : 'Sleeping: +1 segment marked on Effort Track.';
+      pathPayout = path === 'Awakened' ? 'Awakened: +1 Hope gained.' : 'Sleeping: +1 Effort gained.';
     } else {
       resultType = 'SUCCESS_WITH_FEAR';
       outcomeTitle = 'SUCCESS WITH FEAR';
@@ -126,7 +126,7 @@ export function rollVeilfarersCheck({
       resultType = 'FAILURE_WITH_HOPE';
       outcomeTitle = 'FAILURE WITH HOPE';
       outcomeDesc = 'Action fails to achieve the objective, but crew stays composed without new complications.';
-      pathPayout = path === 'Awakened' ? 'Awakened: +1 Hope gained.' : 'Sleeping: +1 segment marked on Effort Track.';
+      pathPayout = path === 'Awakened' ? 'Awakened: +1 Hope gained.' : 'Sleeping: +1 Effort gained.';
     } else {
       resultType = 'FAILURE_WITH_FEAR';
       outcomeTitle = 'FAILURE WITH FEAR';

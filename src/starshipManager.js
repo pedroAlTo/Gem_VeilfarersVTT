@@ -339,7 +339,7 @@ export class StarshipManager {
     this.container.querySelectorAll('.maneuver-btn').forEach(btn=>{
       btn.onclick=async()=>{
         const actor=store.getSelectedToken();if(!actor){notify('Select the pilot first.');return;}
-        try{const result=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:Number(btn.dataset.dc),criticalChoice:'resolve'}});window.veilDiceRoller?.showResult(result);notify(`${btn.dataset.name}: ${result.outcomeTitle}. Resolve the printed maneuver effect (Core Ch.17).`);}
+        try{const result=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:Number(btn.dataset.dc)}});window.veilDiceRoller?.showResult(result);notify(`${btn.dataset.name}: ${result.outcomeTitle}. Resolve the printed maneuver effect (Core Ch.17).`);}
         catch(e){notify(e.message,'error');}
       };
     });
@@ -349,7 +349,7 @@ export class StarshipManager {
     const overheat=this.container.querySelector('#resolve_overheat');if(overheat)overheat.onclick=async()=>{
       if(store.sessionRole==='player'){notify('The Keeper resolves ship damage.');return;}
       const actor=store.getSelectedToken();if(!actor){notify('Select the pilot first.');return;}
-      try{const r=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:15,criticalChoice:'resolve'}});const s=store.state.starship,systems={...s.systems};if(!r.isCritical&&r.total<15)systems['Primary Drive']=Math.max(0,(systems['Primary Drive']||0)-1);this.updateShip({systems,heatCheckPending:false});window.veilDiceRoller?.showResult(r);}catch(e){notify(e.message,'error');}
+      try{const r=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:15}});const s=store.state.starship,systems={...s.systems};if(!r.isCritical&&r.total<15)systems['Primary Drive']=Math.max(0,(systems['Primary Drive']||0)-1);this.updateShip({systems,heatCheckPending:false});window.veilDiceRoller?.showResult(r);}catch(e){notify(e.message,'error');}
     };
     const damage=this.container.querySelector('#apply_naval_damage');if(damage)damage.onclick=()=>{
       const raw=Number(this.container.querySelector('#naval_raw').value);if(!Number.isFinite(raw)||raw<0||raw>100000){notify('Enter a valid damage total.');return;}

@@ -1,6 +1,47 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.67.0', date: '2026-12-07', title: 'V4 · Clase, Subclase, Ancestry y Community con selector en la ficha',
+    sections: [
+      { title: 'Ficha', items: [
+        'En la pestaña Ficha (vista Completa) de un personaje, Clase, Subclase, Rango de subclase, Ancestry y Community se eligen de las listas del Corebook en lugar de escribirlos. La Subclase ofrece solo las de la clase elegida en su Senda (las de Sleeping para un Sleeping).',
+        '«Cartas que recibe» lista lo que da la elección: rasgo de clase, Hope o Effort Feature, rasgos de la subclase hasta su rango, Resolve Moves de un Sleeping, Gifts de la Ancestry (también los pasivos) y el rasgo de la Community. Al guardar, el mazo los toma al momento.',
+        'Un texto importado que no está en el Corebook se muestra («Ahora: …») y se conserva mientras no elijas otra cosa. Cambiar el rango ajusta también las subidas de subclase de la Subida de nivel.',
+      ] },
+    ],
+  },
+  {
+    version: '2.66.0', date: '2026-12-07', title: 'V4 · Canon 12.7: Effort como Hope, Spotlight del Keeper y Traits de adversarios',
+    sections: [
+      { title: 'Libros', items: [
+        'System/ pasa a Corebook 12.7, Keeper’s Companion 12.7 y Rust & Steel 12.7. Las cartas de Poderes, el bestiario, los encuentros, el equipo, el glosario de armas y los módulos de dron se leen de esas ediciones.',
+      ] },
+      { title: 'Sleeping', items: [
+        'Se retira el Effort Track: una tirada significativa con Hope dominante da 1 Effort al momento (máx. 6). La casilla «Meaningful» decide si cuenta, para Hope y para Effort.',
+        'Crítico de un Sleeping: quita 1 Stress y da 1 Effort y 1 Resolve, cada uno con su tope; ya no hay que elegir.',
+        'Prepare da +1 (corto) o +2 (largo) de Hope o Effort, sin pasar de 6 y sin rebajar lo que tienes; el Sleeping recupera además 1 Resolve (corto) o todo (largo). Los botones de Prepare de la barra también dan el Effort.',
+        'Un Sleeping paga en Effort cualquier coste de Hope (también «todo el Hope que te quede»). Uncanny Power ya no ignora el coste: lo paga en Effort; sin él, el Poder no se activa y el acceso sigue abierto. Las exclusiones de manifestación incluyen los Poderes que necesitan un reloj de proyecto.',
+      ] },
+      { title: 'Sesión y Spotlight', items: [
+        '«Nueva sesión de juego» (registro) está siempre a mano para el Keeper: Hope y Effort vuelven a 2 y se renuevan los usos por sesión; una casilla conserva Hope y Effort si la sesión continúa la misma escena.',
+        'Spotlight del Keeper (SRD): gratis tras un fallo o una tirada con Fear de un jugador, 1 Fear en otro momento. Un Spotlight del Keeper es un bloque: varios adversarios actúan sin pagar otra vez hasta que un personaje toma el foco. Si todos los personajes ya lo tuvieron, el Keeper lo toma gratis para cerrar la ronda.',
+        'El medidor de Fear muestra el precio del próximo Spotlight del Keeper y marca «Nueva ronda ✓» cuando la ronda está completa.',
+      ] },
+      { title: 'Adversarios', items: [
+        'Cada adversario lleva sus Traits impresos (Keeper’s Companion y Rust & Steel 12.7). Reaction Rolls, tiradas enfrentadas y de Trait: 1d20 + Trait (+0 si no lo imprime); los ataques siguen con 1d20 + Ataque.',
+        'Renombres del Keeper’s Companion 12.7 (Warden Avatar, Siege Titan); Cinder-Mite es un Minion de 1 HP y Neon Jelly un Standard de 3 HP (4/8).',
+      ] },
+      { title: 'Poderes', items: [
+        'Precision Strike pasa a Kinetic 1 (DC 10, Close, (Proficiency)d8; Far y el reloj desde Tier 2) y Tactical Overwatch a Kinetic 4 (+2 Evasion y 2 Armor Slots temporales).',
+        'Kinetic Barrier: cargas igual a tu Proficiency y Field Dice según el Tier que restan al daño; cada 1 natural gasta una carga. Photon Shield resta Tier × 5 (doble contra un atacante Veil-Touched). Vector Calculus suma tu Tier y un 1 en Hope cuenta como 2.',
+      ] },
+      { title: 'Equipo', items: [
+        'Anti-Psionic pasa a llamarse Anti-Neural (el nombre antiguo se sigue reconociendo). Medical Nanite Reservoir y los medicamentos de Rust & Steel 12.7 con su texto nuevo.',
+        'Biolume Howl y Market Oracle dan 1 Hope o 1 Effort.',
+      ] },
+    ],
+  },
+  {
     version: '2.65.7', date: '2026-12-03', title: 'V4 · Editar, mover y borrar los textos del mapa',
     sections: [
       { title: 'Dibujo', items: [

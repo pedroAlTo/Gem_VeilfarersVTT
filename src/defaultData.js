@@ -265,7 +265,7 @@ export const INITIAL_TOKENS = [
     stress: { current: 0, max: 7 }, // Synthetics have max 7 Stress
     hope: 2,
     effort: 3,
-    effortTrack: [false, false],
+   
     resolve: { current: 4, max: 4, dieType: 'd4' },
     isBurnedOut: false,
     recoveryAnchor: 'Auxiliary Core Relay #7',

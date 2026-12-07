@@ -11,18 +11,26 @@ export const REST_MOVES = {
     { id: 'tend', name: 'Tend Wounds', text: 'Recupera 1d4 + Tier HP marcados.' },
     { id: 'clear', name: 'Clear Stress', text: 'Borra 1d4 + Tier Stress marcado.' },
     { id: 'repair', name: 'Repair Armor', text: 'Con herramientas o materiales, recupera 1d4 + Tier Armor Slots gastados.' },
-    { id: 'prepare', name: 'Prepare', text: 'Awakened: +1 Hope. Sleeping: +1 Resolve (hasta tu reserva). Nunca da Effort.' },
+    { id: 'prepare', name: 'Prepare', text: 'Awakened: +1 Hope. Sleeping: +1 Effort y +1 Resolve (hasta tu reserva). Nunca por encima de 6.' },
   ],
   long: [
     { id: 'recover', name: 'Recover', text: 'Recupera todos los HP.' },
     { id: 'decompress', name: 'Decompress', text: 'Borra todo el Stress, también Long Bruise.' },
     { id: 'repairAll', name: 'Repair All Armor', text: 'Recupera todos los Armor Slots.' },
-    { id: 'prepare', name: 'Prepare', text: 'Awakened: Hope a su valor inicial (2). Sleeping: Resolve al máximo. Nunca da Effort.' },
+    { id: 'prepare', name: 'Prepare', text: 'Awakened: +2 Hope. Sleeping: +2 Effort y Resolve al máximo. Nunca por encima de 6.' },
   ],
 };
 export const REST_NAMES = { short: 'Descanso corto', long: 'Descanso largo' };
-const HOPE_START = 2;
-// Prepare (Corebook): a Short Rest recovers 1 Resolve; a Long Rest fills the pool.
+// Prepare (Corebook 12.7): +1 Hope or Effort on a Short Rest, +2 on a Long Rest, never above 6 and
+// never a reset; a Sleeping character also recovers 1 Resolve (Short) or fills the pool (Long).
+export const prepareGain = (current, rest = 'short', max = 6) => Math.max(current || 0, Math.min(max, (current || 0) + (rest === 'long' ? 2 : 1)));
+// The whole Prepare of a Sleeping character (Effort and Resolve), or null if nothing changes.
+export function prepareSleeping(token, rest = 'short') {
+  if (token?.path !== 'Sleeping') return null;
+  const effort = prepareGain(token.effort, rest), r = prepareResolve(token, rest);
+  if (effort === (token.effort || 0) && !r) return null;
+  return { effort, ...(r || {}) };
+}
 export function prepareResolve(token, rest = 'short') {
   const r = token?.resolve;
   if (!r || token.path !== 'Sleeping') return null;
@@ -111,11 +119,12 @@ export function restPatch(token, kind, moves, roll = rollD4) {
     if (move === 'repairAll' && armor) { armor = { ...armor, current: armor.max || 0 }; said.push(`Repair All Armor: ${armor.max || 0}/${armor.max || 0}`); }
     if (move === 'prepare') {
       if (token.path === 'Sleeping') {
-        const p = prepareResolve(token, kind);
+        const p = prepareResolve(token, kind), effort = prepareGain(token.effort, kind);
         if (p) patch.resolve = p.resolve;
-        said.push(`Prepare: Resolve ${(p?.resolve || token.resolve)?.current ?? 0}/${token.resolve?.max ?? 0}`);
+        patch.effort = effort;
+        said.push(`Prepare: Effort ${effort}, Resolve ${(p?.resolve || token.resolve)?.current ?? 0}/${token.resolve?.max ?? 0}`);
       } else {
-        const hope = kind === 'long' ? Math.min(token.hopeMax ?? 6, HOPE_START) : Math.min(token.hopeMax ?? 6, (token.hope || 0) + 1);
+        const hope = prepareGain(token.hope, kind, token.hopeMax ?? 6);
         patch.hope = hope; said.push(`Prepare: Hope ${hope}`);
       }
     }
