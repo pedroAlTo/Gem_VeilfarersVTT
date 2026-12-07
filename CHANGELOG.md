@@ -1,10 +1,22 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.4**.
-Paquete: `VeilFarers_VTT_v2.68.4.zip`.
+Versión actual del VTT: **v2.68.5**.
+Paquete: `VeilFarers_VTT_v2.68.5.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.5] — 2026-12-07
+
+V4 · Rapid Regeneration y los demás efectos por turno al pasar de ronda; revisión de poderes y estados
+
+### Rondas
+
+- Los efectos que duran turnos (Rapid Regeneration y los que dicen «for N turns / rounds») cuentan un turno por ronda: cuando el objetivo toma el foco, como antes, o, si la ronda se cierra sin que lo haya tomado, al cerrarse. Rapid Regeneration cura +1 HP en ese momento. Nunca cuenta dos veces en la misma ronda.
+- Si el efecto empieza después de que el objetivo ya haya tenido su turno de esta ronda, empieza a contar en la siguiente.
+- Los efectos que dicen Spotlight (Path to Nirvana, Nurturing Touch, «hasta tu próximo Spotlight») siguen contando solo cuando el token toma el foco.
+- Protective Dome: con Éxito con Hope, todos los que estén dentro (Very Close) recuperan 1 HP al final de cada ronda. Antes no se aplicaba.
+- La lista «FIN» de la barra de rondas incluye ahora: los efectos por turno que aún no han contado (💚 Rapid Regeneration · +1 HP · quedan N turnos), Protective Dome (🫧), y los estados que actúan al final de la ronda pero se aplican a mano: Bleeding (🩸 +1 Stress, decisión 18), Infected (🦠 según su fuente) y Stunned puesto a mano (💫 se quita tras la ronda siguiente).
 
 ## [2.68.4] — 2026-12-07
 

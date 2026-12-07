@@ -135,7 +135,7 @@ export class RoundTrackerBar {
       const list = this.effects || [];
       pop.innerHTML = `<div class="rt-pop-title">Al final de la ronda ${map.spotlightRound || 1}</div>
         ${list.map(x => `<button type="button" class="rt-end-row" data-token="${e(x.tokenId)}"><span class="rt-end-icon">${x.icon}</span><span><b>${e(x.label)}</b> · ${e(x.token)}<small>${e(x.detail)}</small></span></button>`).join('')}
-        <p class="rt-pop-note">Se resuelven solos al abrirse la ronda siguiente. Clic: centrar el token.</p>`;
+        <p class="rt-pop-note">Se resuelven solos al abrirse la ronda siguiente, salvo los marcados «a mano», que aplica el Keeper. Clic: centrar el token.</p>`;
       pop.onclick = event => {
         const id = event.target.closest('[data-token]')?.dataset.token, token = id && store.state.tokens.find(t => t.id === id);
         if (!token) return;
