@@ -1,10 +1,50 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.67.0**.
-Paquete: `VeilFarers_VTT_v2.67.0.zip`.
+Versión actual del VTT: **v2.68.2**.
+Paquete: `VeilFarers_VTT_v2.68.2.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.2] — 2026-12-07
+
+V4 · Añadir o quitar un token de la ronda desde su barra
+
+### Rondas
+
+- La barra del token seleccionado tiene, para el Keeper, «+ RONDA» / «− RONDA»: añade el token a la ronda actual o lo quita.
+- Un enemigo o PNJ quitado no vuelve solo al verlo ni por agro (huye o está fuera de rango); vuelve con «+ RONDA», con «+» de la barra de rondas o al darle el foco.
+- Ahora también se puede quitar a un personaje (un jugador ausente): sale de la barra y la ronda no le espera. Vuelve con «+ RONDA», al tomar el foco o al reiniciar el combate. Por defecto los personajes siguen estando siempre.
+- En la barra de rondas, el clic derecho ofrece «Quitar de la ronda» también para los personajes, y «+» lista los personajes que estén fuera.
+
+## [2.68.1] — 2026-12-07
+
+V4 · Reiniciar la ronda o el combate
+
+### Rondas
+
+- El Keeper tiene ↺ en la barra de rondas con dos opciones. «Reiniciar esta ronda»: todos vuelven a pendiente (gris) y nadie tiene el foco; siguen los mismos participantes y el número de ronda.
+- «Reiniciar el combate (Ronda 1)»: vuelve a la Ronda 1 solo con los personajes; los enemigos salen (también los que se habían quitado) y entran de nuevo al verlos, tocarlos o por agro. Las dos quedan en el registro. Relojes y condiciones no cambian.
+
+## [2.68.0] — 2026-12-07
+
+V4 · Control de rondas en la cabecera, menú de sesión y daño directo a la ventana del Keeper
+
+### Rondas
+
+- La cabecera muestra la ronda: el número y un retrato con nombre de cada participante, dorado si ya ha actuado y gris si aún no. La ronda termina cuando todos los que están en ella han tenido el foco al menos una vez; el siguiente foco abre la nueva sola (el Keeper también tiene «Nueva ronda ▸»).
+- Los personajes están siempre, salvo muertos. Los enemigos y PNJ entran cuando el grupo los ve, cuando el Keeper los mueve, les da el foco o actúa con ellos, u (opcional, ⚙) cuando están en el área de agro alrededor de un personaje sin un muro sólido en medio. Una vez dentro se quedan hasta que el Keeper los quita (clic derecho → «Quitar de la ronda») o caen: tachados hasta el final de la ronda, luego salen.
+- Los Minions iguales aparecen como un grupo (×N y cuántos han actuado). Un participante que el grupo no ha descubierto se ve como «?» y «?????». El Keeper añade tokens con «+» y, con clic derecho, centra, da el foco o marca como actuado o pendiente. Con más de cinco participantes, solo retratos.
+
+### Cabecera
+
+- El botón de estado de sesión (tu nombre y el estado) abre un desplegable con todo lo de la sesión: estado y sala, código de invitación, Copiar, Invitar, Tripulación, Tokens y Unirse, y «Archivo personal», la ventana que abría antes el botón. El centro de la cabecera queda para la ronda.
+
+### Daño
+
+- Un impacto envía su daño a la ventana del Keeper al momento, también cuando el jugador aún puede sumarle (Bear Down o Combat Surge). Bear Down y esos efectos quedan iluminados en el mazo como sugerencia: usarlos antes de que el Keeper decida sustituye su ventana por el daño nuevo («Daño actualizado»). El Keeper puede aplicarlo sin esperar; al aplicarlo o cancelarlo, Bear Down deja de sumar a ese daño.
+- El registro muestra el daño tirado (dados, total y gravedad) en cuanto llega a la ventana del Keeper, además de lo que hace al aplicarse.
+- Ataque desarmado: d4 Physical; un Kryx (Biolume Howl) o un Celestiari golpea con d6 Void; un Vanguard Sleeping entrenado, d6/d8/d10 según nivel. La barra ofrece siempre «Desarmado» junto a las armas.
 
 ## [2.67.0] — 2026-12-07
 

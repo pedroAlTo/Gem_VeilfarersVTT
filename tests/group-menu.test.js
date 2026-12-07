@@ -16,5 +16,5 @@ test('the player groups follow the proposal: three in view first', async () => {
   // User decision (v2.26.2): Área in sight, Medir in the menu.
   assert.deepEqual(first('Herramientas'), ['#tool_select', '#tool_template', '#tool_draw']);
   assert.deepEqual(first('Personaje'), ['#quick_spotlight_btn', '#open_sheet_btn', '#open_conditions_btn']);
-  assert.deepEqual(first('Cabecera'), ['#quick_scene_select', '#session_state', '#session_my_tokens']);
+  assert.deepEqual(first('Cabecera'), ['#quick_scene_select', '#session_account', '#network_modal_btn']);
 });

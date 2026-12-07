@@ -974,6 +974,8 @@ export class NetworkManager {
         }
       } else if (data.type === 'DAMAGE_DECIDED') {
         notify(String(data.text || (data.applied ? 'El Keeper ha aplicado el daño.' : 'El Keeper ha cancelado el daño.')).slice(0, 300), data.applied ? 'info' : 'error');
+        // The damage is closed: Bear Down and the effects no longer add to it (v2.68.0).
+        if (typeof data.key === 'string' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('veil:damage-decided', { detail: { key: data.key, applied: data.applied === true } }));
       } else if (data.type === 'KICKED') {
         const reason = data.reason || 'Has sido expulsado de la sesión por el Director de Juego.';
         clearActiveSession();
@@ -1022,8 +1024,11 @@ export class NetworkManager {
       const reactions = (Array.isArray(req.reactions) ? req.reactions.slice(0, 8) : []).map(r => ({ ...r, options: Array.isArray(r?.options) ? r.options.slice(0, 11) : [] }));
       const fair = o => o && o.type === 'APPLY_DAMAGE' && o.targetId === target.id && owns(o.attackerId);
       const valid = target && options.length && options.every(fair) && reactions.every(r => r.options.length && r.options.every(fair) && typeof r.name === 'string' && typeof r.actorId === 'string');
-      if (!valid) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: 'El daño no se pudo aplicar: el objetivo o el atacante ya no son válidos.' })); return; }
-      import('./diceRoller.js').then(({ keeperDamageDialog }) => keeperDamageDialog(target, { ...req, options, reactions }, async (n, ri = -1, adjust = 0) => {
+      // The window's key (v2.68.0): the same hit sent again (Bear Down) replaces the open window.
+      const key = typeof req.key === 'string' ? req.key.slice(0, 80) : undefined;
+      const decided = (applied, text) => conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied, text, ...(key ? { key } : {}) }));
+      if (!valid) { decided(false, 'El daño no se pudo aplicar: el objetivo o el atacante ya no son válidos.'); return; }
+      import('./diceRoller.js').then(({ keeperDamageDialog, logDamageRoll }) => { logDamageRoll({ ...req, raw: Number(req.raw) || 0, secret: req.secret === true, update: req.update === true, roll: typeof req.roll === 'string' ? req.roll : '', targetName: target.name }, typeof req.attackerName === 'string' ? req.attackerName : '', this.store); keeperDamageDialog(target, { ...req, key, options, reactions }, async (n, ri = -1, adjust = 0) => {
         const reaction = ri >= 0 ? reactions[ri] : null;
         let chosen = (reaction ? reaction.options : options)[n];
         // The Keeper's adjustment of the HP lost (v2.51.0).
@@ -1033,19 +1038,19 @@ export class NetworkManager {
             ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP → pierde ${loss}`].slice(0, 40) } : {}) };
         }
         // The reaction's price is paid by its owner (the table checks it holds and can pay it).
-        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }); } catch (error) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: error.message })); return; } }
+        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }); } catch (error) { decided(false, error.message); return; } }
         // A one-use approval: the table applies a player's damage only after this window.
         const approval = `dmg_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
         (this.approvedDamage ||= new Set()).add(approval);
         const applied = await this.handleIncomingMessage(this.envelope({ ...chosen, type: 'APPLY_DAMAGE', approval }), senderId);
         this.approvedDamage.delete(approval);
         if (!applied) {
-          conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: 'El impacto ha cambiado. Vuelve a calcular el daño.' }));
+          decided(false, 'El impacto ha cambiado. Vuelve a calcular el daño.');
           return;
         }
         if (chosen.hpLoss > 0) import('./reactionOffers.js').then(m => m.offerAfterDamage(target.id, chosen.attackerId)).catch(() => {});
-        conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: true, text: `Keeper: ${target.name} pierde ${chosen.hpLoss} HP${chosen.spentShields ? ` (${chosen.spentShields} escudo${chosen.spentShields > 1 ? 's' : ''})` : ''}.` }));
-      }, { onCancel: () => conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: `El Keeper ha cancelado el daño a ${target.name}.` })) }));
+        decided(true, `Keeper: ${target.name} pierde ${chosen.hpLoss} HP${chosen.spentShields ? ` (${chosen.spentShields} escudo${chosen.spentShields > 1 ? 's' : ''})` : ''}.`);
+      }, { onCancel: () => decided(false, `El Keeper ha cancelado el daño a ${target.name}.`) }); });
       return;
     }
     // A player opens a door or uses a light switch: the table checks it (not secret, not locked,

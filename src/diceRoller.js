@@ -20,7 +20,7 @@ import { normalizeConditions, visibleConditions } from './conditions.js';
 import { proceduralAttack, fixedStressAttack } from './adversaryWeapons.js';
 import { damageNames, hitTypes } from './damageProtection.js';
 import { checkEdge, disciplinedDefense, markMeleeDefense, requireActive, lifeStage, helplessTarget, rangedTargetBlock } from './combatState.js';
-import { distanceInfo, rangeCheck, weaponRangeBand, weaponTraitId, rollAdversaryAttack, dualityAttackHit, weaponAttackBonus } from './attackFlow.js';
+import { distanceInfo, rangeCheck, weaponRangeBand, weaponTraitId, rollAdversaryAttack, dualityAttackHit, weaponAttackBonus, unarmedStrike } from './attackFlow.js';
 import { whisperToKeeper, rulesWhisperText } from './rulesWhisper.js';
 import { isPartyToken } from './tokenPermissions.js';
 import { throwDice, facesRoller } from './tableDice.js';
@@ -55,6 +55,16 @@ export class DiceRollerSidebar {
       if (store.sessionRole === 'player') return;
       const actor = store.state.tokens.find(t => t.id === event.detail?.actorId);
       if (actor && Array.isArray(event.detail.hits)) setTimeout(() => this.autoPowerDamage(actor, { damagePending: event.detail.hits }), 400);
+    });
+    // The Keeper decided the damage (applied or cancelled it): it is closed, Bear Down and the
+    // effects no longer add to it (v2.68.0).
+    window.addEventListener('veil:damage-decided', event => {
+      const d = this.lastDamage;
+      if (!d || !event.detail?.key || d.key !== event.detail.key || d.applied) return;
+      d.applied = true;
+      const btn = this.container.querySelector('#apply_dmg_to_target_btn');
+      if (btn && event.detail.applied) btn.textContent = 'DAMAGE APPLIED';
+      queueMicrotask(() => window.veilCardHand?.refresh?.());
     });
     this.render();
     this.syncWithSelectedToken();
@@ -188,7 +198,7 @@ export class DiceRollerSidebar {
     if (!select) return;
     const weapons = token ? (tokenInventory(token).weapons || []) : [];
     if (!weapons.length) {
-      select.innerHTML = fixedStressAttack(token) ? '<option value="">Ataque · ' + escapeHTML(token.damageExpression) + '</option>' : proceduralAttack(token) ? '<option value="">Procedimiento de la ficha</option>' : '<option value="">Ataque básico (sin armas) · 1d4</option>';
+      select.innerHTML = fixedStressAttack(token) ? '<option value="">Ataque · ' + escapeHTML(token.damageExpression) + '</option>' : proceduralAttack(token) ? '<option value="">Procedimiento de la ficha</option>' : '<option value="">Ataque básico · ' + escapeHTML(unarmedStrike(token || {}).label) + '</option>';
       select.onchange = null;
       return;
     }
@@ -1177,7 +1187,7 @@ export class DiceRollerSidebar {
   async applyBearDownDamage(bonus) {
     const d = this.lastDamage;
     if (!d || d.applied) return null;
-    this.executeDamageCalc(d.faces.slice(), { bearDown: d.bonus + bonus, riders: d.riders, extrasPinned: d.extras });
+    this.executeDamageCalc(d.faces.slice(), { bearDown: d.bonus + bonus, riders: d.riders, extrasPinned: d.extras, replaces: d });
     return this.lastDamage;
   }
   // An effect that adds damage to the attack just made (Combat Surge, Breaking Point…): the same
@@ -1185,7 +1195,7 @@ export class DiceRollerSidebar {
   applyDamageRider(rider) {
     const d = this.lastDamage;
     if (!d || d.applied || d.riders.some(r => r.id === rider.id)) return null;
-    this.executeDamageCalc(d.faces.slice(), { bearDown: d.bonus, riders: [...d.riders, rider], extrasPinned: d.extras });
+    this.executeDamageCalc(d.faces.slice(), { bearDown: d.bonus, riders: [...d.riders, rider], extrasPinned: d.extras, replaces: d });
     return this.lastDamage;
   }
 
@@ -1523,10 +1533,11 @@ export class DiceRollerSidebar {
     let hit, critical, total, detail, rolled3D = false, fearAdvice = '';
     const gear = (attacker.isPlayer !== false || drone) ? await this.gearCheck(drone ? operator : attacker, { weapon: drone ? null : weapon, drone: drone ? attacker : null }) : { disadvantage: false, text: '' };
     if (attacker.isPlayer !== false || drone) {
-      const traitId = weapon ? weaponTraitId(weapon) : 'strength';
-      if (!weapon && !drone) {
+      const unarmed = !weapon && !drone ? unarmedStrike(attacker) : null;
+      const traitId = weapon ? weaponTraitId(weapon) : unarmed?.trait || 'strength';
+      if (unarmed) {
         this.preparedWeapon = null; this.presetApplied = null;
-        q('#dmg_formula').value = '1d4 Physical'; q('#dmg_proficiency').value = attacker.proficiency || 1;
+        q('#dmg_formula').value = unarmed.formula; q('#dmg_proficiency').value = attacker.proficiency || 1;
         q('#dmg_honed').value = honedEdgeOf(attacker); q('#dmg_damage_type').value = 'auto';
         q('#dmg_delivery_tag').value = ''; q('#dmg_weapon_crushing').checked = false; q('#dmg_weapon_bleed').checked = false;
       }
@@ -1755,7 +1766,7 @@ export class DiceRollerSidebar {
 
   // rolled: the faces read from the 3D dice. Without them (3D off, or a first call) the dice
   // are thrown on the table first and this runs again with what they show.
-  executeDamageCalc(rolled = null, { bearDown = 0, riders = [], extrasPinned = null, extraFaces = null } = {}) {
+  executeDamageCalc(rolled = null, { bearDown = 0, riders = [], extrasPinned = null, extraFaces = null, replaces = null } = {}) {
     if (lifeStage(this.currentActor)) { notify('Este personaje no puede infligir daño ordinario.', 'error'); return; }
     // Weakened (v2.53.0, fase 5): the damage loses its flat modifiers (the formula's, Honed Edge and
     // the fixed riders); the dice, and the riders that are dice, are unaffected.
@@ -1835,7 +1846,7 @@ export class DiceRollerSidebar {
       if (dice > 0 && dice <= 40) {
         audio.playDiceRoll();
         const label = `${this.currentActor?.name || 'Daño'} · Daño${targetToken ? ` a ${targetToken.name}` : ''}`;
-        return this.roll3D(pools.map(p => ({ qty: p.count, sides: p.sides, theme: 'vfDamage', role: 'Damage' })), label).then(faces => this.executeDamageCalc(faces || [], { bearDown, riders, extrasPinned, extraFaces }));
+        return this.roll3D(pools.map(p => ({ qty: p.count, sides: p.sides, theme: 'vfDamage', role: 'Damage' })), label).then(faces => this.executeDamageCalc(faces || [], { bearDown, riders, extrasPinned, extraFaces, replaces }));
       }
     }
     const faces = [...(rolled || [])], thrownFaces = [...(rolled || [])];
@@ -1874,7 +1885,7 @@ export class DiceRollerSidebar {
       const extraGroups = extraDiceNeeded(feats, dmgResult.rolls, extraSides);
       if (extraGroups.length) {
         const label = `${this.currentActor?.name || 'Daño'} · ${[...new Set(extraGroups.map(g => g.role))].join(' · ')}`;
-        return this.roll3D(extraGroups.map(g => ({ ...g, theme: 'vfDamage' })), label).then(more => this.executeDamageCalc(thrownFaces, { bearDown, riders, extrasPinned, extraFaces: more || [] }));
+        return this.roll3D(extraGroups.map(g => ({ ...g, theme: 'vfDamage' })), label).then(more => this.executeDamageCalc(thrownFaces, { bearDown, riders, extrasPinned, extraFaces: more || [], replaces }));
       }
     }
     const extras = extrasPinned || damageExtras(feats, dmgResult.rolls, extraSides, extraFaces?.length ? facesRoller(extraFaces) : undefined);
@@ -1968,7 +1979,13 @@ export class DiceRollerSidebar {
     const applyBtn = this.container.querySelector('#apply_dmg_to_target_btn');
     let applied = false, awaitingKeeper = false;
     // The damage stays open to Bear Down until it is applied: the same dice, plus the bonus.
-    const pending = { checkId: this.lastAttack?.actorId === attackerId && this.lastAttack?.targetId === targetId && this.lastAttack?.hit ? this.lastAttack.checkId : null, targetId, actorId: attackerId, faces: dmgResult.rolls.slice(), bonus: bearDown, riders, extras, raw: dmgResult.rawDamage, severity: dmgResult.finalSeverity, applied: false };
+    // v2.68.0 (user decision 7 Dec 2026): the damage goes to the Keeper's window at once; Bear Down
+    // and the effects that add to it stay lit as a suggestion until the Keeper applies it. Adding
+    // to it before the Keeper decides sends the new damage, which replaces the open window (same
+    // key). The Keeper applying (or cancelling) it closes it: Bear Down no longer adds to it.
+    const replaced = replaces && replaces.targetId === targetId && replaces.actorId === attackerId ? replaces : null;
+    const pending = { checkId: this.lastAttack?.actorId === attackerId && this.lastAttack?.targetId === targetId && this.lastAttack?.hit ? this.lastAttack.checkId : null, targetId, actorId: attackerId, faces: dmgResult.rolls.slice(), bonus: bearDown, riders, extras, raw: dmgResult.rawDamage, severity: dmgResult.finalSeverity, applied: false, sent: false,
+      key: replaced?.key || `dmg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` };
     this.lastDamage = pending; this.lastRollKind = 'damage';
     queueMicrotask(() => window.veilCardHand?.refresh?.());
     applyBtn.disabled = !targetToken;
@@ -2066,6 +2083,7 @@ export class DiceRollerSidebar {
       const applyFinalDamage = (spentShields = 0, reaction = null, adjust = 0) => {
         if (applied || !canApply()) return;
         applied = true; pending.applied = true;
+        window.dispatchEvent(new CustomEvent('veil:damage-decided', { detail: { key: pending.key, applied: true } }));
         applyBtn.disabled = true;
         applyBtn.textContent = 'DAMAGE APPLIED';
         const { targetToken, attacker, currentDamage, newHp, hpLost, armorAfter, withStress, withCondition, damagePayload } = planDamage(spentShields, reaction, adjust);
@@ -2147,15 +2165,17 @@ export class DiceRollerSidebar {
       // Reaction Powers the target (or an ally) can use on this hit, each with its own options.
       const reactions = isDirect ? [] : damageReactions({ target: currentTarget, attacker: store.state.tokens.find(t => t.id === attackerId), components: dmgResult.components, tokens: store.state.tokens, map: store.getActiveMap(), data: cardData() })
         .map(r => { const most = planDamage(0, r).currentDamage.fullyProtected ? 0 : usableSlots(currentTarget); return { ...r, options: Array.from({ length: Math.min(most, 10) + 1 }, (_, n) => planDamage(n, r).damagePayload) }; });
-      const request = { attackerName: damageOptions.attackerName, targetId: currentTarget.id, targetName: currentTarget.name, raw: dmgResult.rawDamage, severity: dmgResult.finalSeverity, options, reactions, secret };
+      const request = { attackerName: damageOptions.attackerName, targetId: currentTarget.id, targetName: currentTarget.name, raw: dmgResult.rawDamage, severity: dmgResult.finalSeverity, options, reactions, secret,
+        key: pending.key, update: !!replaced, roll: detailText.slice(0, 600) };
       if (store.sessionRole === 'player') {
-        applied = true; pending.applied = true; applyBtn.disabled = true; applyBtn.textContent = 'ENVIADO AL KEEPER';
+        applied = true; pending.sent = true; applyBtn.disabled = true; applyBtn.textContent = 'ENVIADO AL KEEPER';
         network.sendToHost?.({ type: 'DAMAGE_REQUEST', request });
         notify(`Daño a ${currentTarget.name}: el Keeper decide los escudos y si lo aplica.`);
         window.dispatchEvent(new CustomEvent('veil:attack-done', { detail: { attackerId, targetId: currentTarget.id } }));
         return;
       }
-      awaitingKeeper = true;
+      awaitingKeeper = true; pending.sent = true;
+      logDamageRoll(request, damageOptions.attackerName);
       keeperDamageDialog(currentTarget, request, (n, ri = -1, adjust = 0) => {
         const reaction = ri >= 0 ? reactions[ri] : null;
         awaitingKeeper = false;
@@ -2171,9 +2191,11 @@ export class DiceRollerSidebar {
         }
         applyFinalDamage(n, reaction, adjust);
         if (reaction) network.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }).catch(error => notify(error.message, 'error'));
-      }, { shields: spentShieldsChoice ?? (useArmor ? 1 : 0), onCancel: () => { awaitingKeeper = false; } });
+      }, { shields: spentShieldsChoice ?? (useArmor ? 1 : 0), onCancel: () => { awaitingKeeper = false; pending.applied = true; window.dispatchEvent(new CustomEvent('veil:damage-decided', { detail: { key: pending.key, applied: false } })); } });
     };
     pending.apply = applyBtn.onclick;
+    // Bear Down or an effect added to a damage already in the Keeper's hands: send the new one.
+    if (replaced?.sent && !replaced.applied && targetToken) queueMicrotask(() => { if (this.lastDamage === pending && !pending.sent) applyBtn.onclick(); });
   }
 }
 
@@ -2221,9 +2243,23 @@ export function offerReaction(name, target, text) {
   });
 }
 
+// The damage the attacker rolled, in the log as soon as it reaches the Keeper's window (user report
+// v2.68.0: «el daño no aparece en el log»); what it finally does is logged when it is applied.
+export function logDamageRoll(request, attackerName = '', table = store) {
+  if (!request) return;
+  table.addLog({ ...(request.secret ? { visibility: 'keeper' } : {}), type: 'DAMAGE', sender: String(attackerName || request.attackerName || 'Combat').slice(0, 80),
+    title: `${request.update ? 'Daño actualizado' : 'Daño tirado'} · ${String(request.targetName || '').slice(0, 80)}`,
+    details: `${Number(request.raw) || 0} de daño (${String(request.severity || '').slice(0, 40)}). ${String(request.roll || '').slice(0, 600)} El Keeper decide escudos y si lo aplica.`.trim() });
+}
+
+// The Keeper's damage windows open now, by the attack's key: a new damage for the same hit (Bear
+// Down, Combat Surge… added before the Keeper decided) replaces the window, with no cancel.
+const openDamageWindows = new Map();
 export function keeperDamageDialog(targetToken, request, onApply, { shields = 0, onCancel = () => {} } = {}) {
   const base = Array.isArray(request?.options) && request.options.length ? request.options : null;
   if (!base) return;
+  const key = typeof request.key === 'string' && request.key ? request.key.slice(0, 80) : null;
+  if (key) openDamageWindows.get(key)?.();
   if (typeof document === 'undefined' || !document.body) { onApply(0, -1); return; }
   // Reaction Powers (v2.33.0): each one has its own options, worked out by the attacker.
   const reactions = (Array.isArray(request.reactions) ? request.reactions : []).filter(r => Array.isArray(r?.options) && r.options.length);
@@ -2280,7 +2316,10 @@ export function keeperDamageDialog(targetToken, request, onApply, { shields = 0,
   });
   if (offers.length) modal.querySelector('#kdmg_preview')?.insertAdjacentHTML('beforebegin', '<p class="kdmg-answers" id="kdmg_answers" role="status">Reacciones avisadas a sus jugadores…</p>');
   let done = false;
-  const close = () => offers.forEach(closeOffer);
+  const close = () => { offers.forEach(closeOffer); if (key && openDamageWindows.get(key) === replace) openDamageWindows.delete(key); };
+  const replace = () => { done = true; close(); modal.remove(); };
+  if (key) openDamageWindows.set(key, replace);
+  if (request.update) modal.querySelector('#kdmg_preview')?.insertAdjacentHTML('beforebegin', `<p class="kdmg-answers" role="status">Daño actualizado: ${escapeHTML(String(request.roll || '').split('·')[0].trim() || 'el atacante ha añadido daño')}.</p>`);
   modal.querySelector('#kdmg_apply').onclick = () => { done = true; close(); const n = chosen(); modal.remove(); onApply(n, ri, adjust); };
   modal.querySelector('#kdmg_cancel').onclick = () => { done = true; close(); modal.remove(); onCancel(); };
   // Closing the window another way also cancels.

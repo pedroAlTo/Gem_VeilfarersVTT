@@ -1,4 +1,5 @@
 import { store as defaultStore } from './state.js';
+import { isRoundFoe, roundRules } from './roundTracker.js';
 import { newId } from './persistence.js';
 import { cardDuration, newClock, addClock, tickClocks, helpsOthers, durationDice, tierOf } from './effectClocks.js';
 import { rollVeilfarersCheck, checkMath, TRAITS, SUBTRAITS, damageTypeOf } from './rulesEngine.js';
@@ -60,7 +61,14 @@ export const sneakAttacker = token => /scoundrel/i.test(String(token?.characterC
 export function performGameAction(action, store = defaultStore) {
   const before = store.tableActing;
   store.tableActing = store.sessionRole !== 'player' || !!before;
-  try { return resolveGameAction(action, store); } finally { store.tableActing = before; }
+  try { const result = resolveGameAction(action, store); enterRoundOnAction(store, action?.actorId); return result; } finally { store.tableActing = before; }
+}
+// An adversary the Keeper acts with enters the round (round tracker, v2.68.0).
+function enterRoundOnAction(store, actorId) {
+  if (!actorId || store.sessionRole === 'player') return;
+  const map = store.getActiveMap?.(), actor = store.state.tokens.find(t => t.id === actorId);
+  if (!map || !actor || actor.inRound || !isRoundFoe(actor, map) || !roundRules(map).touched) return;
+  store.update({ tokens: store.state.tokens.map(t => t.id === actorId ? { ...t, inRound: true, roundOut: false } : t) });
 }
 function resolveGameAction(action, store) {
   // Rests: the Keeper starts or cancels one; each character chooses its two moves; the last
