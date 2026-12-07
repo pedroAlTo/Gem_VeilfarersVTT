@@ -1,10 +1,22 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.3**.
-Paquete: `VeilFarers_VTT_v2.68.3.zip`.
+Versión actual del VTT: **v2.68.4**.
+Paquete: `VeilFarers_VTT_v2.68.4.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.4] — 2026-12-07
+
+V4 · Cambiar la clase cambia los Poderes de dominio; desplegables también en los Ajustes del token
+
+### Personajes
+
+- Al cambiar la clase de un personaje Awakened (o el Veil Alignment de un Mystic, o la rama de un Vanguard) cambian sus Dominios, y la ficha lista los Poderes de los Dominios nuevos hasta su nivel.
+- Quedan marcados los que ya conocía de esos Dominios y, hasta completar el mismo número (mínimo 2), los primeros por nivel, alternando los dos Dominios. Puedes cambiar la selección antes de guardar.
+- Al guardar, los marcados sustituyen a los Poderes anteriores: los primeros van al Loadout (hasta su límite) y el resto al Vault. Los Poderes de fuera de los Dominios nuevos desaparecen y se avisa de cuáles.
+- El Mystic tiene un desplegable «Veil Alignment» (Lux o Void): sus Dominios son Neural y el elegido.
+- Los Ajustes del token de un personaje usan los mismos desplegables que la ficha (Clase, Veil Alignment, Subclase, Rango, Ancestry, Community) en lugar del texto libre. Los PNJ y adversarios siguen con texto libre.
 
 ## [2.68.3] — 2026-12-07
 

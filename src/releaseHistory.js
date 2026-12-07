@@ -1,6 +1,18 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.4', date: '2026-12-07', title: 'V4 · Cambiar la clase cambia los Poderes de dominio; desplegables también en los Ajustes del token',
+    sections: [
+      { title: 'Personajes', items: [
+        'Al cambiar la clase de un personaje Awakened (o el Veil Alignment de un Mystic, o la rama de un Vanguard) cambian sus Dominios, y la ficha lista los Poderes de los Dominios nuevos hasta su nivel.',
+        'Quedan marcados los que ya conocía de esos Dominios y, hasta completar el mismo número (mínimo 2), los primeros por nivel, alternando los dos Dominios. Puedes cambiar la selección antes de guardar.',
+        'Al guardar, los marcados sustituyen a los Poderes anteriores: los primeros van al Loadout (hasta su límite) y el resto al Vault. Los Poderes de fuera de los Dominios nuevos desaparecen y se avisa de cuáles.',
+        'El Mystic tiene un desplegable «Veil Alignment» (Lux o Void): sus Dominios son Neural y el elegido.',
+        'Los Ajustes del token de un personaje usan los mismos desplegables que la ficha (Clase, Veil Alignment, Subclase, Rango, Ancestry, Community) en lugar del texto libre. Los PNJ y adversarios siguen con texto libre.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.3', date: '2026-12-07', title: 'V4 · Los efectos de fin de ronda, al final de la barra de rondas',
     sections: [
       { title: 'Rondas', items: [
