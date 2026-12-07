@@ -1,6 +1,16 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.7', date: '2026-12-07', title: 'V4 · La ventana de daño solo se abre al Keeper en modo Keeper',
+    sections: [
+      { title: 'Daño', items: [
+        'En modo Player, el Keeper ya no ve la ventana «Daño a…» ni puede aplicar el daño, igual que un jugador. El botón del ataque queda en «ENVIADO AL KEEPER» y un aviso dice que lo decide el Keeper.',
+        'Al volver a modo Keeper se abre la ventana pendiente con el estado actual del objetivo, para elegir escudos, ajustar y aplicar o cancelar.',
+        'Lo mismo con el daño que envían los jugadores conectados mientras el Keeper está en modo Player: espera a que vuelva a modo Keeper.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.6', date: '2026-12-07', title: 'V4 · Las armas de daño de Stress (Taser Pistol) tiran su dado y marcan Stress',
     sections: [
       { title: 'Armas', items: [

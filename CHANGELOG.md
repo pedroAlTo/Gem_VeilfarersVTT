@@ -1,10 +1,20 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.6**.
-Paquete: `VeilFarers_VTT_v2.68.6.zip`.
+Versión actual del VTT: **v2.68.7**.
+Paquete: `VeilFarers_VTT_v2.68.7.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.7] — 2026-12-07
+
+V4 · La ventana de daño solo se abre al Keeper en modo Keeper
+
+### Daño
+
+- En modo Player, el Keeper ya no ve la ventana «Daño a…» ni puede aplicar el daño, igual que un jugador. El botón del ataque queda en «ENVIADO AL KEEPER» y un aviso dice que lo decide el Keeper.
+- Al volver a modo Keeper se abre la ventana pendiente con el estado actual del objetivo, para elegir escudos, ajustar y aplicar o cancelar.
+- Lo mismo con el daño que envían los jugadores conectados mientras el Keeper está en modo Player: espera a que vuelva a modo Keeper.
 
 ## [2.68.6] — 2026-12-07
 

@@ -2187,6 +2187,8 @@ export class DiceRollerSidebar {
         return;
       }
       awaitingKeeper = true; pending.sent = true;
+      // The Keeper playing in Player mode: like a player, the damage waits for Keeper mode.
+      if (store.state.userRole !== 'keeper') { applyBtn.disabled = true; applyBtn.textContent = 'ENVIADO AL KEEPER'; }
       logDamageRoll(request, damageOptions.attackerName);
       keeperDamageDialog(currentTarget, request, (n, ri = -1, adjust = 0) => {
         const reaction = ri >= 0 ? reactions[ri] : null;
@@ -2273,6 +2275,20 @@ export function keeperDamageDialog(targetToken, request, onApply, { shields = 0,
   const key = typeof request.key === 'string' && request.key ? request.key.slice(0, 80) : null;
   if (key) openDamageWindows.get(key)?.();
   if (typeof document === 'undefined' || !document.body) { onApply(0, -1); return; }
+  // Only the Keeper in Keeper mode sees this window and applies the damage (v2.68.7, user report:
+  // «el player puede aplicar el daño»). In Player mode it waits, and opens on going back to Keeper.
+  if (store.state.userRole !== 'keeper') {
+    let waiting = true;
+    const stop = () => { if (!waiting) return; waiting = false; unsubscribe(); if (key && openDamageWindows.get(key) === stop) openDamageWindows.delete(key); };
+    const unsubscribe = store.subscribe(() => {
+      if (store.state.userRole !== 'keeper') return;
+      stop();
+      keeperDamageDialog(store.state.tokens.find(t => t.id === targetToken.id) || targetToken, request, onApply, { shields, onCancel });
+    });
+    if (key) openDamageWindows.set(key, stop);
+    notify(`Daño a ${targetToken.name}: lo decide el Keeper. Cambia a modo Keeper para aplicarlo.`);
+    return;
+  }
   // Reaction Powers (v2.33.0): each one has its own options, worked out by the attacker.
   const reactions = (Array.isArray(request.reactions) ? request.reactions : []).filter(r => Array.isArray(r?.options) && r.options.length);
   let ri = reactions.findIndex(r => r.free);
