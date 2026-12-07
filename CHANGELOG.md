@@ -1,10 +1,19 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.0**.
-Paquete: `VeilFarers_VTT_v2.68.0.zip`.
+Versión actual del VTT: **v2.68.1**.
+Paquete: `VeilFarers_VTT_v2.68.1.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.1] — 2026-12-07
+
+V4 · Reiniciar la ronda o el combate
+
+### Rondas
+
+- El Keeper tiene ↺ en la barra de rondas con dos opciones. «Reiniciar esta ronda»: todos vuelven a pendiente (gris) y nadie tiene el foco; siguen los mismos participantes y el número de ronda.
+- «Reiniciar el combate (Ronda 1)»: vuelve a la Ronda 1 solo con los personajes; los enemigos salen (también los que se habían quitado) y entran de nuevo al verlos, tocarlos o por agro. Las dos quedan en el registro. Relojes y condiciones no cambian.
 
 ## [2.68.0] — 2026-12-07
 

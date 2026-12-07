@@ -1,6 +1,15 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.1', date: '2026-12-07', title: 'V4 · Reiniciar la ronda o el combate',
+    sections: [
+      { title: 'Rondas', items: [
+        'El Keeper tiene ↺ en la barra de rondas con dos opciones. «Reiniciar esta ronda»: todos vuelven a pendiente (gris) y nadie tiene el foco; siguen los mismos participantes y el número de ronda.',
+        '«Reiniciar el combate (Ronda 1)»: vuelve a la Ronda 1 solo con los personajes; los enemigos salen (también los que se habían quitado) y entran de nuevo al verlos, tocarlos o por agro. Las dos quedan en el registro. Relojes y condiciones no cambian.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.0', date: '2026-12-07', title: 'V4 · Control de rondas en la cabecera, menú de sesión y daño directo a la ventana del Keeper',
     sections: [
       { title: 'Rondas', items: [

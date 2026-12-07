@@ -29,6 +29,8 @@
 .rt-sep { width: 1px; height: 24px; background: #3a2770; margin: 0 4px; flex-shrink: 0; }
 .rt-add, .rt-gear { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; border: 1px dashed #6a52b0; background: none; color: #b9a8ff; font-weight: 700; cursor: pointer; }
 .rt-gear { border: 0; font-size: 15px; }
+.rt-pop [data-reset] small { display: block; margin-top: 2px; font-size: 11px; color: #9d95bd; white-space: normal; line-height: 1.35; }
+.rt-pop [data-reset] { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 340px; white-space: normal; text-align: left; }
 .rt-progress { font: 700 11px var(--font-mono, monospace); color: #9a90c0; white-space: nowrap; flex-shrink: 0; }
 .rt-progress.is-complete { color: var(--rt-gold); }
 .rt-next { flex-shrink: 0; background: none; border: 1px solid #5b3fa0; color: #cfc3ff; padding: 5px 10px; font-size: 11px; font-weight: 700; border-radius: 3px; cursor: pointer; white-space: nowrap; }

@@ -108,3 +108,28 @@ export function advanceRoundState(map, maps, tokens, keepId = null) {
   });
   return { maps: nextMaps, tokens: nextTokens, round };
 }
+
+// Reset (v2.68.1, user request: «añade la opción de resetear la ronda»), for the Keeper.
+//   · 'round': the same round starts over: nobody has acted, nobody holds the Spotlight, and the
+//     Keeper's block of this round is closed. Who is in the round stays.
+//   · 'combat': back to Round 1 with only the characters: every mark of the past rounds is cleared
+//     and the adversaries leave (also those the Keeper took out); they come back as usual (seen,
+//     touched, agro). Clocks and conditions are not touched.
+export function resetRoundState(map, maps, tokens, mode = 'round') {
+  const key = roundKeyOf(map), combat = mode === 'combat';
+  const nextMaps = maps.map(m => {
+    if (m.id !== map.id) return m;
+    const { lastSpotlightId, ...rest } = m; // nobody holds the Spotlight now
+    return { ...rest, ...(combat ? { spotlightRound: 1, keeperBlock: null, keeperRound: null, keeperFree: false }
+      : { ...(m.keeperBlock === key ? { keeperBlock: null } : {}), ...(m.keeperRound === key ? { keeperRound: null } : {}) }) };
+  });
+  const nextTokens = tokens.map(t => {
+    if (t.mapId !== map.id) return t;
+    let next = t;
+    if (t.roundSpotlight && (combat || t.roundSpotlight === key)) next = { ...next, roundSpotlight: null };
+    if (t.hasSpotlight || t.spotlight?.enabled) next = { ...next, hasSpotlight: false, spotlight: { ...next.spotlight, enabled: false } };
+    if (combat && isRoundFoe(t, map) && (t.inRound || t.roundSeen || t.roundOut)) next = { ...next, inRound: false, roundSeen: false, roundOut: false };
+    return next;
+  });
+  return { maps: nextMaps, tokens: nextTokens, round: combat ? 1 : (map.spotlightRound || 1) };
+}

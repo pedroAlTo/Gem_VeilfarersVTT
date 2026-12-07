@@ -7,7 +7,7 @@ const dom = new JSDOM('<body></body>', { url: 'http://localhost/', pretendToBeVi
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'MutationObserver', 'localStorage', 'Event', 'CustomEvent', 'FormData', 'NodeFilter']) globalThis[key] = dom.window[key];
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 
-const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, roundKeyOf } = await import('../src/roundTracker.js');
+const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf } = await import('../src/roundTracker.js');
 const { unarmedStrike } = await import('../src/attackFlow.js');
 
 const map = { id: 'm', spotlightRound: 1, gridSize: 64, walls: [] };
@@ -96,4 +96,23 @@ test('unarmed strikes: d4 Physical; Kryx and Celestiari d6 Void; a Sleeping Vang
   assert.equal(unarmedStrike({ species: 'Celestiari' }).formula, '1d6 Void');
   assert.equal(unarmedStrike({ path: 'Sleeping', characterClass: 'Vanguard', level: 5 }).die, 'd8');
   assert.equal(unarmedStrike({ path: 'Sleeping', characterClass: 'Vanguard', level: 8, traits: { agility: 3, strength: 1 } }).die, 'd10');
+});
+
+test('the Keeper resets the round (all pending again) or the combat (Round 1, only the characters)', () => {
+  const m3 = { ...map, spotlightRound: 3, keeperBlock: 'm/3', keeperRound: 'm/3', keeperFree: true, lastSpotlightId: 'A' }, k3 = roundKeyOf(m3);
+  const tokens = [pc('A', { roundSpotlight: k3, hasSpotlight: true }), pc('B', { roundSpotlight: 'm/2' }), foe('C', { inRound: true, roundSeen: true, roundSpotlight: k3 }), foe('D', { roundOut: true }), foe('E', { mapId: 'x', inRound: true, roundSpotlight: 'x/1' })];
+  const round = resetRoundState(m3, [m3], tokens, 'round');
+  assert.equal(round.round, 3);
+  assert.deepEqual([round.maps[0].spotlightRound, round.maps[0].keeperBlock, round.maps[0].keeperRound], [3, null, null]);
+  const r = id => round.tokens.find(t => t.id === id);
+  assert.deepEqual([r('A').roundSpotlight, r('A').hasSpotlight, r('C').roundSpotlight, r('C').inRound], [null, false, null, true]);
+  assert.equal(r('B').roundSpotlight, 'm/2', 'marks of other rounds are left (they do not count)');
+  assert.equal(roundRoster(round.maps[0], round.tokens).done, 0);
+  const combat = resetRoundState(m3, [m3], tokens, 'combat');
+  const c = id => combat.tokens.find(t => t.id === id);
+  assert.deepEqual([combat.round, combat.maps[0].spotlightRound, combat.maps[0].keeperFree, 'lastSpotlightId' in combat.maps[0]], [1, 1, false, false]);
+  assert.equal(c('B').roundSpotlight, null, 'an old «m/1» mark cannot count in the new Round 1');
+  assert.deepEqual([c('C').inRound, c('C').roundSeen, c('D').roundOut], [false, false, false]);
+  assert.deepEqual(roundRoster(combat.maps[0], combat.tokens).entries.map(e => e.name), ['A', 'B']);
+  assert.equal(c('E'), tokens[4], 'other scenes are not touched');
 });

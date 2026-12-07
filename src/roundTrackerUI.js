@@ -11,7 +11,7 @@ import { store } from './state.js';
 import { escapeHTML as e } from './ui.js';
 import { actorPortrait } from './tokenAvatars.js';
 import { nextSpotlightRound, keeperSpotlightPrice } from './combatState.js';
-import { roundRoster, roundRules, roundActivations, roundKeyOf, isRoundFoe, DEFAULT_ROUND_RULES } from './roundTracker.js';
+import { roundRoster, roundRules, roundActivations, roundKeyOf, isRoundFoe, resetRoundState, DEFAULT_ROUND_RULES } from './roundTracker.js';
 import { partyEyes } from './canvas/helpers.js';
 
 const isKeeper = () => store.state.userRole === 'keeper' && store.sessionRole !== 'player';
@@ -60,7 +60,8 @@ export class RoundTrackerBar {
       <div class="rt-list">${pcs.map(x => chipHTML(x, keeper, map)).join('')}${pcs.length && foes.length ? '<span class="rt-sep" aria-hidden="true"></span>' : ''}${foes.map(x => chipHTML(x, keeper, map)).join('')}
       ${keeper ? '<button type="button" class="rt-add" data-rt-open="add" title="Añadir un token de la escena a la ronda" aria-label="Añadir a la ronda">+</button>' : ''}</div>
       <span class="rt-progress ${roster.complete ? 'is-complete' : ''}" title="${roster.complete ? 'Ronda completa: el próximo foco abre la siguiente' : 'Participantes que ya han actuado'}">${roster.done} / ${roster.total}${roster.complete ? ' ✓' : ''}</span>
-      ${keeper ? `<button type="button" class="rt-gear" data-rt-open="rules" title="Cómo entran los enemigos en la ronda (esta escena)" aria-label="Reglas de entrada en la ronda">⚙</button>
+      ${keeper ? `<button type="button" class="rt-gear rt-reset" data-rt-open="reset" title="Reiniciar la ronda o el combate" aria-label="Reiniciar la ronda">↺</button>
+      <button type="button" class="rt-gear" data-rt-open="rules" title="Cómo entran los enemigos en la ronda (esta escena)" aria-label="Reglas de entrada en la ronda">⚙</button>
       <button type="button" class="rt-next ${roster.complete ? 'is-ready' : ''}" data-rt-next title="${roster.complete ? 'Ronda completa: abrir ya la siguiente' : 'Abrir ya la siguiente ronda (se abre sola cuando todos han actuado)'}">Nueva ronda ▸</button>` : ''}`;
   }
 
@@ -127,6 +128,22 @@ export class RoundTrackerBar {
         if (!id) return;
         this.closePop();
         store.update({ tokens: store.state.tokens.map(t => t.id === id ? { ...t, inRound: true, roundOut: false } : t) });
+      };
+    } else if (kind === 'reset') {
+      const round = map.spotlightRound || 1;
+      pop.innerHTML = `<div class="rt-pop-title">Reiniciar · ronda ${round}</div>
+        <button type="button" data-reset="round">↺ Reiniciar esta ronda<small>Todos vuelven a pendiente y nadie tiene el foco. Siguen los mismos participantes.</small></button>
+        <button type="button" data-reset="combat">⟲ Reiniciar el combate (Ronda 1)<small>Vuelve a la Ronda 1 solo con los personajes: los enemigos salen y entran de nuevo al verlos, tocarlos o por agro.</small></button>`;
+      pop.onclick = event => {
+        const mode = event.target.closest('[data-reset]')?.dataset.reset;
+        if (!mode) return;
+        this.closePop();
+        const live = store.getActiveMap();
+        if (!live) return;
+        const next = resetRoundState(live, store.state.maps, store.state.tokens, mode);
+        store.update({ maps: next.maps, tokens: next.tokens });
+        store.addLog({ sender: 'Keeper', type: 'ROUND', title: mode === 'combat' ? 'Combate reiniciado · Ronda 1' : `Ronda ${next.round} reiniciada`, details: mode === 'combat' ? 'Solo los personajes; los enemigos vuelven a entrar al verlos, tocarlos o por agro.' : 'Todos vuelven a pendiente; nadie tiene el foco.' });
+        this.scheduleScan();
       };
     } else if (kind === 'rules') {
       const r = roundRules(map);
