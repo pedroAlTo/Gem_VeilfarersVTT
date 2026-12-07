@@ -1,6 +1,17 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.6', date: '2026-12-07', title: 'V4 · Las armas de daño de Stress (Taser Pistol) tiran su dado y marcan Stress',
+    sections: [
+      { title: 'Armas', items: [
+        'Las armas cuyo daño es «NdX Stress» (Taser Pistol 1d4 Stress y las demás no letales del Corebook) ya no dan el error «Usa dados y modificadores…»: tiran sus dados en 3D, con tu Proficiency y el crítico como cualquier arma.',
+        'El total no quita HP: el objetivo marca ese Stress, sin umbrales ni Armor Slots, y nunca pasa de su máximo (al llenarlo queda Overwhelmed).',
+        'Después la mesa aplica lo que hace el arma, como siempre: con Taser Pistol, la Strength Reaction Roll de Taser Charge contra la CD del arma; si falla, Stunned.',
+        'En la ventana de daño del Keeper se ve «Marca N Stress · Stress a/b» y el ajuste pasa a ser «Ajustar Stress marcado». El registro lo explica: «Marca N Stress (N tirado)».',
+      ] },
+    ],
+  },
+  {
     version: '2.68.5', date: '2026-12-07', title: 'V4 · Rapid Regeneration y los demás efectos por turno al pasar de ronda; revisión de poderes y estados',
     sections: [
       { title: 'Rondas', items: [

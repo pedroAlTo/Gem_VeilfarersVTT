@@ -204,6 +204,16 @@ test('two clients complete host/join, token assignment, scene sync, submission a
   assert.equal(guestStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7);
   guest.broadcast({ ...hit, approval: 'forged', newHp: 4 }); await new Promise(resolve => setTimeout(resolve, 15));
   assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7, 'a forged approval does nothing');
+  // v2.68.6: a Stress weapon (Taser Pistol) marks its whole roll as Stress; the Keeper's adjustment moves the Stress.
+  hostStore.updateToken(enemy.id, { stress: { current: 0, max: 6 } }); host.syncAll(); await new Promise(resolve => setTimeout(resolve, 5));
+  const taser = { type: 'APPLY_DAMAGE', attackerId: token.id, targetId: enemy.id, hpLoss: 0, newHp: 7, armorLoss: 0, newArmor: 2, stressMark: 4, stressHit: true };
+  guest.sendToHost({ type: 'DAMAGE_REQUEST', request: { key: 'dmg_taser', attackerName: 'Imported pilot', targetId: enemy.id, targetName: enemy.name, raw: 4, severity: 'Stress', roll: '2d4 Stress [1+3]', options: [taser] } });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.match(document.querySelector('#kdmg_preview').textContent, /Marca 4 Stress/);
+  document.querySelector('[data-kadj="1"]').click();
+  document.querySelector('#kdmg_apply').click(); await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).stress.current, 5, 'more than 3 Stress from one Stress weapon hit');
+  assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7, 'no HP lost');
   hostStore.assignTokenControllers(droneToken.id, []); host.syncAll(); await new Promise(resolve => setTimeout(resolve, 5)); assert.equal(guestStore.canEditToken(droneToken.id), false);
 
   guest.disconnect(); assert.equal(guestStore.state.campaignName, 'Local backup'); assert.equal(guestStore.sessionRole, 'local'); host.disconnect();

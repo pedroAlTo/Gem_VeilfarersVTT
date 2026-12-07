@@ -1032,7 +1032,12 @@ export class NetworkManager {
         const reaction = ri >= 0 ? reactions[ri] : null;
         let chosen = (reaction ? reaction.options : options)[n];
         // The Keeper's adjustment of the HP lost (v2.51.0).
-        if (Number.isInteger(adjust) && adjust) {
+        if (Number.isInteger(adjust) && adjust && chosen.stressHit) {
+          // A Stress weapon (v2.68.6): the adjustment moves the Stress marked, up to the free track.
+          const free = Math.max(0, (target.stress?.max ?? 0) - (target.stress?.current || 0)), mark = Math.max(0, Math.min(free, (Number(chosen.stressMark) || 0) + adjust));
+          chosen = { ...chosen, stressMark: mark, logDetails: `${chosen.logDetails || ''} Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} Stress.`.trim(),
+            ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} Stress → marca ${mark}`].slice(0, 40) } : {}) };
+        } else if (Number.isInteger(adjust) && adjust) {
           const hp = (Number(chosen.newHp) || 0) + (Number(chosen.hpLoss) || 0), loss = Math.max(0, Math.min(hp, (Number(chosen.hpLoss) || 0) + adjust));
           chosen = { ...chosen, hpLoss: loss, newHp: hp - loss, logDetails: `${chosen.logDetails || ''} Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP.`.trim(),
             ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP → pierde ${loss}`].slice(0, 40) } : {}) };
@@ -1145,8 +1150,9 @@ export class NetworkManager {
                 ...t,
                 hp: { ...t.hp, current: newHp },
                 armor: cut ? applyArmorCut({ ...t.armor, current: newArmor }, cut) : { ...t.armor, current: newArmor },
-                // A hit may mark 1–3 Stress (Neural, Energy Surge, Poison); nothing else of the target can change.
-                ...(Number.isInteger(data.stressMark) && data.stressMark >= 1 && data.stressMark <= 3 && t.stress ? { stress: { ...t.stress, current: Math.min(t.stress.max ?? (t.stress.current || 0) + data.stressMark, (t.stress.current || 0) + data.stressMark) } } : {}),
+                // A hit may mark 1–3 Stress (Neural, Energy Surge, Poison), or its whole roll with a Stress weapon
+                // (Taser Pistol, v2.68.6), never past the track; nothing else of the target can change.
+                ...(Number.isInteger(data.stressMark) && data.stressMark >= 1 && data.stressMark <= (data.stressHit === true ? 100 : 3) && t.stress ? { stress: { ...t.stress, current: Math.min(t.stress.max ?? (t.stress.current || 0) + data.stressMark, (t.stress.current || 0) + data.stressMark) } } : {}),
                 // A weapon may add Bleeding (to a target that can bleed) and On Fire (Ignite), and nothing else.
                 ...hitConditionsPatch(t, data),
                 pendingBrace: data.isDirect ? t.pendingBrace : false

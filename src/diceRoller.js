@@ -1835,7 +1835,13 @@ export class DiceRollerSidebar {
     const damageType = chosenType && chosenType !== 'auto' ? chosenType : autoType;
     const types = hitTypes(damageType, activeWeapon, formula, tag);
     feats = { ...weaponFeatures(activeWeapon), crushing, bleed }; // the two boxes follow the weapon and can be changed by hand
-    if ((!isDirect && !perHit && (![major, severe].every(Number.isFinite) || major < 1 || severe < major)) || (!formula && (![diceCount,diceSides,flatMod].every(Number.isFinite) || diceCount<1 || diceCount>100))) { notify('Check the damage dice and thresholds.','error'); return; }
+    // Stress damage (v2.68.6, user report: «no está lanzando el dado de daño», Taser Pistol 1d4
+    // Stress): the non-lethal weapons of the Corebook (Taser Pistol, Sonic Cannon, Concussion
+    // Grenade…) roll their dice like any weapon (Proficiency, Critical) and the target marks that
+    // much Stress instead of HP: no Thresholds, no Armor Slots, up to its Stress maximum. The
+    // weapon's features (Taser Charge…) resolve after the hit as usual.
+    const stressHit = /\bstress\b/i.test(formula);
+    if ((!isDirect && !perHit && !stressHit && (![major, severe].every(Number.isFinite) || major < 1 || severe < major)) || (!formula && (![diceCount,diceSides,flatMod].every(Number.isFinite) || diceCount<1 || diceCount>100))) { notify('Check the damage dice and thresholds.','error'); return; }
     // A drone is fired by a player character: its Critical doubles the dice like any player's.
     const keeperAttack = this.currentActor?.isPlayer === false && !isDroneToken(this.currentActor);
     if (!rolled && this.can3D()) {
@@ -1895,7 +1901,8 @@ export class DiceRollerSidebar {
       const again = resolveDamage({ ...damageOptions, diceCount: 0, components, bonusComponents: [] });
       dmgResult = { ...dmgResult, ...again, rolls: dmgResult.rolls, flatModifier: dmgResult.flatModifier, baseDiceTotal: dmgResult.baseDiceTotal };
     }
-    const devastating = isDirect || perHit ? 0 : devastatingExtra(feats, dmgResult.effectiveDamage, dmgResult.effectiveSevere);
+    if (stressHit) dmgResult = { ...dmgResult, finalHpDamage: 0, finalSeverity: 'Stress', armorSlotSpent: false, fullyProtected: false, stressMarked: false };
+    const devastating = isDirect || perHit || stressHit ? 0 : devastatingExtra(feats, dmgResult.effectiveDamage, dmgResult.effectiveSevere);
     if (devastating) dmgResult = { ...dmgResult, finalHpDamage: dmgResult.finalHpDamage + devastating };
     const maxDie = dmgResult.rolls.some((r, i) => r === (rollSides[i] || diceSides));
     // An enemy's maximum Armor Slots are cut at once by Armor Piercing, Disintegrating, Shredding.
@@ -1930,19 +1937,19 @@ export class DiceRollerSidebar {
 
     this.container.querySelector('#dmg_raw_val').textContent = dmgResult.rawDamage;
     this.container.querySelector('#dmg_severity_val').textContent = dmgResult.finalSeverity;
-    this.container.querySelector('#dmg_hp_loss_val').textContent = `${dmgResult.finalHpDamage} HP`;
+    this.container.querySelector('#dmg_hp_loss_val').textContent = stressHit ? `${dmgResult.rawDamage} Stress` : `${dmgResult.finalHpDamage} HP`;
 
     const detailText = (bearDown ? `Bear Down +${bearDown} · ` : '') + (formula ? formula + ' · ' : '') + `Dice: [${dmgResult.rolls.join(', ')}] + ${dmgResult.flatModifier} ${dmgResult.mountRating > 1 ? `x MR ${dmgResult.mountRating}` : ''} = ${dmgResult.rawDamage} Raw Damage. ` +
-      (dmgResult.penetration
+      (stressHit ? '' : dmgResult.penetration
         ? `${DAMAGE_TYPES[dmgResult.damageType]} · Penetración −${dmgResult.penetration}: umbrales ${major}/${severe} → ${dmgResult.effectiveMajor}/${dmgResult.effectiveSevere} para este impacto. `
         : `${DAMAGE_TYPES[dmgResult.damageType] || 'Physical'}${!isDirect && !perHit && dmgResult.damageType !== 'physical' ? ' · Penetración anulada por la defensa del objetivo' : ''}. `) +
-      (dmgResult.protection ? dmgResult.groups.map(g => g.types.join('/') + ' ' + g.amount + ' → ' + g.effective +
+      (!stressHit && dmgResult.protection ? dmgResult.groups.map(g => g.types.join('/') + ' ' + g.amount + ' → ' + g.effective +
         (g.applied === 'immune' ? ' (inmunidad)' : g.applied === 'resistant' ? ' (resistencia)' : '')).join(' + ') + '. ' : '') +
       (dmgResult.stressMarked ? 'Neural: +1 Stress. ' : '') +
       (featureNotes.length ? featureNotes.join(' ') + ' ' : '') +
       (bleed && !dmgResult.fullyProtected ? (targetToken && !canBleed(targetToken) ? 'Bleed: el objetivo no sangra (inmune). ' : 'Bleed: el objetivo queda Bleeding. ') : '') +
-      (isDirect ? '' : perHit ? 'Sin umbrales: 1 HP por impacto que cause daño. ' : `Compared to Major (${dmgResult.effectiveMajor}) & Severe (${dmgResult.effectiveSevere}). `) +
-      (dmgResult.armorSlotSpent ? '1 Armor Slot spent to lower severity step.' : 'No armor slot used.');
+      (stressHit ? `Daño de Stress: el objetivo marca ${dmgResult.rawDamage} Stress (sin umbrales ni Armor Slots).` : (isDirect ? '' : perHit ? 'Sin umbrales: 1 HP por impacto que cause daño. ' : `Compared to Major (${dmgResult.effectiveMajor}) & Severe (${dmgResult.effectiveSevere}). `) +
+      (dmgResult.armorSlotSpent ? '1 Armor Slot spent to lower severity step.' : 'No armor slot used.'));
     const secret = this.rollVisibility() === 'keeper';
     this.secretDamage = secret;
     this.container.querySelector('#dmg_detail_text').textContent = (secret ? 'SOLO KEEPER · ' : '') + detailText;
@@ -1959,7 +1966,7 @@ export class DiceRollerSidebar {
     const shieldRow = this.container.querySelector('#dmg_shield_mitigation_row');
     const mitigateBtn = this.container.querySelector('#dmg_mitigate_btn');
     if (shieldRow && mitigateBtn) {
-      if (!isDirect && targetArmorAvailable > 0) {
+      if (!isDirect && !stressHit && targetArmorAvailable > 0) {
         shieldRow.style.display = 'block';
         mitigateBtn.textContent = `🛡️ Gastar escudos (${targetArmorAvailable} disponible${targetArmorAvailable > 1 ? 's' : ''})`;
         mitigateBtn.onclick = () => {
@@ -2028,7 +2035,8 @@ export class DiceRollerSidebar {
         // Each shield spent absorbs damage/reduces severity
         const mitigatedHpDamage = Math.max(0, (currentDamage.finalHpDamage || 0) + (isDirect || perHitMinion(targetToken) ? 0 : devastatingExtra(feats, currentDamage.effectiveDamage, currentDamage.effectiveSevere)) - (spentShields > 0 ? (spentShields - 1) : 0));
         // The Keeper's adjustment of the HP lost (its window), never below 0.
-        const finalHpDamage = Math.max(0, (targetToken.pendingBrace && !isDirect ? Math.max(0, mitigatedHpDamage - 1) : mitigatedHpDamage) + (Number(adjust) || 0));
+        const finalHpDamage = stressHit ? 0 : Math.max(0, (targetToken.pendingBrace && !isDirect ? Math.max(0, mitigatedHpDamage - 1) : mitigatedHpDamage) + (Number(adjust) || 0));
+        if (stressHit) spentShields = 0;
 
         const currentArmor = targetToken.armor?.current || 0;
         const newArmor = Math.max(0, currentArmor - spentShields);
@@ -2040,7 +2048,9 @@ export class DiceRollerSidebar {
         const armorLost = currentArmor - newArmor;
         // Neural: 1 Stress on top of the HP, capped by the target's Stress track.
         // Neural, Energy Surge and Poison mark Stress; Bleed and Ignite add their condition.
-        const stressMark = !currentDamage.fullyProtected && targetToken.stress ? Math.min(3, (currentDamage.stressMarked ? 1 : 0) + (isDirect ? 0 : hitStress(feats, { hpLost }))) : 0;
+        // A Stress hit marks its total (and the Keeper's adjustment), up to the free Stress.
+        const stressMark = stressHit ? (targetToken.stress ? Math.max(0, Math.min((targetToken.stress.max ?? Infinity) - (targetToken.stress.current || 0), dmgResult.rawDamage + (Number(adjust) || 0))) : 0)
+          : !currentDamage.fullyProtected && targetToken.stress ? Math.min(3, (currentDamage.stressMarked ? 1 : 0) + (isDirect ? 0 : hitStress(feats, { hpLost }))) : 0;
         const addCondition = !currentDamage.fullyProtected && bleed && canBleed(targetToken) ? 'Bleeding' : '';
         const addConditions = isDirect || currentDamage.fullyProtected ? [] : hitConditions(feats, { hpLost });
         const withCondition = t => (addCondition || addConditions.length) ? { conditions: normalizeConditions([...(t.conditions || []), ...(addCondition ? [addCondition] : []), ...addConditions]) } : {};
@@ -2059,6 +2069,8 @@ export class DiceRollerSidebar {
           armorLoss: armorLost,
           spentShields,
           stressMark,
+          // A Stress weapon (Taser Pistol…): the Keeper's adjustment moves the Stress, not the HP.
+          ...(stressHit ? { stressHit: true } : {}),
           ...(cut ? { armorCut: cut } : {}),
           // The weapon, so the table resolves what it does after the hit (weaponAftermath.js).
           ...(activeWeapon && !isDirect ? { weaponId: activeWeapon.id } : {}),
@@ -2066,7 +2078,7 @@ export class DiceRollerSidebar {
           calc: damageCalc({ result: { ...dmgResult, ...currentDamage, rolls: dmgResult.rolls, baseDiceTotal: dmgResult.baseDiceTotal, flatModifier: dmgResult.flatModifier, rawDamage: dmgResult.rawDamage },
             sides: rollSides, proficiency, honed: weakened ? 0 : honed, riders, extras: [...(weakened ? ['Weakened: el daño pierde los modificadores fijos (los dados no cambian).'] : []), ...(extras.notes || [])], devastating: isDirect ? 0 : devastatingExtra(feats, currentDamage.effectiveDamage, currentDamage.effectiveSevere),
             spent: spentShields, armorLeft: newArmor, brace: !!targetToken.pendingBrace && !isDirect, hpLost, hpBefore: targetToken.hp.current, hpAfter: newHp, hpMax: targetToken.hp.max,
-            stress: stressMark, conditions: [addCondition, ...addConditions].filter(Boolean), cut, type: dmgResult.damageType || '', noArmor: !!this.noArmorHit, direct: isDirect }).concat(adjust ? [`Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP`] : []),
+            stress: stressMark, conditions: [addCondition, ...addConditions].filter(Boolean), cut, type: dmgResult.damageType || '', noArmor: !!this.noArmorHit, direct: isDirect }).concat(adjust ? [`Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} ${stressHit ? 'Stress' : 'HP'}`] : []),
           addCondition,
           addConditions,
           isDirect,
@@ -2075,7 +2087,7 @@ export class DiceRollerSidebar {
           defense: { groups: currentDamage.groups.map(({ types, applied }) => ({ types, applied })), hp: targetToken.hp.current, armor: currentArmor },
           kind: impactKind,
           secret,
-          logDetails: `Lost ${hpLost} HP (${currentDamage.finalHpDamage} base). Escudos gastados: ${spentShields}. Current HP: ${newHp}/${targetToken.hp.max}.${cut ? ` Armor Slots máximos −${cut.long + cut.repairAll + cut.downtime} (${armorAfter(targetToken).max}).` : ''}`
+          logDetails: stressHit ? `Marca ${stressMark} Stress (${dmgResult.rawDamage} tirado). Stress: ${Math.min(targetToken.stress?.max ?? 0, (targetToken.stress?.current || 0) + stressMark)}/${targetToken.stress?.max ?? '?'}.` : `Lost ${hpLost} HP (${currentDamage.finalHpDamage} base). Escudos gastados: ${spentShields}. Current HP: ${newHp}/${targetToken.hp.max}.${cut ? ` Armor Slots máximos −${cut.long + cut.repairAll + cut.downtime} (${armorAfter(targetToken).max}).` : ''}`
         };
         return { targetToken, attacker, currentDamage, newHp, newArmor, hpLost, spentShields, armorAfter, withStress, withCondition, damagePayload };
       };
@@ -2144,7 +2156,7 @@ export class DiceRollerSidebar {
           ...(secret ? { visibility: 'keeper' } : {}),
           type: 'DAMAGE',
           title: `DAMAGE APPLIED: ${targetToken.name}`,
-          details: `Lost ${hpLost} HP (${currentDamage.finalHpDamage} base). Escudos gastados: ${spentShields}. Current HP: ${newHp}/${targetToken.hp.max}.`,
+          details: damagePayload.logDetails,
           ...(validCalc(damagePayload.calc) ? { calc: damagePayload.calc } : {})
         });
         // Rapid Regeneration lights up for whoever can heal the character now (v2.38.0).
@@ -2160,10 +2172,10 @@ export class DiceRollerSidebar {
       // Damage is always the Keeper's call (v2.27.5; v2.29.1: always, whatever the target, also
       // one the player controls): a window lets the Keeper choose its shields and apply or cancel
       // it. A connected player's hit goes to the Keeper with every option worked out.
-      const maxShields = isDirect || this.noArmorHit ? 0 : currentArmorNow;
+      const maxShields = isDirect || stressHit || this.noArmorHit ? 0 : currentArmorNow;
       const options = Array.from({ length: Math.min(maxShields, 10) + 1 }, (_, n) => planDamage(n).damagePayload);
       // Reaction Powers the target (or an ally) can use on this hit, each with its own options.
-      const reactions = isDirect ? [] : damageReactions({ target: currentTarget, attacker: store.state.tokens.find(t => t.id === attackerId), components: dmgResult.components, tokens: store.state.tokens, map: store.getActiveMap(), data: cardData() })
+      const reactions = isDirect || stressHit ? [] : damageReactions({ target: currentTarget, attacker: store.state.tokens.find(t => t.id === attackerId), components: dmgResult.components, tokens: store.state.tokens, map: store.getActiveMap(), data: cardData() })
         .map(r => { const most = planDamage(0, r).currentDamage.fullyProtected ? 0 : usableSlots(currentTarget); return { ...r, options: Array.from({ length: Math.min(most, 10) + 1 }, (_, n) => planDamage(n, r).damagePayload) }; });
       const request = { attackerName: damageOptions.attackerName, targetId: currentTarget.id, targetName: currentTarget.name, raw: dmgResult.rawDamage, severity: dmgResult.finalSeverity, options, reactions, secret,
         key: pending.key, update: !!replaced, roll: detailText.slice(0, 600) };
@@ -2269,7 +2281,11 @@ export function keeperDamageDialog(targetToken, request, onApply, { shields = 0,
   // opción de regular el daño»): − / + on the HP lost, from 0 to all the target has.
   let adjust = 0;
   const adjusted = o => { const hp = (o.newHp || 0) + (o.hpLoss || 0), loss = Math.max(0, Math.min(hp, (o.hpLoss || 0) + adjust)); return { loss, newHp: hp - loss }; };
-  const describe = n => { const o = set()[Math.min(n, max())], a = adjusted(o); return `Pierde ${a.loss} HP · HP ${a.newHp}/${targetToken.hp?.max ?? '?'}${o.stressMark ? ` · +${o.stressMark} Stress` : ''}${n ? ` · ${n} escudo${n > 1 ? 's' : ''}` : ''}${adjust ? ` · ajuste del Keeper ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)}` : ''}`; };
+  // A Stress weapon (Taser Pistol, v2.68.6): the hit marks Stress, and the adjustment moves it.
+  const stressOnly = base.every(o => o.stressHit);
+  const freeStress = Math.max(0, (targetToken.stress?.max ?? 0) - (targetToken.stress?.current || 0));
+  const stressMarked = o => Math.max(0, Math.min(freeStress, (o.stressMark || 0) + adjust));
+  const describe = n => { const o = set()[Math.min(n, max())], a = adjusted(o); if (stressOnly) { const m = stressMarked(o); return `Marca ${m} Stress · Stress ${(targetToken.stress?.current || 0) + m}/${targetToken.stress?.max ?? '?'}${m >= freeStress && freeStress ? ' · Overwhelmed' : ''}${adjust ? ` · ajuste del Keeper ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)}` : ''}`; } return `Pierde ${a.loss} HP · HP ${a.newHp}/${targetToken.hp?.max ?? '?'}${o.stressMark ? ` · +${o.stressMark} Stress` : ''}${n ? ` · ${n} escudo${n > 1 ? 's' : ''}` : ''}${adjust ? ` · ajuste del Keeper ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)}` : ''}`; };
   const start = Math.max(0, Math.min(max(), shields));
   const modal = tableDialog('Daño a ' + targetToken.name, `
     <div class="kdmg">
@@ -2279,8 +2295,8 @@ export function keeperDamageDialog(targetToken, request, onApply, { shields = 0,
       <label class="dossier-field kdmg-shields" id="kdmg_shields_field"><span id="kdmg_shields_label"></span>
         <div class="kdmg-row"><input type="range" id="kdmg_shields" min="0" max="${max()}" value="${start}" /><b id="kdmg_shields_val">${start}</b></div></label>
       <p class="dossier-muted" id="kdmg_noshields">Sin escudos disponibles para este impacto.</p>
-      <div class="dossier-field kdmg-adjust"><span>Ajustar HP perdidos</span>
-        <div class="kdmg-row"><button type="button" class="pab-step" data-kadj="-1" aria-label="Un HP menos">−</button><b id="kdmg_adjust_val">0</b><button type="button" class="pab-step" data-kadj="1" aria-label="Un HP más">+</button></div></div>
+      <div class="dossier-field kdmg-adjust"><span>${stressOnly ? 'Ajustar Stress marcado' : 'Ajustar HP perdidos'}</span>
+        <div class="kdmg-row"><button type="button" class="pab-step" data-kadj="-1" aria-label="${stressOnly ? 'Un Stress menos' : 'Un HP menos'}">−</button><b id="kdmg_adjust_val">0</b><button type="button" class="pab-step" data-kadj="1" aria-label="${stressOnly ? 'Un Stress más' : 'Un HP más'}">+</button></div></div>
       <p class="kdmg-preview" id="kdmg_preview">${escapeHTML(describe(start))}</p>
     </div>
     <footer class="dossier-footer"><button class="hud-btn hud-btn-secondary" type="button" id="kdmg_cancel">Cancelar</button>
@@ -2296,7 +2312,8 @@ export function keeperDamageDialog(targetToken, request, onApply, { shields = 0,
   slider.oninput = sync;
   modal.querySelectorAll('[data-kadj]').forEach(b => b.onclick = () => {
     const o = set()[chosen()], hp = (o.newHp || 0) + (o.hpLoss || 0);
-    adjust = Math.max(-(o.hpLoss || 0), Math.min(hp - (o.hpLoss || 0), adjust + Number(b.dataset.kadj)));
+    adjust = stressOnly ? Math.max(-(o.stressMark || 0), Math.min(freeStress - (o.stressMark || 0), adjust + Number(b.dataset.kadj)))
+      : Math.max(-(o.hpLoss || 0), Math.min(hp - (o.hpLoss || 0), adjust + Number(b.dataset.kadj)));
     modal.querySelector('#kdmg_adjust_val').textContent = (adjust > 0 ? '+' : '') + adjust; sync();
   });
   const pick = modal.querySelector('#kdmg_reaction');

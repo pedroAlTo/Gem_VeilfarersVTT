@@ -1,10 +1,21 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.5**.
-Paquete: `VeilFarers_VTT_v2.68.5.zip`.
+Versión actual del VTT: **v2.68.6**.
+Paquete: `VeilFarers_VTT_v2.68.6.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.6] — 2026-12-07
+
+V4 · Las armas de daño de Stress (Taser Pistol) tiran su dado y marcan Stress
+
+### Armas
+
+- Las armas cuyo daño es «NdX Stress» (Taser Pistol 1d4 Stress y las demás no letales del Corebook) ya no dan el error «Usa dados y modificadores…»: tiran sus dados en 3D, con tu Proficiency y el crítico como cualquier arma.
+- El total no quita HP: el objetivo marca ese Stress, sin umbrales ni Armor Slots, y nunca pasa de su máximo (al llenarlo queda Overwhelmed).
+- Después la mesa aplica lo que hace el arma, como siempre: con Taser Pistol, la Strength Reaction Roll de Taser Charge contra la CD del arma; si falla, Stunned.
+- En la ventana de daño del Keeper se ve «Marca N Stress · Stress a/b» y el ajuste pasa a ser «Ajustar Stress marcado». El registro lo explica: «Marca N Stress (N tirado)».
 
 ## [2.68.5] — 2026-12-07
 

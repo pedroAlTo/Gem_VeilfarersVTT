@@ -47,7 +47,7 @@ export function validateInventory(value) {
 
 // Accept only arithmetic we actually implement. Alternatives, keep-highest,
 // rerolls and feature procedures remain explicit instead of being discarded.
-const names = [...damageNames, 'phys', 'ene', 'psychic'].join('|');
+const names = [...damageNames, 'phys', 'ene', 'psychic', 'stress'].join('|');
 const damageTerm = new RegExp('([+-]?)\\s*(?:(\\d*)d(\\d+)|(\\d+))\\s*((?:(?:' + names + ')\\b\\.?\\s*)*)', 'iy');
 function damageExpressionGroups(expression) {
   const invalid = () => { throw new Error('Usa dados y modificadores (ej.: 2d8+1 o 1d8+1 Phys + 1d4 Shock). Elige una alternativa y resuelve sus propiedades según el texto.'); };
