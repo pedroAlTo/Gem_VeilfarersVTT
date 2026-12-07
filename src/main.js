@@ -105,6 +105,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 2. Initialize Header Fear Meter
   const fearContainer = document.getElementById('fear_meter_container');
   new FearMeterHUD(fearContainer);
+  // Round tracker in the header (v2.68.0): who has acted this round.
+  import('./roundTrackerUI.js').then(({ mountRoundTracker }) => mountRoundTracker()).catch(error => console.warn('Round tracker unavailable:', error));
 
   // 3. Initialize Floating Clocks Overlay
   const clocksOverlay = document.getElementById('clocks_layer_overlay');
@@ -181,6 +183,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   setupSidebarTabNavigation();
   setupKeyboardShortcuts();
   initSessionBar();
+  import('./sessionMenu.js').then(({ mountSessionMenu }) => mountSessionMenu({ openArchive: () => import('./accountUI.js').then(m => m.openAccount()) })).catch(error => console.warn('Session menu unavailable:', error));
   subtitleOverlay.init();
   setupVeilfarersIntegration();
   if (typeof window !== 'undefined') {

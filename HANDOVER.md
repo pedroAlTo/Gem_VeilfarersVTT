@@ -146,6 +146,7 @@
   - **Dentro del mismo bloque del Keeper** (`map.keeperBlock`): un Spotlight del Keeper es un bloque de acciones; dar el foco a otro adversario del mismo bloque no cuesta otra vez. El bloque se cierra cuando un personaje jugador toma el foco.
   - **Para cerrar la ronda**: si todos los personajes elegibles ya han tenido el foco y el Keeper ninguno, lo toma gratis.
   - Ya no hay límite de «un foco por adversario y ronda»: los personajes pueden tener el foco varias veces por ronda y la ronda es un barrido que se completa cuando todos los personajes lo han tenido y el Keeper ha tomado al menos uno (el botón «Nueva ronda ✓» lo señala).
+- **Ampliación v2.68.0 (control de rondas, petición del usuario, 7 dic 2026):** la ronda termina cuando **todos los participantes** del control de rondas de la cabecera (personajes vivos + enemigos/PNJ activados por visión, por el Keeper o por el área de agro) han tenido el foco al menos una vez; el siguiente foco abre la nueva ronda solo (el Keeper también puede abrirla con «Nueva ronda ▸»). El precio del Spotlight del Keeper descrito arriba no cambia.
 
 ---
 

@@ -447,3 +447,23 @@
 .drawing-flyout { top: 290px; width: 260px; max-width: calc(100vw - 100px); }
 .drawing-color-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #b8d7e3; font-size: 12px; }
 .drawing-color-label button { width: 70px; height: 34px; padding: 3px; border: 1px solid #297084; background: #0a1722; border-radius: 5px; cursor: pointer; }
+/* v2.68.0 · Session menu: the session strip lives in the drop-down of the header's session button. */
+.account-access .account-caret{margin-left:auto;padding-left:4px;color:#9fb6cc;font-size:10px;transition:transform .15s}
+.account-access[aria-expanded=true] .account-caret{transform:rotate(180deg)}
+.account-copy small .account-session{color:#ffcb85}
+.account-access[data-signed-in=true] .account-session::before{content:' · ';color:#8aefb9}
+.account-access[data-signed-in=false] [data-account-status]{display:none}
+.session-strip-menu [hidden]{display:none!important}
+.account-copy small .account-session[data-online=true]{color:#7de8d0}
+.session-menu-pop{position:fixed;z-index:9000;display:grid;gap:10px;padding:12px;border:1px solid #6aacc455;border-radius:8px;background:linear-gradient(160deg,#101c2bf7,#0b0f1ef7);box-shadow:0 14px 40px #000a;font-size:11px}
+.session-menu-pop[hidden]{display:none!important}
+.session-menu-pop .sm-eyebrow{font:600 10px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:#8298b2}
+.session-menu-pop .session-strip.session-strip-menu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:0;padding:0;border:0;background:transparent}
+.session-strip-menu .session-strip-name{flex:1 1 140px;max-width:none}
+.session-strip-menu .session-code-label{order:1;flex:1 1 100%;min-width:0}
+.session-strip-menu .session-code-label input{flex:1;min-width:0;width:auto}
+.session-strip-menu #session_copy,.session-strip-menu #session_magic_btn{order:2}
+.session-strip-menu #session_crew,.session-strip-menu #session_my_tokens,.session-strip-menu #session_join{order:3}
+.session-strip-menu .session-crew-pills{order:4}
+.session-menu-pop .sm-foot{display:flex;padding-top:10px;border-top:1px solid #86cce92e}
+.session-menu-pop .sm-archive{flex:1;justify-content:center;min-height:30px}

@@ -4,6 +4,7 @@ import { isPartyToken } from './tokenPermissions.js';
 import { distanceInfo, netEdge } from './attackFlow.js';
 import { normalizeConditions, visibleConditions } from './conditions.js';
 import { tickClocks } from './effectClocks.js';
+import { advanceRoundState } from './roundTracker.js';
 
 export const LIFE_STATES = ['Dead', 'Last Act', 'Final', 'Dying', 'Stabilized'];
 export const BLAZE_CHOICES = ['Overload a Power', 'Reach beyond your grasp', 'A perfect final act', 'A killing blow'];
@@ -204,24 +205,13 @@ export function combatTransition(previous, next, map) {
 // each round (Energy Cascade, Inviolable Sanctum) register here (cardResolution.js).
 const roundHooks = new Set();
 export const onRoundChange = fn => { roundHooks.add(fn); return () => roundHooks.delete(fn); };
+export const runRoundHooks = (store, round) => { for (const hook of roundHooks) { try { hook(store, round); } catch (error) { console.warn('Round effect:', error); } } };
 export function nextSpotlightRound(store) {
   if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') throw new Error('Solo el Keeper puede cerrar la ronda.');
   const map = store.getActiveMap();
-  const round = (map.spotlightRound || 1) + 1;
-  store.update({
-    maps: store.state.maps.map(m => m.id === map.id ? { ...m, spotlightRound: round } : m),
-    tokens: store.state.tokens.map(t => {
-      if (t.mapId !== map.id) return t;
-      const next = t.hasSpotlight ? { ...t, hasSpotlight: false, spotlight: { ...t.spotlight, enabled: false } } : t;
-      // A clock that lasts several rounds (Stunned by a weapon: «cleared after the next round») counts one down.
-      if (!next.effectClocks?.some(c => c.expiry === 'round')) return next;
-      // A clock that ends with a cost (Solar Avatar: 2 Stress when the transformation ends).
-      const ending = next.effectClocks.filter(c => c.expiry === 'round' && !(c.rounds > 1) && c.endStress);
-      const cost = ending.reduce((n, c) => n + c.endStress, 0);
-      return { ...next, effectClocks: next.effectClocks.flatMap(c => c.expiry !== 'round' ? [c] : c.rounds > 1 ? [{ ...c, rounds: c.rounds - 1 }] : []),
-        ...(cost && next.stress ? { stress: { ...next.stress, current: next.stress.max > 0 ? Math.min(next.stress.max, (next.stress.current || 0) + cost) : (next.stress.current || 0) + cost } } : {}) };
-    })
-  });
-  store.addLog({ sender: 'Keeper', type: 'ROUND', title: `Ronda ${round}`, details: map.name });
-  for (const hook of roundHooks) { try { hook(store, round); } catch (error) { console.warn('Round effect:', error); } }
+  // The same step as a round that ends by itself (roundTracker.js): clocks, fallen adversaries out.
+  const next = advanceRoundState(map, store.state.maps, store.state.tokens);
+  store.update({ maps: next.maps, tokens: next.tokens });
+  store.addLog({ sender: 'Keeper', type: 'ROUND', title: `Ronda ${next.round}`, details: map.name });
+  runRoundHooks(store, next.round);
 }

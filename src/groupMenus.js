@@ -8,14 +8,12 @@ export const PLAYER_GROUPS = [
   {
     name: 'Cabecera', root: '.header-hud', anchor: '.header-actions', placement: 'below',
     items: [
-      { sel: '#quick_scene_select', label: 'Escena' }, { sel: '#session_state', label: 'Sala' }, { sel: '#session_my_tokens' },
+      // v2.68.0: the session (Sala, invitación, Tripulación, Tokens) lives in the drop-down of the
+      // session button, with «Archivo personal»; the middle of the header is the round tracker.
+      { sel: '#quick_scene_select', label: 'Escena' }, { sel: '#session_account', label: 'Sesión' },
       // ⋯
-      { sel: '#session_account', label: 'Cuenta' }, { sel: '#network_modal_btn', label: 'Sesiones' }, { sel: '#help_btn', label: 'Ayuda' },
-      { sel: '#session_crew' }, { sel: '#session_copy', label: 'Copiar invitación' },
-      // Más…
-      { sel: '#rules_modal_btn', label: 'Códice' }, { sel: '#home_btn', label: 'Inicio' }, { sel: '#session_join', label: 'Unirse a una sala' },
-      { sel: '#audio_toggle_btn', label: 'Audio' }, { sel: '#session_magic_btn', label: 'Copiar enlace de invitación' },
-      { sel: '.session-code-label', hideOnly: true },
+      { sel: '#network_modal_btn', label: 'Sesiones' }, { sel: '#help_btn', label: 'Ayuda' },
+      { sel: '#rules_modal_btn', label: 'Códice' }, { sel: '#home_btn', label: 'Inicio' }, { sel: '#audio_toggle_btn', label: 'Audio' },
     ],
   },
   {

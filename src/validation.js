@@ -81,6 +81,12 @@ export function validateCampaign(data) {
     if (m.spotlightRound !== undefined) assert(Number.isSafeInteger(m.spotlightRound) && m.spotlightRound >= 1, 'Invalid Spotlight round.');
     if (m.lastSpotlightId !== undefined) assert(typeof m.lastSpotlightId === 'string' && m.lastSpotlightId.length <= 200, 'Invalid Spotlight holder.');
     for (const stamp of [m.keeperBlock, m.keeperRound]) if (stamp != null) assert(typeof stamp === 'string' && stamp.length <= 220, 'Invalid Keeper Spotlight.');
+    if (m.roundRules != null) {
+      const r = m.roundRules;
+      assert(typeof r === 'object' && !Array.isArray(r), 'Invalid round rules.');
+      for (const key of ['seen', 'touched', 'agro', 'agroWalls']) if (r[key] != null) assert(typeof r[key] === 'boolean', 'Invalid round rules.');
+      if (r.agroMeters != null) assert(Number.isFinite(r.agroMeters) && r.agroMeters >= 0 && r.agroMeters <= 1000, 'Invalid agro radius.');
+    }
     if (m.keeperFree !== undefined) assert(typeof m.keeperFree === 'boolean', 'Invalid Keeper Spotlight.');
     validateEnvironment(m.environment);
     if (m.drawings !== undefined) {
@@ -121,6 +127,7 @@ export function validateCampaign(data) {
     if (t.frame != null) assert(t.frame === '' || !!frameById(t.frame), 'Invalid token frame.');
     if (t.frightenedBy != null) assert(typeof t.frightenedBy === 'string' && t.frightenedBy.length <= 200, 'Invalid fear source.');
     for (const stamp of [t.roundSpotlight, t.lifeRollRound, t.ftlRound]) if (stamp != null) assert(typeof stamp === 'string' && stamp.length <= 220, 'Invalid Spotlight round.');
+    for (const flag of [t.inRound, t.roundSeen, t.roundOut]) if (flag != null) assert(typeof flag === 'boolean', 'Invalid round tracker flag.');
     assert(t.mapId === 'reserve' || t.inReserve || data.maps.some(m => m.id === t.mapId), 'Token refers to an unknown map.');
   }
   for (const c of data.clocks)

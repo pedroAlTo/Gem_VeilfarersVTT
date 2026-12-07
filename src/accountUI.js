@@ -25,7 +25,8 @@ export function initAccount() {
     el.dataset.signedIn = String(!!account.user);
     el.setAttribute('aria-label', `Cuenta: ${name}. ${status}`);
     el.title = account.user ? `Cuenta: ${name} · sesión iniciada` : 'Cuenta: Offline · iniciar sesión';
-    el.onclick = openAccount;
+    // With the session menu (v2.68.0) the button opens the drop-down; «Archivo personal» is in it.
+    if (!el.dataset.sessionMenu) el.onclick = openAccount;
   });
   if (!accountSubscribed) account.subscribe(async user => {
     paint();
