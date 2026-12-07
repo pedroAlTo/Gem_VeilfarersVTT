@@ -1,10 +1,21 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.2**.
-Paquete: `VeilFarers_VTT_v2.68.2.zip`.
+Versión actual del VTT: **v2.68.3**.
+Paquete: `VeilFarers_VTT_v2.68.3.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.3] — 2026-12-07
+
+V4 · Los efectos de fin de ronda, al final de la barra de rondas
+
+### Rondas
+
+- Al final de la barra de rondas aparece «FIN»: los efectos que actúan al cerrarse la ronda, con su icono y cuántos son (🔥 On Fire, ☠️ Poisoned, ⚡ Energy Cascade, 🛡️ Inviolable Sanctum, ⌛ estados y relojes de duración en rondas).
+- Al pulsarlo se listan: qué efecto, sobre quién y qué hará (1d4 Energy (Fire), +1 Stress, «termina · +2 Stress», «quedan 2 rondas»…). Clic en una fila: centra el token.
+- Los jugadores no ven los efectos de tokens ocultos ni de enemigos aún no descubiertos.
+- La zona izquierda de la cabecera (marca y escena) ya no se encoge: el selector de escena no tapa «RONDA».
 
 ## [2.68.2] — 2026-12-07
 

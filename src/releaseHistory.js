@@ -1,6 +1,17 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.3', date: '2026-12-07', title: 'V4 · Los efectos de fin de ronda, al final de la barra de rondas',
+    sections: [
+      { title: 'Rondas', items: [
+        'Al final de la barra de rondas aparece «FIN»: los efectos que actúan al cerrarse la ronda, con su icono y cuántos son (🔥 On Fire, ☠️ Poisoned, ⚡ Energy Cascade, 🛡️ Inviolable Sanctum, ⌛ estados y relojes de duración en rondas).',
+        'Al pulsarlo se listan: qué efecto, sobre quién y qué hará (1d4 Energy (Fire), +1 Stress, «termina · +2 Stress», «quedan 2 rondas»…). Clic en una fila: centra el token.',
+        'Los jugadores no ven los efectos de tokens ocultos ni de enemigos aún no descubiertos.',
+        'La zona izquierda de la cabecera (marca y escena) ya no se encoge: el selector de escena no tapa «RONDA».',
+      ] },
+    ],
+  },
+  {
     version: '2.68.2', date: '2026-12-07', title: 'V4 · Añadir o quitar un token de la ronda desde su barra',
     sections: [
       { title: 'Rondas', items: [

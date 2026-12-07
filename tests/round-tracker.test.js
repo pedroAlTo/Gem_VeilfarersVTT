@@ -7,7 +7,7 @@ const dom = new JSDOM('<body></body>', { url: 'http://localhost/', pretendToBeVi
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'MutationObserver', 'localStorage', 'Event', 'CustomEvent', 'FormData', 'NodeFilter']) globalThis[key] = dom.window[key];
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 
-const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf, roundEligible, inCurrentRound, roundTogglePatch } = await import('../src/roundTracker.js');
+const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf, roundEligible, inCurrentRound, roundTogglePatch, endOfRoundEffects } = await import('../src/roundTracker.js');
 const { unarmedStrike } = await import('../src/attackFlow.js');
 
 const map = { id: 'm', spotlightRound: 1, gridSize: 64, walls: [] };
@@ -135,4 +135,22 @@ test('the Keeper adds a token to the round or takes it out from its bar, also a 
   assert.deepEqual(roundTogglePatch(away, map), { roundOut: false });
   assert.deepEqual(touchedPatch(away, { ...away, hasSpotlight: true }, map), { roundOut: false });
   assert.equal(resetRoundState(map, [map], [away], 'combat').tokens[0].roundOut, false, 'a new combat brings every character back');
+});
+
+test('the effects that act when the round ends, last in the bar', () => {
+  const tokens = [
+    pc('A', { conditions: ['On Fire'], effectClocks: [{ id: 'sa', name: 'Solar Avatar', expiry: 'round', rounds: 1, endStress: 2 }] }),
+    pc('B', { conditions: ['Poisoned'], effectClocks: [{ id: 'st', name: 'Stunned', condition: 'Stunned', expiry: 'round', rounds: 3 }] }),
+    foe('C', { inRound: true, roundSeen: true, effectClocks: [{ id: 'ec', name: 'Energy Cascade', cascade: true }] }),
+    foe('Hidden', { hidden: true, conditions: ['On Fire'] }), foe('Unseen', { inRound: true, conditions: ['Poisoned'] }),
+    pc('Down', { conditions: ['On Fire'], hp: { current: 0, max: 5 } }), pc('Other', { mapId: 'x', conditions: ['On Fire'] }),
+  ];
+  const keeper = endOfRoundEffects(map, tokens);
+  assert.deepEqual(keeper.map(x => `${x.icon} ${x.label} · ${x.token} · ${x.detail}`), [
+    '🔥 On Fire · A · 1d4 Energy (Fire)', '☠️ Poisoned · B · +1 Stress', '⚡ Energy Cascade · C · Agility DC 15 o daño',
+    '🔥 On Fire · Hidden · 1d4 Energy (Fire)', '☠️ Poisoned · Unseen · +1 Stress',
+    '⌛ Solar Avatar · A · termina · +2 Stress', '⏳ Stunned · B · quedan 2 rondas']);
+  const players = endOfRoundEffects(map, tokens, { forPlayers: true }).map(x => x.token);
+  assert.ok(!players.includes('Hidden') && !players.includes('Unseen'), 'players do not see hidden or undiscovered tokens');
+  assert.deepEqual(endOfRoundEffects(map, [pc('A')]), []);
 });

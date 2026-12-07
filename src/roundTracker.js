@@ -14,6 +14,7 @@
 import { isPartyToken } from './tokenPermissions.js';
 import { isEncounterMarker } from './bestiaryProfiles.js';
 import { distanceInfo } from './attackFlow.js';
+import { visibleConditions } from './conditions.js';
 
 export const DEFAULT_ROUND_RULES = Object.freeze({ seen: true, touched: true, agro: false, agroMeters: 20, agroWalls: true });
 export const roundRules = map => ({ ...DEFAULT_ROUND_RULES, ...(map?.roundRules || {}) });
@@ -149,4 +150,35 @@ export function resetRoundState(map, maps, tokens, mode = 'round') {
     return next;
   });
   return { maps: nextMaps, tokens: nextTokens, round: combat ? 1 : (map.spotlightRound || 1) };
+}
+
+// What happens when the round ends (v2.68.3, user request: «pon los efectos que activan al final de
+// la ronda al final»): shown at the end of the round bar (conditions and Powers, then durations).
+//   · On Fire: 1d4 Energy (Fire); Poisoned: 1 Stress (roundConditions.js).
+//   · Energy Cascade: Agility DC 15 or its damage; Inviolable Sanctum: allies Close clear 1 Stress
+//     (cardResolution.roundEffects).
+//   · Effects that last rounds (Stunned, Blinded, Solar Avatar…): one round less, or they end
+//     (with their cost, e.g. Solar Avatar's 2 Stress) (advanceRoundState).
+// `forPlayers`: only what the players can see (no hidden tokens, no undiscovered adversaries).
+export function endOfRoundEffects(map, tokens = [], { forPlayers = false } = {}) {
+  if (!map) return [];
+  const out = [];
+  const shown = t => t.mapId === map.id && !t.inReserve && !(forPlayers && (t.hidden || (!isPartyToken(t) && !(t.inRound && t.roundSeen))));
+  const alive = t => (t.hp?.current ?? 1) > 0 && !dead(t);
+  for (const t of tokens.filter(shown)) {
+    const now = visibleConditions(t);
+    if (alive(t) && t.hp && now.includes('On Fire')) out.push({ tokenId: t.id, token: t.name, kind: 'fire', icon: '🔥', label: 'On Fire', detail: '1d4 Energy (Fire)' });
+    if (alive(t) && t.hp && now.includes('Poisoned')) out.push({ tokenId: t.id, token: t.name, kind: 'poison', icon: '☠️', label: 'Poisoned', detail: '+1 Stress' });
+    for (const c of t.effectClocks || []) {
+      if (c.cascade) out.push({ tokenId: t.id, token: t.name, kind: 'cascade', icon: '⚡', label: 'Energy Cascade', detail: 'Agility DC 15 o daño' });
+      if (c.sanctum) out.push({ tokenId: t.id, token: t.name, kind: 'sanctum', icon: '🛡️', label: 'Inviolable Sanctum', detail: '−1 Stress a los aliados cerca' });
+    }
+  }
+  for (const t of tokens.filter(shown)) for (const c of t.effectClocks || []) {
+    if (c.expiry !== 'round') continue;
+    const last = !(Number(c.rounds) > 1), name = String(c.name || c.condition || 'Efecto');
+    out.push({ tokenId: t.id, token: t.name, kind: last ? 'ends' : 'clock', icon: last ? '⌛' : '⏳', label: name,
+      detail: last ? `termina${c.endStress ? ` · +${c.endStress} Stress` : ''}` : Number(c.rounds) - 1 > 1 ? `quedan ${Number(c.rounds) - 1} rondas` : 'queda 1 ronda' });
+  }
+  return out;
 }
