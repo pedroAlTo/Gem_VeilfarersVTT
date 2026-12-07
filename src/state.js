@@ -7,7 +7,8 @@ import { createActor, replaceActorSheet } from './actors.js';
 import { controlsToken, assignControls, movePartyToScene } from './tokenPermissions.js';
 import { CAMPAIGN_KEYS, validateCampaign } from './validation.js';
 import { confirmAction, notify } from './ui.js';
-import { combatTransition, lifeStage, roundKey } from './combatState.js';
+import { combatTransition, lifeStage, roundKey, keeperSpotlightPrice, KEEPER_SPOTLIGHT_WHY } from './combatState.js';
+import { isPartyToken } from './tokenPermissions.js';
 import { waterGeometry } from './waterGeometry.js';
 
 import { INITIAL_MAPS, INITIAL_TOKENS, INITIAL_CLOCKS, INITIAL_HANDOUTS } from './defaultData.js';
@@ -177,6 +178,11 @@ class StateStore {
       // takes it after somebody else (effect clocks such as Rapid Regeneration advance then).
       const gained = map && partialState.tokens.find(t => t.mapId === map.id && t.hasSpotlight && !previous.get(t.id)?.hasSpotlight);
       if (gained && map.lastSpotlightId !== gained.id) partialState.maps = (partialState.maps || this.state.maps).map(m => m.id === map.id ? { ...m, lastSpotlightId: gained.id } : m);
+      // A player character taking the Spotlight closes the Keeper's block and any free handoff.
+      if (gained && isPartyToken(gained)) {
+        const live = (partialState.maps || this.state.maps).find(m => m.id === map.id);
+        if (live?.keeperBlock || live?.keeperFree) partialState.maps = (partialState.maps || this.state.maps).map(m => m.id === map.id ? { ...m, keeperBlock: null, keeperFree: false } : m);
+      }
     }
     Object.assign(this.state, partialState);
     this.notify(Object.keys(partialState));
@@ -391,16 +397,18 @@ class StateStore {
       } };
     }
     const adversary = (target.actorType === 'adversary' || target.isPlayer === false) && target.actorType !== 'drone';
+    let keeperMaps = null;
     if (!this.remoteApplying && turningOnSpotlight && !target.hasSpotlight && !target.spotlight?.enabled && adversary) {
-      if (target.roundSpotlight === roundKey(this.getActiveMap())) {
-        notify('Este adversario ya tuvo el foco en esta ronda.', 'error');
+      // The Keeper's Spotlight (Corebook 12.7): free after a player's failed or Fear roll, inside the
+      // Keeper's current block or to close the round's sweep; 1 Fear otherwise (HANDOVER §12).
+      const map = this.getActiveMap(), price = keeperSpotlightPrice(map, this.state.tokens);
+      if (price.fear && (this.state.fear ?? 0) < 1) {
+        notify('Se requiere 1 Fear para tomar el Spotlight del Keeper (es gratis tras un fallo o una tirada con Fear de un jugador).', 'error');
         return false;
       }
-      if ((this.state.fear ?? 0) < 1) {
-        notify('Se requiere 1 Fear para dar el foco a un adversario.', 'error');
-        return false;
-      }
-      this.spendFear(1, 'Foco en adversario: ' + target.name);
+      if (price.fear) this.spendFear(1, 'Spotlight del Keeper: ' + target.name);
+      else if (price.why !== 'block') this.addLog({ sender: 'Keeper', type: 'SPOTLIGHT', title: 'Spotlight del Keeper', details: `${target.name}: ${KEEPER_SPOTLIGHT_WHY[price.why]}.` });
+      if (map) keeperMaps = this.state.maps.map(m => m.id === map.id ? { ...m, keeperBlock: roundKey(map), keeperRound: roundKey(map), keeperFree: false } : m);
     }
     this._beforeTacticalMutation('Modificar Operativo', 'tok_' + tokenId);
     // The Keeper's own hand (v2.60.0, user decision): HP for a character in any state. Not a game
@@ -415,7 +423,7 @@ class StateStore {
       }
       return t;
     });
-    this.update({ tokens });
+    this.update(keeperMaps ? { tokens, maps: keeperMaps } : { tokens });
     return true;
   }
 
@@ -555,29 +563,6 @@ class StateStore {
       }
     }
     return false;
-  }
-
-  markEffortSegment(tokenId) {
-    this._beforeTacticalMutation('Marcar Esfuerzo');
-    const token = this.state.tokens.find(t => t.id === tokenId);
-    if (!token || token.path !== 'Sleeping') return;
-
-    let track = token.effortTrack ? [...token.effortTrack] : [false, false];
-    if (!track[0]) {
-      track[0] = true;
-      this.updateToken(tokenId, { effortTrack: track });
-    } else if (!track[1]) {
-      // Both segments marked -> Clear and gain 1 Effort!
-      track = [false, false];
-      const newEffort = Math.min(6, (token.effort || 0) + 1);
-      this.updateToken(tokenId, { effort: newEffort, effortTrack: track });
-      this.addLog({
-        sender: token.name,
-        type: 'EFFORT_TRACK',
-        title: `${token.name}: Completed Effort Track!`,
-        details: `Track cleared -> Gained +1 Effort (Current: ${newEffort} / 6)`
-      });
-    }
   }
 
   spendResolve(tokenId, count = 1, moveName = 'Bear Down') {

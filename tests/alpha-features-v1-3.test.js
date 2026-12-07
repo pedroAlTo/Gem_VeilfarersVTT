@@ -488,7 +488,11 @@ test('spotlight exclusivity and adversary fear cost: only one token spotlighted,
     mapId: store.state.activeMapId || 'scene_default'
   };
 
-  store.state.tokens = [playerA, playerB, adversary];
+  // A third character who has not held the Spotlight yet: the round's sweep is not complete, so
+  // the Keeper's Spotlight is not free (Corebook 12.7).
+  const playerC = { ...playerB, id: 'tok_pc_c', name: 'PC Gamma' };
+  store.state.tokens = [playerA, playerB, playerC, adversary];
+  store.state.maps = store.state.maps.map(m => ({ ...m, keeperFree: false, keeperBlock: null }));
   store.state.userRole = 'keeper';
   store.sessionRole = 'host';
   store.state.fear = 0;

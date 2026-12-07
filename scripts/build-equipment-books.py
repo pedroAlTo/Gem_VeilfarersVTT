@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds src/equipmentBooks.json: every piece of personal equipment of the Corebook and Rust &
-Steel (12.06) that the table catalog (src/equipmentLibrary.js) does not already have.
+Steel (12.7) that the table catalog (src/equipmentLibrary.js) does not already have.
 
 Sources (read only): the creator's structured weapons, armor and grafts (src/creator/creatorData.js,
 exported through node) and the books' own tables and item entries under System/.
@@ -167,7 +167,8 @@ def main():
 
     for e in entries(RS, '# CHAPTER 8: AUGMENTATIONS & CYBERNETICS', '# CHAPTER 9: PERSONAL EQUIPMENT & GEAR'):
         label, rank = tier_of(e['stats']['Tier']); name = item_name(e['name'])
-        effect = e['text'].get('Effect', ''); desc = e['text'].get('Description', '')
+        # 12.7 prints some augmentations with only their «Mechanical Benefit» (Medical Nanite Reservoir).
+        effect = e['text'].get('Effect', '') or e['text'].get('Mechanical Benefit', ''); desc = e['text'].get('Description', '')
         stress = re.search(r'mark (\d+) Stress', effect)
         add({'id': 'bk_rs_aug_' + slug(name), 'name': name, 'source': 'rust_and_steel', 'category': 'augmentations', 'tier': label, 'tierRank': rank,
              'benefit': effect, 'description': desc, 'complexity': e['stats'].get('Complexity'), 'installDC': e['stats'].get('Installation DC'), 'requires': e['stats'].get('Requires', ''),

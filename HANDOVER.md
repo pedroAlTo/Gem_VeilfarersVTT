@@ -141,6 +141,11 @@
   - El Keeper debe contar con al menos 1 Fear ($\text{Fear} \ge 1$) para otorgar el foco al adversario. Si $\text{Fear} = 0$, el sistema bloquea la acción y emite una advertencia táctica.
   - Al otorgarse, se descuenta 1 Fear y se sincroniza en tiempo real con todos los clientes mediante el mensaje `FEAR_UPDATE`.
   - Los drones aliados y tokens de personajes jugadores están exentos del consumo de Miedo al recibir el foco.
+- **Ampliación por el canon 12.7 (petición del usuario de ajustar la VTT al nuevo canon, 6 dic 2026):** el coste por defecto sigue siendo 1 Fear y con 0 Fear se bloquea, pero el Corebook 12.7 añade tres casos sin coste que la mesa aplica sola (`keeperSpotlightPrice` en `src/combatState.js`):
+  - **Tras un fallo o una tirada con Fear** de la tirada de acción de un jugador (`map.keeperFree`), hasta que otro personaje toma el foco.
+  - **Dentro del mismo bloque del Keeper** (`map.keeperBlock`): un Spotlight del Keeper es un bloque de acciones; dar el foco a otro adversario del mismo bloque no cuesta otra vez. El bloque se cierra cuando un personaje jugador toma el foco.
+  - **Para cerrar la ronda**: si todos los personajes elegibles ya han tenido el foco y el Keeper ninguno, lo toma gratis.
+  - Ya no hay límite de «un foco por adversario y ronda»: los personajes pueden tener el foco varias veces por ronda y la ronda es un barrido que se completa cuando todos los personajes lo han tenido y el Keeper ha tomado al menos uno (el botón «Nueva ronda ✓» lo señala).
 
 ---
 

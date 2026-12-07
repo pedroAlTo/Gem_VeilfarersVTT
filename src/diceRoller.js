@@ -165,7 +165,7 @@ export class DiceRollerSidebar {
     if (!isPC) this.container.querySelector('#dice_subtrait_select').value = '';
     this.updateTraitButtons();
     const resolve=this.container.querySelector('#dice_use_resolve');resolve.disabled=token?.path!=='Sleeping';if(resolve.disabled)resolve.checked=false;
-    this.container.querySelector('.critical-choice-row').style.display=token?.path==='Sleeping'?'grid':'none';
+    this.container.querySelector('.critical-choice-row').style.display=isPC?'flex':'none';
     if(actorChanged){this.presetApplied={proficiency:token?.proficiency||1,honed:honedEdgeOf(token)};this.container.querySelector('#dmg_honed').value=this.presetApplied.honed;this.container.querySelector('#dmg_proficiency').value=this.presetApplied.proficiency;}
     if (token) {
       this.currentActor = token;
@@ -603,14 +603,7 @@ export class DiceRollerSidebar {
               </div>
 
               <div class="form-row critical-choice-row" style="margin-bottom: 6px;">
-                <div class="form-group" style="flex:1;">
-                  <label style="font-size: 9px;">Sleeping critical</label>
-                  <vf-select id="critical_resource" class="hud-select" style="height: 24px; font-size: 10px;">
-                    <option value="effort">Effort (Resolve if full)</option>
-                    <option value="resolve">Resolve</option>
-                  </vf-select>
-                </div>
-                <label class="hud-checkbox-label" style="align-self: center; font-size: 10px;"><input type="checkbox" id="meaningful_roll" checked /> Meaningful</label>
+                <label class="hud-checkbox-label" style="align-self: center; font-size: 10px;" title="Solo una tirada significativa con Hope dominante da Hope o Effort (Corebook 12.7)."><input type="checkbox" id="meaningful_roll" checked /> Meaningful</label>
               </div>
 
               <!-- Flat Modifier & Experience -->
@@ -1359,7 +1352,6 @@ export class DiceRollerSidebar {
           useResolve,
           experienceMod: expMod,
           customMod,
-          criticalChoice: this.container.querySelector('#critical_resource').value,
           meaningful: this.container.querySelector('#meaningful_roll').checked,
           forcedHope,
           forcedFear,

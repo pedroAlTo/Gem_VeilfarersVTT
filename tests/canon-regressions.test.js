@@ -166,15 +166,16 @@ test('printed tags match active defenses and multiple resistances do not stack',
   assert.equal(damageTypeOf('2d8 Physical (Acid)'), 'physical');
 });
 
-test('Codex updates in both languages, with two Effort segments and the correct damage ladder', () => {
+test('Codex updates in both languages, with Effort on the Hope rhythm (12.7) and the correct damage ladder', () => {
   setLanguage('es');
   const codex = new RulesCompendiumModal(); codex.open();
   const content = () => document.querySelector('#compendium_body').textContent.replace(/\s+/g, ' ');
-  assert.match(content(), /2 segmentos/);
+  assert.match(content(), /Effort sigue el ritmo de Hope/);
+  assert.doesNotMatch(content(), /2 segmentos|pista de Effort/);
   assert.match(content(), /10 puntos completos/);
-  assert.match(content(), /no generan Effort/);
+  assert.match(content(), /El Anchor no genera Effort; Prepare sí/);
   setLanguage('en');
-  assert.match(content(), /2 segments/); assert.match(content(), /full 10 above Severe/); assert.match(content(), /grant no Effort/);
+  assert.match(content(), /Effort follows the Hope rhythm/); assert.match(content(), /full 10 above Severe/); assert.match(content(), /The Anchor grants no Effort; Prepare does/);
   assert.doesNotMatch(content(), /double the Severe threshold instantly|Further stress converts/);
   codex.close(); setLanguage('es');
 });
@@ -329,20 +330,35 @@ test('naval panel needs a selected crew member before it requests a roll', () =>
 });
 
 
-test('the same enemy cannot retake the Spotlight in a round through its sheet or controls', () => {
+test('Keeper Spotlight (12.7): 1 Fear, one block for several adversaries, free after a failed or Fear roll and to close the sweep', () => {
+  const mapPatch = patch => { store.state.maps = store.state.maps.map(m => m.id === store.getActiveMap().id ? { ...m, ...patch } : m); };
+  mapPatch({ keeperFree: false, keeperBlock: null, keeperRound: null });
   const foe = character('Foe', { isPlayer: false, actorType: 'adversary' });
+  const other = character('Other foe', { isPlayer: false, actorType: 'adversary' });
+  const hero = character('Hero'), quiet = character('Quiet');
+  store.state.fear = 0;
+  assert.equal(store.updateToken(foe.id, { hasSpotlight: true }), false, 'no Fear and no free handoff');
   store.state.fear = 1;
   assert.equal(store.updateToken(foe.id, { spotlight: { enabled: true } }), true);
   assert.equal(store.state.fear, 0);
   assert.equal(store.setTokenSpotlight(foe.id, true), true, 'repeating an active marker is idempotent');
-  assert.equal(store.setTokenSpotlight(foe.id, false), true);
-  assert.equal(store.setTokenSpotlight(foe.id, true), false);
-  store.state.fear = 3;
-  assert.equal(store.updateToken(foe.id, { hasSpotlight: true }), false);
-  assert.equal(store.state.fear, 3); assert.equal(get(foe).hasSpotlight, false);
-  nextSpotlightRound(store);
+  assert.equal(store.setTokenSpotlight(other.id, true), true, 'another adversary acts in the same block for free');
   assert.equal(store.setTokenSpotlight(foe.id, true), true);
-  assert.equal(store.state.fear, 2);
+  assert.equal(store.state.fear, 0);
+  // A character takes it: the block closes; the next Keeper Spotlight costs 1 Fear again.
+  assert.equal(store.setTokenSpotlight(hero.id, true), true);
+  assert.equal(store.setTokenSpotlight(foe.id, true), false);
+  // A player's failed roll hands it over for free.
+  act(hero, 'CHECK', { options: { traitId: 'finesse', dc: 30, forcedHope: 2, forcedFear: 5 } });
+  assert.equal(store.getActiveMap().keeperFree, true);
+  assert.equal(store.setTokenSpotlight(foe.id, true), true);
+  assert.equal(store.state.fear, 1, 'free handoff (the Fear roll still gives the Keeper 1 Fear)');
+  // Every character has held it this round: the Keeper's Spotlight closing the sweep is free.
+  nextSpotlightRound(store);
+  store.setTokenSpotlight(hero.id, true); store.setTokenSpotlight(quiet.id, true);
+  for (const t of store.state.tokens.filter(t => t.mapId === store.getActiveMap().id && t.isPlayer && ![hero.id, quiet.id].includes(t.id))) store.updateToken(t.id, { hidden: true });
+  store.state.fear = 0;
+  assert.equal(store.setTokenSpotlight(foe.id, true), true);
 });
 
 for (const shields of [0, 1]) {

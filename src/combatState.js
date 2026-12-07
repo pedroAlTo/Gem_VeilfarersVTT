@@ -104,6 +104,29 @@ export function checkEdge(actor, target, advantage = false, disadvantage = false
 
 export const roundKey = (map = {}) => `${map.id}/${map.spotlightRound || 1}`;
 
+// The Keeper's Spotlight (Corebook 12.7, the SRD handoff). It is free right after a player's action
+// Roll fails or resolves with Fear (map.keeperFree), and costs 1 Fear at any other moment. One
+// Keeper Spotlight is one block of actions: while it lasts (map.keeperBlock = this round), other
+// adversaries act in it for free. A player character taking the Spotlight closes the block. The
+// round is a bookkeeping sweep: it is complete when every eligible character has held the
+// Spotlight and the Keeper has taken one; if the characters have all held it and the Keeper none,
+// the Keeper takes one at no cost to close the sweep.
+export const sweepHeroes = (tokens = [], map = {}) => tokens.filter(t => t.mapId === map.id && isPartyToken(t) && t.actorType !== 'drone' && !t.inReserve && !t.hidden && (t.hp?.current ?? 1) > 0);
+export function keeperSpotlightPrice(map, tokens) {
+  if (!map) return { fear: 1, why: 'fear' };
+  const round = roundKey(map);
+  if (map.keeperBlock === round) return { fear: 0, why: 'block' };
+  if (map.keeperFree) return { fear: 0, why: 'free' };
+  const heroes = sweepHeroes(tokens, map);
+  if (heroes.length && map.keeperRound !== round && heroes.every(t => t.roundSpotlight === round)) return { fear: 0, why: 'sweep' };
+  return { fear: 1, why: 'fear' };
+}
+export function sweepComplete(map, tokens) {
+  const round = roundKey(map || {}), heroes = sweepHeroes(tokens, map || {});
+  return !!map && heroes.length > 0 && map.keeperRound === round && heroes.every(t => t.roundSpotlight === round);
+}
+export const KEEPER_SPOTLIGHT_WHY = { block: 'mismo bloque del Keeper', free: 'gratis tras un fallo o una tirada con Fear', sweep: 'gratis para cerrar la ronda', fear: '1 Fear' };
+
 export function disciplinedDefense(target, attacker, map, tokens) {
   const state = activePath(target);
   if (!map || !state || !/refused/i.test(state.name) || isPartyToken(attacker) === isPartyToken(target) || target.mapId !== map.id) return null;

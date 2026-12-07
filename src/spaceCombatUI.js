@@ -163,7 +163,7 @@ export class SpaceCombatUI {
       if (!actor) { notify('Selecciona al Piloto primero.', 'error'); return; }
       roll.disabled = true;
       try {
-        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: MANEUVERS[this.selectedManeuver].dc, criticalChoice: 'resolve' } });
+        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: MANEUVERS[this.selectedManeuver].dc } });
         window.veilDiceRoller?.showResult(result);
         const applied = applyManeuverResult(combat, ship, { maneuverName: this.selectedManeuver, total: result.total, hope: result.hope ?? result.hopeCount ?? 0, fear: result.fear ?? result.fearCount ?? 0 });
         this.setCombat(applied.combat, applied.shipPatch);
@@ -179,7 +179,7 @@ export class SpaceCombatUI {
       if (!actor) { notify('Selecciona al Artillero primero.', 'error'); return; }
       fire.disabled = true;
       try {
-        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: 12, criticalChoice: 'resolve' } });
+        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: 12 } });
         window.veilDiceRoller?.showResult(result);
         this.setCombat({ stationsDone: [...new Set([...combat.stationsDone, 'gunner'])], advantageNextShot: false });
         store.addLog({ sender: ship.name, type: 'ATTACK', title: `Artillero: Light Plasma → ${ARC_ES[this.targetArc]}`, details: `2d10 × ${ship.mountRating} contra el arco ${ARC_ES[this.targetArc]} del objetivo. El Keeper absorbe Armor Slots y aplica casco.` });
@@ -192,7 +192,7 @@ export class SpaceCombatUI {
       if (!actor || !target) { notify('Selecciona al operador de Sensores y un objetivo.', 'error'); return; }
       lock.disabled = true;
       try {
-        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'knowledge', dc: SENSOR_LOCK_DC[target.band], criticalChoice: 'resolve' } });
+        const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'knowledge', dc: SENSOR_LOCK_DC[target.band] } });
         window.veilDiceRoller?.showResult(result);
         const applied = applySensorLock(combat, { contactId: target.id, band: target.band, total: result.total });
         this.setCombat(applied.combat);

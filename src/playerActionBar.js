@@ -31,7 +31,7 @@ import { damageTypeOf, penetrationFor } from './rulesEngine.js';
 import { isPath, pathBadge } from './statePowers.js';
 import { clockPieHTML } from './effectClocks.js';
 import { availableRiders, throwExpression } from './damageRiders.js';
-import { bearDown, bearDownTarget, prepareResolve } from './bearDown.js';
+import { bearDown, bearDownTarget, prepareSleeping } from './bearDown.js';
 import { cardData } from './cardData.js';
 import { characterCards } from './loadoutCards.js';
 import { network } from './networkManager.js';
@@ -332,10 +332,11 @@ export class PlayerActionBar {
   resolveHTML(r) {
     const shape = String(r.die).toLowerCase() === 'd4' ? 'tri' : 'sq';
     const target = bearDownTarget(this.tokenId), n = Math.max(1, Math.min(Number(r.current) || 1, this.bearCount || 1));
+    const full = !prepareSleeping(store.state.tokens.find(t => t.id === this.tokenId), 'long');
     const controls = `<div class="pab-resolve-actions">
       <span class="pab-bear"><button type="button" class="pab-step" data-pab-bear-step="-1" aria-label="Un dado menos" ${n <= 1 ? 'disabled' : ''}>−</button><b data-no-i18n>${n}${e(r.die)}</b><button type="button" class="pab-step" data-pab-bear-step="1" aria-label="Un dado más" ${n >= (r.current || 0) ? 'disabled' : ''}>+</button>
       <button type="button" class="hud-btn hud-btn-xs" data-pab-bear ${target && r.current > 0 ? '' : 'disabled'} title="${target === 'damage' ? 'Suma los dados al daño que aún no se ha aplicado' : target ? 'Suma los dados al total de tu última tirada (no cambia Hope/Fear ni hace crítico)' : 'Tira primero; Bear Down se usa antes de narrar el resultado'}">Bear Down${target === 'damage' ? ' · daño' : ''}</button></span>
-      <span class="pab-prepare"><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="short" ${r.current >= r.max ? 'disabled' : ''} title="Descanso corto con Prepare: recupera 1 Resolve">Prepare +1</button><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="long" ${r.current >= r.max ? 'disabled' : ''} title="Descanso largo con Prepare: Resolve al máximo">Prepare · lleno</button></span></div>`;
+      <span class="pab-prepare"><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="short" ${full ? 'disabled' : ''} title="Descanso corto con Prepare: +1 Effort y recupera 1 Resolve">Prepare +1</button><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="long" ${full ? 'disabled' : ''} title="Descanso largo con Prepare: +2 Effort y Resolve al máximo">Prepare · largo</button></span></div>`;
     const pips = Array.from({ length: Math.max(0, Number(r.max) || 0) }, (_, i) => `<i class="pab-res ${shape} ${i < (Number(r.current) || 0) ? 'on' : ''}"></i>`).join('');
     return `<div class="pab-cell pab-resolve" title="Resolve ${e(r.current)} / ${e(r.max)} (${e(r.die)})"><span>Resolve ${e(r.die)}</span><span class="pab-res-row" role="meter" aria-label="Resolve" aria-valuemin="0" aria-valuemax="${e(r.max)}" aria-valuenow="${e(r.current)}">${pips || '<b data-no-i18n>0</b>'}</span>${controls}</div>`;
   }
@@ -599,11 +600,12 @@ export class PlayerActionBar {
     } catch (error) { notify(error.message, 'error'); }
   }
   prepare(rest) {
-    const token = store.state.tokens.find(t => t.id === this.tokenId), patch = prepareResolve(token, rest);
+    const token = store.state.tokens.find(t => t.id === this.tokenId), patch = prepareSleeping(token, rest);
     if (!patch) return;
     const before = store.tableActing; if (store.sessionRole !== 'player') store.tableActing = true;
     try { store.updateToken(token.id, patch); } finally { store.tableActing = before; }
-    notify(`Prepare (${rest === 'long' ? 'descanso largo' : 'descanso corto'}): Resolve ${patch.resolve.current}/${patch.resolve.max}.`);
+    const r = patch.resolve || token.resolve || { current: 0, max: 0 };
+    notify(`Prepare (${rest === 'long' ? 'descanso largo' : 'descanso corto'}): Effort ${patch.effort}, Resolve ${r.current}/${r.max}.`);
   }
   async startClosingStrike(token, card, weaponId) {
     const pending = window.veilDiceRoller?.pendingDamageFor(token.id);

@@ -24,7 +24,7 @@ export function createActor(data = {}, mapId) {
     path: isPlayer ? 'Awakened' : '', level: 1, proficiency: 1, evasion: 10,
     hp: { current: 6, max: 6, majorThreshold: 5, severeThreshold: 10 },
     armor: { current: 0, max: 0 }, stress: { current: 0, max: 6 },
-    hope: 0, effort: 0, effortTrack: [false, false],
+    hope: 0, effort: 0,
     resolve: { current: 0, max: 2, dieType: 'd4' }, honedEdgeBonus: 0, recoveryAnchor: '',
     traits: Object.fromEntries(TRAIT_IDS.map(k => [k, 0])), subtraits: {}, conditions: [],
     visionRadius: 10, visionAngle: 90, hasLight: true, lightRadius: 250, lightColor: '#00f3ff', lightEffect: 'steady',

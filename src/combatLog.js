@@ -28,7 +28,7 @@ export class CombatLogView {
       <div class="combat-log-content">
         <div class="sidebar-header-row">
           <span class="sidebar-title">TACTICAL CHRONICLE (${logs.length})</span>
-          ${isKeeper && store.state.tokens.some(t => Object.values(t.cardUses || {}).includes('session')) ? '<button class="hud-btn hud-btn-xs" data-game-session>Nueva sesión de juego</button>' : ''}
+          ${isKeeper && store.state.tokens.some(t => t.isPlayer || t.actorType === 'player') ? '<button class="hud-btn hud-btn-xs" data-game-session title="Hope y Effort a 2 y renovar los usos por sesión">Nueva sesión de juego</button>' : ''}
           ${isKeeper && !store.state.rest && !currentArc(store.state) && store.state.tokens.some(hasUnassignedArcUses) ? '<button class="hud-btn hud-btn-xs" data-new-arc>Nuevo arco narrativo</button>' : ''}
           <button class="hud-btn hud-btn-xs hud-btn-secondary" id="clear_log_btn">CLEAR</button>
         </div>
@@ -59,8 +59,8 @@ export class CombatLogView {
     for (const box of this.container.querySelectorAll('[data-calc]')) box.addEventListener('toggle', () => { if (box.open) this.openCalc.add(box.dataset.calc); else this.openCalc.delete(box.dataset.calc); });
     const session = this.container.querySelector('[data-game-session]');
     if (session) session.onclick = () => {
-      const modal = dossierDialog('Nueva sesión de juego','<p>Se renovarán los poderes de un uso por sesión para todos los personajes de esta sala.</p><button class="hud-btn" data-renew>Renovar usos de sesión</button>');
-      modal.querySelector('[data-renew]').onclick = () => { beginCardSession(store); modal.remove(); };
+      const modal = dossierDialog('Nueva sesión de juego','<p>Hope y Effort vuelven a 2 para todos los personajes y se renuevan los poderes de un uso por sesión.</p><label class="hud-checkbox-label"><input type="checkbox" data-keep-pools> La sesión continúa la misma escena sin tiempo entre medias (conservar Hope y Effort)</label><button class="hud-btn" data-renew>Empezar la sesión</button>');
+      modal.querySelector('[data-renew]').onclick = () => { beginCardSession(store, { keepPools: modal.querySelector('[data-keep-pools]').checked }); modal.remove(); };
     };
     const arc = this.container.querySelector('[data-new-arc]');
     if (arc) arc.onclick = () => {

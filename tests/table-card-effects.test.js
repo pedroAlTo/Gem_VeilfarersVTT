@@ -225,6 +225,7 @@ test('printed frequency survives reconnection and resets only for the scope that
   assert.deepEqual(resetCardUses(actor,'long rest'),{});
   beginCardSession(resumed);
   assert.deepEqual(get(resumed,'caster').cardUses,{});
+  assert.equal(get(resumed,'caster').hope,2,'a new session resets Hope to 2 (12.7)');
   const arcCard=cards.find(c=>cardUse(c,{})?.scope==='story arc');
   assert.notEqual(cardUse(arcCard,{activeMapId:'m',arcs:[{id:'A',sceneIds:['m']}]}).key,cardUse(arcCard,{activeMapId:'m',arcs:[{id:'B',sceneIds:['m']}]}).key);
 });

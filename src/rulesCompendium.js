@@ -110,17 +110,25 @@ const RULES_ENTRIES = [
     category: "core", badge: "§1 · Core", color: "#00f3ff",
     tags: ["duality", "hope", "fear", "dc", "dice", "tirada"],
     es: ["Tirada de Dualidad",
-      "Suma los d12 de Hope y Fear, el Trait y los modificadores aplicables. Fija antes de tirar la DC (5, 10, 15, 20, 25 o 30). El total igual o superior es éxito. Con Hope, incluso en un fallo, un Awakened gana 1 Hope y un Sleeping marca 1 segmento de Effort. Con Fear en una tirada de jugador, el Keeper gana 1 Fear, hasta 12, y aplica la consecuencia anunciada o impresa si corresponde."],
+      "Suma los d12 de Hope y Fear, el Trait y los modificadores aplicables. Fija antes de tirar la DC (5, 10, 15, 20, 25 o 30). El total igual o superior es éxito. Con Hope, incluso en un fallo, un Awakened gana 1 Hope y un Sleeping gana 1 Effort. Con Fear en una tirada de jugador, el Keeper gana 1 Fear, hasta 12, y aplica la consecuencia anunciada o impresa si corresponde."],
     en: ["Duality roll",
-      "Add the Hope and Fear d12s, the Trait and applicable modifiers. Set the DC before rolling (5, 10, 15, 20, 25 or 30). Meeting it succeeds. On Hope, even on failure, an Awakened gains 1 Hope or a Sleeping marks 1 Effort segment. On a player roll with Fear, the Keeper gains 1 Fear, up to 12, and applies the declared or printed consequence if eligible."]
+      "Add the Hope and Fear d12s, the Trait and applicable modifiers. Set the DC before rolling (5, 10, 15, 20, 25 or 30). Meeting it succeeds. On Hope, even on failure, an Awakened gains 1 Hope or a Sleeping gains 1 Effort. On a player roll with Fear, the Keeper gains 1 Fear, up to 12, and applies the declared or printed consequence if eligible."]
+  },
+  {
+    category: "core", badge: "Ch. 9–10 · Core 12.7", color: "#fbbf24",
+    tags: ["spotlight", "foco", "ronda", "round", "keeper", "fear"],
+    es: ["Spotlight y rondas",
+      "Los jugadores se pasan el Spotlight libremente y un personaje puede tenerlo más de una vez por ronda. El Keeper lo toma gratis cuando la tirada de acción de un jugador falla o sale con Fear, y por 1 Fear en cualquier otro momento. Un Spotlight del Keeper es un bloque de acciones: actúan los adversarios que elija. La ronda termina cuando todos los personajes lo han tenido y el Keeper ha tomado al menos uno; si faltaba el del Keeper, lo toma gratis para cerrarla."],
+    en: ["Spotlight and rounds",
+      "Players pass the Spotlight freely and a character may hold it more than once per round. The Keeper takes it free when a player's action roll fails or resolves with Fear, and for 1 Fear at any other moment. One Keeper Spotlight is one block of actions for the adversaries the Keeper chooses. The round ends when every character has held it and the Keeper has taken at least one; if the Keeper has none, it takes one free to close the sweep."]
   },
   {
     category: "core", badge: "§1–2 · Core", color: "#f59e0b",
     tags: ["critical", "matching", "crit", "crítico"],
     es: ["Crítico con dados iguales",
-      "Cualquier pareja, incluso 1+1, tiene éxito. El Awakened limpia 1 Stress y gana 1 Hope (máx. 6). El Sleeping limpia 1 Stress, completa la pista para ganar 1 Effort y suma otro punto a Effort o Resolve. Si Effort está lleno, ese último punto va a Resolve. En ataques críticos el jugador duplica los dados de daño y el Keeper toma el máximo de cada dado. Los bonos fijos se suman una vez."],
+      "Cualquier pareja, incluso 1+1, tiene éxito. El Awakened limpia 1 Stress y gana 1 Hope (máx. 6). El Sleeping limpia 1 Stress, gana 1 Effort y gana 1 Resolve, cada uno con su tope. En ataques críticos el jugador duplica los dados de daño y el Keeper toma el máximo de cada dado. Los bonos fijos se suman una vez."],
     en: ["Critical success on matching dice",
-      "Any matching pair, including 1+1, succeeds. An Awakened clears 1 Stress and gains 1 Hope (max 6). A Sleeping clears 1 Stress, completes the track for 1 Effort and adds one more point to Effort or Resolve. If Effort is full, that point goes to Resolve. On a critical attack, a player doubles the damage dice and the Keeper takes the maximum on each die. Add flat bonuses once."]
+      "Any matching pair, including 1+1, succeeds. An Awakened clears 1 Stress and gains 1 Hope (max 6). A Sleeping clears 1 Stress, gains 1 Effort and gains 1 Resolve, each capped separately. On a critical attack, a player doubles the damage dice and the Keeper takes the maximum on each die. Add flat bonuses once."]
   },
   {
     category: "core", badge: "§1, §5 · Core", color: "#ec4899",
@@ -174,9 +182,9 @@ const RULES_ENTRIES = [
     category: "sleeping", badge: "Ch. 7, 9 · §2–3", color: "#f59e0b",
     tags: ["sleeping", "effort", "resolve", "honed", "edge", "recovery", "anchor", "ancla", "descanso"],
     es: ["Sleeping · Effort, Resolve y Recovery Anchor",
-      "La pista de Effort tiene 2 segmentos. Al llenarla gana 1 Effort (máx. 6) y vacía la pista. Bear Down permite gastar Resolve tras la tirada para mejorar el total. Honed Edge añade nivel − 1 al daño una vez. El Recovery Anchor permite elegir Clear Stress (1d4 + Tier) en descanso corto o Decompress (todo el Stress) en descanso largo. Los descansos y el Anchor no generan Effort."],
+      "Effort sigue el ritmo de Hope (12.7): +1 por cada tirada significativa con Hope dominante (máx. 6), vuelve a 2 al empezar cada sesión y Prepare da +1 (corto) o +2 (largo). Un crítico quita 1 Stress y da +1 Effort y +1 Resolve. Bear Down permite gastar Resolve tras la tirada para mejorar el total. Honed Edge añade nivel − 1 al daño una vez. El Recovery Anchor permite elegir Clear Stress (1d4 + Tier) en descanso corto o Decompress (todo el Stress) en descanso largo. El Anchor no genera Effort; Prepare sí."],
     en: ["Sleeping · Effort, Resolve and Recovery Anchor",
-      "The Effort track has 2 segments. Filling it grants 1 Effort (max 6) and resets the track. Bear Down lets you spend Resolve after rolling to improve the total. Honed Edge adds level − 1 to damage once. Your Recovery Anchor lets you choose Clear Stress (1d4 + Tier) on a short rest or Decompress (all Stress) on a long rest. Rest and the Anchor grant no Effort."]
+      "Effort follows the Hope rhythm (12.7): +1 per meaningful Hope-dominant roll (max 6), resets to 2 at the start of each session, and Prepare gives +1 (short) or +2 (long). A critical clears 1 Stress and gives +1 Effort and +1 Resolve. Bear Down lets you spend Resolve after rolling to improve the total. Honed Edge adds level − 1 to damage once. Your Recovery Anchor lets you choose Clear Stress (1d4 + Tier) on a short rest or Decompress (all Stress) on a long rest. The Anchor grants no Effort; Prepare does."]
   },
   {
     category: "naval", badge: "Ch. 17 · §7", color: "#06b6d4",

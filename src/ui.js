@@ -68,14 +68,6 @@ export function confirmAction(message, options = {}) {
     overlay.querySelector('.cancel').focus();
   });
 }
-export async function chooseCriticalResource() {
-  return (await confirmAction(
-    'Place the additional Sleeping critical point in Resolve? Choose Effort to take Effort instead.',
-    { title: 'Critical · Sleeping', accept: 'Resolve' }
-  ))
-    ? 'resolve'
-    : 'effort';
-}
 // A real custom listbox: no operating-system select menu.
 if (typeof customElements !== 'undefined' && !customElements.get('vf-select')) {
   class VeilSelect extends HTMLElement {

@@ -595,7 +595,7 @@ export class CardHand {
         <div class="uncanny-grid">
           <div class="uncanny-main">
             ${chosen ? `<div class="uncanny-chosen"><div class="vf-card table-card-preview" aria-hidden="true">${cardFace(chosen)}</div>
-              <div><strong>${e(chosen.name)}</strong><p class="dossier-muted">${e(chosen.domain)} · nivel ${chosen.level} → Spellcast de Knowledge contra <b>DC ${10 + chosen.level}</b>. Ignora el coste de Hope; pagas el resto (${e([chosen.cost.stress && `${chosen.cost.stress} Stress`, chosen.cost.hp && `${chosen.cost.hp} HP`].filter(Boolean).join(', ') || 'nada más')}).${!pending ? ` Para alcanzarlo necesitas ${chosen.level} en el acceso${need ? `: ${need} con los dados` : ''}.` : ''}</p></div></div>
+              <div><strong>${e(chosen.name)}</strong><p class="dossier-muted">${e(chosen.domain)} · nivel ${chosen.level} → Spellcast de Knowledge contra <b>DC ${10 + chosen.level}</b>. Coste: ${e([chosen.cost.hope && `${chosen.cost.hope} Effort (su Hope)`, chosen.cost.stress && `${chosen.cost.stress} Stress`, chosen.cost.hp && `${chosen.cost.hp} HP`].filter(Boolean).join(', ') || 'nada más')}.${!pending ? ` Para alcanzarlo necesitas ${chosen.level} en el acceso${need ? `: ${need} con los dados` : ''}.` : ''}</p></div></div>
               <details class="table-rule"><summary>Texto del Poder</summary><p class="card-inspect-text">${richText(chosen.text)}</p></details>` : '<p class="dossier-muted">Elige un Poder del Archivo.</p>'}
             ${pending && chosen ? cardChoices(chosen, token, this.cardTarget(point)) : ''}
             ${!pending ? `<label class="dossier-field"><span>Resolve que gastas (tienes ${available})</span><input class="hud-input" type="number" name="uncanny_resolve" min="1" max="${Math.max(1, available)}" value="${Math.min(Math.max(1, need ? Math.ceil(need / ((sides + 1) / 2)) : 1), Math.max(1, available))}" /></label>
@@ -1003,8 +1003,8 @@ export async function playKeeperMove(card, point = null) {
   // Spotlight Enemies with an adversary selected hands it the Spotlight; the table already
   // charges 1 Fear for that, so it is not charged twice.
   if (card.spotlight) {
-    if (!target || target.isPlayer !== false || target.actorType === 'drone' || target.hasSpotlight || target.roundSpotlight === roundKey(store.getActiveMap())) {
-      notify('Selecciona un adversario que aún no haya actuado en esta ronda.', 'error'); return false;
+    if (!target || target.isPlayer !== false || target.actorType === 'drone' || target.hasSpotlight) {
+      notify('Selecciona un adversario que no tenga ya el Spotlight.', 'error'); return false;
     }
     if (store.updateToken(target.id, { hasSpotlight: true, spotlight: { ...(target.spotlight || {}), enabled: true } }) === false) return false;
   } else if (cost && !store.spendFear(cost, card.actorName ? `${card.actorName}: ${card.name}` : card.name)) { notify('No se pudo gastar el Fear.', 'error'); return false; }

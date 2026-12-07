@@ -244,15 +244,6 @@ export class TokenHUD {
               `).join('')}
             </div>
 
-            <!-- 2-Segment Effort Track -->
-            <div class="effort-track-row" style="margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 10px; color: var(--text-dim);">TRACK:</span>
-              <div class="effort-track-pips">
-                <span class="pip-track ${token.effortTrack?.[0] ? 'active' : ''}">●</span>
-                <span class="pip-track ${token.effortTrack?.[1] ? 'active' : ''}">●</span>
-              </div>
-              <button class="hud-btn hud-btn-xs hud-btn-amber" id="mark_effort_segment_btn" title="When Hope > Fear: Mark 1 segment. 2 segments gain +1 Effort!">+TRACK</button>
-            </div>
 
             <div class="tok-qb-stat-label" style="margin-top: 4px;">
               <span>RESOLVE (${token.resolve?.dieType || 'd4'})</span>
@@ -536,14 +527,6 @@ export class TokenHUD {
         if (store.sessionRole !== 'player') network.broadcast({ type: 'TOKEN_UPDATE', tokenId: token.id, partial: { effort: newEffort } });
       };
     });
-
-    // Mark Effort Segment Button
-    const markSegBtn = this.container.querySelector('#mark_effort_segment_btn');
-    if (markSegBtn) {
-      markSegBtn.onclick = () => {
-        store.markEffortSegment(token.id);
-      };
-    }
 
     // Bear Down Resolve Button
     const bearDownBtn = this.container.querySelector('#bear_down_btn');

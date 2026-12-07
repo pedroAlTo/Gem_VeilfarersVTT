@@ -1,5 +1,5 @@
 // Plan de UX V3, fase 4 (v2.44.0): weapons apply their features. The catalog's properties are
-// all known tags, each with the book's rule and what the table does; Rust & Steel 12.06 adds
+// all known tags, each with the book's rule and what the table does; Rust & Steel 12.7 adds
 // Heavy, Scatter, High-Recoil, Unstable, Defensive, Disruptor; Massive takes Evasion.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ test('every property in the weapon catalog is a known tag with the book rule and
   assert.deepEqual(noUse, [], 'every tag says what the table does');
   assert.deepEqual(noRule, [], 'every book tag carries its rule');
   // The Corebook controls the properties it defines; Rust & Steel adds its own.
-  assert.equal(tagInfo('crushing').book, 'Corebook 12.06');
+  assert.equal(tagInfo('crushing').book, 'Corebook 12.7');
   assert.match(tagInfo('scatter').rule, /At Very Close range, attack rolls gain \+1/);
   assert.equal(tagInfo('scatter').mode, 'auto');
   assert.match(tagInfo('area:close').rule, /Agility Reaction Roll/, 'Area with a band is the Explosive procedure');

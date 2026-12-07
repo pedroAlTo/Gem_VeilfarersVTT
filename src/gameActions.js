@@ -402,7 +402,7 @@ function resolveGameAction(action, store) {
       const cast = cardToAmend(store, previous);
       if (cast) completeCardRoll(store, cast, result, previous);
       lastRoll.set(rollKey, result);
-      const log = { sender: actor.name, type: 'CHECK', title: `${actor.name}: Lucky Break · ${result.outcomeTitle}`, details: `${result.outcomeDesc} Total ${total} vs DC ${previous.dc}. Marca 1 Stress.${actor.path === 'Sleeping' && hopeOf(result) !== hopeOf(previous) ? ' Ajusta el Effort Track si cambia el dado mayor.' : ''}` };
+      const log = { sender: actor.name, type: 'CHECK', title: `${actor.name}: Lucky Break · ${result.outcomeTitle}`, details: `${result.outcomeDesc} Total ${total} vs DC ${previous.dc}. Marca 1 Stress.${actor.path === 'Sleeping' && hopeOf(result) !== hopeOf(previous) ? ' Ajusta el Effort si cambia el dado mayor.' : ''}` };
       store.addLog(log);
       return { ...result, log };
     }
@@ -540,8 +540,9 @@ function resolveGameAction(action, store) {
     // A mode that costs more than the printed first cost (Cellular Reconstruction · Distributed: 2 Hope).
     const extraHope = Math.max(0, (procedure?.cost?.hope || 0) - (card.cost?.hope || 0));
     if (extraHope && !result.failed) {
-      if ((result.token.hope || 0) < extraHope) throw new Error(`${card.name} · ${procedure.mode} cuesta ${procedure.cost.hope} Hope.`);
-      result.token.hope -= extraHope;
+      const pool = actor.path === 'Sleeping' ? 'effort' : 'hope';
+      if ((result.token[pool] || 0) < extraHope) throw new Error(`${card.name} · ${procedure.mode} cuesta ${procedure.cost.hope} ${pool === 'effort' ? 'Effort' : 'Hope'}.`);
+      result.token[pool] -= extraHope;
     }
     const areaChecks = area?.check && !result.roll && !result.failed;
     if (drone) result.notes.push(`A través de ${drone.name}.`);
@@ -761,27 +762,20 @@ function resolveGameAction(action, store) {
       patch.hope = clamp(
         (actor.hope || 0) -
           (exp ? 1 : 0) +
-          (result.dominance === 'Hope' || result.isCritical ? 1 : 0),
+          ((result.dominance === 'Hope' && o.meaningful !== false) || result.isCritical ? 1 : 0),
         6
       );
     } else if (player) {
-      let effort = actor.effort || 0,
-        track = [...(actor.effortTrack || [false, false])];
+      // Corebook 12.7: Effort follows the Hope procedure (the Effort Track is retired). A meaningful
+      // Hope-dominant Roll gives 1 Effort; a Critical Success clears 1 Stress (below) and gives 1
+      // Effort and 1 Resolve, each capped separately.
+      let effort = actor.effort || 0;
       if (result.isCritical) {
         effort = clamp(effort + 1, 6);
-        track = [false, false];
-        if (o.criticalChoice === 'resolve' || effort >= 6) {
-          const r = patch.resolve || actor.resolve;
-          patch.resolve = { ...r, current: clamp(r.current + 1, r.max) };
-        } else effort = clamp(effort + 1, 6);
-      } else if (result.dominance === 'Hope' && o.meaningful !== false) {
-        if (track[0]) {
-          effort = clamp(effort + 1, 6);
-          track = [false, false];
-        } else track = [true, false];
-      }
+        const r = patch.resolve || actor.resolve;
+        if (r) patch.resolve = { ...r, current: clamp((r.current || 0) + 1, r.max ?? 0) };
+      } else if (result.dominance === 'Hope' && o.meaningful !== false) effort = clamp(effort + 1, 6);
       patch.effort = effort;
-      patch.effortTrack = track;
     }
     if (player && result.isCritical)
       patch.stress = { ...actor.stress, current: Math.max(0, (actor.stress?.current || 0) - 1) };
@@ -873,6 +867,12 @@ function resolveGameAction(action, store) {
     // not, with what a new Spotlight brings (effect clocks such as Rapid Regeneration). A Reaction
     // Roll a card asks for (an area, Mind-Slip) does not.
     if (player && !standalone && !action.cardReplyId) grantActorSpotlight(store, actor.id);
+    // A player's action Roll that fails or resolves with Fear hands the Keeper the Spotlight for
+    // free (Corebook 12.7); it lapses when a character takes the Spotlight again.
+    if (player && !standalone && !action.cardReplyId && !result.isCritical && (result.dominance === 'Fear' || result.total < result.dc)) {
+      const map = store.getActiveMap?.();
+      if (map?.id && !map.keeperFree && Array.isArray(store.state.maps)) store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, keeperFree: true } : m) });
+    }
     for (const c of integrityEnded) store.addLog({ sender: actor.name, type: 'EFFECT', title: `Fin de ${c.name}`, details: `${actor.name}: el Integrity Die llega a 0 y «${c.name}» termina.` });
     const record = { id: newId(), actorId: actor.id, ...result,
       ...(cast ? { cardPlayId: cast.id, ...(cast.replyId ? { cardReplyId: cast.replyId } : {}) } : {}),

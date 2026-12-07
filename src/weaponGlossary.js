@@ -1,5 +1,5 @@
 // The weapon glossary (Plan de UX V3, fase 4): for every property, the rule as the books print it
-// (weaponGlossary.json, built from the Corebook 12.06 and Rust & Steel 12.06 by
+// (weaponGlossary.json, built from the Corebook 12.7 and Rust & Steel 12.7 by
 // scripts/build-weapon-glossary.py) and what the table does with it:
 //   auto      the table applies it by itself;
 //   partial   applied when the table can know it (an enemy's armor, a Synthetic target…), recalled otherwise;
@@ -70,7 +70,7 @@ export const TABLE_USE = {
   unraveling: [R, 'Si un dado sale al máximo se recuerda: el objetivo suprime un rasgo hasta el final de la escena.'],
   vibration: [A, 'El objetivo no puede gastar Armor Slots contra este impacto.'],
   waveform: [A, 'La tirada de ataque se compara con la Evasion de cada criatura de un cono Close; el daño se tira una vez para todos.'],
-  // Rust & Steel 12.06
+  // Rust & Steel 12.7
   anchoring: [P, 'Si hace daño: contra un adversario, la mesa tira su Strength y, si falla, no puede moverse en su próximo Spotlight; un personaje la tira él.'],
   arc: [A, 'Tras impactar, el botón «Arco a otro objetivo»: otro a Very Close del primero recibe la mitad del daño, sin tirada.'],
   biometric: [I, 'Solo dispara para su usuario registrado.'],
@@ -100,7 +100,7 @@ export const TABLE_USE = {
   set: [R, 'Se recuerda: ataque de reacción cuando un enemigo entra en su alcance.'],
   garrote: [R, 'Se recuerda: solo contra objetivos desprevenidos o Restrained por ti.'],
   emp: [R, 'Tras impactar se recuerda: pulso EMP contra los dispositivos expuestos.'],
-  'anti-psionic': [R, 'Se recuerda: +1d6 Neural contra objetivos Veil-Touched o que hayan usado un Domain Power.'],
+  'anti-neural': [R, 'Se recuerda: +1d6 Neural contra objetivos Veil-Touched o que hayan usado un Domain Power.'],
   temporal: [R, 'Se recuerda: una vez por escena, repite el dado de Hope.'],
   scope: [R, 'Se recuerda: con Aim, +2 al ataque en lugar de +1.'],
   'two-handed': [I, 'Necesita las dos manos.'],
@@ -109,7 +109,7 @@ export const TABLE_USE = {
   range: [I, 'Fija el alcance máximo del arma.'],
   thrown: [I, 'Se puede lanzar hasta la banda indicada.'],
   curse: [I, 'Marca de ambientación salvo el módulo de Corrupción.'],
-  // Rust & Steel 12.06, Forbidden
+  // Rust & Steel 12.7, Forbidden
   'lethal-toxin': [P, 'Si hace daño a un orgánico: contra un adversario, la mesa tira Strength DC 15 y, si falla, queda Incapacitated y Poisoned; un personaje la tira él.'],
   irradiating: [P, 'Si hace daño: contra un adversario, la mesa tira Strength DC 15 y, si falla, queda Poisoned; un personaje la tira él.'],
   shred: [P, 'Si hace daño: contra enemigos, −1 Armor Slot máximo al aplicar el daño; Bleeding a los orgánicos se recuerda.'],
@@ -144,7 +144,7 @@ export const MODE_LABEL = { auto: 'La mesa lo aplica', partial: 'La mesa lo apli
 // Everything about one tag: its name, the book's rule, the book and what the table does.
 export function tagInfo(tag) {
   const canon = canonicalTag(tag), [id, value] = canon.split(':');
-  // Area with a band is the Explosive procedure in that band (Rust & Steel 12.06).
+  // Area with a band is the Explosive procedure in that band (Rust & Steel 12.7).
   const ruleKey = id === 'area' && value ? 'area-band' : id;
   const rule = RULES[ruleKey] || RULES[id] || null;
   const [mode, table] = TABLE_USE[id] || [I, ''];

@@ -1,5 +1,5 @@
-// Builds src/droneModules.json from the module tables of Corebook 12.06 (chapter 14) and
-// Rust & Steel 12.06. Run it again if those tables change: node scripts/drone-modules.mjs
+// Builds src/droneModules.json from the module tables of Corebook 12.7 (chapter 14) and
+// Rust & Steel 12.7. Run it again if those tables change: node scripts/drone-modules.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 
 const read = name => readFile(new URL(`../System/${name}`, import.meta.url), 'utf8');

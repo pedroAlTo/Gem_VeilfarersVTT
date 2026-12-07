@@ -33,4 +33,4 @@ export async function bearDown(token, count, dice = window.veilDiceRoller) {
 }
 
 // Prepare (Corebook, rests) lives with the rests.
-export { prepareResolve } from './rest.js';
+export { prepareResolve, prepareSleeping } from './rest.js';

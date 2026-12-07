@@ -74,12 +74,12 @@ test('a Resolve Move spends Resolve and rolls its dice; the Effort Feature spend
   assert.equal(playCard(soldier, cards.find(c => c.kind === 'feature')).token.effort, 1);
 });
 
-test('Uncanny Power: Resolve Dice + Knowledge give the level reached, the Keeper gains Fear, and the roll is Knowledge vs 10 + level', () => {
+test('Uncanny Power: Resolve Dice + Knowledge give the level reached, the Keeper gains Fear, the roll is Knowledge vs 10 + level and Hope costs are paid in Effort', () => {
   const mystic = { ...character({ path: 'Sleeping', cls: 'mystic', mystic: ['Lux', 'Neural'] }), level: 1, resolve: { current: 2, max: 2, dieType: 'd4' } };
   const card = characterCards(mystic, data).find(c => c.kind === 'archive' && c.playable);
   const played = playCard(mystic, card, { resolveSpent: 2, random: () => 0.5 });
   assert.equal(played.token.resolve.current, 0); assert.equal(played.fear, 2);
-  assert.deepEqual(played.roll, { dc: 11, traitId: 'knowledge' }); assert.equal(played.token.hope ?? 0, mystic.hope ?? 0, 'the Hope cost is ignored');
+  assert.deepEqual(played.roll, { dc: 11, traitId: 'knowledge' }); assert.equal(played.token.hope ?? 0, mystic.hope ?? 0, 'no Hope is spent');
   assert.match(played.notes.join(' '), /nivel accesible 1/);
   // Aiming above the level reached: the access stays open to choose another Power at or below it.
   const tooHigh = playCard(mystic, { ...card, level: 2 }, { resolveSpent: 1, random: () => 0 });
@@ -87,6 +87,11 @@ test('Uncanny Power: Resolve Dice + Knowledge give the level reached, the Keeper
   assert.deepEqual(tooHigh.token.uncanny, { access: 1, spent: 1 });
   const chosen = playCard(tooHigh.token, card);
   assert.deepEqual([chosen.roll, chosen.fear, chosen.token.resolve.current, chosen.refundResolve, chosen.token.uncanny], [{ dc: 11, traitId: 'knowledge' }, 0, 1, 1, null]);
+  // 12.7: the printed Hope cost is paid in Effort; without it the Power does not activate.
+  const priced = characterCards(mystic, data).find(c => c.kind === 'archive' && c.playable && c.cost.hope >= 1);
+  const open = { ...mystic, effort: priced.cost.hope, uncanny: { access: priced.level, spent: 1 } };
+  assert.equal(playCard(open, priced).token.effort, 0, 'the Hope cost is paid in Effort');
+  assert.throws(() => playCard({ ...open, effort: 0 }, priced), /Effort/);
   // Impossible Efficiency (Mind-Touched Mastery): two dice per Resolve, once per session.
   const master = { ...mystic, subclass: 'Mind-Touched', subclassRank: 'Mastery', level: 4 };
   const twice = uncannyAccess(master, { spent: 1, faces: [3, 4], efficiency: true });
