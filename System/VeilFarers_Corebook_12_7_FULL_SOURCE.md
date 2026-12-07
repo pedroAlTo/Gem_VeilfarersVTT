@@ -1272,8 +1272,8 @@ Each ability is tagged by its action type:
 - **(Passive):** is always active and needs no action.
 
 
-:::class-emblem Diplomat
-:::
+
+## DIPLOMAT
 
 ***Pink Eye + Gold Sun.*** The Diplomat's banner reads warm-and-luminous, the open Eye of Social over the open Sun of Lux. The colors of recognized presence and declared light, of the conversation that solves what violence would have made worse.
 
@@ -1320,6 +1320,7 @@ You begin each session with **2 Favor Tokens** and hold a maximum of **4**, incr
 Spend Favor Tokens through your subclass abilities, House and Free Fleet contacts, or to automatically succeed on an institutional task for 1 Favor. You may spend 5 Favor Tokens at once to raise your Reputation with one faction by 1 RP, subject to Chapter 16.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What secret compelled you to trust words over weapons?*
@@ -1365,8 +1366,8 @@ Political Operative (Instinct), the player of the great game. You are a player i
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Engineer
-:::
+
+## ENGINEER
 
 *"This thing was scrap two hours ago. Now it's holding atmosphere on a starship. Tell me again how a hammer is more useful than a wrench."*
 
@@ -1447,8 +1448,8 @@ Medical Technician (Instinct), the field surgeon. Where flesh fails, you improvi
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Explorer
-:::
+
+## EXPLORER
 
 *"There's a system three jumps out that nobody has logged in a century. It might be empty. It might be full of things that ate the previous expedition. We're going."*
 
@@ -1481,6 +1482,7 @@ When making a **Travel** or **Scan the Area** roll during a Void Crawl, you can 
 **Foremost Survivor.** Gain **+2** on **Instinct Rolls** made to navigate, track, forage, or endure a natural hazard. Once per session, when facing an environmental hazard, you may mark **1 Stress** to gain temporary immunity to that hazard’s effects for the scene.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What forgotten place or unsolved mystery compels you to venture into the unknown?*
@@ -1526,8 +1528,8 @@ The Stalker (Instinct), the perfect pursuer. You are the ultimate pursuer. To yo
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Mystic
-:::
+
+## MYSTIC
 
 *"The Veil does not ask you to understand it. It asks you to choose a side. You can change your mind, but never halfway."*
 
@@ -1621,8 +1623,8 @@ Precursor Touched (Presence), the artifact-listener. You hear the whispers of an
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Pilot
-:::
+
+## PILOT
 
 ***Black Spiral + Teal Core.*** The Pilot's banner reads dark-and-precise, the slow Spiral of Void over the radiant Core of Tech. The colors of the substrate's gaps and the machine's heart, of the path through the unmappable and the engine that holds while you find it.
 
@@ -1659,6 +1661,7 @@ Spend 3 Hope as a free effect before a Finesse (Pilot/Navigate) or starship Pilo
 **Pilot Surge Die.** Your Pilot Surge Die is **1d6 at Tier 1, 1d8 at Tier 2, and 1d10 at Tier 3**. When you spend Hope to activate a Pilot Class Feature or Pilot Subclass Feature that calls for a Finesse (Pilot/Navigate) Roll, roll the Pilot Surge Die and add its result to that Roll. This die represents a risky surge of instinct: it does not create a Critical Success and cannot be added twice to the same Roll.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What lost route drove you to risk everything in the Veil's currents?*
@@ -1704,8 +1707,8 @@ System Jockey (Finesse), the ghost in the machine. For you, a starship is a comp
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Scholar
-:::
+
+## SCHOLAR
 
 *"Three hundred years of records, four contradictory primary sources, two fragments of recovered Precursor inscription, and a thousand assumptions nobody has ever tested. You wanted me to find the truth. I found the place where the truth used to be."*
 
@@ -1740,6 +1743,7 @@ Spend 3 Hope instead of rolling one Knowledge Roll to research or analyse an est
 During a Long Rest, you may work on one recorded Research Project. After **three successful Knowledge Rolls** made during different Long Rests, the project is complete. A Critical Success counts as one successful Roll for this Feature. When you begin the project, choose its reward: a named Contact, a verified lead, a Tier-appropriate schematic, or permission to attempt a specific project-related action without needing new research.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What lost fragment of pre-Silence lore became your obsession?*
@@ -1785,8 +1789,8 @@ Information Theorist (Knowledge), the data-stream analyst. You study patterns, n
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Scoundrel
-:::
+
+## SCOUNDREL
 
 *"Never love anything you can't abandon in ten seconds flat."*
 
@@ -1821,6 +1825,7 @@ Spend 3 Hope as an Action to become Hidden for up to 1 minute. Visual, audio, th
 **Sneak Attack.** When an Attack Roll with Advantage hits, add **1d6 damage** once to that attack. Add **2d6** at Tier 2 and **3d6** at Tier 3 instead. Any source of Advantage can arm Sneak Attack, but additional sources of Advantage do not increase its damage.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What prize was worth abandoning your identity for ten seconds flat?*
@@ -1866,8 +1871,8 @@ Contrabandist (Presence), the rogue with the cargo hold. The charming rogue with
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Soldier
-:::
+
+## SOLDIER
 
 *"You hold the line. The line holds you. That is the whole of the work."*
 
@@ -1896,6 +1901,7 @@ Soldiers are unbreakable walls in a crumbling galaxy. They stand between innocen
 **Combat Surge (2 Hope).** After you hit with an attack, spend **2 Hope** to deal an additional **1d6 damage** to that attack. You may use Combat Surge once per attack.
 
 ---
+
 ### CLASS FEATURE: COMBAT FOCUS
 
 **Combat Focus (once per scene, voluntary after a hit).** After you hit with a weapon attack, you may enter **Focus** and set your **Focus Die** to **1**. Your Focus Die is **1d4 at Tier 1, 1d6 at Tier 2, and 1d8 at Tier 3**. The Focus Die is a step track, not a die you roll: its current value starts at 1 and cannot exceed the highest face of its current Tier.
@@ -1905,6 +1911,7 @@ Focus lasts until the scene ends, you become Dazed or Stunned, or the Focus Die 
 At the end of each Spotlight you take while Focused, if you dealt damage during that Spotlight, increase the Focus Die by 1. When the Focus Die would increase above its Tier maximum, end Focus and reset the die to 1. Once per Focus, while you hold Spotlight, you may give one ally **+2** on their next Roll or **+2 Evasion** until they next hold Spotlight; then yield Spotlight to that ally. The +2 bonus is a flat bonus and does not create or stack with Advantage.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What made you stand your ground when all others fled?*
@@ -1950,8 +1957,8 @@ Peacekeeper (Presence), the order without violence. You believe true strength li
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Vanguard
-:::
+
+## VANGUARD
 
 *"The body is the strike. The mind is the line of the strike. There is no daylight between them."*
 
@@ -1990,6 +1997,7 @@ Each time you roll with Fear during the state (including on a Reaction), reduce 
 The state does not grant an additional Action, Spotlight, Reaction, or automatic success.
 
 ---
+
 ### CLASS FEATURE: UNBROKEN FOCUS
 
 Your mental discipline allows you to channel psionic energy into movement and combat.
@@ -2177,8 +2185,8 @@ What follows is the catalog of the nine classes as they appear on the Sleeping P
 The class emblems, banners, and visual identities are shared with Chapter 6. A Diplomat is a Diplomat regardless of Path. The flags fly the same.
 
 
-:::class-emblem Diplomat
-:::
+
+## DIPLOMAT
 
 *"Your mystics tell me the substrate sang under their feet at the Hydros Accord. Mine slept through the whole conference. We signed the paper anyway."*
 
@@ -2285,8 +2293,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols, Neural/Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Engineer
-:::
+
+## ENGINEER
 
 *Sergeant-Engineer Iva Kurogane-Born, on her family's heirloom drive core*
 
@@ -2383,8 +2391,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | All Armor, Pistols/Rifles, All Augmentations, All Modifications, All Equipment, now at Experimental grade |
 
 
-:::class-emblem Explorer
-:::
+
+## EXPLORER
 
 Cartographer-Adept Varra Lakhamen, Explorers' Guild
 
@@ -2481,8 +2489,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Pistols/Rifles, Exploration & Survival Equipment, Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Mystic
-:::
+
+## MYSTIC
 
 *"The Veil does not speak to me. It has never spoken to me. I have spent thirty years studying what it is anyway. I know more about it than most who hear it sing. Hearing is not understanding. Sometimes hearing is the obstacle to understanding."*
 
@@ -2598,8 +2606,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols, Neural/Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Pilot
-:::
+
+## PILOT
 
 *Captain Vren Skykaja, twenty-year veteran of the Free Fleet*
 
@@ -2696,8 +2704,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light/Medium Armor, Pistols/Rifles/Heavy Weapons, All Augmentations, now at Experimental grade |
 
 
-:::class-emblem Scholar
-:::
+
+## SCHOLAR
 
 *Archivist-Master Dorin Solari, on the occasion of his tenth Veritas Prize*
 
@@ -2794,8 +2802,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Pistols, Neural/Physical Augments, All Equipment, now at Experimental grade |
 
 
-:::class-emblem Scoundrel
-:::
+
+## SCOUNDREL
 
 Vex Tarrowmark, listed cause of death: unconfirmed
 
@@ -2894,8 +2902,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols/Rifles, Physical/Stealth Augments, Weapon Modifications, now at Experimental grade |
 
 
-:::class-emblem Soldier
-:::
+
+## SOLDIER
 
 ### DESCRIPTION
 
@@ -3031,8 +3039,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | All Armor, All Weapons, Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Vanguard
-:::
+
+## VANGUARD
 
 *"The body is the strike. The mind is the line of the strike. There is no daylight between them. The Frequency does not enter into it. The Frequency entered into it, briefly, when I was nineteen, and I sent it away. I have my discipline."*
 

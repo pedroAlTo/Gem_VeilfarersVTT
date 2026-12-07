@@ -8,7 +8,7 @@ const dom = new JSDOM('<body></body>', { url: 'http://localhost/' });
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'MutationObserver', 'localStorage', 'Event', 'CustomEvent', 'FormData']) globalThis[key] = dom.window[key];
 const { store } = await import('../src/state.js'); await store.ready;
 const { NetworkManager } = await import('../src/networkManager.js');
-const { validateBoss } = await import('../src/encounterRules.js');
+const { validateBoss, applyBossStats } = await import('../src/encounterRules.js');
 const file = JSON.parse(readFileSync(new URL('../public/campaigns/hearts-in-the-void.json', import.meta.url), 'utf8'));
 
 test('the room passes the campaign rules: scenes per plate, arcs, people, adversaries and clocks', () => {
@@ -28,6 +28,18 @@ test('the room passes the campaign rules: scenes per plate, arcs, people, advers
   const queen = campaign.tokens.find(t => t.name === 'Weaver Queen');
   validateBoss(queen.boss);
   assert.deepEqual(queen.boss.states.map(s => [s.stats.hp, s.stats.evasion, s.stats.armor]), [[10, 8, 3], [8, 12, 0]]);
+  // Hearts in the Void 12.7: complete phase profiles (Attack, thresholds, Traits), the Hunger Worker
+  // and the Dock K-17 combat profiles.
+  assert.deepEqual(queen.boss.states.map(s => [s.stats.attackModifier, s.stats.majorThreshold, s.stats.severeThreshold, s.stats.traits.agility]), [[2, 6, 12, 0], [3, 5, 10, 2]]);
+  const second = applyBossStats(queen, queen.boss.states[1]);
+  assert.deepEqual([second.attackModifier, second.hp.majorThreshold, second.traits.agility, second.traits.strength], [3, 5, 2, 2]);
+  assert.deepEqual(weavers[0].traits, { agility: 2, strength: 0, finesse: 0, instinct: 1, presence: 0, knowledge: -1 });
+  const worker = campaign.tokens.find(t => t.name === 'Hunger Worker');
+  assert.deepEqual([worker.evasion, worker.hp.max, worker.attackModifier, worker.damageExpression], [10, 1, 2, '1d6 Physical']);
+  const grond = campaign.tokens.find(t => t.name === 'Grond'), vek = campaign.tokens.find(t => t.name === 'Vek');
+  assert.deepEqual([grond.evasion, grond.hp.max, grond.attackModifier, grond.damageExpression, grond.hp.majorThreshold, grond.armor.max], [10, 9, 3, '1d8+2 Physical', 7, 1]);
+  assert.deepEqual([vek.evasion, vek.hp.max, vek.attackModifier, vek.damageExpression], [13, 6, 2, '1d6+1 Void']);
+  assert.ok(campaign.tokens.some(t => t.name === 'Bone Dog lookout' && t.attackModifier === 2 && t.hp.max === 5));
   assert.ok(campaign.tokens.every(t => t.actorType !== 'adversary' || t.hidden), 'adversaries start hidden');
   assert.equal(campaign.fogOfWar, true, 'the adventure plays with fog of war (v2.64.3)');
   assert.equal(campaign.clocks.length, 6);

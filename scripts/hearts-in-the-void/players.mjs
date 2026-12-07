@@ -1,7 +1,7 @@
 // Hearts in the Void · documents the players may receive (v2.62.0, user request: «préparame
 // handouts, notas, recursos para el keeper, logs de ordenadores, PNJ…», in the Dossiers, English and
 // Spanish). Each one is shared or transmitted by the Keeper when the fiction reveals it; the in-world
-// text keeps the module's words (Hearts in the Void 1.0, rules 12.06) and adds its Spanish version.
+// text keeps the module's words (Hearts in the Void 1.0, rules 12.7) and adds its Spanish version.
 import { bi, terminal, sign, note, audio } from './html.mjs';
 
 const doc = (id, title, sender, timestamp, es, en) => ({ id: 'hv_p_' + id, folder: 'Jugadores · Documentos', title, sender, timestamp, contentHtml: bi(es, en) });

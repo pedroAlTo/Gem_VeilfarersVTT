@@ -193,7 +193,7 @@ test('all 48 combat profiles carry their printed attack or special procedure', (
     notable[entry.name] = weapons;
   }
   assert.deepEqual(narrative.sort(), ['NEON JELLY', 'THE ASCENDED', 'THE SWARM-LORD', 'VOID LEECH']);
-  assert.deepEqual(notable['CHARON SKITTER-RAT SWARM'].map(w => w.damage), ['1d8', '1d4']);
+  assert.deepEqual(notable['CHARON SKITTER-RAT SWARM'].map(w => w.damage), ['1d8 Physical', '1d4 Physical'], 'Alien Species 12.7 prints the damage type');
   const vanko = Object.entries(notable).find(([k]) => k.startsWith('VANKO'))[1];
   assert.deepEqual(vanko.map(w => w.damage), ['1d8 Physical', '2d6 Energy']);
   assert.match(vanko[0].features, /Incapacitated/);

@@ -11,6 +11,8 @@ export function profileDescription(text = '') {
     start = blocks.findIndex(p => /^\*\*(Evasion|Scale)\*\*\s/i.test(p));
     if (start === -1) return '';
     start++;
+    // Alien Species 12.7 prints the Traits («**Traits.** Agility +2…») between the stats and the text.
+    while (/^\*\*Traits(?: \([^)]*\))?\.\*\*/.test(blocks[start] || '')) start++;
   }
   const paragraphs = first ? [first] : [];
   for (const p of blocks.slice(start)) {

@@ -1,10 +1,37 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.7**.
-Paquete: `VeilFarers_VTT_v2.68.7.zip`.
+Versión actual del VTT: **v2.68.8**.
+Paquete: `VeilFarers_VTT_v2.68.8.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.8] — 2026-12-07
+
+V4 · Libros 12.7 corregidos: Alien Species y Hearts in the Void pasan a 12.7
+
+### Libros
+
+- Los cinco libros de System/ son ya las versiones 12.7 corregidas. Rust & Steel y Keeper’s Companion no cambian. El Corebook solo cambia la maqueta (los emblemas de clase pasan a ser títulos); ninguna regla. Alien Species y Hearts in the Void sustituyen a sus versiones 12.06.
+
+### Biblioteca de adversarios
+
+- Los 21 perfiles de Alien Species se leen de la 12.7: los que tienen perfil traen sus Traits impresos (por ejemplo Void Mite Cluster: Instinct +2, Agility +1, Knowledge -2), y los textos de sus habilidades son los nuevos (Scatter, Void Shield, Tail Sweep, Reformation…).
+- Void Mite Cluster (6/12) y Void Leech Swarm (8/14) ya traen umbrales impresos: dejan de usar las propuestas del VTT. Siguen como propuesta solo los Armor Slots y el Stress que el libro no imprime.
+- El daño se lee con su tipo (Charon Skitter-Rat Swarm: 1d8 Physical / 1d4 Physical; Hollow Cleric y Seraph: Neural).
+
+### Hearts in the Void
+
+- Hunger Weaver con sus Traits (Agility +2, Instinct +1, Knowledge -1).
+- El obrero pasa a ser Hunger Worker (Tier 1 Minion) con los valores impresos: Evasion 10, HP 1, Attack +2, 1d6 Physical cuerpo a cuerpo. Antes el Attack era una propuesta de la sala (+1).
+- La Reina Weaver tiene el perfil completo de cada fase. Fase uno: Attack +2, umbrales 6/12 y sus Traits. Fase dos: Attack +3, umbrales 5/10 y Agility +2. Al cambiar de fase se aplican el ataque, los umbrales y los Traits. El texto de las habilidades es el nuevo; como mucho usa una habilidad de Fear por ronda.
+- Perfiles de combate de Dock K-17: Grond (Bruiser) y Vek (Skulk) llevan sus estadísticas, Ratko sus Traits, y hay un token nuevo «Bone Dog lookout» en la reserva del Acto I.
+- La guía «Reglas rápidas» usa Rules 12.7: cada tirada importante con Hope da 1 Effort; el crítico Sleeping da 1 Effort y 1 Resolve; estabilizar es CD 15 en Dying y CD 20 en Final.
+- Para tenerlo en una sala ya creada, vuelve a cargar el módulo desde Sesiones → Módulos.
+
+### Jefes
+
+- Una fase de jefe puede cambiar también los Traits del adversario. Editar la fase en la ventana del jefe los conserva.
 
 ## [2.68.7] — 2026-12-07
 

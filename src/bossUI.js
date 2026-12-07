@@ -37,6 +37,9 @@ export async function openBossEditor(tokenId, catalog) {
       const phase = { ...draft.states[[...q('[data-states]').children].indexOf(section)], name: value('name').trim(), defeat: value('defeat'), clearMode: value('clearMode'), trigger: value('trigger'), hpMode: value('hpMode'), threshold: Number(value('threshold')), clockId: value('clockId'), transition: value('transition'), notes: value('notes'), stats: {} };
       for (const key of Object.keys(statLabels)) if (value(key) !== '') phase.stats[key] = Number(value(key));
       if (value('damageExpression').trim()) phase.stats.damageExpression = value('damageExpression').trim();
+      // The phase's Traits (Hearts in the Void 12.7) have no field here: editing keeps them.
+      const kept = draft.states[[...q('[data-states]').children].indexOf(section)]?.stats?.traits;
+      if (kept) phase.stats.traits = kept;
       return phase;
     });
     return draft;

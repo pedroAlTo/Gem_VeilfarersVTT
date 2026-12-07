@@ -7,10 +7,10 @@ Cada cifra de la tabla es provisional y solo se usa si falta el valor impreso. U
 | Libro | Perfil | Major | Severe | Armor | Stress | Criterio para revisar |
 | --- | --- | --- | --- | --- | --- | --- |
 | AS | CHARON SKITTER-RAT SWARM | — | — | 0 | 0 | El enjambre sobrevive por número. El perfil paralelo del Keeper indica Stress sin pista. |
-| AS | VOID MITE CLUSTER | 5 | 10 | 0 | 2 | Los puntos de vacío carecen de placas. La dispersión y sus 8 HP sostienen la horda. Dos segmentos representan la pérdida de cohesión. |
-| AS | SCRAP DRONE | — | — | 0 | 0 | El dron de mantenimiento tiene 1 HP. Su carcasa improvisada no tiene blindaje defensivo ni precisa una pista de tensión. |
+| AS | VOID MITE CLUSTER | — | — | 0 | 2 | Los puntos de vacío carecen de placas. La dispersión y sus 8 HP sostienen la horda. Dos segmentos representan la pérdida de cohesión. |
+| AS | SCRAP DRONE | — | — | — | 0 | El dron de mantenimiento tiene 1 HP. Su carcasa improvisada no tiene blindaje defensivo ni precisa una pista de tensión. |
 | AS | SILENT GLOOMFANG | — | — | 1 | 3 | Depredador de emboscada. Una capa ligera de escamas le permite resistir un golpe. |
-| AS | VOID LEECH SWARM | 8 | 16 | 0 | 3 | La horda de doce HP se divide al sufrir daño. Los cuerpos blandos dependen de la dispersión y su enlace psíquico. |
+| AS | VOID LEECH SWARM | — | — | 0 | 3 | La horda de doce HP se divide al sufrir daño. Los cuerpos blandos dependen de la dispersión y su enlace psíquico. |
 | AS | RUST HULK | — | — | 3 | 0 | El bastidor industrial pesado conserva varias placas sacrificables. La máquina carece de una pista emocional. |
 | AS | CULT ZEALOT | — | — | 0 | — | El fanático depende de la convicción y del número. |
 | AS | WRAITH-TOUCHED | — | — | 0 | — | Su defensa consiste en el desfase. No duplica esa ventaja con armadura. |

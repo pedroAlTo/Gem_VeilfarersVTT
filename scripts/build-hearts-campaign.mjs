@@ -35,45 +35,65 @@ const maps = [
 
 // ── Tokens: the people and the module's adversaries, waiting in the reserve ─────────────────
 const reserve = (data, id) => ({ ...createActor({ hidden: false, hasLight: false, ...data }, 'reserve'), id: 'tok_hv_' + id, inReserve: true });
+// Dock K-17 Combat Profiles (Hearts in the Void 12.7, Scene 1): Tier 1 local variants if negotiation
+// or stealth leads to combat. Ratko uses the Keeper's Companion ch. 11 Light Block with these Traits.
+const dockK17 = (role, evasion, hp, attack, range, damage, major, severe, armor, traits) => ({
+  roleTag: 'Tier 1 · ' + role, hp: { current: hp, max: hp, majorThreshold: major, severeThreshold: severe }, armor: { current: armor, max: armor },
+  evasion, attackModifier: attack, damageExpression: damage, attackRange: range, traits,
+});
+const COMBAT = {
+  grond: dockK17('Bruiser', 10, 9, 3, 'Melee', '1d8+2 Physical', 7, 14, 1, { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 0, knowledge: -1 }),
+  vek: dockK17('Skulk', 13, 6, 2, 'Close', '1d6+1 Void', 5, 10, 0, { agility: 2, strength: -1, finesse: 0, instinct: 1, presence: 0, knowledge: 0 }),
+  ratko: { traits: { agility: 0, strength: -1, finesse: 0, instinct: 0, presence: 2, knowledge: 1 } },
+};
 const people = NPCS.map(n => reserve({
   actorType: 'npc', isPlayer: false, name: n.name, roleTag: n.role, species: n.species, color: n.color, description: n.text,
   avatarUrl: n.art || (n.bestiary ? bestiaryPortrait(n.bestiary) : crewPortraitPath(n.portrait[0], n.portrait[1], n.portrait[2])), portraitOverride: true,
+  ...(COMBAT[n.key] ? { ...COMBAT[n.key], roleTag: n.role + (COMBAT[n.key].roleTag ? ' · ' + COMBAT[n.key].roleTag : '') } : {}),
 }, n.key));
+const lookout = reserve({
+  actorType: 'adversary', isPlayer: false, hidden: true, name: 'Bone Dog lookout', species: 'Human',
+  ...dockK17('Standard', 11, 5, 2, 'Close', '1d6 Physical', 5, 10, 0, { agility: 0, strength: 0, finesse: 1, instinct: 1, presence: -1, knowledge: 0 }),
+  featureNotes: 'Hearts in the Void 1.0 · Rules 12.7 · Scene 1 · Dock K-17 Combat Profiles\nLocal Tier 1 variant, only if negotiation or stealth leads to combat. Each attack uses the printed Attack against Evasion.\n\n— ES —\nVariante local de Tier 1, solo si la negociación o el sigilo acaban en combate. Cada ataque usa el Attack impreso contra la Evasion.',
+  avatarUrl: crewPortraitPath('human', 'm', 'soldier'), portraitOverride: true, color: '#a8a29e',
+}, 'bone_dog_lookout');
 const weaverText = `Hearts in the Void 1.0 · Scene 3\n\nHunger Weaver - Tier 1 Standard (Biological, Veil-Touched)\nFeed-Line Lash - Action: Melee or Very Close attack with +2. On a hit, 1d8 Physical.\nHypnotic Illusions - Fear 1: one creature within Close that can see the Weaver makes a Presence Reaction Roll, DC 15; on a failure it becomes Stunned.\nWall-Runner - Passive: moves on vertical and inverted surfaces; can enter through any crawlway, vent or conduit.\n\n— ES —\nLatigazo de alimentación (Acción): ataque cuerpo a cuerpo o Muy Cerca con +2; al impactar, 1d8 Physical.\nIlusiones hipnóticas (Fear 1): una criatura a Cerca que lo vea tira Presence Reaction CD 15; si falla, queda Stunned.\nCorredor de paredes (Pasiva): se mueve por paredes y techos y puede entrar por cualquier conducto o rejilla.`;
 const weaver = n => reserve({
   actorType: 'adversary', isPlayer: false, hidden: true, name: 'Hunger Weaver', roleTag: 'Tier 1 · Standard', species: 'Weaver',
   hp: { current: 6, max: 6, majorThreshold: 6, severeThreshold: 12 }, stress: { current: 0, max: 2 }, armor: { current: 1, max: 1 },
   evasion: 10, attackModifier: 2, damageExpression: '1d8 Physical', attackRange: 'Very Close', featureNotes: weaverText,
+  traits: { agility: 2, strength: 0, finesse: 0, instinct: 1, presence: 0, knowledge: -1 },
   avatarUrl: bestiaryPortrait('Hunger Weaver'), portraitOverride: true, color: '#7dd3fc',
 }, 'weaver_' + n);
 const worker = reserve({
-  actorType: 'adversary', isPlayer: false, hidden: true, name: 'Weaver Worker', roleTag: 'Mook · Call the Workers', species: 'Weaver', bestiaryMode: 'minion',
+  actorType: 'adversary', isPlayer: false, hidden: true, name: 'Hunger Worker', roleTag: 'Tier 1 · Minion · Call the Workers', species: 'Weaver', bestiaryMode: 'minion',
   hp: { current: 1, max: 1, majorThreshold: 1, severeThreshold: 1 }, stress: { current: 0, max: 0 }, armor: { current: 0, max: 0 },
-  evasion: 10, attackModifier: 1, damageExpression: '1d6 Physical', featureNotes: `Hearts in the Void 1.0 · Scene 4 · Call the Workers (Fear 1)\nOne worker drops from a crawlway behind or beside the crew: a Mook with 1 HP and 1d6 damage. Never from a sealed route.\n\n— ES —\nUn obrero cae de un conducto detrás o al lado de la tripulación: esbirro de 1 HP y 1d6 de daño. Nunca desde una ruta sellada.\nEl módulo solo imprime 1 HP y 1d6: Evasion 10 y ataque +1 son una propuesta de la sala.\nSin umbrales: cada impacto que cause daño marca 1 HP.`,
+  evasion: 10, attackModifier: 2, damageExpression: '1d6 Physical', attackRange: 'Melee', featureNotes: `Hearts in the Void 1.0 · Rules 12.7 · Scene 4 · Call the Workers (Fear 1)\nHunger Worker (Tier 1 Minion): Evasion 10, HP 1, Attack +2, 1d6 Physical at Melee, no Armor Slots or Thresholds. During the Queen's block, summoned from a declared, unsealed entrance. It makes a normal Keeper attack and acts in the Keeper's block.\n\n— ES —\nObrero (Tier 1 Minion): Evasion 10, HP 1, Attack +2, 1d6 Physical cuerpo a cuerpo, sin Armor Slots ni umbrales. Aparece en el turno de la Reina por una entrada declarada y no sellada; ataca como cualquier adversario y actúa en el bloque del Keeper.\nSin umbrales: cada impacto que cause daño marca 1 HP.`,
   avatarUrl: bestiaryPortrait('Hunger Weaver'), portraitOverride: true, color: '#7dd3fc',
 }, 'worker');
 const queenPhases = [
-  { name: 'La madre defensora · The Defending Mother', trigger: 'objective', hpMode: 'pool', stats: { hp: 10, evasion: 8, armor: 3, damageExpression: '1d10 Physical' },
-    notes: 'Feed-Line Sweep (Action): Ranged, Close. 1d10 Physical and push the target one range band.\nCall the Workers (Fear 1): one Weaver Worker (1 HP, 1d6) drops from a crawlway with a fictional entrance.\n\nBarrido (Acción): a distancia, Cerca. 1d10 Physical y empuja al objetivo una banda de alcance.\nLlamar a los obreros (Fear 1): un obrero Weaver (1 HP, 1d6) cae de un conducto con entrada en la ficción.', transition: '' },
-  { name: 'La cosa hambrienta · The Starving Thing', trigger: 'hp0', hpMode: 'pool', stats: { hp: 8, evasion: 12, armor: 0, damageExpression: '1d8+2 Physical' },
-    notes: 'Desperation (Passive): +2 damage on her attacks.\nRavenous Grasp (Action): Melee, 1d8+2 Physical, Continuous.\nFeed-Line Grip (Fear 1): after Ravenous Grasp causes HP loss, Restrained (Strength DC 15 or an ally’s Action).\nContainment Override (Fear 1): a shutter seals one exit for two rounds, or a crystal frame swings (Agility Reaction DC 10 or 1d8 Physical).\n\nDesesperación (Pasiva): +2 al daño. Agarre voraz (Acción): cuerpo a cuerpo, 1d8+2 Physical, Continuo. Agarre (Fear 1): tras causar pérdida de HP, Restrained (Strength CD 15 o la Acción de un aliado). Anulación de contención (Fear 1): una persiana sella una salida dos rondas, o un marco de cristal oscila (Agility Reaction CD 10 o 1d8 Physical).',
+  { name: 'La madre defensora · The Defending Mother', trigger: 'objective', hpMode: 'pool', stats: { hp: 10, evasion: 8, armor: 3, attackModifier: 2, majorThreshold: 6, severeThreshold: 12, damageExpression: '1d10 Physical', traits: { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 } },
+    notes: 'Traits: Strength +2 · Instinct +1 · Presence +1 · Knowledge -1.\nFeed-Line Sweep (Action): attack one target within Close with +2. On a hit, 1d10 Physical and push it one band (the conduit or resin limb needs an established route).\nCall the Workers (Fear 1): during the Queen\'s block, one Hunger Worker (Tier 1 Minion: Evasion 10, HP 1, Attack +2, 1d6 Physical Melee) from a declared, unsealed entrance.\n\nBarrido (Acción): ataca a un objetivo a Cerca con +2; al impactar, 1d10 Physical y lo empuja una banda.\nLlamar a los obreros (Fear 1): en el bloque de la Reina, un obrero (Minion: Evasion 10, HP 1, Attack +2, 1d6 Physical cuerpo a cuerpo) por una entrada declarada y no sellada.', transition: '' },
+  { name: 'La cosa hambrienta · The Starving Thing', trigger: 'hp0', hpMode: 'pool', stats: { hp: 8, evasion: 12, armor: 0, attackModifier: 3, majorThreshold: 5, severeThreshold: 10, damageExpression: '1d8+2 Physical', traits: { agility: 2, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 } },
+    notes: 'Traits: Strength +2 · Agility +2 · Instinct +1 · Presence +1 · Knowledge -1.\nDesperation (Passive): +2 to her base attack damage in this phase; Ravenous Grasp already includes it.\nRavenous Grasp (Action): attack one target at Melee with +3. On a hit, 1d8+2 Physical. If she stays engaged with that target on her next Spotlight, the printed damage again once, with no attack Roll (it grants no resources and cannot trigger itself).\nFeed-Line Grip (Fear 1): after the rolled Ravenous Grasp hit causes HP loss, Strength Reaction Roll DC 15; on a failure, Restrained until freed (Core Strength Roll or an ally\'s Action). While Restrained by the grip, one 1d8+2 Physical repeat at the start of its next Spotlight, replacing the scheduled repeat.\nContainment Override (Fear 1): a shutter seals one exit for two rounds, or a crystal frame swings (Agility Reaction DC 10 or 1d8 Physical). An environmental change, not an extra attack.\n\nDesesperación (Pasiva): +2 al daño base de sus ataques en esta fase; Agarre voraz ya lo incluye. Agarre voraz (Acción): ataque cuerpo a cuerpo con +3; al impactar, 1d8+2 Physical, y si sigue trabada con el objetivo en su siguiente Spotlight, el mismo daño una vez sin tirar. Agarre (Fear 1): tras el impacto tirado de Agarre voraz que cause pérdida de HP, Strength Reaction CD 15; si falla, Restrained, con una repetición de 1d8+2 al inicio de su siguiente Spotlight. Anulación de contención (Fear 1): una persiana sella una salida dos rondas, o un marco de cristal oscila (Agility Reaction CD 10 o 1d8 Physical).',
     transition: 'Pausa el Spotlight, limpia sus Condiciones negativas y el Keeper gana 3 Fear (máximo 12). Lee «The Shell Breaks».\nPause the Spotlight, clear her negative Conditions and the Keeper gains 3 Fear (hard maximum 12). Read “The Shell Breaks”.' },
 ];
 const queen = reserve({
   actorType: 'adversary', isPlayer: false, hidden: true, name: 'Weaver Queen', roleTag: 'Tier 1 · Solo (2 fases)', species: 'Weaver', size: 2,
   hp: { current: 10, max: 10, majorThreshold: 6, severeThreshold: 12 }, stress: { current: 0, max: 0 }, armor: { current: 3, max: 3 },
   evasion: 8, attackModifier: 2, damageExpression: '1d10 Physical', attackRange: 'Close',
-  featureNotes: `Hearts in the Void 1.0 · Scene 4 · Take It by Force\nAdventure reskin of the Rust-King phased archetype (Keeper’s Companion 12.06, ch. 12). One Fear Ability per Spotlight cycle. The Mercy Window stays open in Phase Two: if the crew removes the cause and gives her a way to stop, end the fight.\n\n— ES —\nReskin del arquetipo Rust-King por fases. Una habilidad de Fear por ciclo de Spotlight. La «ventana de misericordia» sigue abierta en la fase dos: si la tripulación elimina la causa y le da una forma de parar, termina el combate.\nAtaque +2 y umbrales 6/12: no impresos para este chasis; propuesta de la sala (los de los Hunger Weavers).`,
-  boss: { index: 0, states: queenPhases, sourceText: 'Hearts in the Void 1.0, Scene 4 (Rust-King chassis, Keeper’s Companion 12.06 ch. 12).' },
+  traits: { agility: 0, strength: 2, finesse: 0, instinct: 1, presence: 1, knowledge: -1 },
+  featureNotes: `Hearts in the Void 1.0 · Rules 12.7 · Scene 4 · Take It by Force\nTier 1 Solo variant calibrated from the Rust-King (Keeper’s Companion 12.7, ch. 12), with complete phase profiles. She acts in the Keeper's block: at most one Fear Ability per round, plus one eligible defensive Reaction where a Feature supplies one. Add her Traits to non-attack Rolls; Attack against Evasion. The Mercy Window stays open in Phase Two: if the crew removes the cause and gives her a credible way to stop, end the fight.\n\n— ES —\nVariante Solo de Tier 1 calibrada desde el Rust-King, con los perfiles completos de cada fase. Actúa en el bloque del Keeper: como mucho una habilidad de Fear por ronda, más una Reacción defensiva si una Feature la da. Sus Traits se suman a las tiradas que no son de ataque; el ataque usa Attack contra Evasion. La «ventana de misericordia» sigue abierta en la fase dos: si la tripulación elimina la causa y le da una forma creíble de parar, termina el combate.`,
+  boss: { index: 0, states: queenPhases, sourceText: 'Hearts in the Void 1.0 · Rules 12.7, Scene 4 (Rust-King, Keeper’s Companion 12.7 ch. 12).' },
   avatarUrl: bestiaryPortrait('Weaver Queen'), portraitOverride: true, color: '#c084fc',
 }, 'queen');
-const tokens = [...people, weaver(1), weaver(2), worker, queen];
+const tokens = [...people, lookout, weaver(1), weaver(2), worker, queen];
 
 // ── Arcs ──────────────────────────────────────────────────────────────────────────────────────
 const byArc = arc => NPCS.filter(n => n.arcs.includes(arc)).map(n => 'tok_hv_' + n.key);
 const weavers = ['tok_hv_weaver_1', 'tok_hv_weaver_2', 'tok_hv_worker', 'tok_hv_queen'];
 const arcs = [
-  { id: 'hv_arc_crossroads', name: 'Acto I · Crossroads (Escenas 1–2)', description: 'Maya contrata a la tripulación en el Nexus Inferior; luego consiguen transporte: comprar nave, pasaje o robar The Collector. Dossieres: Keeper · Escenas 1 y 2.', sceneIds: ['hv_map_nexus', 'hv_map_plate_a', 'hv_map_plate_b'], tokenIds: byArc('crossroads'), images: [] },
+  { id: 'hv_arc_crossroads', name: 'Acto I · Crossroads (Escenas 1–2)', description: 'Maya contrata a la tripulación en el Nexus Inferior; luego consiguen transporte: comprar nave, pasaje o robar The Collector. Dossieres: Keeper · Escenas 1 y 2.', sceneIds: ['hv_map_nexus', 'hv_map_plate_a', 'hv_map_plate_b'], tokenIds: [...byArc('crossroads'), 'tok_hv_bone_dog_lookout'], images: [] },
   { id: 'hv_arc_transit', name: 'Acto II · Tránsito del Velo', description: 'Algo se agita en el Velo. No expliques nada. Dossier: Keeper · Tránsito del Velo.', sceneIds: ['hv_map_transit'], tokenIds: [], images: [] },
   { id: 'hv_arc_charon', name: 'Acto III · Charon’s Refuge (Escenas 3–7)', description: 'Llegada, exploración, los Iron Hearts, Silk, la fractura, la elección de despertar y la huida. Láminas 1–5. Relojes ocultos listos.', sceneIds: ['hv_map_plate_1', 'hv_map_plate_2', 'hv_map_plate_3', 'hv_map_plate_4', 'hv_map_plate_5'], tokenIds: [...byArc('charon'), ...weavers], images: [] },
   { id: 'hv_arc_epilogue', name: 'Acto IV · Hearts in the Void (Escena 8)', description: 'Contad a los vivos, resolved el futuro de Alexei y las naves, e informad a Maya. Dossier: Registro de la escena 8.', sceneIds: ['hv_map_aftermath'], tokenIds: byArc('epilogue'), images: [] },
@@ -117,7 +137,7 @@ function markdown(text) {
   flush();
   return out.join('\n');
 }
-const book = readFileSync(fileURLToPath(new URL('../System/VeilFarers_Hearts_in_the_Void_1_0-Rules_12_06_Corrections_FULL_SOURCE.md', import.meta.url)), 'utf8').replace(/\r/g, '');
+const book = readFileSync(fileURLToPath(new URL('../System/VeilFarers_Hearts_in_the_Void_12_7_FULL_SOURCE.md', import.meta.url)), 'utf8').replace(/\r/g, '');
 const chapters = book.split(/\n(?=# \d{2}[A-Z]?\. )/).slice(1).map(part => {
   const [head, ...rest] = part.split('\n');
   const body = rest.join('\n').split(/\n# MAP PLATES/)[0];
@@ -125,7 +145,7 @@ const chapters = book.split(/\n(?=# \d{2}[A-Z]?\. )/).slice(1).map(part => {
 });
 const original = chapters.map((c, i) => ({
   id: 'hv_book_' + String(i + 1).padStart(2, '0'), folder: 'Keeper · Texto del módulo (EN)', keeperOnly: true,
-  title: '🔒 ' + c.title + ' (EN)', sender: 'Hearts in the Void 1.0 · Rules 12.06', timestamp: 'Original text',
+  title: '🔒 ' + c.title + ' (EN)', sender: 'Hearts in the Void 1.0 · Rules 12.7', timestamp: 'Original text',
   contentHtml: `<p class="dossier-muted">Texto original del módulo, solo para el Keeper. · Original module text, Keeper only.</p>` + markdown(c.body),
 }));
 

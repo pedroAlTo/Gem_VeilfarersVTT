@@ -3,8 +3,8 @@ import { placementMode } from '../src/bestiaryProfiles.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// The edition of each book in System/ (canon 12.7: Keeper's Companion and Rust & Steel moved on).
-const EDITION = { VeilFarers_Alien_Species: '_12_06_Corrections', VeilFarers_Keepers_Companion: '_12_7', VeilFarers_Rust_and_Steel: '_12_7' };
+// The edition of each book in System/ (canon 12.7: all of them).
+const EDITION = { VeilFarers_Alien_Species: '_12_7', VeilFarers_Keepers_Companion: '_12_7', VeilFarers_Rust_and_Steel: '_12_7' };
 const books = [
   ['Alien Species', 'VeilFarers_Alien_Species', 'Threats and Adversaries', '## TIER 1: VERMIN AND SWARMS', '## BOSS ENCOUNTER DESIGN'],
   ['Keeper’s Companion', 'VeilFarers_Keepers_Companion', 'Chapter 12 · The Galactic Bestiary, Section A', '## SECTION A: STANDARD ADVERSARIES', '### LOOT TABLES: WHAT REMAINS'],
@@ -66,7 +66,7 @@ export function loadAdversaries(watch = () => {}) {
       const line = lines[i];
       const heading = book === 'Keeper’s Companion'
         ? /^### \d+\. (.+?) TIER (\d+) (.+)$/.exec(line)
-        : /^### (.+)$/.exec(line);
+        : /^### (.+?)(?:\s*\{#[^}]+\})?$/.exec(line); // Alien Species 12.7 adds «{#alien-…}» anchors
       if (i === end || heading || /^## |^### TIER \d+:/.test(line)) {
         if (entry) {
           const body = lines.slice(entry.line, i);

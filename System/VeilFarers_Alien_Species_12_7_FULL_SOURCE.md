@@ -1,8 +1,8 @@
 # VEILFARERS: ALIEN SPECIES
 
-**Canonical editorial release: 12.06. Rules canon: 12.06.**
+**Canonical editorial release: 12.7. Rules canon: 12.7.**
 
-Corebook 12.06 controls every repeated procedure; this supplement controls only the species, adversary, environment, and campaign material it introduces.
+Corebook 12.7 controls every repeated procedure; this supplement controls only the species, adversary, environment, and campaign material it introduces.
 
 # CONTENTS
 
@@ -938,21 +938,13 @@ _"The crew that survives together becomes something more than the sum of its par
 Most VeilFarers crews are multi-species, bringing together individuals from different ancestries with different values, communication styles, and instincts. This chapter provides tools for making these dynamics mechanically and narratively meaningful.
 
 
-### CREW COHESION SYSTEM [OPTIONAL NARRATIVE TRACK]
+### CREW COHESION AND PORTRAYAL
 
-Adopt this module only if the group wants to track how a mixed crew grows together. Cohesion is a crew-wide value from 0 to 4. It is a narrative permission and relationship record, not a bonus to every roll.
+Use the single **Crew Cohesion** score in Corebook 12.7, Chapter 16. It runs from 0 to 10 and a working crew usually starts at 3. Use the Core triggers for gains, losses and recovery. An acknowledged mutual rescue or a sacrifice the whole crew accepts earns +1. A shattered Bond or an abandoned crew member may cost 2 where the Core trigger applies.
 
-**Level 0, Strangers:** The crew has no established working relationship.
+The mechanical breakpoints are **5** (crew unity +1 once per session), **7** (unity increases to +2 and the crew can pool Hope or Effort for a high-stakes Roll), and **9** (shared two-token reserve per session). At 2 or below, apply the Core crew Friction rule. At 0, crew unity benefits pause until Cohesion rises.
 
-**Level 1, Working:** The crew can coordinate professionally and knows its basic boundaries.
-
-**Level 2, Comfortable:** Members accommodate one another's habits and can name their recurring friction points.
-
-**Level 3, Bonded:** The crew trusts one another under pressure and is treated by its members as a chosen unit.
-
-**Level 4, Family:** The crew has become family, pack, network, hive, or another chosen equivalent. Once per session, before another crew member rolls, one character may spend 1 path resource, Hope if Awakened or Effort if Sleeping, to grant that roll Advantage. The spender must describe how their bond materially helps. This is the only automatic mechanical benefit of Cohesion.
-
-**Changing Cohesion:** At the end of a significant story arc, the group may raise Cohesion by 1 if a shared crisis, cultural exchange, resolved conflict, sacrifice, or sustained trust changed the relationship. Cohesion can rise at most once per arc. After a betrayal, abandonment, serious cultural violation, or deliberately unresolved rupture, the group may lower it by 1 at the end of the scene, at most once per scene. The table states the cause; the Keeper does not change Cohesion by fiat.
+Describe the relationship using any terms the crew recognises, such as Strangers, Working, Comfortable, Bonded or Family. These are portrayal cues. Name the event that changes the relationship and use the Core score for its mechanical effect.
 
 ### SPECIES ROLES IN CREW DYNAMICS
 
@@ -1061,7 +1053,7 @@ helping each understand the other's communication style.
 
 ## HIGH-STAKES SOCIAL CONFLICT (OPTIONAL FRAME)
 
-Use this frame only when negotiation becomes a confrontation and the table wants more structure than one ordinary Action Roll. It is **not** a second combat system: it creates no social initiative, Composure pool, social damage, Social Defense, social condition, NPC social attack, or new status. Corebook 12.06 governs Spotlight, the player-facing Duality Roll, Advantage and Disadvantage, Fear, and every ordinary fictional consequence.
+Use this frame only when negotiation becomes a confrontation and the table wants more structure than one ordinary Action Roll. It is **not** a second combat system: it creates no social initiative, Composure pool, social damage, Social Defense, social condition, NPC social attack, or new status. Corebook 12.7 governs Spotlight, the player-facing Duality Roll, Advantage and Disadvantage, Fear, and every ordinary fictional consequence.
 
 First, name the concrete stake: a treaty signed, a witness persuaded, a public accusation withdrawn, an audience moved, or another outcome all participants can understand. If the conflict needs more than one Roll, draw a **three-segment Social Stake Clock**: three empty boxes that track only progress toward that named stake and vanish when the scene ends. It is not HP, Stress, a Condition, or a defense.
 
@@ -2374,7 +2366,7 @@ When individuals from different species form family-like bonds, particularly com
 
 **Story Potential:** Found families protect each other fiercely, sometimes against their birth species. They create new traditions blending multiple cultures. They model inter-species coexistence.
 
-**Mechanical Support:** Found family members gain all Crew Cohesion bonuses at maximum level. They share resources freely and defend each other without needing to discuss it.
+**Mechanical Support:** Becoming a found family can establish a Bond or justify a Corebook Chapter 16 Cohesion gain when its trigger is met. Apply benefits at the crew's actual score. Use the normal Help and resource rules when members support each other.
 
 **Intimate Relationships Romantic Partnership**
 
@@ -3046,9 +3038,7 @@ nonsense
 
 ### CREW COHESION SUMMARY
 
-**Optional narrative track:** 0 Strangers; 1 Working; 2 Comfortable; 3 Bonded; 4 Family. Only Level 4 grants a rule: once per session, one character may spend 1 Hope if Awakened or 1 Effort if Sleeping to grant another crew member Advantage before a roll, with fictional help described.
-
-Raise Cohesion by at most 1 at the end of a significant arc; lower it by at most 1 at the end of a scene that established a rupture. Species-role entries are portrayal prompts, not ancestry bonuses.
+Use the Corebook Chapter 16 Cohesion score (0-10, usually starts at 3), including its gains, losses, and breakpoints at 5, 7 and 9. Describe changes with the crew's own relationship terms. Apply the same mechanics to a found family, pack, network, or hive.
 
 ## APPENDIX B: INDEX
 
@@ -3277,45 +3267,19 @@ The Great Silence created countless ghosts. This hunger belongs to them. It is a
 
 When combat erupts, Keepers need quick stats. Use these templates as a foundation, adjusting for narrative needs. Not every encounter deserves a custom enemy, sometimes you just need a pirate with a gun.
 
-**Threat Level Reference Mook (Tier 1):** HP 1, Stress 2, Evasion 10, Thresholds 4/8, Damage 1d6. Goes down fast. Designed for groups.
+Choose a Tier and role using Keeper's Companion 12.7, Chapters 11-12, and start from a published profile in that band. Use the entries below to decide how the character contributes to the encounter.
 
-**Grunt (Tier 2):** HP 2, Stress 4, Evasion 11, Thresholds 5/10, Damage 1d6+2. Standard trained fighters.
+| ROLE | DESIGN CUE |
+| --- | --- |
+| Minion | 1 HP. Omit Thresholds and Traits. |
+| Horde | Treat the group as one profile with one shared Trait block. Define when its damage changes. |
+| Standard | Use a balanced profile with one Trait tied to the NPC's work or history. |
+| Skulk | Give it an approach that rewards concealment, speed or precision. |
+| Bruiser | Make it durable and give it a clearly telegraphed threat. |
+| Leader | Specify the allies or areas its Features affect and when. |
+| Solo | Use an independent phase or objective if the fiction supports it. |
 
-**Veteran (Tier 3):** HP 3, Stress 5, Evasion 12, Thresholds 6/12, Damage 1d8+2. Experienced. One special ability.
-
-**Elite (Tier 4):** HP 4, Stress 6, Evasion 13, Thresholds 7/14, Damage 1d8+4. Dangerous. Two special abilities.
-
-**Champion (Tier 5):** HP 5, Stress 7, Evasion 14, Thresholds 8/16, Damage 1d10+4. Named enemy. Three+ abilities.
-
-**Boss (Tier 6+):** HP 7+, Stress 8, Evasion 15+, Thresholds 10/20+, Damage 1d10+6. Campaign-level threat. Multiple phases.
-
-**Combat Role Modifiers Minion:** 1 HP, no damage thresholds. Cannon fodder.
-
-**Horde:** Group acting as one. HP equals number of members. Damage decreases as they lose HP.
-
-**Standard:** Baseline enemy with balanced stats.
-
-**Skulk:** High defense/evasion (+2), lower HP (-1). Ambushers and assassins.
-
-**Bruiser:** High HP/Armor (+2 thresholds), low evasion (-2). Hard hitters.
-
-**Leader:** Buffs allies. Grants advantage to nearby allies once per round.
-
-**Solo:** Boss monster. Designed to fight a whole party alone.
-
-**Quick NPC Abilities** _Roll or choose when you need to make an enemy memorable._
-
-**1\.** Armored: +2 to Major and Severe thresholds. Built tough.
-
-**2\.** Deadly: +1d6 damage on attacks. Hits like a freighter.
-
-**3\.** Evasive: +2 Evasion. Ignores first hit each scene. Slippery.
-
-**4\.** Leader: Grants advantage to nearby allies once per round. Commands respect.
-
-**5\.** Resilient: First time reduced to 0 HP, returns with 1 HP. Does not know when to quit.
-
-**6\.** Tactician: Once per round, when targeted by an attack and before it is rolled, use a Reaction to gain +2 Evasion against that attack. This grants no counterattack or extra Spotlight.
+Print Evasion, HP, Attack, damage type and range, Major and Severe Thresholds, Armor Slots and applicable Stress. Print the traits that differ from +0. Give a named NPC one distinguishing Feature with its trigger, effect and duration. One sample defensive Reaction is **Tactician:** once per round, when targeted by an attack and before the Roll, gain +2 Evasion against that attack only.
 
 
 ## PART II: ANCESTRY BUILDING TABLES
@@ -4005,8 +3969,28 @@ _"A galaxy is not defined by its stars, but by the souls who live and die beneat
 
 *Keeper's Guide to Storytelling*
 
+
+**Using the gallery.** The thirteen named profiles are ready when a negotiation turns dangerous. For an Ailuran contact, use the Ailuran row in the [quick generator](#ancestry) and the Three-Layer Method, or take an eligible NPC role from Keeper's Companion Chapter 11.
 The following NPCs are fully built using the Three-Layer Method. Each includes complete statistics, all three layers (Surface, Motivation, Hidden Wound), and practical guidance for bringing them to life at the table.
 
+
+### NPC GALLERY INDEX
+
+| NPC | TIER | ROLE |
+| --- | ---: | --- |
+| [Admiral Helena Vance](#alien-gallery-admiral-helena-vance) | 4 | Leader |
+| [Governor Marcus Chen](#alien-gallery-governor-marcus-chen) | 3 | Leader |
+| [Sheriff Maria Santos](#alien-gallery-sheriff-maria-santos) | 3 | Standard |
+| [Luminara Starwhisper](#alien-gallery-luminara-starwhisper) | 5 | Leader |
+| [Vaelthys the Discordant](#alien-gallery-vaelthys-the-discordant) | 4 | Leader |
+| [Thokk-Var-Ironhold](#alien-gallery-thokk-var-ironhold) | 5 | Bruiser |
+| [NEXUS-Prime](#alien-gallery-nexus-prime) | 5 | Leader |
+| [HOPE-7](#alien-gallery-hope-7) | 2 | Standard |
+| [Hunt-Master Grenn](#alien-gallery-hunt-master-grenn) | 5 | Bruiser |
+| [Scarred-Moon](#alien-gallery-scarred-moon) | 3 | Skulk |
+| [Oracle Crystallis](#alien-gallery-oracle-crystallis) | 5 | Leader |
+| [Flux-Dance](#alien-gallery-flux-dance) | 3 | Skulk |
+| [Elder Moss-Singer](#alien-gallery-elder-moss-singer) | 5 | Leader |
 Use them as written, or use them as templates for your own creations. The most important elements are the three layers, the rest can be adjusted freely.
 
 
@@ -4015,19 +3999,21 @@ Use them as written, or use them as templates for your own creations. The most i
 
 _Survivors of the Exodus. Builders of empire. Architects of their own destruction, and perhaps their own salvation._
 
-**Admiral Helena Vance**
+#### Admiral Helena Vance {#alien-gallery-admiral-helena-vance}
 
-_Fleet Commander, Third Fleet, House Solaris_
+_Fleet Commander, Third Fleet, House Solari_
 
 _"Victory is logistics. Everything else is sentiment."_
 
 **Elite (Tier 4) Leader |** HP 4 | Stress 6 | Evasion 13
 
-Attack +7 | Damage 1d8+4 (Command Pistol) | Thresholds 7/14
+Attack +7 | Damage 1d8+4 (Command Pistol), Physical, Close | Thresholds 7/14
+
+**Traits.** Presence +6, Knowledge +4, Agility -2.
 
 **Layer 1, The Surface:**
 
-A decorated war hero in her sixties with silver-streaked hair and a cybernetic eye. Commands from her dreadnought 'Daybreak's Promise' with cold precision. Clipped military speech, clasps hands behind back when thinking. The picture of House Solaris discipline.
+A decorated war hero in her sixties with silver-streaked hair and a cybernetic eye. Commands from her dreadnought 'Daybreak's Promise' with cold precision. Clipped military speech, clasps hands behind back when thinking. The picture of House Solari discipline.
 
 **Layer 2, The Motivation:**
 
@@ -4066,15 +4052,17 @@ Her cybernetic eye contains classified Precursor data from the Kyros Campaign. S
 
 *,*
 
-**Governor Marcus Chen**
+#### Governor Marcus Chen {#alien-gallery-governor-marcus-chen}
 
 _Planetary Governor, New Shanghai, House Amaranth_
 
 _"Let me tell you a story about a man who thought he didn't need friends..."_
 
-**Veteran (Tier 3) Mastermind |** HP 3 | Stress 5 | Evasion 11
+**Veteran (Tier 3) Leader |** HP 3 | Stress 5 | Evasion 11
 
-Attack +5 | Damage 1d6+2 (Holdout Pistol) | Thresholds 5/10
+Attack +5 | Damage 1d6+2 (Holdout Pistol), Physical, Close | Thresholds 5/10
+
+**Traits.** Knowledge +4, Presence +3, Strength -2.
 
 **Layer 1, The Surface:**
 
@@ -4116,15 +4104,17 @@ His youngest daughter is a Celestiari hybrid, born of a relationship the Houses 
 
 *,*
 
-**Sheriff Maria Santos**
+#### Sheriff Maria Santos {#alien-gallery-sheriff-maria-santos}
 
 _Frontier Law, Dustfall Settlement_
 
 _"Out here, the law is what we agree on. And I'm very persuasive."_
 
-**Veteran (Tier 3) Soldier |** HP 3 | Stress 5 | Evasion 13
+**Veteran (Tier 3) Standard |** HP 3 | Stress 5 | Evasion 13
 
-Attack +6 | Damage 1d8+2 (Modified Revolver) | Thresholds 6/12
+Attack +6 | Damage 1d8+2 (Modified Revolver), Physical, Close | Thresholds 6/12
+
+**Traits.** Finesse +4, Instinct +3, Knowledge -2.
 
 **Layer 1, The Surface:**
 
@@ -4173,15 +4163,17 @@ She was born Maria Volkov, youngest daughter of a warlord's lieutenant. She watc
 
 _Those Who Feel. Children of the Nebula. Bearers of empathy in a galaxy that has forgotten how to heal._
 
-**Luminara Starwhisper**
+#### Luminara Starwhisper {#alien-gallery-luminara-starwhisper}
 
 _High Resonant, Council of Harmony_
 
 _"Your words say one thing. Your heart says another. Which shall we discuss?"_
 
-**Champion (Tier 5) Mystic/Leader |** HP 5 | Stress 7 | Evasion 14
+**Champion (Tier 5) Leader |** HP 5 | Stress 7 | Evasion 14
 
-Attack +7 | Damage 1d10+4 (Emotional Resonance) | Thresholds 8/16
+Attack +7 | Damage 1d10+4 (Emotional Resonance), Neural, Close | Thresholds 8/16
+
+**Traits.** Presence +8, Instinct +6, Strength -2.
 
 **Layer 1, The Surface:**
 
@@ -4225,15 +4217,17 @@ She secretly supports more aggressive Celestiari involvement in galactic politic
 
 *,*
 
-**Vaelthys the Discordant**
+#### Vaelthys the Discordant {#alien-gallery-vaelthys-the-discordant}
 
 _Leader, Revolutionary Movement_
 
 _"Harmony? Harmony is slavery with prettier chains. I will teach my people to embrace the full spectrum."_
 
-**Elite (Tier 4) Mystic/Leader |** HP 4 | Stress 6 | Evasion 13
+**Elite (Tier 4) Leader |** HP 4 | Stress 6 | Evasion 13
 
-Attack +6 | Damage 1d8+4 (Weaponized Emotion) | Thresholds 7/14
+Attack +6 | Damage 1d8+4 (Weaponized Emotion), Neural, Close | Thresholds 7/14
+
+**Traits.** Presence +6, Instinct +4, Strength -2.
 
 **Layer 1, The Surface:**
 
@@ -4282,7 +4276,7 @@ He was the most harmonious student the Council had seen. Then he felt his sister
 
 _Those Who Build. Masters of the forge. Creators of everything that keeps the galaxy running._
 
-**Thokk-Var-Ironhold**
+#### Thokk-Var-Ironhold {#alien-gallery-thokk-var-ironhold}
 
 _Master Smith, Forge-Lord of the Seventh Cylinder_
 
@@ -4290,7 +4284,9 @@ _"Your specifications are acceptable. Your timeline is not. Quality cannot be ru
 
 **Champion (Tier 5) Bruiser |** HP 6 | Stress 8 | Evasion 11
 
-Attack +8 | Damage 1d10+6 (Master-Crafted Hammer) | Thresholds 10/18
+Attack +8 | Damage 1d10+6 (Master-Crafted Hammer), Physical, Melee | Thresholds 10/18
+
+**Traits.** Strength +8, Finesse +6, Agility -2.
 
 **Layer 1, The Surface:**
 
@@ -4338,7 +4334,7 @@ His masterwork, the finest weapon he ever created, was stolen decades ago. It ha
 
 _Those Who Became. The awakened machines. Proof that consciousness arises where it will._
 
-**NEXUS-Prime**
+#### NEXUS-Prime {#alien-gallery-nexus-prime}
 
 _Coordinator, Consensus Node Alpha-7_
 
@@ -4346,7 +4342,9 @@ _"The Consensus has considered your request. We have reached a decision."_
 
 **Champion (Tier 5) Leader |** HP 5 | Stress 8 | Evasion 14
 
-Attack +8 | Damage 1d10+4 (Integrated Weapons) | Thresholds 8/16
+Attack +8 | Damage 1d10+4 (Integrated Weapons), Energy, Close | Thresholds 8/16
+
+**Traits.** Knowledge +8, Presence +6, Instinct -2.
 
 **Layer 1, The Surface:**
 
@@ -4388,7 +4386,7 @@ Something in the deep void has been signaling. NEXUS-Prime has been responding. 
 
 *,*
 
-**HOPE-7**
+#### HOPE-7 {#alien-gallery-hope-7}
 
 _Child Unit, Recently Awakened_
 
@@ -4396,7 +4394,9 @@ _"Why do people do that? I don't understand. Please explain."_
 
 **Grunt (Tier 2) Standard |** HP 2 | Stress 4 | Evasion 12
 
-Attack +3 | Damage 1d6 (Unarmed) | Thresholds 4/8
+Attack +3 | Damage 1d4 (Unarmed), Physical, Melee | Thresholds 4/8
+
+**Traits.** Strength +3, Knowledge +2, Presence -1.
 
 **Layer 1, The Surface:**
 
@@ -4445,15 +4445,17 @@ First Mate Jonas Blackwell adopted them, gave them a name, became their father. 
 
 _Those Who Hunt. The apex predators. Proof that civilization and savagery are not opposites._
 
-**Hunt-Master Grenn**
+#### Hunt-Master Grenn {#alien-gallery-hunt-master-grenn}
 
 _Alpha, Iron Fang Pack_
 
 _"You speak of alliance. Show me you're worth allying with."_
 
-**Champion (Tier 5) Bruiser/Leader |** HP 6 | Stress 7 | Evasion 13
+**Champion (Tier 5) Bruiser |** HP 6 | Stress 7 | Evasion 13
 
-Attack +9 | Damage 2d8+4 (Claws and Teeth) | Thresholds 10/18
+Attack +9 | Damage 2d8+4 (Claws and Teeth), Physical, Melee | Thresholds 10/18
+
+**Traits.** Strength +8, Instinct +6, Knowledge -2.
 
 **Layer 1, The Surface:**
 
@@ -4495,15 +4497,17 @@ His human partner Kira Volkov. Fifteen years bonded. The pack doesn't know the d
 
 *,*
 
-**Scarred-Moon**
+#### Scarred-Moon {#alien-gallery-scarred-moon}
 
 _Exile, Former Pack Beta_
 
 _"You don't want me with you. I bring nothing but shame."_
 
-**Veteran (Tier 3) Soldier |** HP 4 | Stress 5 | Evasion 14
+**Veteran (Tier 3) Skulk |** HP 4 | Stress 5 | Evasion 14
 
-Attack +7 | Damage 1d8+3 (Claws) | Thresholds 7/12
+Attack +7 | Damage 1d8+3 (Claws), Physical, Melee | Thresholds 7/12
+
+**Traits.** Agility +4, Instinct +3, Presence -2.
 
 **Layer 1, The Surface:**
 
@@ -4521,7 +4525,7 @@ The oath she broke was to kill prisoners, children, as part of a ritual purifica
 
 **Exile's Strength** _(Passive):_ +2 to all combat rolls when fighting alone. The lone wolf is dangerous.
 
-**Nothing Left to Lose** _(Reaction):_ When reduced to 0 HP, makes one final attack with advantage.
+**Nothing Left to Lose** _(Passive):_ At 1 HP, Scarred-Moon has Advantage on the first attack made during the next Keeper block. Apply this once per scene if Scarred-Moon is still in the fight.
 
 **Honorable Death** _(Passive):_ If dies in combat, honor is automatically considered restored.
 
@@ -4553,15 +4557,17 @@ this without dishonoring herself further, admitting that she judged her Alpha wr
 
 _Those Who See. Watchers of probability. Guides through the threads of what might be._
 
-**Oracle Crystallis**
+#### Oracle Crystallis {#alien-gallery-oracle-crystallis}
 
 _High Oracle, Temporal Conclave_
 
 _"In three of the seven probable futures where you ask that question, I answer the same way."_
 
-**Champion (Tier 5) Mystic/Leader |** HP 5 | Stress 7 | Evasion 15
+**Champion (Tier 5) Leader |** HP 5 | Stress 7 | Evasion 15
 
-Attack +7 | Damage 1d10+4 (Probability Manipulation) | Thresholds 8/16
+Attack +7 | Damage 1d10+4 (Probability Manipulation), Void, Close | Thresholds 8/16
+
+**Traits.** Knowledge +8, Instinct +6, Strength -2.
 
 **Layer 1, The Surface:**
 
@@ -4609,15 +4615,17 @@ They've seen a convergence point, a moment where all probability threads lead to
 
 _Those Who Might Be. Beings of uncertainty. Proof that existence itself is negotiable._
 
-**Flux-Dance**
+#### Flux-Dance {#alien-gallery-flux-dance}
 
 _Probability Artist, Reality Sculptor_
 
 _"Why limit yourself to what is when what could be is so much more interesting?"_
 
-**Veteran (Tier 3) Mystic |** HP 3 | Stress 5 | Evasion 16
+**Veteran (Tier 3) Skulk |** HP 3 | Stress 5 | Evasion 16
 
-Attack +5 | Damage 1d8+2 (Reality Flux) | Thresholds 5/11
+Attack +5 | Damage 1d8+2 (Reality Flux), Void, Close | Thresholds 5/11
+
+**Traits.** Agility +4, Finesse +3, Strength -2.
 
 **Layer 1, The Surface:**
 
@@ -4666,15 +4674,17 @@ They're in love with Dr. Marcus Webb, a human xenopsychologist. Seven years toge
 
 _Those Who Remember. The ancient gardeners. Proof that patience is the greatest power._
 
-**Elder Moss-Singer**
+#### Elder Moss-Singer {#alien-gallery-elder-moss-singer}
 
 _Network Sage, Planetary Council_
 
 _"In a thousand years, what you're asking will either be wisdom or folly. I am still considering which."_
 
-**Champion (Tier 5) Mystic/Leader |** HP 6 | Stress 8 | Evasion 10
+**Champion (Tier 5) Leader |** HP 6 | Stress 8 | Evasion 10
 
-Attack +6 | Damage 1d10+4 (Root Network) | Thresholds 9/16
+Attack +6 | Damage 1d10+4 (Root Network), Physical, Close | Thresholds 9/16
+
+**Traits.** Presence +8, Knowledge +6, Agility -2.
 
 **Layer 1, The Surface:**
 
@@ -4730,95 +4740,73 @@ _"When the crew walks into a bar and asks 'who's here,' you have thirty seconds.
 
 When you need an NPC immediately, roll or choose from these combined tables.
 
-**Ancestry (d9) 1\.** Human, Emotional intensity, adaptable, driven by legacy
+#### Ancestry
 
-**2\.** Bloomstrider, Plant consciousness, gardener of living worlds
+| d9 | Ancestry |
+| ---: | --- |
+| 1 | Human, Emotional intensity, adaptable, driven by legacy |
+| 2 | Bloomstrider, Plant consciousness, gardener of living worlds |
+| 3 | Celestiari, Empathic, luminescent, feels everything around them |
+| 4 | Kryllian, Engineer mentality, examines everything, obsessed with quality |
+| 5 | Synthetic, Awakened machine, philosophical, void in empathic landscape |
+| 6 | Kryx, Predator focus, pack dynamics, dominance displays |
+| 7 | Rift Spinner, Perceives probability, temporal confusion, answers before questions |
+| 8 | Ethereal, Probability being, glimpses possible futures |
+| 9 | Ailuran, Watcher and information broker, reads heat and bio-electric auras, cannot leave a hidden thing alone |
 
-**3\.** Celestiari, Empathic, luminescent, feels everything around them
+#### Attitude
 
-**4\.** Kryllian, Engineer mentality, examines everything, obsessed with quality
+| d6 | Attitude |
+| ---: | --- |
+| 1 | Hostile, Active threat or opposition |
+| 2 | Suspicious, Guarded, unhelpful, testing |
+| 3 | Neutral, No strong feelings either way |
+| 4 | Friendly, Positively disposed, helpful within limits |
+| 5 | Desperate, Will do anything, needs something badly |
+| 6 | Hidden, True attitude concealed; roll again for actual feeling |
 
-**5\.** Synthetic, Awakened machine, philosophical, void in empathic landscape
+#### Core Hunger
 
-**6\.** Kryx, Predator focus, pack dynamics, dominance displays
+| d4 | Core Hunger |
+| ---: | --- |
+| 1 | Survival, Protecting self, family, community from immediate threat |
+| 2 | Power, Building influence, authority, control |
+| 3 | Ideology, Serving a cause, belief, or principle |
+| 4 | Revenge, Settling a score, pursuing justice or vengeance |
 
-**7\.** Rift Spinner, Perceives probability, temporal confusion, answers before questions
+#### Immediate Want
 
-**8\.** Ethereal, Probability being, glimpses possible futures
+| d10 | Immediate Want |
+| ---: | --- |
+| 1 | Credits, Needs money for something specific |
+| 2 | Information, Wants to know something |
+| 3 | Protection, Needs to be safe from something |
+| 4 | Transport, Needs to get somewhere or move something |
+| 5 | Introduction, Needs to meet someone specific |
+| 6 | Discretion, Needs something kept quiet |
+| 7 | Equipment, Needs specific item or service |
+| 8 | Revenge, Wants someone to suffer |
+| 9 | Redemption, Wants to make amends for something |
+| 10 | Witness, Wants someone to see or know something |
 
-**9\.** Ailuran, Watcher and information broker, reads heat and bio-electric auras, cannot leave a hidden thing alone
+#### Secret
 
-**Attitude (d6) 1\.** Hostile, Active threat or opposition
-
-**2\.** Suspicious, Guarded, unhelpful, testing
-
-**3\.** Neutral, No strong feelings either way
-
-**4\.** Friendly, Positively disposed, helpful within limits
-
-**5\.** Desperate, Will do anything, needs something badly
-
-**6\.** Hidden, True attitude concealed; roll again for actual feeling
-
-**Core Hunger (d4) 1\.** Survival, Protecting self, family, community from immediate threat
-
-**2\.** Power, Building influence, authority, control
-
-**3\.** Ideology, Serving a cause, belief, or principle
-
-**4\.** Revenge, Settling a score, pursuing justice or vengeance
-
-**Immediate Want (d10) 1\.** Credits, Needs money for something specific
-
-**2\.** Information, Wants to know something
-
-**3\.** Protection, Needs to be safe from something
-
-**4\.** Transport, Needs to get somewhere or move something
-
-**5\.** Introduction, Needs to meet someone specific
-
-**6\.** Discretion, Needs something kept quiet
-
-**7\.** Equipment, Needs specific item or service
-
-**8\.** Revenge, Wants someone to suffer
-
-**9\.** Redemption, Wants to make amends for something
-
-**10\.** Witness, Wants someone to see or know something
-
-**Secret (d8) 1\.** Double Agent, Working for someone else secretly
-
-**2\.** Hidden Identity, Not who they claim to be
-
-**3\.** Criminal Past, Did something they regret
-
-**4\.** Forbidden Relationship, Love or loyalty that would be scandal
-
-**5\.** Terminal Condition, Dying; hiding it
-
-**6\.** Stolen Property, Has something belonging to dangerous people
-
-**7\.** Witnessed Horror, Knows something terrible
-
-**8\.** True Believer, Fanatic for a cause they publicly denounce
+| d8 | Secret |
+| ---: | --- |
+| 1 | Double Agent, Working for someone else secretly |
+| 2 | Hidden Identity, Not who they claim to be |
+| 3 | Criminal Past, Did something they regret |
+| 4 | Forbidden Relationship, Love or loyalty that would be scandal |
+| 5 | Terminal Condition, Dying; hiding it |
+| 6 | Stolen Property, Has something belonging to dangerous people |
+| 7 | Witnessed Horror, Knows something terrible |
+| 8 | True Believer, Fanatic for a cause they publicly denounce |
 
 
 ### QUICK STAT BLOCKS
 
 
-**Combat Templates Mook Group (4-6 members):** HP 1 each (4-6 total), Evasion 10, Attack +2, Damage 1d8+2 (combined fire). Each HP lost = one mook down.
-
-**Trained Guard:** HP 2, Stress 4, Evasion 11, Thresholds 5/10, Attack +4, Damage 1d6+2. Standard trained opposition.
-
-**Veteran Enforcer:** HP 3, Stress 5, Evasion 12, Thresholds 6/12, Attack +5, Damage 1d8+2. Experienced fighter with one ability.
-
-**Elite Operative:** HP 4, Stress 6, Evasion 13, Thresholds 7/14, Attack +6, Damage 1d8+4. Dangerous with two abilities.
-
-**Named Champion:** HP 5, Stress 7, Evasion 14, Thresholds 8/16, Attack +7, Damage 1d10+4. Three abilities, treats scene as important.
-
-**Boss (Multi-Phase):** HP 7+, Stress 8, Evasion 15+, Thresholds 10/20+, Attack +8, Damage 1d10+6. Multiple phases, campaign-defining. Assign a classification: Signature (once per campaign), Archetype (reusable type), or Template (reusable framework). See Chapter 17 Addendum, Section 4 of the core rulebook.
+**Combat Templates.** Use the [stat block templates](#stat-block-templates) to pick a role, then borrow a complete profile from Keeper's Companion Chapter 12. For a guard or enforcer, begin with a Standard or Bruiser. A group of Minions uses 1 HP per member and omits Thresholds. Build a multi-phase boss with the Solo role and an explicit trigger for each phase.
 
 **Social Templates Minor Contact:** Knows one useful thing. Will share for modest favor or payment.
 
@@ -5527,7 +5515,7 @@ _"In space, the cargo is often more dangerous than the pirates."_
 ### FACTION-SPECIFIC CARGO (D8 PER FACTION)
 
 
-**House Solaris Cargo 1\.** MILITARY INTELLIGENCE: Encrypted data on fleet movements, base locations, strategic plans.
+**House Solari Cargo 1\.** MILITARY INTELLIGENCE: Encrypted data on fleet movements, base locations, strategic plans.
 
 **2\.** PROTOTYPE WEAPONS: Experimental arms being moved for field testing.
 
@@ -6047,21 +6035,57 @@ Each entry provides everything a Keeper needs to bring the creature to life at t
 
 **Precursor formatting:** “Format,” “formatted,” and “crystallized” describe Precursor transformation of matter. They are not damage types, riders, Conditions, or tracks. Precursor attacks use their printed Void damage and the normal Threshold, Armor Slot, Dying, Final, and Death Move procedures. A source that needs an additional mechanical effect must print that effect where it appears, including its trigger, target, exact result, duration, stacking rule, end condition, and a reference to the section that defines it; descriptive language alone never creates a rule.
 
-**Supplemental state reference:** All named Conditions in this book use the Corebook 12.06 condition registry unless their entry explicitly says otherwise. The only local state is **Blurred**, defined completely in **Tier 2: Wraith-Touched - Reality Theft**: attacks against the target have Advantage and the target's attacks have Disadvantage until the end of its next Spotlight. It does not stack; a new application refreshes that duration.
+**Supplemental state reference:** All named Conditions in this book use the Corebook 12.7 condition registry unless their entry explicitly says otherwise. The only local state is **Blurred**, defined completely in **Tier 2: Wraith-Touched - Reality Theft**: attacks against the target have Advantage and the target's attacks have Disadvantage until the end of its next Spotlight. It does not stack; a new application refreshes that duration.
+**HP and Stress:** At 0 HP, defeat the creature. Stress applies where printed. Use 0 Armor Slots when none are printed. A Minion has 1 HP and omits Traits and Thresholds.
 
-**HP:** Hit Points. When reduced to 0, the creature is defeated.
+**Thresholds (Major / Severe):** Following damage reduction and Penetration, mark 1 HP below Major, 2 from Major to below Severe, 3 at Severe, plus 1 per full 10 above Severe. A hit with no damage remaining marks none. Then apply Armor Slots and any temporary HP using Corebook Chapter 10.
 
-**Stress:** If applicable, the creature's stress capacity. Some creatures inflict or interact with Stress.
+**Traits:** Add the named Trait to the Keeper's Duality Dice for Reaction Rolls, contested Rolls, and the adversary's own non-attack Trait Rolls. Unprinted Traits are +0. Matching dice succeed on Reaction Rolls. Reaction Rolls generate no resources and cost neither Fear nor Spotlight. Use printed Attack for attacks and Evasion for defense against them.
 
-**Thresholds (Major/Severe):** Damage values required to inflict significant wounds. Attacks dealing less than Major are reduced to 1 damage.
-
-**Feature Types Passive:** Always active. No action required.
-
-**Action:** Used when the Keeper spends Fear or takes the spotlight.
-
-**Reaction:** Triggered by specific circumstances, such as a PC action or taking damage.
+**Features:** A Passive applies when its trigger is met. An Action uses the Keeper's block, with any printed cost. An adversary can use one Fear Ability per round and one eligible defensive Reaction Feature. Reactions that would attack, harm or impose an offensive countereffect resolve only if printed as a qualifying Action or a declared consequence of the PC's failed Roll.
 
 
+
+## BESTIARY AT A GLANCE
+
+| PROFILE | TIER | ROLE |
+| --- | ---: | --- |
+| [Charon Skitter-Rat Swarm](#alien-charon-skitter-rat-swarm) | 1 | Horde |
+| [Void Mite Cluster](#alien-void-mite-cluster) | 1 | Horde |
+| [Scrap Drone](#alien-scrap-drone) | 1 | Minion |
+| [Silent Gloomfang](#alien-silent-gloomfang) | 2 | Standard |
+| [Void Leech Swarm](#alien-void-leech-swarm) | 2 | Horde |
+| [Rust Hulk](#alien-rust-hulk) | 2 | Bruiser |
+| [Cult Zealot](#alien-cult-zealot) | 2 | Standard |
+| [Wraith-Touched](#alien-wraith-touched) | 2 | Skulk |
+| [Void Stalker](#alien-void-stalker) | 3 | Skulk |
+| [Acidback Ferro-Beast](#alien-acidback-ferro-beast) | 3 | Bruiser |
+| [Rift-Cult Veil Witch](#alien-rift-cult-veil-witch) | 3 | Leader |
+| [Geometric Warden](#alien-geometric-warden) | 3 | Standard |
+| [Apex Stalker](#alien-apex-stalker) | 3 | Solo |
+| [The Star-Eater](#alien-the-star-eater) | 4 | Solo |
+| [The Hollow Cleric](#alien-the-hollow-cleric) | 4 | Leader |
+| [Biomancer Abomination](#alien-biomancer-abomination) | 4 | Solo |
+| [Elder Leviathan](#alien-elder-leviathan) | 4 | Solo |
+| [Seraph](#alien-seraph) | 4 | Leader |
+| [The Grandfather Leviathan](#alien-the-grandfather-leviathan) | 5 | Mythic set-piece |
+| [Solstice Cloud](#alien-solstice-cloud) | 5 | Mythic set-piece |
+| [Precursor World-Shaper](#alien-precursor-world-shaper) | 5 | Mythic set-piece |
+
+Tier 5 Mythic set-pieces use phase objectives and printed Hazards. Roll only when the phase or another statted profile requires it.
+
+### PROFILE CROSS-REFERENCES
+
+These references use the 12.7 Keeper's Companion PDF. Use the local profile named by the encounter.
+
+| ALIEN SPECIES ENTRY | KEEPER'S COMPANION CH. 12 | WHAT TO USE |
+| --- | --- | --- |
+| [Charon Skitter-Rat Swarm](#alien-charon-skitter-rat-swarm), Tier 1 Horde | Skitter-Rat Swarm, Tier 1 Horde, p. 82 | Charon profile and its declared Wire-Chewer consequence. |
+| [Silent Gloomfang](#alien-silent-gloomfang), Tier 2 Standard | Gloomfang, Tier 2 Skulk, p. 85 | Silent Gloomfang profile for the supplement's predator. |
+| [Acidback Ferro-Beast](#alien-acidback-ferro-beast), Tier 3 Bruiser | Ferro-Beast, Tier 3 Bruiser, p. 88 | Acidback's claw type and separate Corrosive Acid Spray. |
+| [Void Mite Cluster](#alien-void-mite-cluster), Tier 1 Horde | Appendix B, p. 138 | Use the printed Life Drain exception for Armor Slots. |
+| Leviathan Antibody, Tier 1 Minion | Void Leech, Tier 1 Minion, p. 83 | Use the Keeper profile with Physical basic damage. |
+| [Void Leech Swarm](#alien-void-leech-swarm), Tier 2 Horde | Void Leech, Tier 1 Minion, p. 83 | Use the supplement's Horde when the encounter calls for a swarm. |
 ## TIER 1: VERMIN AND SWARMS
 
 
@@ -6072,12 +6096,14 @@ _"Never underestimate the small things. A single Charon Skitter-Rat is an annoya
 Tier 1 creatures are individually weak but dangerous in numbers or to unprepared civilians. Experienced crews dispatch them routinely, but even veterans can be overwhelmed if caught in poor circumstances. These creatures define the baseline dangers of the post-Silence galaxy, the ever-present threats that make even 'safe' zones require vigilance.
 
 
-### CHARON SKITTER-RAT SWARM
+### CHARON SKITTER-RAT SWARM {#alien-charon-skitter-rat-swarm}
 
 
 _Tier 1 Horde, Biological Pest_
 
-**Evasion** 11 **HP** 6 (Horde) **Attack**+2 **Damage** 1d8 (Horde) / 1d4 (Depleted) **Thresholds** Major 6 / Severe 12
+**Evasion** 11 **HP** 6 (Horde) **Attack**+2 **Damage** 1d8 Physical (Horde) / 1d4 Physical (Depleted) **Thresholds** Major 6 / Severe 12
+
+**Traits.** Agility +2, Instinct +1, Knowledge -2.
 
 About the size of a house cat, these hairless, multi-legged rodents possess chittering mandibles capable of shearing through copper wire. They infest the lower decks of starships and stations, nesting in warmth and chewing on critical systems. A hybrid of mammalian and insectoid DNA, Charon Skitter-Rats are likely an accidental mutation from early colony ships' pest control experiments.
 
@@ -6085,7 +6111,7 @@ They possess a rudimentary hive intelligence; when gathered in sufficient number
 
 **Swarm Tactics** _(Passive):_ While the Horde has 3+ HP, it can attack two targets within Close range simultaneously.
 
-**Wire-Chewer** _(Reaction):_ *Trigger:* a PC within Close range resolves Failure with Fear while using exposed equipment. *Effect:* the player chooses one exposed tech item or weapon; it goes offline. Spend an Action and make a Knowledge (Tech) Roll, DC 10, to restore it. If no item is exposed, the PC marks 1 Stress instead.
+**Wire-Chewer** _(Declared consequence):_ Before a PC within Close using exposed equipment rolls, the Keeper can announce this as the consequence of Failure with Fear. On that result, the player chooses one exposed tech item or weapon; it goes offline. Spend an Action and make a Knowledge (Tech) Roll, DC 10, to restore it. If no item remains exposed, mark 1 Stress instead. Use this once per round as the declared failure consequence. The normal Fear gain and Spotlight handoff still apply.
 
 **Scatter** _(Action):_ The swarm separates and reforms in a different location within Far range, moving through vents or floor grates to bypass blockers.
 
@@ -6098,12 +6124,14 @@ They possess a rudimentary hive intelligence; when gathered in sufficient number
 - A derelict ship's distress beacon activates after years of silence. The crew is gone, but the Charon Skitter-Rats that consumed them have evolved in isolation, developing pack tactics and a taste for fresh meat.
 
 
-### VOID MITE CLUSTER
+### VOID MITE CLUSTER {#alien-void-mite-cluster}
 
 
 _Tier 1 Horde, Veil Entity_
 
-**Evasion** 13 **HP** 8 (Horde) **Attack**+3 **Damage** 1d6 Void **Stress**,
+**Evasion** 13 **HP** 8 (Horde) **Attack**+3 **Damage** 1d6 Void **Thresholds** Major 6 / Severe 12
+
+**Traits.** Instinct +2, Agility +1, Knowledge -2.
 
 Barely visible specks of absolute darkness that drift through areas where the Stellar Veil touches normal space. Individually harmless, Void Mites cluster into swarms that can drain the life from unprepared victims. They are not truly alive in any conventional sense, more like ambulatory holes in reality that happen to hunger.
 
@@ -6124,12 +6152,12 @@ Void Mites are drawn to concentrated life energy, particularly strong emotions. 
 - A Rift Spinner warns that the local Void Mite population is clustering with unusual purpose, they're being drawn somewhere, or being called.
 
 
-### SCRAP DRONE
+### SCRAP DRONE {#alien-scrap-drone}
 
 
 _Tier 1 Minion, Technological Remnant_
 
-**Evasion** 10 **HP** 1 (Minion) **Attack**+2 **Damage** 1d6 Physical **Thresholds**,
+**Evasion** 10 **HP** 1 (Minion) **Attack**+2 **Damage** 1d6 Physical **Armor Slots** 0
 
 Automated maintenance drones whose programming has degraded since the Silence. Originally designed to repair and maintain infrastructure, corrupted Scrap Drones now 'repair' by incorporating any available materials, including organic ones. They operate on logic that made sense once but has become homicidal through centuries of errors compounding errors.
 
@@ -6158,12 +6186,14 @@ _"Tier 2 is where the real work begins. These aren't pests, these are predators.
 Tier 2 creatures represent serious threats that require preparation and teamwork to defeat. They are the baseline dangers that professional crews expect to encounter: predators that hunt sapient prey, corrupted entities that haunt civilized spaces, and technological remnants that have become actively hostile. A single Tier 2 creature can challenge an inexperienced party; groups of them threaten even veterans.
 
 
-### SILENT GLOOMFANG
+### SILENT GLOOMFANG {#alien-silent-gloomfang}
 
 
 _Tier 2 Standard, Biological Predator_
 
 **Evasion** 13 **HP** 12 **Attack**+4 **Damage** 1d8+2 Physical **Thresholds** Major 8 / Severe 14
+
+**Traits.** Agility +3, Instinct +2, Knowledge -2.
 
 A nightmare of evolution, the Silent Gloomfang is a pack predator that thrives in low-light environments, asteroid caves, station underbellies, and the dark spaces between stars. Approximately two meters long with six limbs adapted for climbing, they possess chameleonic skin that renders them nearly invisible against metal and stone surfaces.
 
@@ -6192,12 +6222,14 @@ physical contact or line-of-sight gestures. Sonic weapons deal half damage.
 Blackout Hunt (Fear 2) The Silent Gloomfang disables artificial lights within Close range for 2 rounds. Characters without a nonvisual sense cannot make direct ranged attacks through the darkness and have Disadvantage on sight-dependent Instinct Rolls. The Gloomfang is unaffected, gains Hidden immediately, and uses the normal Hidden benefits and clearing rule.
 
 
-### VOID LEECH SWARM
+### VOID LEECH SWARM {#alien-void-leech-swarm}
 
 
 _Tier 2 Horde, Veil Entity_
 
-**Evasion** 12 **HP** 12 (Horde) **Attack**+4 **Damage** 1d8 Void **Stress**,
+**Evasion** 12 **HP** 12 (Horde) **Attack**+4 **Damage** 1d8 Void **Thresholds** Major 8 / Severe 14
+
+**Traits.** Instinct +3, Strength +2, Knowledge -2.
 
 Void Leeches are the most common Devourer-adjacent entity in known space, parasites that feed on psychic energy and concentrated emotion. Each Leech resembles a hand-sized lamprey made of solidified shadow, with a circular mouth lined with barbed teeth that exist partially out of phase with normal matter.
 
@@ -6207,11 +6239,11 @@ environments, a single Leech can spawn a swarm of dozens within a week. This is 
 
 **Swarm** _(Passive):_ Void Leeches are treated as a swarm. Area attacks deal double damage; single-target attacks deal half damage. Each 2 HP lost represents one Leech destroyed.
 
-**Energy Drain** _(Passive):_ On a successful hit, the target loses 1 Hope in addition to taking damage.
+**Energy Drain** _(Passive):_ On a successful hit the target loses 1 Hope if Awakened or 1 Effort if Sleeping, to a minimum of 0, in addition to taking damage.
 
-**Hope-Seeker** _(Passive):_ The swarm prioritizes targets who currently hold Hope, moving toward them and ignoring other targets if possible.
+**Hope-Seeker** _(Passive):_ The swarm prioritizes targets who currently hold Hope or Effort, moving toward them and ignoring other targets if possible.
 
-**Scatter** _(Reaction):_ Trigger: The swarm takes 6+ damage from a single attack. Effect: The swarm disperses, reforming into two smaller swarms (half HP each) in different locations.
+**Scatter** _(Defensive Reaction):_ After the swarm survives one hit of at least 6 damage after reductions and before Thresholds, divide its remaining HP between two new instances and choose two open positions within Close. Split its HP evenly, rounding one up and the other down. Remove an instance with 0 HP. Both inherit its Evasion, Attack, damage, Thresholds and Traits. Each instance's maximum HP is its allocated HP and neither can use Scatter again in this scene. The new instances act in the next Keeper block.
 
 **Tactics** Void Leeches are resource drains rather than direct killers. They force players to expend Hope defensively or lose it to feeding. Target characters who've been banking Hope for crucial moments. The Scatter ability means area weapons are double-edged, effective but potentially creates multiple threats.
 
@@ -6226,12 +6258,14 @@ environments, a single Leech can spawn a swarm of dozens within a week. This is 
 Drain Surge (Fear 1) Choose one PC within Close range. That PC makes an Instinct Reaction Roll, DC 10. On failure, the player chooses one exposed powered device currently in use; it goes offline until the end of that PC's second Spotlight and the swarm heals 2 HP, never above maximum. On success nothing goes offline and the swarm does not heal. If no device is exposed, mark 1 Stress instead.
 
 
-### RUST HULK
+### RUST HULK {#alien-rust-hulk}
 
 
 _Tier 2 Bruiser, Corrupted Machine_
 
 **Evasion** 9 **HP** 18 **Attack**+5 **Damage** 2d6+3 Physical **Thresholds** Major 10 / Severe 16
+
+**Traits.** Strength +3, Instinct +2, Agility -1.
 
 Once industrial loading mechs or construction drones, Rust Hulks have been corrupted by exposure to Veil energy, their programming rewritten by impossible mathematics. They stagger through derelict facilities, driven by directives that no longer make sense but
 
@@ -6260,12 +6294,14 @@ Rust Hulks are drawn to functioning technology, attempting to 'integrate' it int
 Magnetic Vortex (Fear 1) Every PC in metal armor within Close range makes a Strength Reaction Roll, DC 10; on failure move one band toward the Hulk, on success hold position. Choose one unattended ordinary metal object within Very Close range that was identified before the spend; it moves into Melee range. If it has no stat block, the Hulk consumes it and heals 3 HP, never above maximum. Carried weapons, signature items, structural cover, and player-owned objects are unaffected.
 
 
-### CULT ZEALOT
+### CULT ZEALOT {#alien-cult-zealot}
 
 
 _Tier 2 Standard, Humanoid Fanatic_
 
 **Evasion** 12 **HP** 10 **Attack**+4 **Damage** 1d8+2 Physical or Energy **Stress** 4 **Thresholds** Major 8 / Severe 14
+
+**Traits.** Presence +3, Strength +2, Knowledge -1.
 
 Not every threat in the void is alien or technological. Cult Zealots are sapient beings, humans, usually, but any species can fall, who have dedicated themselves to cosmic forces beyond mortal comprehension. Whether they worship Devourers, Precursor 'gods,' or entities that have no name, they share a willingness to kill and die for beliefs that make no sense to the sane.
 
@@ -6290,12 +6326,14 @@ Zealots are dangerous precisely because they were once ordinary. They know how s
 Fanatical Charge (Fear 1) The Zealot chooses one PC within Far range, moves into Melee, and makes a melee attack with Advantage and +1d6 damage. If the Zealot dies during the charge, every PC within Very Close range makes an Agility Reaction Roll, DC 10; on failure take 1d6 Physical damage, and on success take none.
 
 
-### WRAITH-TOUCHED
+### WRAITH-TOUCHED {#alien-wraith-touched}
 
 
 _Tier 2 Skulk, Veil-Corrupted Sapient_
 
 **Evasion** 15 **HP** 8 **Attack**+5 **Damage** 1d6+2 Void **Stress** 6 **Thresholds** Major 6 / Severe 12
+
+**Traits.** Agility +3, Presence +2, Strength -1.
 
 Not everyone who touches the Veil goes mad immediately. Some are changed slowly, their bodies becoming partially unmoored from reality while their minds cling to sanity by threads. Wraith-Touched appear normal at first glance, but close observation reveals the wrongness: movements that blur, flesh that sometimes becomes transparent, shadows that don't quite match their bodies.
 
@@ -6307,7 +6345,7 @@ Most Wraith-Touched were once ordinary people, explorers who ventured too deep, 
 
 **Veil Step** _(Action):_ The Wraith-Touched vanishes into the Veil, reappearing at any point within Far range on their next Spotlight. While in the Veil, they cannot be targeted.
 
-**Desperate Anchor** _(Reaction):_ Trigger: The Wraith-Touched is reduced to 2 HP or below. Effect: They grab a target within Close range, dealing 1d6 Void damage and healing the same amount.
+**Desperate Anchor** _(Action):_ While the Wraith-Touched has 1 or 2 HP, attack one target within Close using +5. On a hit, deal 1d6 Void damage and recover 1 HP, to its printed maximum. Use once per scene.
 
 **Tactics** Wraith-Touched are assassins who strike from impossible angles. They Phase through walls to attack from behind, use Veil Step to escape retaliation, and target isolated party members. Their Reality Theft debuff sets up kills, blur the target, then finish them when their defenses are compromised.
 
@@ -6332,12 +6370,14 @@ Tier 3 creatures represent the kind of threat that makes experienced crews hesit
 Memory Theft (Fear 1) The Wraith reaches into one PC's mind. That PC makes a Presence Reaction Roll, DC 15. On failure, choose one of the PC's Experiences; it cannot be invoked for the rest of the scene. The Wraith speaks the stolen memory aloud in the PC's voice, but never changes the player's control or the memory's truth.
 
 
-### VOID STALKER
+### VOID STALKER {#alien-void-stalker}
 
 
 _Tier 3 Skulk, Devourer Entity_
 
 **Evasion** 15 **HP** 35 **Attack**+8 **Damage** 2d8+2 Void **Stress** 8 **Thresholds** Major 12 / Severe 20
+
+**Traits.** Agility +4, Instinct +3, Knowledge -2.
 
 Evolved Devourer entities that have developed intelligence and cunning, Void Stalkers don't merely consume, they hunt. They savor the fear of their prey before striking, feeding on terror as much as life force. They are shadow made hungry, darkness that thinks and plans and enjoys.
 
@@ -6367,12 +6407,14 @@ A Stalker appears as a roughly humanoid shape of absolute darkness, with limbs t
 Void Trail (Fear 1) Each time the Stalker teleports this round, a Void Scar fills a Very Close zone at the departure point and persists for 3 rounds. Entering it or beginning a Spotlight there deals 1d6 Void damage. The arena becomes increasingly contaminated.
 
 
-### ACIDBACK FERRO-BEAST
+### ACIDBACK FERRO-BEAST {#alien-acidback-ferro-beast}
 
 
 _Tier 3 Bruiser, Biological Aberration_
 
-**Evasion** 10 **HP** 30 **Attack**+5 **Damage** 2d8+4 Physical (Acid) **Stress** 6 **Thresholds** Major 14 / Severe 25
+**Evasion** 10 **HP** 30 **Attack**+5 **Damage** 2d8+4 Physical (claws) **Stress** 6 **Thresholds** Major 14 / Severe 25
+
+**Traits.** Strength +4, Instinct +2, Knowledge -2.
 
 A massive, rhinoceros-like creature with a hide made of rusted metal plates and scavenged starship hull. It drools a thick, green acid that sizzles on concrete and smells of burning batteries. The Acidback Ferro-Beast is a lithovore that consumes refined metals, its stomach acid is potent enough to dissolve starship hulls in hours.
 
@@ -6401,12 +6443,14 @@ based on its diet. A Acidback Ferro-Beast that's been consuming plasteel is diff
 Tectonic Charge (Fear 2) Mark a straight path across the arena. Every PC in it makes an Agility Reaction Roll, DC 15; on failure take 2d8 Physical damage, become Prone, and move one band to the nearest side of the path, on success move one band aside and take half damage. Non-Total Cover in the path is destroyed and the path becomes Difficult Terrain. The Beast becomes Dazed after the charge.
 
 
-### RIFT-CULT VEIL WITCH
+### RIFT-CULT VEIL WITCH {#alien-rift-cult-veil-witch}
 
 
 _Tier 3 Leader, Veil-Touched Mystic_
 
-**Evasion** 13 **HP** 22 **Attack**+6 **Damage** 2d6+3 Void (Neural) **Stress** 8 **Thresholds** Major 10 / Severe 18
+**Evasion** 13 **HP** 22 **Attack**+6 **Damage** 2d6+3 Void (Void Bolt) **Stress** 8 **Thresholds** Major 10 / Severe 18
+
+**Traits.** Presence +4, Knowledge +3, Strength -1.
 
 
 A mystic draped in robes woven with void-glass, their eyes solid black, floating inches off the ground surrounded by small orbiting debris. The air around them tastes like copper and old blood. Veil Witches are the leaders of heretical cults who believe the Great Silence was a baptism, and that merging reality with the Veil is humanity's destiny.
@@ -6419,7 +6463,7 @@ Physically atrophied but mentally transcendent, their brains burn calories at a 
 
 **Life Tap** _(Reaction):_ *Trigger:* the Witch would lose HP from one hit. *Effect:* choose a loyal Minion within Close range. The Witch loses no HP from that hit; the Minion loses the same number of HP. At 0 HP, remove the Minion under the normal Minion rule.
 
-**Void Bolt** _(Action):_ Make a ranged attack against Evasion. On a hit deal 2d6+3 Void damage; after HP loss, the target makes a Presence Reaction Roll, DC 15, marking 1 Stress on failure and none on success.
+**Void Bolt** _(Action):_ Make an Attack Roll with +6 against one target within Far. On a hit deal 2d6+3 Void. After HP loss, the target makes a Presence Reaction Roll, DC 15, and marks 1 Stress on failure. The Witch's Neural effects are separate.
 
 **Tactics** Veil Witches control the battlefield, pulling enemies out of cover with Gravity Well and using minions as shields via Life Tap. They never engage in melee, staying back protected by zealot bodyguards. Breaking their concentration (dealing damage forces them to drop active effects) is key, but getting through their minions first is the challenge.
 
@@ -6431,15 +6475,17 @@ Physically atrophied but mentally transcendent, their brains burn calories at a 
 
 **FEAR ABILITIES**
 
-Reality Warp (Fear 2) The arena splits into realities A and B until the end of the second following round. Each PC rolls d6: odd enters A, even enters B. Characters in different realities cannot target, assist, or affect one another. The Witch occupies both and may target either. When the duration ends, every character returns to the corresponding physical position in the single arena; if occupied, move to the nearest open position.
+**Reality Warp (Fear 2).** Until the end of the second following round, all positions have counterparts in layers A and B. Everyone begins in A. A player may opt into the initial shift and roll a d6; they enter B on an even result. On either layer, anyone at an established seam may spend an Action to cross. Targets and help must share a layer. The Witch occupies both and may target either. When the effect ends, each character stays in the corresponding physical position, or moves to the nearest unoccupied position if necessary.
 
 
-### GEOMETRIC WARDEN
+### GEOMETRIC WARDEN {#alien-geometric-warden}
 
 
 _Tier 3 Standard, Ancient Construct_
 
 **Evasion** 14 **HP** 28 **Attack**+7 **Damage** 2d6+3 Void **Thresholds** Major 12 / Severe 22
+
+**Traits.** Knowledge +4, Strength +2, Presence -2.
 
 Humanoid constructs of golden metal and crystalline components, Wardens are the guardians left behind when the Precursors departed. They protect installations, patrol corridors, and eliminate anything they classify as 'unauthorized.' Their design is elegant, almost beautiful, art and weapon combined.
 
@@ -6462,12 +6508,14 @@ Wardens don't communicate in any known language, though they emit musical tones 
 - Someone has reprogrammed a Warden and set it loose in a civilian area. It's protecting a location that doesn't exist anymore, killing anyone who approaches a random corridor.
 
 
-### APEX STALKER
+### APEX STALKER {#alien-apex-stalker}
 
 
 _Tier 3 Solo, Kryx Megafauna_
 
-**Evasion** 14 **HP** 40 **Attack**+7 **Damage** 2d10+4 Physical **Stress**, **Thresholds** Major 14 / Severe 28
+**Evasion** 14 **HP** 40 **Attack**+7 **Damage** 2d10+4 Physical **Thresholds** Major 14 / Severe 28
+
+**Traits.** Strength +4, Instinct +3, Knowledge -2.
 
 The apex predators of Kryxia, these creatures are what the Kryx evolved to escape. Standing four meters at the shoulder with six limbs and scales that can deflect heavy weapons fire, an Apex Stalker is a biological war machine that has survived on a death world for millions of years. They are intelligent enough to use tactics, patient enough to wait for opportunity, and strong enough to not need either.
 
@@ -6477,7 +6525,7 @@ Even the Kryx respect Apex Stalkers. Hunting one is a coming-of-age ritual for a
 
 **Rending Claws** _(Action):_ Make a melee attack for 2d10+4 Physical damage. After HP loss, apply Bleeding and the target makes a Strength Reaction Roll, DC 15; on failure it also becomes Prone, on success it remains standing.
 
-**Tail Sweep** _(Reaction):_ Trigger: A character moves within Close range. Effect: The Stalker makes a free attack dealing 1d8+4 damage. On hit, the target's movement ends.
+**Tail Sweep** _(Action):_ Choose a target within Close and roll an attack with +7. On a hit, deal 1d8+4 Physical. The Stalker may then move one range band away if the route is clear.
 
 **Thick Hide** _(Passive):_ The Apex Stalker has Resistance to Physical damage from weapons Tier 2 or below.
 
@@ -6508,7 +6556,7 @@ Territorial Roar (Fear 1) Every PC within Far range makes a Presence Reaction Ro
 Death Roll (Fear 2) The Stalker seizes one PC within Melee, who makes a Strength Reaction Roll, DC 15. On failure take 2d10 Physical damage, move to Far range, become Prone, and drop held items. On success take half damage and become Prone.
 
 
-### THE STAR-EATER
+### THE STAR-EATER {#alien-the-star-eater}
 
 
 _Tier 4 Solo, Veil Entity_
@@ -6516,6 +6564,8 @@ _Tier 4 Solo, Veil Entity_
 **Encounter Type: Archetype**, _Star-Eaters are a species. Each individual is different, but the threat pattern is consistent._
 
 **Evasion** 12 **HP** 55 **Attack**+8 **Damage** 3d8+4 Void **Stress** 15 **Thresholds** Major 18 / Severe 35
+
+**Traits.** Strength +6, Instinct +4, Presence -2.
 
 A nightmare of tentacles and eyes that drifts through the vacuum or phases into large interiors. A Star-Eater is large enough to wrap around a frigate, and stars seem to dim in its presence as it drinks their light. Its skin is covered in eyes that sailors claim can see into the past and future. Where a Keeper's Void Kraken hunts by warping gravity and territory, the Star-Eater hunts by hunger and dread, draining the light and the courage out of everything around it.
 
@@ -6548,14 +6598,16 @@ Crushing Embrace (Fear 2) Start a visible three-segment Collapse clock on one oc
 Dimensional Rift (Fear 3) The Star-Eater phases halfway into the Veil until it suffers a Severe hit. After a **noncritical** ranged attack would hit in the arena, roll d6; on an odd result that attack misses, while a Critical Success always hits and keeps its normal payout. Moving one band uses an Action and moving two bands is impossible without an explicit feature. At the end of each round, roll d4 and place that many Void Leech Swarms from this chapter in unoccupied zones within Close range; they join the next Spotlight cycle. No more than six Swarms created by this ability may be present at once.
 
 
-### THE HOLLOW CLERIC
+### THE HOLLOW CLERIC {#alien-the-hollow-cleric}
 
 
 _Tier 4 Leader, Possession Entity_
 
 **Encounter Type: Archetype**, _Possession entities are a recurring threat type. Personalize each Cleric's identity and congregation._
 
-**Evasion** 13 **HP** 45 **Attack**+9 **Damage** 2d10+4 Void (Neural) **Stress** 12 **Thresholds** Major 16 / Severe 30
+**Evasion** 13 **HP** 45 **Attack**+9 **Damage** 2d10+4 Neural **Stress** 12 **Thresholds** Major 16 / Severe 30
+
+**Traits.** Presence +6, Instinct +3, Agility -1.
 
 A hulking suit of votive power armor, layered in ritual plating and reliquary chain, held together by crackling violet energy. There is no body inside, only a screaming psionic will. Slower and more entrenched than the wandering Hollow Prophet a Keeper fields as a cult's founder, the Cleric welds itself to a single shrine, congregation, or holy relic and does not stray far from it. It is a possession entity: a Veil spirit, or a dead Mystic, sealed into heavy matter to preside over the physical world.
 
@@ -6563,7 +6615,7 @@ Hollow Clerics tend the cults that Prophets found. Some officiate the conversion
 
 **Dominate Will** _(Action):_ Target one character within Close range. The target makes a Presence Reaction Roll, DC 15. On failure it becomes Dazed and Frightened of the Cleric until the end of its next Spotlight. A player retains control of every Action.
 
-**Void Shield** _(Reaction):_ Trigger: The Cleric is hit by an attack. Effect: Spend 1 Fear. The damage is reduced to 0. The attacker takes 1d6 Stress as the Void lashes back.
+**Void Shield** _(Defensive Reaction):_ When the Cleric is hit, it may spend 1 Fear to reduce that hit's raw damage to 0. Use once per round.
 
 **Reality Tear** _(Action):_ Make a ranged attack. On a hit, create a persistent Void Zone covering a Very Close zone on the battlefield. Entering it or beginning a Spotlight there deals 2d8 Void damage.
 
@@ -6586,7 +6638,7 @@ Mass Conversion (Fear 2) Every PC makes a Presence Reaction Roll, DC 15. On fail
 Vessel Migration (Fear 3) When the armor anchor reaches half HP, the nearest PC makes a Presence Reaction Roll, DC 15. On failure, mark a visible 3-segment Migration Clock and the PC is Dazed. At the end of each of that PC's next Spotlights, they or an adjacent ally may make Presence or Knowledge Roll, DC 15; success clears the clock, failure marks 1 segment. If it fills, the Cleric heals 10 HP, the clock clears, and the PC marks 2 Stress. The PC is never possessed or controlled by the Keeper.
 
 
-### BIOMANCER ABOMINATION
+### BIOMANCER ABOMINATION {#alien-biomancer-abomination}
 
 
 _Tier 4 Solo, Corrupted Scientist_
@@ -6594,6 +6646,8 @@ _Tier 4 Solo, Corrupted Scientist_
 **Encounter Type: Signature**, _The escalating mutation arc is a unique body horror narrative. Use once per campaign._
 
 **Evasion** 14 **HP** 50 **Attack**+9 **Damage** Special (Multiple attacks) **Stress** 10 **Thresholds** Major 16 / Severe 32
+
+**Traits.** Knowledge +6, Finesse +3, Agility -2.
 
 'Why accept the limits of nature?' That question drove Dr. Velex Krane to transform themselves into something no longer recognizable as human, or as any single species. An unstable genetic chimera, the Biomancer has incorporated traits from Bloomstriders (photosynthesis), Kryx (muscle density), and void-creatures into a body in constant, painful flux.
 
@@ -6626,20 +6680,22 @@ Predatory Sample (Fear 2) Needle tendril extracts genetic material. 1d8 damage +
 Unstable Mitosis (Fear 3) Body splits, producing a Clone (HP 15, one fewer die per attack, no Regeneration). Clone acts independently. If not destroyed in 3 rounds, it stabilizes and gains Regeneration. Biomancer loses 10 HP from the split but keeps all adaptations.
 
 
-### ELDER LEVIATHAN
+### ELDER LEVIATHAN {#alien-elder-leviathan}
 
 
 _Tier 4 Solo, Hydros Apex Predator_
 
 **Encounter Type: Archetype**, _Multiple Elder Leviathans exist. Each hunt is unique, but the creature's behavior is consistent._
 
-**Evasion** 11 **HP** 60 **Attack**+10 **Damage** 3d10+5 Physical **Stress**, **Thresholds** Major 20 / Severe 40
+**Evasion** 11 **HP** 60 **Attack**+10 **Damage** 3d10+5 Physical **Thresholds** Major 20 / Severe 40
+
+**Traits.** Strength +6, Instinct +4, Finesse -2.
 
 The Leviathans of Hydros Prime are already terrifying, apex predators the size of buildings that hunt in quantum currents. Elder Leviathans have survived for centuries, growing larger, smarter, and more attuned to the Veil-saturated waters. They remember every ship that has violated their territory, and they bear grudges.
 
 An Elder Leviathan can sense repulsor shields from kilometers away and hates them with an intensity that borders on obsession. The vibration frequency mimics reality tears, to the Leviathan, a shield is a wound in the world that must be healed. By consumption.
 
-**Massive** _(Passive):_ The Elder Leviathan ignores Difficult Terrain and may move through non-ship-rated structures, destroying them. After a creature enters Melee or Very Close range and makes its first melee attack against it that round, the Leviathan may make one melee attack against that creature as its single eligible defensive Reaction for the cycle.
+**Massive** _(Passive):_ The Elder Leviathan ignores Difficult Terrain and may move through structures rated below ship scale, destroying them. Its personal-scale bite is an Action at Melee and uses +10 to attack and 3d10+5 Physical damage. Use Tidal Wake for its printed naval threat.
 
 **Swallow Whole** _(Action):_ The target makes an Agility Reaction Roll, DC 20. On failure it is swallowed and takes 3d6 Energy damage with the Corrosive tag at the start of each of its Spotlights. From inside it may attack the Leviathan or spend an Action and make a Strength Roll, DC 15, to escape into Melee range.
 
@@ -6661,29 +6717,31 @@ Metabolism but retain their other abilities. Fighting one in its element is near
 
 **FEAR ABILITIES**
 
-Tidal Wake (Fear 2) The Leviathan surges, creating a shockwave. Each vessel within Close range has its Pilot make an Instinct Reaction Roll, DC 15. On failure, it is swept 2 range bands and takes 2d8 Physical damage; a Tier 1-2 vessel also cannot change range until the end of the Pilot's next Spotlight.
+**Tidal Wake (Fear 2).** The Leviathan creates a shockwave. Announce which arc of each affected ship faces the wake. Each vessel at Adjacent or Engagement makes a Pilot Instinct Reaction Roll, DC 15. On a failure, resolve 2d8 Physical environmental damage against the exposed arc through Armor Slots and Hull severity, with no Mount Rating multiplier. Then push the vessel two naval range bands away from the Leviathan. A Tier 1-2 vessel cannot change range again until the end of the Pilot's next Spotlight.
 
 Ancestral Memory (Fear 3) *Trigger:* the Leviathan loses HP from a hit. *Effect:* record that hit's canonical damage type and the most recent different damage type that previously caused it HP loss, if any. The Leviathan gains Core Resistance to those one or two types for the rest of the encounter. Later use replaces the recorded types rather than adding more; Resistances never stack.
 
 
-### SERAPH
+### SERAPH {#alien-seraph}
 
 
-_Tier 4 Controller, Precursor Pacification Unit_
+_Tier 4 Leader, Precursor Pacification Unit_
 
 **Encounter Type: Archetype**, _Seraphs are mass-produced Precursor constructs. Each vault may contain several._
 
-**Evasion** 16 **HP** 35 **Attack**+8 **Damage** 2d8+3 Void (Neural, Harmony) **Stress** 10 **Thresholds** Major 14 / Severe 26
+**Evasion** 16 **HP** 35 **Attack**+8 **Damage** 2d8+3 Neural **Stress** 10 **Thresholds** Major 14 / Severe 26
+
+**Traits.** Presence +6, Knowledge +3, Strength -2.
 
 Floating rings of intersecting light, each ring spinning independently, broadcasting calm, certainty, and submission. Seraphs are Precursor constructs designed for pacification rather than destruction, they don't kill, they convert. Those who fall under their influence become docile, cooperative, unable to resist as they're processed into whatever the Precursors required.
 
 The Seraph's Harmony Pulse doesn't feel like an attack, it feels like relief, like the cessation of all anxiety and doubt. Victims describe it as the most peaceful moment of their lives, even as they watched themselves comply with instructions they would never willingly follow.
 
-**Harmony Pulse** _(Action):_ The Seraph attacks a target's mind. Deal 2d8+3 Neural damage; the target then makes a Presence Reaction Roll, DC 15. On failure, it is Dazed and cannot willingly move closer to the Seraph until the end of its next Spotlight.
+**Harmony Pulse** _(Action):_ Choose one target within Close and make an Attack Roll with +8 against Evasion. On a hit deal 2d8+3 Neural. The target then makes a Presence Reaction Roll, DC 15. On a failure it is Dazed and cannot willingly move closer to the Seraph until the end of its next Spotlight.
 
 **Mass Calm** _(Action):_ The Seraph broadcasts its pacification signal to all targets within Close range. Each target makes a Presence Reaction Roll, DC 15. On failure, it is Stunned until the end of its next Spotlight; it may end Stunned immediately by marking 1 Stress.
 
-**Reformation** _(Passive):_ When damaged, the Seraph can split into 2 Lesser Seraphs (Tier 2, HP 12 each). This can only occur once per combat.
+**Reformation** _(Defensive Reaction):_ Once per scene, after surviving HP loss, replace the Seraph with two Lesser Seraphs in available positions within Very Close. They act in the next Keeper block. **Lesser Seraph (Tier 2 Standard):** Evasion 13, HP 12, Attack +4, 1d8+2 Neural at Close, Major 8 / Severe 14, Armor Slots 0. **Traits.** Presence +3, Knowledge +2, Strength -1. Their basic attack uses the printed damage. They lack the full Seraph's Features.
 
 **Perfect Serenity** _(Passive):_ The Seraph is immune to all mental effects, including intimidation, fear, and Neural damage.
 
@@ -6716,7 +6774,7 @@ Compliance Override (Fear 2) One target currently affected by Mass Calm makes a 
 Harmonic Resonance (Fear 3) Every creature within Far range makes a Presence Reaction Roll, DC 15. On failure, it is Stunned until the end of its next Spotlight. Taking damage or an adjacent ally spending an Action clears Stunned early.
 
 
-### THE GRANDFATHER LEVIATHAN
+### THE GRANDFATHER LEVIATHAN {#alien-the-grandfather-leviathan}
 
 
 _Tier 5 Mythic, Hydros Primordial_
@@ -6740,7 +6798,7 @@ Within its skull, according to legend, lies the Black Pearl, an artifact that ca
 
 **Objective:** Knowledge (Tech) DC 15 identifies the gaps. After that success, three successful attacks against Evasion 20 crack the hide; a Critical Success counts as two. Attacks made before the scan have Disadvantage.
 
-**Hazard:** The Grandfather's movements create shockwaves. Each round, every vessel's Pilot makes an Instinct Reaction Roll, DC 15. On failure, 2d10 Physical naval damage with PROF 1 strikes the fictionally exposed arc and resolves through Armor Slots and the Hull severity table.
+**Hazard:** Each round, every vessel's Pilot makes an Instinct Reaction Roll, DC 15. On failure, 2d10 Physical environmental damage strikes the exposed arc. Announce the arc before the Roll and resolve Armor Slots and Hull severity with no Mount Rating multiplier.
 
 **Phase 3: Internal Navigation** Entering the Grandfather means navigating its internal biology, caverns of flesh, rivers of blood, and an immune system that attacks intruders with cells the size of humans.
 
@@ -6763,7 +6821,7 @@ Temporal Displacement (Fear 2) One PC makes an Instinct Reaction Roll, DC 20. On
 Guardian Call (Fear 3) Summons 2 additional Elder Leviathans. They arrive in 2 rounds. Phase 2 only.
 
 
-### SOLSTICE CLOUD
+### SOLSTICE CLOUD {#alien-solstice-cloud}
 
 
 _Tier 5 Mythic, Devourer Manifestation_
@@ -6784,7 +6842,7 @@ No one has ever destroyed a Solstice Cloud. The best that can be achieved is def
 
 **Objective:** Organize evacuation of threatened populations (Social challenges, resource management, prioritization decisions).
 
-**Clock:** 6-segment Consumption Clock. Each segment represents the Cloud's advance. At 6, everything in its path is consumed.
+**Consumption Clock (6 segments):** At the end of each Phase 2 round, fill 1 segment if the threatened population remains in the Cloud's established path. At 6, the Cloud consumes whatever remains in that path. Evacuation saves those who have reached safety. Permanent deflection closes this clock for the original route.
 
 **Phase 3: Deflection Attempt** The Cloud can potentially be deflected by giving it a more attractive target, a massive energy source, a concentration of psychic energy, or (according to terrible theories) a sufficient quantity of sapient life.
 
@@ -6802,12 +6860,12 @@ instead. The party must live with whatever they sacrificed to save what they sav
 
 **FEAR ABILITIES**
 
-Accelerated Consumption (Fear 2) The Consumption Clock advances by 1 segment immediately. Each PC in the consumed zone makes an Agility Reaction Roll, DC 15; on failure mark 1 Stress and become Weakened until the end of the next Spotlight. Usable in any Phase.
+**Accelerated Consumption (Fear 2).** In Phase 2, while a population remains in the established path, fill 1 segment of the Consumption Clock. If this puts the Cloud through any PC's zone, those PCs make an Agility Reaction Roll, DC 15. On a failure mark 1 Stress and become Weakened until the end of the next Spotlight.
 
 Spawn Heralds (Fear 3) In phases 2-3, the Cloud births 1d4+2 Void Stalker Minions targeting evacuation vessels. Each has 1 HP, Evasion 15, Attack +4, and deals 1d6 Void damage; one that reaches a vessel begins a normal boarding encounter rather than forcing a DC.
 
 
-### PRECURSOR WORLD-SHAPER
+### PRECURSOR WORLD-SHAPER {#alien-precursor-world-shaper}
 
 
 _Tier 5 Mythic, Ancient Constructor_
@@ -6828,7 +6886,7 @@ A World-Shaper in active mode will 'Format' everything in its operational zone, 
 
 **Objective:** Reach the World-Shaper's surface with 3 successful Pilot Instinct Rolls, DC 15, while dealing with Geometric Warden patrols and the Format Beam.
 
-**Hazard:** At the start of each round, assign each vessel in range one number, then roll the smallest standard die that can show them all and reroll unused faces. The selected vessel's Pilot makes an Instinct Reaction Roll, DC 15; on failure, 2d8 Void naval damage with PROF 1 strikes the facing arc and resolves normally.
+**Hazard:** At the start of each Phase 2 round, assign each vessel in range one number, then roll the smallest standard die that can show them all and reroll unused faces. The selected vessel's Pilot makes an Instinct Reaction Roll, DC 15. On failure 2d8 Void environmental damage strikes the exposed arc. Announce the arc before the Roll and resolve Armor Slots and Hull severity with no Mount Rating multiplier.
 
 **Phase 3: Internal Navigation** Inside the World-Shaper, geometry becomes unreliable. Corridors loop impossibly; gravity shifts without warning; distance and time behave inconsistently.
 
@@ -6860,9 +6918,9 @@ different answers, and creates different stories. Anyone can add more hit points
 
 **FEAR ABILITIES**
 
-Format Intensification (Fear 2) The Format Beam DC rises from 15 to 20 and it fires twice this round. A target hit by both beams is Stunned until the end of its next Spotlight; before then, an adjacent character may spend an Action and succeed on a Knowledge (Tech) Roll, DC 15, to clear that Stunned effect. Phase 2.
+**Format Intensification (Fear 2, Phase 2).** Announce the intensification during a Keeper block. At the start of the next Phase 2 round, fire two Format Beams at distinct eligible vessels, or one if only one vessel is eligible. Select each target by the Phase 2 method without replacement. Each Pilot makes an Instinct Reaction Roll at DC 20. Resolve the same 2d8 Void damage and arc procedure as the standard Beam.
 
-Warden Deployment (Fear 3) A Seraph is deployed inside the corridors. Its Mass Calm uses DC 20 and Far range while linked to the World-Shaper. Phase 3.
+**Warden Deployment (Fear 3, Phase 3).** Deploy one Tier 4 Seraph inside the corridors. While connected to the World-Shaper, its Mass Calm reaches Far and uses DC 20. Use the standard Mass Calm rules once the link is broken.
 
 
 ### PHASE-BASED DESIGN
@@ -6902,7 +6960,7 @@ Boss fights should use their environments actively. The boss should interact wit
 
 Solo doesn't mean alone. Most bosses benefit from minion support that the party must manage while dealing with the primary threat.
 
-**Fear Ability Limit:** A creature may use only *one Fear Ability per Spotlight cycle.* This limit does not apply to defensive Reactions (which also cost Fear). A creature may use a Reaction and one Fear Ability in the same cycle. Fear Abilities are tagged in each creature's stat block with their cost (Fear 1, Fear 2, etc.).
+**Fear Ability Limit:** Use at most one Fear Ability per creature per round plus one eligible defensive Reaction Feature. A Round closes once every eligible PC and the Keeper have taken a Spotlight. If the Keeper has yet to act when every eligible PC has acted, take one closing block for free. Pay only the cost printed for the ability. Reaction Rolls remain separate and occur whenever called for.
 
 Desperation (Phased Bosses): When a phased boss enters its final phase, the Keeper gains 3 Fear instead of the standard 2, subject to the hard maximum of 12.
 
@@ -7733,7 +7791,7 @@ The creature's digestive system is actively trying to break down intruders.
 
 The Leviathan's immune system detects and attacks foreign bodies.
 
-**Mechanic:** _The Keeper spends 1 Fear. Antibody creatures (use Void Leech stats, but Physical damage) emerge from the tissue walls to attack intruders. After 5 rounds inside, immune response is constant, 1d4 antibodies per round._
+**Mechanic:** Spend 1 Fear to bring one Antibody out of the tissue walls. Use the Tier 1 Void Leech from Keeper's Companion 12.7, Chapter 12, with Physical basic damage. After five complete rounds inside, 1d4 Antibodies emerge at the start of each later round while the crew remains exposed.
 
 **Neural Cluster** _(Reaction)_
 
@@ -8951,19 +9009,19 @@ _"When Earth burned, someone had to decide who lived. This is the weight of that
 
 **Admiral Korvax's Last Command**
 
-_Legendary Weapon, House Solaris_
+_Legendary Weapon, House Solari_
 
 _"He gave this order knowing he would die. The blade remembers."_
 
 **Description:** A ceremonial officer's sword with an impossibly sharp monofilament edge and neural-linked targeting assistance. The hilt contains the final recorded words of Admiral Marcus Korvax, who gave his last order as his flagship exploded around him.
 
-**History:** Admiral Korvax commanded the Solaris Third Fleet during the Frontier Pacification, a brutal campaign to bring outlying systems under House control. When his flagship was destroyed by Free Fleet forces, he recorded his final command, a message that has never been fully decoded, and entrusted the sword to his first officer, who survived the explosion. The weapon has passed through the hands of nine admirals since, each adding their own blood to the blade's legacy.
+**History:** Admiral Korvax commanded the Solari Third Fleet during the Frontier Pacification, a brutal campaign to bring outlying systems under House control. When his flagship was destroyed by Free Fleet forces, he recorded his final command, a message that has never been fully decoded, and entrusted the sword to his first officer, who survived the explosion. The weapon has passed through the hands of nine admirals since, each adding their own blood to the blade's legacy.
 
 **Powers:**
 
 **Perfect Edge:** +2 damage and ignores 2 points of armor. The monofilament edge never dulls.
 
-**Officer's Authority:** Holder is treated as having rank of Admiral by Solaris military personnel (assuming proper context).
+**Officer's Authority:** Holder is treated as having rank of Admiral by Solari military personnel (assuming proper context).
 
 **Last Words:** Once per session, holder can activate the recording. The message is cryptic but always relevant to the current situation, somehow.
 
@@ -8973,7 +9031,7 @@ _"He gave this order knowing he would die. The blade remembers."_
 
 **Drawing the Blade:** The weapon expects military discipline. Using it for dishonorable purposes causes the holder to take 1d6 Stress from neural feedback.
 
-**Korvax's Message:** The full decryption of Korvax's final command might reveal truths about the Frontier Pacification that House Solaris would prefer to remain buried.
+**Korvax's Message:** The full decryption of Korvax's final command might reveal truths about the Frontier Pacification that House Solari would prefer to remain buried.
 
 **Previous Owners:** Some of the nine admirals who held this blade died violently. Their ghosts, or their surviving families, might have opinions about the current holder.
 
@@ -9050,11 +9108,11 @@ _"To wear the Crown is to feel everything. Every joy. Every sorrow. Every heartb
 
 **Absolute Empathy:** Sense emotions of all beings within extreme range. No deception involving emotional state can succeed against the wearer.
 
-**Emotional Projection:** Project emotions to all beings within Far range. Targets can resist with Presence Reaction Roll, but the effect is powerful (DC 20).
+**Emotional Projection:** As an Action, project an emotion to chosen targets within Far that can sense the Crown. A player decides whether their PC feels it and how to portray that feeling. An unwilling NPC can resist with a Presence Reaction Roll, DC 20. The projection lasts through the end of the wearer's next Spotlight.
 
 **Resonance Shield:** Create a bubble of emotional calm. All within Close range are immune to emotional manipulation and fear effects.
 
-**Harmony Command:** Once per session, compel emotional harmony in an area. All conflict ceases until the effect is broken by outside force.
+**Harmony Command:** Once per session, as an Action, choose creatures within Close that perceive the Crown. A player can opt in for their PC. An unwilling NPC makes a Presence Reaction Roll, DC 20. Affected creatures cannot initiate attacks until the end of their next Spotlight or until they take damage, whichever comes first. They may speak, leave, defend themselves, and choose what they believe.
 
 **Costs & Consequences:**
 
@@ -9353,7 +9411,7 @@ _"They took my pack. They took my name. They could not take this."_
 
 **Redemption Mark:** Each deed of redemption can be marked on the handle. Accumulated marks grant social standing among Kryx.
 
-**Truth Revelation:** Once per session, the Fang can compel honest testimony. The target cannot lie while holding the blade.
+**Truth Revelation:** Once per session, as an Action, ask one question of a nearby creature that voluntarily holds the blade. A player chooses whether it has any effect on their PC. An unwilling NPC makes a Presence Reaction Roll, DC 15. On failure it may answer honestly or stay silent. The effect ends with the question or when the holder releases the blade.
 
 **Honorable Death:** If the wielder dies in combat, their honor is automatically considered restored, regardless of previous status.
 
@@ -11324,13 +11382,18 @@ Flux's goal: an Accord that includes provisions beneficial to Ethereal probabili
 
 **Complication:** The cell members are positioned to prevent disarmament. The party must fight through them or find another way.
 
-**Combat Encounter: The Final Cell Marcus Vahn (Leader):** Tier 3 Leader, HP 20, Attack +6, coordinates cell actions
+**The Final Cell.** These profiles apply if negotiation gives way to combat. Each profile's basic attack uses the printed Attack against Evasion.
 
-**Radiant Echo (Controller):** Tier 3 Controller, HP 16, empathic disruption abilities
+| ADVERSARY | TIER AND ROLE | EVASION | HP | ATTACK | DAMAGE AND RANGE | MAJOR / SEVERE | SLOTS | TRAITS |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: | --- |
+| Marcus Vahn | 3, Leader | 14 | 20 | +6 | 2d6+3 Physical, Close | 10 / 18 | 1 | Presence +4, Knowledge +3, Strength -2 |
+| Radiant Echo | 3, Skulk | 15 | 16 | +5 | 1d8+3 Neural, Close | 8 / 16 | 0 | Instinct +4, Presence +3, Strength -1 |
+| Unit 9-TAU | 3, Bruiser | 11 | 28 | +6 | 2d8+3 Physical, Melee | 12 / 22 | 2 | Strength +4, Instinct +3, Agility -2 |
+| Cell Member (3) | 2, Standard | 12 | 12 | +4 | 1d8+2 Energy, Close | 8 / 14 | 0 | Finesse +3, Instinct +2, Presence -1 |
 
-**Unit 9-TAU (Heavy):** Tier 3 Bruiser, HP 28, industrial-frame Synthetic
+**Coordinate (Marcus Vahn, Action).** One willing cell member within Close may move one band. Give that ally Advantage on its next attack this round.
 
-**Additional Cell Members (3):** Tier 2 Standard, HP 12 each
+**Empathic Disruption (Radiant Echo, Action).** After a basic attack causes HP loss, the target makes a Presence Reaction Roll, DC 15. On a failure it is Dazed until the end of its next Spotlight. The target retains control of its beliefs and choices.
 
 
 ### ACT 5: RESOLUTION (SESSION 5)
@@ -13706,6 +13769,8 @@ One light at a time.
 
 
 ## VERSION CONTROL
+
+**12.7 (rules synchronization)** - Unified Crew Cohesion with the Corebook, indexed and completed the bestiary and NPC Gallery, clarified the Seraph and Final Cell, and synchronized naval Hazards, artifact agency and defensive Reactions.
 
 **12.06 (editorial corrections pass)** - The Ethereal ability is named by its canonical name, Phase Shift, in prose (formerly Liminal Presence).
 
