@@ -1,6 +1,16 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.67.0', date: '2026-12-07', title: 'V4 · Clase, Subclase, Ancestry y Community con selector en la ficha',
+    sections: [
+      { title: 'Ficha', items: [
+        'En la pestaña Ficha (vista Completa) de un personaje, Clase, Subclase, Rango de subclase, Ancestry y Community se eligen de las listas del Corebook en lugar de escribirlos. La Subclase ofrece solo las de la clase elegida en su Senda (las de Sleeping para un Sleeping).',
+        '«Cartas que recibe» lista lo que da la elección: rasgo de clase, Hope o Effort Feature, rasgos de la subclase hasta su rango, Resolve Moves de un Sleeping, Gifts de la Ancestry (también los pasivos) y el rasgo de la Community. Al guardar, el mazo los toma al momento.',
+        'Un texto importado que no está en el Corebook se muestra («Ahora: …») y se conserva mientras no elijas otra cosa. Cambiar el rango ajusta también las subidas de subclase de la Subida de nivel.',
+      ] },
+    ],
+  },
+  {
     version: '2.66.0', date: '2026-12-07', title: 'V4 · Canon 12.7: Effort como Hope, Spotlight del Keeper y Traits de adversarios',
     sections: [
       { title: 'Libros', items: [

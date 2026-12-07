@@ -306,3 +306,47 @@ test('the compact Sleeper bar spends and regains Resolve with the recorded die a
   assert.equal(meter(), null); assert.ok(root.querySelector('[role=meter][aria-label="HOPE"]'));
   store.state.claimedTokenId = null;
 });
+
+test('the Ficha picks Class, Subclass, rank, Ancestry and Community from the Corebook lists and gives their cards (v2.67.0)', async () => {
+  const { loadCardData } = await import('../src/cardData.js');
+  const { grantedCards, currentIdentity, identityPatch } = await import('../src/identityPicker.js');
+  const rules = await loadCardData();
+  const local = store.state.tokens.find(t => t.isPlayer && !t.sourceCharacter);
+  Object.assign(local, { path: 'Awakened', characterClass: 'Homebrew', subclass: '', species: '', community: '' });
+  const modal = openDossier(local, () => {});
+  const pick = key => modal.querySelector(`[data-identity="${key}"]`);
+  for (const key of ['characterClass', 'subclass', 'subclassRank', 'species', 'community']) assert.equal(pick(key)?.tagName, 'VF-SELECT', `${key} is a selector, not free text`);
+  assert.equal(modal.querySelector('input[name=characterClass], input[name=species], input[name=community], input[name=subclass]'), null);
+  assert.match(modal.querySelector('[data-identity-box]').textContent, /Ahora: «Homebrew»/, 'an unknown free text is shown, not lost');
+  assert.equal(pick('characterClass').querySelectorAll('option').length, rules.classes.length + 1);
+  // Choosing a class lists its subclasses on this Path; the card list follows.
+  pick('characterClass').value = 'Mystic'; pick('characterClass').dispatchEvent(new Event('change'));
+  const mystic = rules.classes.find(c => c.name === 'Mystic');
+  assert.deepEqual([...pick('subclass').querySelectorAll('option')].slice(1).map(o => o.value), mystic.awakenedSubclasses.map(b => b.name));
+  pick('subclass').value = mystic.awakenedSubclasses[0].name; pick('subclass').dispatchEvent(new Event('change'));
+  pick('species').value = rules.ancestries[0].name; pick('species').dispatchEvent(new Event('change'));
+  pick('community').value = rules.communities[0].name; pick('community').dispatchEvent(new Event('change'));
+  const list = modal.querySelector('[data-identity-cards]').textContent;
+  assert.match(list, /Cartas que recibe/);
+  for (const name of [rules.communities[0].name]) assert.match(list, new RegExp(name.split(' ')[0]));
+  modal.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  const saved = store.state.tokens.find(t => t.id === local.id);
+  assert.equal(saved.characterClass, 'Mystic'); assert.equal(saved.subclass, mystic.awakenedSubclasses[0].name);
+  assert.equal(saved.species, rules.ancestries[0].name); assert.equal(saved.community, rules.communities[0].name);
+  assert.equal(saved.roleTag, `Mystic · ${mystic.awakenedSubclasses[0].name}`);
+  assert.deepEqual(currentIdentity(saved, rules), { species: rules.ancestries[0].name, community: rules.communities[0].name, characterClass: 'Mystic', subclass: mystic.awakenedSubclasses[0].name, subclassRank: 'Foundation' });
+  // The rank raises the subclass features given; nothing touched writes nothing.
+  const foundation = grantedCards(saved, currentIdentity(saved, rules), rules), mastery = grantedCards(saved, { ...currentIdentity(saved, rules), subclassRank: 'Mastery' }, rules);
+  assert.ok(foundation.some(c => c.kind === 'Clase') && foundation.some(c => c.kind === 'Ancestry') && foundation.some(c => c.kind === 'Community'));
+  assert.ok(mastery.length > foundation.length, 'Specialization and Mastery add subclass features');
+  assert.deepEqual(identityPatch(saved, currentIdentity(saved, rules), rules), {});
+  // A Sleeping character sees the Sleeping subclasses and gets its Resolve Moves.
+  const sleeper = { ...saved, path: 'Sleeping', subclass: '' };
+  const again = openDossier(sleeper, () => {});
+  assert.deepEqual([...again.querySelector('[data-identity="subclass"]').querySelectorAll('option')].slice(1).map(o => o.value), mystic.sleepingSubclasses.map(b => b.name));
+  again.remove();
+  const soldier = rules.classes.find(c => c.name === 'Soldier');
+  const moves = grantedCards({ path: 'Sleeping' }, { characterClass: 'Soldier', subclass: soldier.sleepingSubclasses[0].name, subclassRank: 'Foundation', species: '', community: '' }, rules);
+  assert.ok(moves.some(c => c.kind === 'Resolve Move'), 'a Sleeping class gives its Resolve Moves');
+  assert.ok(moves.some(c => /Effort Feature/.test(c.subtitle)), 'and its Effort Feature');
+});

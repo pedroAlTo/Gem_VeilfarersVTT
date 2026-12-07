@@ -24,6 +24,11 @@
 .dossier-field { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .dossier-field > span { font-size:10px; color:#9baec4; letter-spacing:.02em; }
 .dossier-identity { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:4px 0 8px; }
+.dossier-identity-picker { display:contents; }
+.dossier-identity-picker small { display:block; margin-top:2px; font-size:11px; }
+.dossier-identity-cards { margin:0 0 10px; font-size:12px; }
+.dossier-identity-cards > span:first-child { display:block; font-weight:600; letter-spacing:.04em; text-transform:uppercase; font-size:11px; opacity:.8; margin-bottom:4px; }
+.dossier-identity-cards ul { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:4px 12px; }
 .dossier-resources { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:8px; }
 .dossier-resource { padding:6px 8px; background:#13223177; border:1px solid #2a5266; border-top:2px solid #55d8e9; border-radius:5px; }
 .dossier-resource.armor { border-top-color:#8abcf4; }.dossier-resource.stress { border-top-color:#e56ea7; }.dossier-resource.path { border-top-color:#b192fb; }
