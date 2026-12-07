@@ -9,7 +9,8 @@
 //   · Identical Minions are shown as one group.
 //   · A participant the party has not discovered yet is shown to the players as «?» / «?????».
 // Fields: token.inRound, token.roundSeen (discovered), token.roundOut (taken out by the Keeper:
-// it does not come back by itself); map.roundRules (how adversaries enter, per scene).
+// it does not come back by itself; v2.68.2, also a character, e.g. a player who is away);
+// map.roundRules (how adversaries enter, per scene).
 import { isPartyToken } from './tokenPermissions.js';
 import { isEncounterMarker } from './bestiaryProfiles.js';
 import { distanceInfo } from './attackFlow.js';
@@ -19,9 +20,22 @@ export const roundRules = map => ({ ...DEFAULT_ROUND_RULES, ...(map?.roundRules 
 export const roundKeyOf = (map = {}) => `${map.id}/${map.spotlightRound || 1}`;
 
 const dead = token => (token.conditions || []).includes('Dead');
-export const isRoundHero = (token, map) => token.mapId === map?.id && isPartyToken(token) && token.actorType !== 'drone' && !token.inReserve && !token.hidden && !dead(token);
+// A character who can be in the round (the Keeper may have taken it out).
+const heroEligible = (token, map) => token.mapId === map?.id && isPartyToken(token) && token.actorType !== 'drone' && !token.inReserve && !token.hidden && !dead(token);
+export const isRoundHero = (token, map) => heroEligible(token, map) && !token.roundOut;
 // Adversaries, NPCs and enemy drones; never an encounter marker (a narrative note on the map).
 export const isRoundFoe = (token, map) => token.mapId === map?.id && !isPartyToken(token) && !token.inReserve && !isEncounterMarker(token);
+// Who the Keeper can add to or take out of the round (the button on the token's bar, v2.68.2).
+export const roundEligible = (token, map) => !!token && (heroEligible(token, map) || (isRoundFoe(token, map) && !dead(token)));
+export const inCurrentRound = (token, map) => !!token && (isRoundHero(token, map) || (isRoundFoe(token, map) && !!token.inRound));
+// The Keeper's add / take out: a character takes `roundOut`; an adversary also leaves (or enters)
+// `inRound`, and one taken out does not come back by itself (it flees or is out of range).
+export function roundTogglePatch(token, map) {
+  if (!roundEligible(token, map)) return null;
+  const hero = heroEligible(token, map);
+  if (inCurrentRound(token, map)) return hero ? { roundOut: true } : { inRound: false, roundSeen: false, roundOut: true };
+  return hero ? { roundOut: false } : { inRound: true, roundOut: false };
+}
 export const isDown = token => (token.hp?.max ?? 0) > 0 && (token.hp?.current ?? 1) <= 0;
 export const acted = (token, map) => token.roundSpotlight === roundKeyOf(map);
 
@@ -75,6 +89,8 @@ export function roundActivations(map, tokens = [], sees = () => false) {
 // The Keeper touched an adversary (moved it, gave it the Spotlight or acted with it): it enters.
 // A move does not bring back one the Keeper took out (it is fleeing); the Spotlight does.
 export function touchedPatch(previous, next, map) {
+  // A character the Keeper took out comes back when it takes the Spotlight.
+  if (previous && next && next.roundOut && heroEligible(next, map) && !previous.hasSpotlight && next.hasSpotlight) return { roundOut: false };
   if (!previous || !next || !isRoundFoe(next, map) || next.inRound || !roundRules(map).touched) return null;
   const spotlight = !previous.hasSpotlight && next.hasSpotlight;
   const moved = next.x !== previous.x || next.y !== previous.y;
@@ -112,7 +128,7 @@ export function advanceRoundState(map, maps, tokens, keepId = null) {
 // Reset (v2.68.1, user request: «añade la opción de resetear la ronda»), for the Keeper.
 //   · 'round': the same round starts over: nobody has acted, nobody holds the Spotlight, and the
 //     Keeper's block of this round is closed. Who is in the round stays.
-//   · 'combat': back to Round 1 with only the characters: every mark of the past rounds is cleared
+//   · 'combat': back to Round 1 with only the characters (all of them): every mark of the past rounds is cleared
 //     and the adversaries leave (also those the Keeper took out); they come back as usual (seen,
 //     touched, agro). Clocks and conditions are not touched.
 export function resetRoundState(map, maps, tokens, mode = 'round') {
@@ -129,6 +145,7 @@ export function resetRoundState(map, maps, tokens, mode = 'round') {
     if (t.roundSpotlight && (combat || t.roundSpotlight === key)) next = { ...next, roundSpotlight: null };
     if (t.hasSpotlight || t.spotlight?.enabled) next = { ...next, hasSpotlight: false, spotlight: { ...next.spotlight, enabled: false } };
     if (combat && isRoundFoe(t, map) && (t.inRound || t.roundSeen || t.roundOut)) next = { ...next, inRound: false, roundSeen: false, roundOut: false };
+    if (combat && t.roundOut && heroEligible(t, map)) next = { ...next, roundOut: false }; // every character is back
     return next;
   });
   return { maps: nextMaps, tokens: nextTokens, round: combat ? 1 : (map.spotlightRound || 1) };

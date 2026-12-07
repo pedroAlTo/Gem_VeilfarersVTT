@@ -7,7 +7,7 @@ const dom = new JSDOM('<body></body>', { url: 'http://localhost/', pretendToBeVi
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'MutationObserver', 'localStorage', 'Event', 'CustomEvent', 'FormData', 'NodeFilter']) globalThis[key] = dom.window[key];
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
 
-const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf } = await import('../src/roundTracker.js');
+const { roundRoster, roundComplete, roundActivations, touchedPatch, advanceRoundState, resetRoundState, roundKeyOf, roundEligible, inCurrentRound, roundTogglePatch } = await import('../src/roundTracker.js');
 const { unarmedStrike } = await import('../src/attackFlow.js');
 
 const map = { id: 'm', spotlightRound: 1, gridSize: 64, walls: [] };
@@ -115,4 +115,24 @@ test('the Keeper resets the round (all pending again) or the combat (Round 1, on
   assert.deepEqual([c('C').inRound, c('C').roundSeen, c('D').roundOut], [false, false, false]);
   assert.deepEqual(roundRoster(combat.maps[0], combat.tokens).entries.map(e => e.name), ['A', 'B']);
   assert.equal(c('E'), tokens[4], 'other scenes are not touched');
+});
+
+test('the Keeper adds a token to the round or takes it out from its bar, also a character', () => {
+  const hero = pc('A'), stalker = foe('B'), note = foe('N', { bestiaryMode: 'narrative' }), drone = pc('D', { actorType: 'drone' });
+  assert.deepEqual([roundEligible(note, map), roundEligible(drone, map), roundEligible(pc('X', { conditions: ['Dead'] }), map)], [false, false, false]);
+  // An adversary: in, then out (it does not come back by itself), then in again.
+  assert.equal(inCurrentRound(stalker, map), false);
+  const added = { ...stalker, ...roundTogglePatch(stalker, map) };
+  assert.deepEqual([added.inRound, added.roundOut, inCurrentRound(added, map)], [true, false, true]);
+  const out = { ...added, ...roundTogglePatch(added, map) };
+  assert.deepEqual([out.inRound, out.roundSeen, out.roundOut], [false, false, true]);
+  assert.equal(roundActivations(map, [hero, out], () => true).size, 0, 'taken out: seeing it does not bring it back');
+  // A character (a player who is away): out of the bar and of the count, back with the button or the Spotlight.
+  const away = { ...hero, ...roundTogglePatch(hero, map) };
+  assert.equal(away.roundOut, true);
+  assert.deepEqual(roundRoster(map, [away, pc('C')]).entries.map(e => e.name), ['C']);
+  assert.equal(roundComplete(map, [away, pc('C', { roundSpotlight: key })]), true, 'the round does not wait for who is away');
+  assert.deepEqual(roundTogglePatch(away, map), { roundOut: false });
+  assert.deepEqual(touchedPatch(away, { ...away, hasSpotlight: true }, map), { roundOut: false });
+  assert.equal(resetRoundState(map, [map], [away], 'combat').tokens[0].roundOut, false, 'a new combat brings every character back');
 });

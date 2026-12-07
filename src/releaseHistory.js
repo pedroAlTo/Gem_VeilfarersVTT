@@ -1,6 +1,17 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.68.2', date: '2026-12-07', title: 'V4 · Añadir o quitar un token de la ronda desde su barra',
+    sections: [
+      { title: 'Rondas', items: [
+        'La barra del token seleccionado tiene, para el Keeper, «+ RONDA» / «− RONDA»: añade el token a la ronda actual o lo quita.',
+        'Un enemigo o PNJ quitado no vuelve solo al verlo ni por agro (huye o está fuera de rango); vuelve con «+ RONDA», con «+» de la barra de rondas o al darle el foco.',
+        'Ahora también se puede quitar a un personaje (un jugador ausente): sale de la barra y la ronda no le espera. Vuelve con «+ RONDA», al tomar el foco o al reiniciar el combate. Por defecto los personajes siguen estando siempre.',
+        'En la barra de rondas, el clic derecho ofrece «Quitar de la ronda» también para los personajes, y «+» lista los personajes que estén fuera.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.1', date: '2026-12-07', title: 'V4 · Reiniciar la ronda o el combate',
     sections: [
       { title: 'Rondas', items: [

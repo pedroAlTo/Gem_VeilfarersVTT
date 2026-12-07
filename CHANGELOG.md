@@ -1,10 +1,21 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.68.1**.
-Paquete: `VeilFarers_VTT_v2.68.1.zip`.
+Versión actual del VTT: **v2.68.2**.
+Paquete: `VeilFarers_VTT_v2.68.2.zip`.
 Reglas de referencia: **Corebook 12.06** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.2] — 2026-12-07
+
+V4 · Añadir o quitar un token de la ronda desde su barra
+
+### Rondas
+
+- La barra del token seleccionado tiene, para el Keeper, «+ RONDA» / «− RONDA»: añade el token a la ronda actual o lo quita.
+- Un enemigo o PNJ quitado no vuelve solo al verlo ni por agro (huye o está fuera de rango); vuelve con «+ RONDA», con «+» de la barra de rondas o al darle el foco.
+- Ahora también se puede quitar a un personaje (un jugador ausente): sale de la barra y la ronda no le espera. Vuelve con «+ RONDA», al tomar el foco o al reiniciar el combate. Por defecto los personajes siguen estando siempre.
+- En la barra de rondas, el clic derecho ofrece «Quitar de la ronda» también para los personajes, y «+» lista los personajes que estén fuera.
 
 ## [2.68.1] — 2026-12-07
 

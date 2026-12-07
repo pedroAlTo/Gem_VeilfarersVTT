@@ -11,7 +11,7 @@ import { store } from './state.js';
 import { escapeHTML as e } from './ui.js';
 import { actorPortrait } from './tokenAvatars.js';
 import { nextSpotlightRound, keeperSpotlightPrice } from './combatState.js';
-import { roundRoster, roundRules, roundActivations, roundKeyOf, isRoundFoe, resetRoundState, DEFAULT_ROUND_RULES } from './roundTracker.js';
+import { roundRoster, roundRules, roundActivations, roundKeyOf, resetRoundState, roundEligible, inCurrentRound, roundTogglePatch, DEFAULT_ROUND_RULES } from './roundTracker.js';
 import { partyEyes } from './canvas/helpers.js';
 
 const isKeeper = () => store.state.userRole === 'keeper' && store.sessionRole !== 'player';
@@ -109,7 +109,7 @@ export class RoundTrackerBar {
         <button type="button" data-act="center">🎯 Centrar en el mapa</button>
         ${entry.down ? '' : `<button type="button" data-act="spotlight">✨ Dar el foco${price ? ` (${price.fear ? '1 Fear' : 'gratis'})` : ''}</button>`}
         ${entry.done ? '<button type="button" data-act="pending">↺ Marcar como pendiente</button>' : '<button type="button" data-act="acted">✔ Marcar como ya actuado</button>'}
-        ${entry.kind === 'foe' ? '<hr><button type="button" data-act="out">⏏ Quitar de la ronda (huye o sale de rango)</button>' : ''}`;
+        <hr><button type="button" data-act="out">⏏ Quitar de la ronda${entry.kind === 'foe' ? ' (huye o sale de rango)' : ' (ausente)'}</button>`;
       pop.onclick = event => {
         const act = event.target.closest('[data-act]')?.dataset.act;
         if (!act) return;
@@ -118,16 +118,16 @@ export class RoundTrackerBar {
         if (act === 'center') this.focusToken(entry);
         if (act === 'spotlight') { const who = tokensById(ids).find(t => !t.roundSpotlight || t.roundSpotlight !== round) || entry.token; store.setTokenSpotlight(who.id, true); }
         if (act === 'acted' || act === 'pending') store.update({ tokens: store.state.tokens.map(t => ids.includes(t.id) ? { ...t, roundSpotlight: act === 'acted' ? round : null } : t) });
-        if (act === 'out') store.update({ tokens: store.state.tokens.map(t => ids.includes(t.id) ? { ...t, inRound: false, roundSeen: false, roundOut: true } : t) });
+        if (act === 'out') store.update({ tokens: store.state.tokens.map(t => { const patch = ids.includes(t.id) && inCurrentRound(t, map) ? roundTogglePatch(t, map) : null; return patch ? { ...t, ...patch } : t; }) });
       };
     } else if (kind === 'add') {
-      const outside = store.state.tokens.filter(t => isRoundFoe(t, map) && !t.inRound);
+      const outside = store.state.tokens.filter(t => roundEligible(t, map) && !inCurrentRound(t, map));
       pop.innerHTML = `<div class="rt-pop-title">Añadir a la ronda</div>${outside.length ? outside.map(t => `<button type="button" data-add="${e(t.id)}"><img src="${e(actorPortrait(t))}" alt="">${e(t.name)}${t.hidden ? ' <small>(oculto)</small>' : ''}</button>`).join('') : '<p class="rt-pop-empty">Todos los tokens de la escena ya están en la ronda.</p>'}`;
       pop.onclick = event => {
         const id = event.target.closest('[data-add]')?.dataset.add;
         if (!id) return;
         this.closePop();
-        store.update({ tokens: store.state.tokens.map(t => t.id === id ? { ...t, inRound: true, roundOut: false } : t) });
+        store.update({ tokens: store.state.tokens.map(t => { const patch = t.id === id ? roundTogglePatch(t, map) : null; return patch ? { ...t, ...patch } : t; }) });
       };
     } else if (kind === 'reset') {
       const round = map.spotlightRound || 1;

@@ -14,6 +14,7 @@ import { notify, confirmAction, sanitizeHTML, escapeHTML } from './ui.js';
 import { store } from './state.js';
 import { network } from './networkManager.js';
 import { toggleSpotlight } from './spotlight.js';
+import { roundEligible, inCurrentRound, roundTogglePatch } from './roundTracker.js';
 import { TRAITS, SUBTRAITS } from './rulesEngine.js';
 
 export function isHorrorToken(token) {
@@ -89,6 +90,11 @@ export class TokenHUD {
     // A player sees only their own character's numbers (v2.58.0, user decision): of an ally or an
     // enemy, the name, the role and the conditions; the Keeper sees everyone's.
     const sees = isKeeper || canEdit;
+    // The Keeper adds the token to the current round or takes it out (v2.68.2, user request).
+    const roundMap = store.getActiveMap();
+    const inRound = inCurrentRound(token, roundMap);
+    const roundBtn = isKeeper && store.sessionRole !== 'player' && roundEligible(token, roundMap)
+      ? `<button class="hud-btn hud-btn-xs qb-round-btn ${inRound ? 'is-on' : ''}" id="quick_round_btn" aria-pressed="${inRound}" title="${inRound ? 'Está en la ronda actual · pulsa para quitarlo' : 'No está en la ronda actual · pulsa para añadirlo'}">${inRound ? '− RONDA' : '+ RONDA'}</button>` : '';
 
     if (isEncounterMarker(token)) {
       this.container.innerHTML = sanitizeHTML(`<div class="token-quickbar glass-panel tok-qb-compact"><div class="tok-qb-avatar-group"><img src="${escapeHTML(actorPortrait(token))}" alt="" class="tok-qb-avatar"><span class="tok-qb-name">${escapeHTML(displayName)}</span></div>${canEdit ? '<button class="hud-btn" data-encounter>Ficha de encuentro</button>' : ''}</div>`);
@@ -131,6 +137,7 @@ export class TokenHUD {
             ${sees ? `<button class="hud-btn hud-btn-xs" id="open_equipment_btn" ${canEdit ? '' : 'disabled'}>EQUIPO</button>
             <button class="hud-btn hud-btn-xs hud-btn-secondary" id="open_sheet_btn" title="Abrir Ficha Holográfica Completa">FICHA</button>` : ''}
             ${isKeeper || canEdit ? `<button class="hud-btn hud-btn-xs" id="quick_reserve_btn" title="Retirar a Reserva (Ocultar del mapa sin borrar)">📦 RESERVA</button>` : ''}
+            ${roundBtn}
             ${sees ? '<button class="hud-btn hud-btn-xs hud-btn-primary" id="toggle_expand_btn" title="Expandir Panel Completo">▲ EXPANDIR</button>' : ''}
           </div>
         </div>
@@ -155,6 +162,7 @@ export class TokenHUD {
           <button class="hud-btn hud-btn-xs" id="open_conditions_btn">ESTADOS</button>
           <button class="hud-btn hud-btn-xs" id="open_equipment_btn" ${canEdit ? '' : 'disabled'}>EQUIPO</button>
           ${isKeeper || canEdit ? `<button class="hud-btn hud-btn-xs" id="quick_reserve_btn" title="Retirar a Reserva (Ocultar del mapa sin borrar)">📦 RESERVA</button>` : ''}
+          ${roundBtn}
         </div>
 
         <div class="tok-qb-divider"></div>
@@ -375,6 +383,14 @@ export class TokenHUD {
     if (!store.canEditToken(token.id)) this.container.querySelectorAll('button').forEach(button => {
       if (!['toggle_expand_btn', 'toggle_moves_drawer'].includes(button.id)) button.disabled = true;
     });
+    const roundToggle = this.container.querySelector('#quick_round_btn');
+    if (roundToggle) roundToggle.onclick = () => {
+      const live = store.state.tokens.find(t => t.id === token.id), map = store.getActiveMap(), patch = roundTogglePatch(live, map);
+      if (!patch) return;
+      const before = store.tableActing; store.tableActing = true;
+      try { store.updateToken(token.id, patch); } finally { store.tableActing = before; }
+      notify(inCurrentRound({ ...live, ...patch }, map) ? `${live.name} entra en la ronda.` : `${live.name} sale de la ronda.`);
+    };
     // Quick Spotlight Toggle
     const spotlightBtn = this.container.querySelector('#quick_spotlight_btn');
     if (spotlightBtn) {
