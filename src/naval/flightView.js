@@ -33,13 +33,23 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       e.canSelect=item.canSelect!==false;
       shields.paint(e.bubble,item);
       const changed=!samePose(e.pose,pose);
-      if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) e.pending=null;
+      if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) {
+        if(!changed && !e.motion) at(object,pose);
+        e.pending=null;
+      }
       if(drag?.entry===e && (!e.canMove || changed || e.seq!==item.seq)) cancel();
       e.seq=item.seq;
       if(changed) {
         const length=object.position.distanceTo(new T.Vector3(...worldPoint(pose)));
+        const turn=angleDelta(object.rotation.y,pose.yaw);
+        if(length<=1e-6 && Math.abs(turn)<=1e-6) {
+          at(object,pose);
+          e.motion=null;
+          e.pose=pose;
+          continue;
+        }
         e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
-          yaw:object.rotation.y,turn:angleDelta(object.rotation.y,pose.yaw),thrust:length>.001,
+          yaw:object.rotation.y,turn,thrust:length>.001,
           duration:length>.001?Math.min(1900,520+length*115):320};
         e.pose=pose;
       }
@@ -75,7 +85,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       if(drag?.entry===e && drag.mode==='yaw' && drag.changed) at(bubble,drag.changed);
     }
     if(drag?.changed) drag.shown=drag.changed;
-    handles.draw(enabled?ships.get(selected):null,drag);
+    const selectedShip=enabled?ships.get(selected):null;
+    handles.draw(selectedShip,drag);
   }
   function hit(e) {
     const p=handles.pointer(e), ray=handles.cast(p);
@@ -148,15 +159,16 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     }
     if(drag.pointerId!==e.pointerId)return;
     stop(e);
-    const {entry,pose}=drag;
+    const {entry,pose,mode}=drag;
     // A quick release can arrive before the next render. Translation follows the
     // release point, while rotation confirms the last heading shown by the ghost.
     const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
       if(samePose(pose,changed)) return;
-      // The hull stays at the origin until the confirmed route can animate.
       entry.pending=changed;
+      // Replace the rotation ghost in place. Only translation waits at the origin.
+      if(mode==='yaw') at(entry.object,changed);
       try {
         if(await onDrop(entry.id,changed)!==false) return;
       } catch {
@@ -164,6 +176,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       }
       if(entry.pending===changed) {
         entry.pending=null;
+        if(mode==='yaw') at(entry.object,entry.pose);
         invalidate();
       }
     } else if(entry.canSelect) onPick(entry.id);

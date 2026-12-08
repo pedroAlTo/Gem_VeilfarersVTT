@@ -162,7 +162,7 @@ export function flightHandles(root,canvas,camera,ares) {
       destination.setAttribute('cx',end.x);
       destination.setAttribute('cy',end.y);
     }
-    const pose=drag?.changed||entry.pose;
+    const pose=drag?.changed||entry.pending||entry.pose;
     const length=travel ? distance(drag.pose,pose) : 0;
     const km=rangeKm(length,ares);
     const label=travel ? '≈ '+(km<1?fmt(km*1000)+' m':fmt(km)+' km')+' · '+bandAt(length,ares) :
