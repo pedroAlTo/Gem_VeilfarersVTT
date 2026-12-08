@@ -74,9 +74,19 @@ export function flightHandles(root,canvas,camera,ares) {
   function planeHit(p,pose) {
     return cast(p).ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-pose.z),new T.Vector3());
   }
+  // Measure against the ellipse drawn by the handle, even at grazing camera angles.
+  function turnBearing(pointer, center, aspect) {
+    const offset=pointer.clone().sub(center);
+    if(offset.length()<16) return null;
+    return Math.atan2(-offset.y/aspect,offset.x);
+  }
+  const rotationAspect=()=>Math.max(.28,Math.abs(camera().matrixWorld.elements[6]));
+
   function start(e,pose,mode) {
     const start=pointer(e), pos=point(pose);
-    return {mode,start,pose,base:basis(pos),origin:planeHit(start,pose),center:screen(pos)};
+    const center=screen(pos), aspect=rotationAspect();
+    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,aspect,
+      lastBearing:mode==='yaw'?turnBearing(start,center,aspect):null,turn:0};
   }
   function move(e,d) {
     const p=pointer(e), delta=p.clone().sub(d.start), {pose,mode,base}=d;
@@ -88,10 +98,13 @@ export function flightHandles(root,canvas,camera,ares) {
       dest.x=clamp(pose.x+hit.x-d.origin.x);
       dest.y=clamp(pose.y-hit.z+d.origin.z);
     } else if (mode==='yaw') {
-      const hit=planeHit(p,pose);
-      if (!hit || !d.origin) return;
-      const bearing=v=>Math.atan2(-v.z-pose.y,v.x-pose.x);
-      const yaw=pose.yaw+bearing(hit)-bearing(d.origin);
+      const bearing=turnBearing(p,d.center,d.aspect);
+      const previous=d.lastBearing;
+      d.lastBearing=bearing;
+      if(bearing===null || previous===null) return;
+      const step=bearing-previous;
+      d.turn+=Math.atan2(Math.sin(step),Math.cos(step));
+      const yaw=pose.yaw+d.turn;
       dest.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
     } else {
       const vec=base[mode];
@@ -113,7 +126,7 @@ export function flightHandles(root,canvas,camera,ares) {
     overlay.dataset.dragging=active ? drag.mode : '';
     overlay.dataset.center=c.toArray().join(',');
     const r=Math.min(88,Math.max(58,w*.15));
-    const ry=r*Math.max(.28,Math.abs(camera().matrixWorld.elements[6]));
+    const ry=r*rotationAspect();
     for(const [k,v] of Object.entries({cx:c.x,cy:c.y,rx:r,ry})) ring.setAttribute(k,v);
     ring.style.display=active?'none':'';
     const used=[];

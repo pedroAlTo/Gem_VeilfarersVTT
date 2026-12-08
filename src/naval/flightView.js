@@ -81,6 +81,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       bubble.quaternion.copy(object.quaternion);
       if (drag?.entry===e && drag.changed) at(bubble,drag.changed);
     }
+    if(drag?.mode==='yaw' && drag.changed) drag.shown=drag.changed;
     handles.draw(enabled?ships.get(selected):null,drag);
   }
   function hit(e) {
@@ -158,7 +159,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     }
     if(drag.pointerId!==e.pointerId)return;
     stop(e);
-    const {entry,changed,pose}=drag;
+    const {entry,pose}=drag;
+    const changed=drag.mode==='yaw'?drag.shown:drag.changed;
     cancel();
     if(changed) {
       if(samePose(pose,changed)) return;
