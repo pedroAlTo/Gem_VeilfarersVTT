@@ -143,6 +143,19 @@ test('estado: Sensor Lock sobre contacto y fin de ronda limpia efectos', () => {
   assert.equal(next.shipPatch.shieldArcs.fore, 3);
 });
 
+test('ARES mantiene el modelo del caza al guardar y al enviar la vista pública', () => {
+  const c = state.newContact({ id: 'f1', name: 'Caza 1', model: 'fighter' });
+  c.hull = 7;
+  const ship = state.withCombatDefaults({ combat: { contacts: [c] } });
+  assert.equal(ship.combat.contacts[0].hull,7);
+  assert.equal(ship.combat.contacts[0].maxHull,10);
+  assert.equal(ship.combat.contacts[0].armorSlots.maxPerArc,4);
+  const [seen] = state.publicCombatView(ship.combat).contacts;
+  assert.equal(seen.model,'fighter');
+  assert.equal(seen.armorSlots,undefined);
+  assert.equal(seen.hull,undefined);
+});
+
 test('privacidad: publicContacts oculta casco, Evasion y Armor Slots al jugador', () => {
   const c = state.newContact({ id: 'x', name: 'Skarrh', band: 'Standard' });
   const pub = rules.publicContacts([c])[0];

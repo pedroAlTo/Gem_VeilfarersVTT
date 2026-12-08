@@ -8,8 +8,10 @@ import {
   bandAfterManeuver, resolveManeuver, endOfRoundShip, publicContacts, scenePositionForBand,
 } from './spaceCombatRules.js';
 
+import { fighterProfile } from './naval/fighterProfile.js';
+
 /** Contacto enemigo vacío (el Keeper rellena casco/Evasion/armas; los jugadores no lo ven). */
-export function newContact({ id, name = 'Contacto sin identificar', band = 'Standard', heading = 0 } = {}) {
+export function newContact({ id, name = 'Contacto sin identificar', band = 'Standard', heading = 0, model } = {}) {
   return {
     id: id || `contact-${Date.now().toString(36)}`,
     name,
@@ -21,7 +23,11 @@ export function newContact({ id, name = 'Contacto sin identificar', band = 'Stan
     heat: 0,
     heatCap: 12,
     armorSlots: { fore: 6, starboard: 6, aft: 6, port: 6, maxPerArc: 6 },
-    weapons: [
+    ...(model === 'fighter' ? fighterProfile() : {}),
+    weapons: model === 'fighter' ? [
+      { name: 'Light Plasma', damage: '2d10', band: 'Engagement', tags: ['Energy'] },
+      { name: 'Light Slug Cannon', damage: '2d8', band: 'Standard', tags: [] },
+    ] : [
       { name: 'Pulse Cannon', damage: '2d8+1', band: 'Engagement', tags: ['Energy'] },
       { name: 'Light Missile', damage: '3d6+1', band: 'Standard', tags: ['Guided'] },
     ],

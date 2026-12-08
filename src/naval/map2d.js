@@ -5,8 +5,10 @@ import { bandLabel } from './encounter.js';
 const plans = {
   freighter: '/assets/space/vagrant-star-plan.webp',
   corvette: '/assets/space/crimson-skarrh-plan.webp',
+  fighter: '/assets/space/fighter-plan.webp',
 };
 const outlines = {
+  fighter: [[1.185,0],[.63,-.24],[.4,-.4],[.35,-.43],[.075,-.56],[-.115,-.85],[-.024,-.97],[-.24,-.92],[-.42,-.42],[-1.18,-.37],[-.98,-.28],[-.98,-.1],[-.82,0],[-.98,.1],[-.98,.28],[-1.18,.37],[-.42,.42],[-.24,.92],[-.024,.97],[-.115,.85],[.075,.56],[.35,.43],[.4,.4],[.63,.24]],
   freighter: [[1.60,-.16],[1.01,-.35],[.79,-.54],[-.74,-.61],[-1.26,-.53],[-1.59,-.47],[-1.59,.47],[-1.26,.53],[-.74,.61],[.79,.54],[1.01,.35],[1.60,.16]],
   corvette: [[1.62,-.17],[.36,-.57],[-.68,-.75],[-1.34,-.51],[-1.18,-.18],[-1.31,0],[-1.18,.18],[-1.34,.51],[-.68,.75],[.36,.57],[1.62,.17],[.46,.29],[-.08,.42],[.34,.15],[.85,0],[.34,-.15],[-.08,-.42],[.46,-.29]],
 };
@@ -17,11 +19,13 @@ export function createMap2D(root, onPick) {
   const ctx=canvas.getContext('2d');
   let state=null, hits=[], closed=false;
   const images={};
-  for(const [kind,src] of Object.entries(plans)) {
+  function plan(kind) {
+    if (!plans[kind] || images[kind]) return images[kind];
     const image=new Image();
     images[kind]=image;
     image.onload=()=>{ if(!closed) draw(); };
-    image.src=src;
+    image.src=plans[kind];
+    return image;
   }
 
   function draw() {
@@ -41,7 +45,7 @@ export function createMap2D(root, onPick) {
       const [x,y]=pos(at), unit=Math.max(11,Math.min(34,scale));
       ctx.save();ctx.translate(x,y);ctx.rotate(angle);
       ctx.strokeStyle=color;ctx.fillStyle=color+'44';
-      const image=images[kind];
+      const image=plan(kind);
       if (image?.complete && image.naturalWidth && !projected) {
         // The sprite includes exhaust and transparent padding; its origin is the physical ship's centre.
         const height=2.08*unit, width=height*image.naturalWidth/image.naturalHeight;
@@ -53,7 +57,7 @@ export function createMap2D(root, onPick) {
         ctx.closePath();ctx.fill();ctx.stroke();
       }
       ctx.restore();
-      ctx.font='600 12px system-ui';ctx.fillStyle=color;ctx.fillText(name,x+9,y-(image?unit*.78:12));
+      ctx.font='600 12px system-ui';ctx.fillStyle=color;ctx.fillText(name,x+9,y-(image?unit*(kind==='fighter'?1.04:.78):12));
       if(id) hits.push({x,y,id,angle,kind,unit});
     }
     hits=[];
@@ -62,7 +66,7 @@ export function createMap2D(root, onPick) {
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':'#e4d9ca',c.id,-Math.PI-.22,shipContact?'corvette':'beacon');
+        shipContact?'#ffa1ae':'#e4d9ca',c.id,-Math.PI-.22,shipContact?c.model || 'corvette':'beacon');
     }
     if (ghost) {
       const [x,y]=pos(own),[gx,gy]=pos(ghost);
@@ -76,7 +80,8 @@ export function createMap2D(root, onPick) {
     for (const {x,y,id,angle,kind,unit} of hits) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
-      const hit=kind==='beacon' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,1.64*unit) && Math.abs(across)<Math.max(19,.76*unit);
+      const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
+      const hit=kind==='beacon' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
       if (hit) { onPick(id); break; }
     }
   };

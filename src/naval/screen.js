@@ -81,9 +81,11 @@ export function mountNavalScreen(viewport, store, network) {
     const canDrive=!busy&&!paused&&(keeper || (role==='pilot' && allowed));
     const controls = !n.drive ? '<div class="nv-drives"><b>Motor</b>'+Object.keys(DRIVES).map(id=>btn('drive',id,id+' · +'+DRIVES[id].heat+' Calor',false,!canDrive)).join('')+'</div>' : '';
     const crewControls=keeper&&settings?'<div class="nv-crew">'+Object.entries(ROLES).map(([id,label])=>`<label>${label}<vf-select data-seat="${id}" class="hud-select"><option value="">Sin asignar</option>${s.tokens.filter(t=>crewEligible(t,s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${n.crew[id]===t.id?'selected':''}>${text(t.name)}</option>`).join('')}</vf-select></label>`).join('')+'</div>':'';
-    const contactList=n.contacts.map(c=>`<button type="button" data-nav="target" data-value="${text(c.id)}" aria-pressed="${c.id===target}" class="${c.kind}"><i>${c.kind==='ship'?'△':'◇'}</i><span>${text(c.name)}<small>${c.locked?'SENSOR LOCK':c.kind==='ship'?'Hostil':'Neutral'}</small></span><b>${bandLabel(c.band)}</b></button>`).join('');
-    hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div><span class="nv-overline">Combate espacial</span><strong>Ronda ${n.round}</strong>${n.drive?`<span class="nv-mode">Motor ${n.drive}</span>`:''}</div><div class="nv-cam">${btn('camera','orbital','Orbital',camera==='orbital',fallback)}${btn('camera','top','Cenital',camera==='top')}</div></div>
-    <aside class="nv-contacts nv-card"><h3>Contactos</h3>${contactList}</aside>
+    const contactList=n.contacts.map(c=>`<button type="button" data-nav="target" data-value="${text(c.id)}" aria-pressed="${c.id===target}" class="${c.kind}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':'◇'}</i><span>${text(c.name)}<small>${c.locked?'SENSOR LOCK':c.kind==='ship'?'Hostil':'Neutral'}</small></span><b>${bandLabel(c.band)}</b></button>`).join('');
+    const deploy=keeper?btn('addFighter','','+ Caza',false,busy||paused||n.contacts.length>=64):'';
+    const detail=fallback?'':btn('camera','detail','Enfocar',camera==='detail',!contact);
+    hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div><span class="nv-overline">Combate espacial</span><strong>Ronda ${n.round}</strong>${n.drive?`<span class="nv-mode">Motor ${n.drive}</span>`:''}</div><div class="nv-cam">${btn('camera','orbital','Orbital',camera==='orbital',fallback)}${btn('camera','top','Cenital',camera==='top')}${detail}</div></div>
+    <aside class="nv-contacts nv-card"><header><h3>Contactos</h3>${deploy}</header><div class="nv-list">${contactList}</div></aside>
     ${contact?.kind==='ship'?`<aside class="nv-target nv-card"><small>OBJETIVO</small><h3>${text(contact.name)}</h3><span>${bandLabel(contact.band)} · ${contact.locked?'Sensor Lock':'Sin fijar'}</span>${enemyShip?`${stat('Casco',enemyShip.hull,enemyShip.maxHull,'#f196a2')}${stat('Calor',enemyShip.heat,enemyShip.heatCap,'#d9a0d4')}<span>Evasión ${enemyShip.evasion}</span>${arcs(enemyShip.shieldArcs)}`:`<small>${contact.visibleDamage?'Daños visibles':'Sin daños visibles'}</small>`}</aside>`:''}
     <div class="nv-bottom"><section class="nv-own nv-card"><small>NAVE</small><h3>${text(ship.name)}</h3>${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}<span>Evasión <b>${crewEvasion(ship,n,s.tokens)}</b></span><div class="nv-evade">Base ${evasion.base} · Instinct ${evasion.instinct} · Motor ${evasion.drive}${evasion.maneuver?' · Maniobra '+evasion.maneuver:''}</div>${arcs(ship.shieldArcs)}${n.pilotEffect.exposed?`<small>Expuesto · ${ARCS[n.pilotEffect.exposed]}</small>`:''}</section>
     <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${controls}
@@ -109,6 +111,7 @@ export function mountNavalScreen(viewport, store, network) {
       }
       if(disposed || store.getActiveMap()?.id!==map.id)return;
       const result=await network.requestAction(payload);
+      if(order==='addFighter' && result.contactId) target=result.contactId;
       if(result.hopeVal!=null && result.dc!=null)window.veilDiceRoller?.showResult?.(result);
       if(!disposed)live.textContent=result.navalOutcome;
     }catch(error){notify(error.message,'error');if(!disposed)live.textContent=error.message;}
@@ -118,6 +121,7 @@ export function mountNavalScreen(viewport, store, network) {
     const b=e.target.closest('button[data-nav]');if(!b || b.disabled)return;
     const {nav,value}=b.dataset;
     if(nav==='target'){pick(value);return;}
+    if(nav==='addFighter'){send('addFighter');return;}
     if(nav==='camera'){camera=value;view?.camera(camera);}
     if(nav==='role')role=value;
     if(nav==='move')move=value;

@@ -1,7 +1,7 @@
 import { requireActive, nextSpotlightRound } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, BANDS, ROLES, DRIVES, MOVES, WEAPONS, FRIENDLY_WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, moveBand, sensorDC, inRange } from './encounter.js';
+import { ARCS, BANDS, ROLES, DRIVES, MOVES, WEAPONS, FRIENDLY_WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, moveBand, sensorDC, inRange } from './encounter.js';
 
 const demand = (condition, message) => { if (!condition) throw new Error(message); };
 const has = (record, key) => typeof key === 'string' && Object.hasOwn(record, key);
@@ -96,6 +96,12 @@ function crewTurn(ctx) {
   return { result, message };
 }
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
+  if (action.order === 'addFighter') {
+    demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
+    const fighter = createFighterContact(n.contacts);
+    n.contacts.push(fighter);
+    return { message: fighter.name + ' · ' + fighter.band, contactId: fighter.id };
+  }
   if (action.order === 'assign') {
     demand(has(ROLES, action.station) && !n.spent[action.station], 'Ese puesto ya actuó.');
     const actor = store.state.tokens.find(t => t.id === action.assignment);
@@ -202,6 +208,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   store.addLog({ sender: ship.name, type: 'NAVAL', title: turn.message, details: '' });
   if (turn.privateNote) store.addLog({ sender: 'Keeper', type: 'NAVAL', visibility: 'keeper', title: turn.privateNote, details: '' });
   const result = { ...turn.result, navalOutcome: turn.message };
+  if (turn.contactId) result.contactId = turn.contactId;
   if (action.type === 'NAVAL_STATION' && action.station === 'gunner') delete result.dc;
   return result;
 }

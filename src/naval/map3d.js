@@ -42,6 +42,32 @@ export function createMap3D(root, onPick, onLoss) {
   top.position.set(focus.x,35,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map(), ray=new T.Raycaster();
+  let inspecting = false;
+  function followTarget() {
+    const offset = orbital.position.clone().sub(controls.target);
+    controls.target.fromArray(layout.center);
+    orbital.position.copy(controls.target).add(offset);
+    controls.update();
+  }
+  function setCamera(mode) {
+    camera = mode === 'top' ? top : orbital;
+    controls.enabled = camera === orbital;
+    if ((mode === 'detail') !== inspecting) {
+      inspecting = mode === 'detail';
+      controls.minDistance = inspecting ? 1.9 : 5;
+      controls.maxPolarAngle = inspecting ? Math.PI : Math.PI*.48;
+      controls.enablePan = !inspecting;
+      marks.visible = !inspecting;
+      labels.hidden = inspecting;
+      if (inspecting) {
+        controls.saveState();
+        orbital.position.copy(controls.target).add(v([-2.95,2.35,3.75]));
+        if (layout) followTarget();
+      } else controls.reset();
+      ghost.visible = !inspecting && !!layout?.ghost;
+    }
+    invalidate();
+  }
   const burst = new T.Group();
   scene.add(burst);
   let seenImpact = null, flashStarted = null;
@@ -66,8 +92,10 @@ export function createMap3D(root, onPick, onLoss) {
       if (age < 1) invalidate(); else flashStarted = null;
     }
     renderer.render(scene,camera);
-    for(const [node,point] of bindings) {
-      const p=point.clone().project(camera);
+    const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+    for(const [node,point,lift] of bindings) {
+      // Keep names above the arc labels even as the camera orbits or looks straight down.
+      const p=point.clone().addScaledVector(up,lift).project(camera);
       node.hidden=p.z< -1 || p.z>1 || Math.abs(p.x)>1 || Math.abs(p.y)>1;
       node.style.left=((p.x+1)*size.w/2)+'px';node.style.top=((1-p.y)*size.h/2)+'px';
     }
@@ -78,10 +106,10 @@ export function createMap3D(root, onPick, onLoss) {
     renderer.setSize(w,h,false);orbital.aspect=w/h;orbital.updateProjectionMatrix();
     const extent=Math.max(6.5,10*h/w);top.left=-extent*w/h;top.right=-top.left;top.top=extent;top.bottom=-extent;top.updateProjectionMatrix();invalidate();
   }
-  function label(copy,position,kind,id) {
+  function label(copy,position,kind,id,lift=0) {
     const node=document.createElement(id?'button':'span');node.className='nav-marker '+kind;
     node.textContent=copy;if(id){node.type='button';node.onclick=()=>onPick(id);}
-    labels.append(node);bindings.push([node,position]);
+    labels.append(node);bindings.push([node,position,lift]);
   }
   function arcs(at, radius, info, active, enemy, yaw) {
     const names=['fore','starboard','aft','port'];
@@ -100,22 +128,26 @@ export function createMap3D(root, onPick, onLoss) {
     seenImpact = impact?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
     own.position.copy(v(layout.own));own.rotation.y=headingYaw(layout.own,layout.points.get(next.n.contacts.find(c=>c.kind==='ship')?.id) || layout.center,next.n.heading);
-    label(next.ship.name,own.position.clone().add(v([0,.75,.25])),'ally');
+    label(next.ship.name,own.position,'ally',null,2.14);
     arcs(layout.own,1.82,next.ship.shieldArcs,next.role==='pilot'?next.arc:next.n.pilotEffect.exposed,false,own.rotation.y);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
       let m=contacts.get(c.id);
-      if (m?.userData.kind !== c.kind) {
+      const kind = c.model || c.kind;
+      if (m?.userData.kind !== kind) {
         if (m) ships.remove(m);
-        m=models.contact(c.kind);m.userData.contact=c.id;m.userData.kind=c.kind;contacts.set(c.id,m);ships.add(m);
+        m=models.contact(kind);m.userData.contact=c.id;m.userData.kind=kind;contacts.set(c.id,m);ships.add(m);
       }
       m.position.copy(v(layout.points.get(c.id)));m.rotation.y=Math.PI+.22;
-      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position.clone().add(v([0,.66,-.35])),c.kind==='beacon'?'neutral':'hostile',c.id);
-      if(c.kind==='ship') arcs(layout.points.get(c.id),1.7,next.keeper?c.privateShip?.shieldArcs:null,next.role==='gunner'?next.arc:null,true,m.rotation.y);
+      const radius = kind==='fighter' ? 1.34 : 1.7;
+      const beacon = c.kind === 'beacon';
+      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?'neutral':'hostile',c.id,beacon?.42:radius+.32);
+      if(!beacon) arcs(layout.points.get(c.id),radius,next.keeper?c.privateShip?.shieldArcs:null,next.role==='gunner'?next.arc:null,true,m.rotation.y);
     }
     const [x,,z]=layout.center;
     boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
-    ghost.visible=!!layout.ghost;
+    if (inspecting) followTarget();
+    ghost.visible=!inspecting && !!layout.ghost;
     if(layout.ghost){
       ghost.position.copy(v(layout.ghost));ghost.rotation.y=headingYaw(layout.ghost,layout.center,next.arc);
       const end=v(layout.ghost),foot=end.clone();foot.y=-.23;
@@ -132,7 +164,7 @@ export function createMap3D(root, onPick, onLoss) {
   renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointerup',pick);
   renderer.domElement.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
-  return {update, camera(mode){camera=mode==='top'?top:orbital;controls.enabled=camera===orbital;invalidate();},
+  return {update, camera:setCamera,
     dispose(){gone=true;cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships,ghost);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

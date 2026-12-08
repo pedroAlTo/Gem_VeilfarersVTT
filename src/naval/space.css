@@ -9,6 +9,7 @@
   background: #101222 url('/assets/space/veil-orbit.webp') 50% 43% / cover no-repeat;
 }
 .canvas-viewport:has(.naval-screen) { background: #0b0c19 url('/assets/space/veil-orbit.webp') center / cover; }
+.canvas-viewport:has(.naval-screen) #fear_meter_container { top: 7px !important; }
 .canvas-viewport:has(.naval-screen) #tactical_canvas { visibility: hidden; }
 html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_hand_root,#player_action_bar,
   #layer_hud_container,#clocks_layer_overlay,#grid_scaler_root,#element_inspector_root,#map_loader_overlay,
@@ -40,11 +41,14 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-card { background: var(--nv-panel); border: 1px solid var(--nv-edge); border-radius: 11px; box-shadow: 0 5px 18px #0305117a; }
 .nv-card h3 { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 650; color: #fcf7ff; text-transform: none; letter-spacing: .015em; }
 .nv-contacts,.nv-target { position: absolute; top: 49px; width: min(210px, 25%); padding: 10px 11px; }
-.nv-contacts { left: 13px; }
+.nv-contacts { left: 13px; max-height: 36%; display: flex; flex-direction: column; }
+.nv-contacts header { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.nv-contacts header button { font-size: 11px; padding: 4px 7px; color: var(--nv-cyan); }
+.nv-list { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
 .nv-target { right: 13px; width: min(185px, 23%); border-top: 2px solid #db8699; }
 .nv-target > span,.nv-own > span { display: block; margin: 4px 0; font-size: 12px; color: #d5dded; }
 .nv-contacts h3 { margin-bottom: 5px; }
-.nv-contacts button { width: 100%; display: grid; align-items: center; grid-template-columns: 16px 1fr; gap: 0 5px; text-align: left; margin-top: 4px; }
+.nv-list button { width: 100%; display: grid; align-items: center; grid-template-columns: 16px 1fr; gap: 0 5px; text-align: left; margin-top: 4px; }
 .nv-contacts i { grid-row: span 2; font-style: normal; color: #ff9fae; font-size: 15px; }
 .nv-contacts .beacon i { color: #efd9a6; }
 .nv-contacts span { display: block; font-weight: 600; overflow-wrap: anywhere; }
@@ -95,9 +99,14 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-evade { color: #c8cbda; font-size: 10px; }
 @container naval (max-width: 720px) { .nv-evade,.nav-marker.sector { display: none; } }
 .nav-marker[hidden] { display: none; }
+@container naval (max-width: 1150px) {
+  .nv-top { top: 34px; }
+  .nv-contacts,.nv-target { top: 70px; }
+}
 @container naval (max-width: 720px) {
-  .nv-top { inset: 7px 7px auto; }
-  .nv-contacts,.nv-target { top: 37px; padding: 6px; }
+  .nv-top { inset: 34px 7px auto; }
+  .nv-contacts,.nv-target { top: 65px; padding: 6px; }
+  .nv-contacts header button { padding: 3px 4px; font-size: 10px; }
   .nv-contacts { left: 7px; width: 140px; }
   .nv-target { right: 7px; width: 133px; }
   .nv-target .nv-arcs,.nv-target .nv-stat { display: none; }

@@ -413,6 +413,7 @@ export class NetworkManager {
         if (ship?.combat) {
           ship.combat.contacts = (ship.combat.contacts || []).map((c) => ({
             id: c.id, name: c.name, band: c.band, heading: c.heading ?? 0,
+            ...(c.model === 'fighter' ? { model: 'fighter' } : {}),
             sensorLock: !!c.sensorLock, visibleDamage: !!c.visibleDamage, burning: !!c.burning,
           }));
         }

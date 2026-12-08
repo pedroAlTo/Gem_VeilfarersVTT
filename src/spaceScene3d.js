@@ -5,32 +5,22 @@
 // La posición sale de la banda: los km y la altura son decorativos.
 
 import * as THREE from 'three';
+import { createShipModels, disposeObjects } from './naval/models.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RANGE_BANDS, ARCS, scenePositionForBand } from './spaceCombatRules.js';
 
 const BAND_RADIUS = { Adjacent: 1.2, Engagement: 3, Standard: 6, Long: 10, Extreme: 15 };
 const COLORS = {
-  own: 0x78cfdf, enemy: 0xc84a5e, ghost: 0x8fa4e7, lock: 0xf5c04e,
   exposed: 0xffb347, ring: 0x1f3a52, targetRing: 0x00f3ff, arcFore: 0x39d98a,
 };
 
-function shipMesh(color) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.35, 1.4, 6, 12),
-    new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.35, emissive: color, emissiveIntensity: 0.15 })
-  );
-  body.rotation.x = Math.PI / 2; // proa hacia +Z local… lo alineamos a -Z (forward de three)
-  body.rotation.z = Math.PI / 2;
-  g.add(body);
-  const nose = new THREE.Mesh(
-    new THREE.ConeGeometry(0.34, 0.7, 12),
-    new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.3, emissive: color, emissiveIntensity: 0.2 })
-  );
-  nose.rotation.x = -Math.PI / 2;
-  nose.position.z = -1.15;
-  g.add(nose);
-  return g;
+// La proa de los modelos compartidos apunta hacia +X. Los arcos de ARES usan -Z.
+function shipGroup(model) {
+  const group = new THREE.Group();
+  model.rotation.y = Math.PI / 2;
+  model.scale.multiplyScalar(.72);
+  group.add(model);
+  return group;
 }
 
 function bandRings(radiusScale = 1) {
@@ -80,24 +70,28 @@ export class SpaceScene3D {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.scene.add(new THREE.AmbientLight(0x8899bb, 0.7));
-    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.32;
+    this.scene.add(new THREE.HemisphereLight(0xc8deff, 0x554157, 2));
+    const key = new THREE.DirectionalLight(0xffe0b7, 3);
     key.position.set(6, 12, 4);
-    this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0x919cff, 2);
+    rim.position.set(-6, 3, -8);
+    this.scene.add(key, rim);
     this.starfield = this._makeStarfield();
     this.scene.add(this.starfield);
     this.rings = bandRings();
     this.scene.add(this.rings);
-    this.ownGroup = shipMesh(COLORS.own);
+    this.models = createShipModels();
+    this.ownGroup = shipGroup(this.models.own);
     this.scene.add(this.ownGroup);
-    this.ghostGroup = null;
+    this.ghostGroup = shipGroup(this.models.ghost);
+    this.scene.add(this.ghostGroup);
     this.enemyGroups = new Map();
     this.lockSprite = null;
-    this._resize = this._onResize.bind(this);
-    window.addEventListener('resize', this._resize);
-    this._animate = this._animate.bind(this);
-    this.renderer.setAnimationLoop(this._animate);
+    this.resizeObserver = new ResizeObserver(() => this._onResize());
+    this.resizeObserver.observe(container);
+    this.controls.addEventListener('change', () => this._draw());
     this.setCamera(this.mode);
     this._onResize();
   }
@@ -141,44 +135,44 @@ export class SpaceScene3D {
     else this._refreshArcs(this.ownArcs, exposedOwn, highlight, starship.shieldArcs);
 
     // Nave fantasma: solo antes de tirar el Piloto (desaparece tras el Spotlight usado).
-    this._clearGhost();
-    if (view.ghostBand && !combat?.stationsDone?.includes('pilot')) {
+    this.ghostGroup.visible = !!view.ghostBand && !combat?.stationsDone?.includes('pilot');
+    if (this.ghostGroup.visible) {
       const p = scenePositionForBand(view.ghostBand, 180);
-      this.ghostGroup = shipMesh(COLORS.ghost);
-      this.ghostGroup.traverse((o) => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = 0.35; } });
       this.ghostGroup.position.set(p.x, 0, p.z);
-      this.scene.add(this.ghostGroup);
     }
 
     // Contactos enemigos: posición derivada de la banda (km/altura decorativos).
     const seen = new Set();
+    if (this.lockSprite) this.lockSprite.visible = false;
     for (const c of combat?.contacts || []) {
       seen.add(c.id);
       let entry = this.enemyGroups.get(c.id);
-      if (!entry) {
-        const g = shipMesh(COLORS.enemy);
-        this.scene.add(g);
-        entry = { group: g, arcs: null };
+      const model = c.model === 'fighter' ? 'fighter' : 'ship';
+      if (entry?.model !== model) {
+        if (entry) this._removeContact(entry);
+        const group = shipGroup(this.models.contact(model));
+        this.scene.add(group);
+        entry = { group, model, arcs: arcIndicators(group, {}) };
         this.enemyGroups.set(c.id, entry);
       }
       const angle = c.heading ?? 0;
       const p = scenePositionForBand(c.band, angle);
       entry.group.position.set(p.x, 0, p.z);
-      entry.group.rotation.y = (angle * Math.PI) / 180 + Math.PI; // mira hacia la nave propia
+      entry.group.rotation.y = Math.atan2(p.x, p.z);
       const exposedEnemy = isKeeper ? (combat?.exposedArcs || []).filter((e) => e.shipId === c.id).map((e) => e.arc) : [];
-      const slots = isKeeper ? c.armorSlots : null;
-      if (!entry.arcs) entry.arcs = arcIndicators(entry.group, { slots, exposedArcs: exposedEnemy, highlight: view.targetArcByGunner && c.id === combat?.targetContactId ? view.targetArcByGunner : null });
-      // Marca SENSOR LOCK sobre el objetivo
-      if (c.sensorLock && c.id === combat?.targetContactId && !this.lockSprite) {
-        this.lockSprite = this._makeLockLabel();
+      const selected = c.id === combat?.targetContactId;
+      this._refreshArcs(entry.arcs, exposedEnemy, selected ? view.targetArcByGunner : null);
+      if (selected && (c.sensorLock || c.hasSensorLock)) {
+        if (!this.lockSprite) {
+          this.lockSprite = this._makeLockLabel();
+          this.scene.add(this.lockSprite);
+        }
+        this.lockSprite.visible = true;
         this.lockSprite.position.copy(entry.group.position).add(new THREE.Vector3(0, 1.6, 0));
-        this.scene.add(this.lockSprite);
-      } else if (this.lockSprite && (!(c.sensorLock && c.id === combat?.targetContactId))) {
-        this.scene.remove(this.lockSprite); this.lockSprite = null;
       }
     }
     for (const [id, entry] of this.enemyGroups) {
-      if (!seen.has(id)) { this.scene.remove(entry.group); this.enemyGroups.delete(id); }
+      if (!seen.has(id)) { this._removeContact(entry); this.enemyGroups.delete(id); }
     }
     // Anillo del objetivo resaltado
     for (const ring of this.rings.children) {
@@ -186,6 +180,7 @@ export class SpaceScene3D {
       ring.material.color.setHex(isTarget ? COLORS.targetRing : COLORS.ring);
       ring.material.opacity = isTarget ? 0.9 : 0.45;
     }
+    this._draw();
   }
 
   _refreshArcs(meshes, exposed, highlight, slots) {
@@ -214,27 +209,40 @@ export class SpaceScene3D {
     return sprite;
   }
 
-  _clearGhost() {
-    if (this.ghostGroup) { this.scene.remove(this.ghostGroup); this.ghostGroup = null; }
+  _removeContact({ group }) {
+    this.scene.remove(group);
+    group.remove(group.children[0]); // La malla pertenece al catálogo compartido.
+    disposeObjects(group);
   }
 
   _onResize() {
-    const w = this.container.clientWidth || 800, h = this.container.clientHeight || 500;
+    const w = this.container.clientWidth, h = this.container.clientHeight;
+    if (!w || !h) return;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this._draw();
   }
 
-  _animate() {
-    this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+  _draw() {
+    if (!this.container.clientWidth || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = null;
+      this.renderer.render(this.scene, this.camera);
+    });
   }
 
   dispose() {
-    this.renderer.setAnimationLoop(null);
-    window.removeEventListener('resize', this._resize);
-    this._clearGhost();
+    cancelAnimationFrame(this.frame);
+    this.resizeObserver.disconnect();
     this.controls.dispose();
+    for (const entry of this.enemyGroups.values()) this._removeContact(entry);
+    this.enemyGroups.clear();
+    this.ownGroup.remove(this.models.own);
+    this.scene.remove(this.ghostGroup);
+    this.models.dispose();
+    this.lockSprite?.material.map.dispose();
+    disposeObjects(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

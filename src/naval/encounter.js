@@ -1,3 +1,5 @@
+import { fighterProfile } from './fighterProfile.js';
+
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
 // Nominal distances are labels for the miniature. Only the band resolves a rule.
 export const BAND_KM = [0.05, 3, 12, 80, 800];
@@ -51,6 +53,21 @@ export function applyImpact(ship, arc, raw) {
   ship.hull = Math.max(0, ship.hull - lost);
   return { absorbed, lost };
 }
+
+export function createFighterContact(contacts) {
+  let number = 1;
+  while (contacts.some(c => c.id === 'fighter-' + number)) number++;
+  const { model, armorSlots, evasionBase, ...stats } = fighterProfile();
+  // Spread successive miniatures around the crew without changing existing bearings.
+  const bearing = 1.18 - (number-1) * Math.PI * (3-Math.sqrt(5))/2;
+  return {
+    id: 'fighter-' + number, name: 'Caza ' + number, kind: 'ship', model, bearing,
+    band: 'Standard', locked: false, visibleDamage: false,
+    privateShip: { ...stats, evasion: evasionBase, shieldArcs: armorSlots,
+      systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 },
+      weapons: [...FRIENDLY_WEAPONS], acted: {}, firedThisRound: false },
+  };
+}
 export function createEncounter(tokens, mapId, selectedId) {
   const actors = tokens.filter(t => crewEligible(t, mapId));
   const pilot = actors.find(t => t.id === selectedId) || actors[0];
@@ -83,8 +100,8 @@ export function publicEncounter(n) {
   return { version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id]])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, band, locked, visibleDamage, bearing }) =>
-      ({ id, name, kind, band, locked, visibleDamage, bearing })) };
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing }) =>
+      ({ id, name, kind, ...(model === 'fighter' ? { model } : {}), band, locked, visibleDamage, bearing })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const short = x => typeof x === 'string' && x.length <= 200;
@@ -100,6 +117,7 @@ export function validEncounter(n) {
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc))) return false;
   return n.contacts.every(c => {
     if (!obj(c) || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
+        (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
         !BANDS.includes(c.band) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact

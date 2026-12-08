@@ -206,6 +206,7 @@ export function scenePositionForBand(band, angleDeg = 0, scale = 1) {
 export function publicContacts(contacts = []) {
   return contacts.map((c) => ({
     id: c.id,
+    ...(c.model === 'fighter' ? { model: 'fighter' } : {}),
     name: c.name,
     band: c.band,
     heading: c.heading ?? 0,

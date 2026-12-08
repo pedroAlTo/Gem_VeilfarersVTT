@@ -161,10 +161,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // PROJECT ARES — pestaña de combate espacial 3D (carga perezosa: three.js solo al abrir la pestaña)
   const aresPane = document.getElementById('tab_pane_ares');
-  if (aresPane) {
-    import('./spaceCombatUI.js').then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
-      .catch((error) => console.warn('Space combat unavailable:', error));
-  }
+  if (aresPane) window.veilMountAres = () => (window.veilAresReady ??= import('./spaceCombatUI.js')
+    .then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
+    .catch(error => { window.veilAresReady = null; console.warn('Space combat unavailable:', error); }));
 
   // Clocks tab inside sidebar
   const clocksPane = document.getElementById('tab_pane_clocks');
@@ -763,6 +762,7 @@ function setupSidebarTabNavigation() {
       tab.classList.add('active');
       const targetKey = tab.dataset.tab;
       if (targetKey === 'ship') window.veilMountShip?.();
+      if (targetKey === 'ares') window.veilMountAres?.();
 
       Object.keys(panes).forEach(k => {
         if (panes[k]) {

@@ -56,6 +56,36 @@ test('las bandas fijan la distancia y la altura solo cambia la previsualización
   assert.ok(!inRange(WEAPONS.pulse,'Standard') && inRange(WEAPONS.missile,'Standard'));
 });
 
+test('solo el Keeper despliega cazas y la campaña mantiene cada uno independiente al recargar', async () => {
+  const { store, command, current, run } = await table();
+  const original = structuredClone(current().contacts);
+  const order = command('addFighter');
+  store.state.userRole = 'player';
+  assert.throws(()=>performGameAction(order,store),/Keeper/);
+  store.state.userRole = 'keeper';
+  const {contactId} = run('addFighter');
+  assert.throws(()=>performGameAction(order,store),/cambiado/);
+  const next = run('addFighter');
+  assert.notEqual(contactId,next.contactId);
+  assert.deepEqual(current().contacts.slice(0,2),original);
+  const [a,b] = current().contacts.slice(2);
+  assert.notEqual(a.bearing,b.bearing);
+  assert.equal(a.privateShip.maxHull,10);
+  assert.equal(a.privateShip.evasion,16);
+  a.privateShip.shieldArcs.fore=1;
+  assert.equal(b.privateShip.shieldArcs.fore,4);
+  const guest=new NetworkManager({stateStore:store}).snapshotFor('visitor');
+  const visible=guest.maps[0].naval.contacts.at(-1);
+  assert.equal(visible.model,'fighter');
+  assert.equal(visible.privateShip,undefined);
+  assert.doesNotThrow(()=>validateCampaign(guest));
+  const saved=store.serializeCampaign(), restored=await table();
+  assert.equal(await restored.store.importCampaignJSON(JSON.stringify(saved)),true);
+  assert.deepEqual(restored.current().contacts,current().contacts);
+  restored.current().contacts[1].model='fighter';
+  assert.equal(validEncounter(restored.current()),false);
+});
+
 test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y regeneración', async () => {
   const {current,run,store,tokens,command} = await table();
   assert.throws(()=>run('act',{station:'pilot',move:'aggressive'}), /motor/);
