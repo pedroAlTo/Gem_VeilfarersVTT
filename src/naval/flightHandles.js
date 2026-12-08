@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { bandAt, rangeKm } from './formation.js';
 import { distance, LIMIT, worldPoint } from './pose.js';
+import { elevationOf, GRAZING, turnGrip } from './turnGrip.js';
 
 const axes = {
   x: [new T.Vector3(1,0,0),'#ff8196','X'],
@@ -76,19 +77,14 @@ export function flightHandles(root,canvas,camera,ares) {
   function planeHit(p,pose) {
     return cast(p).ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-pose.z),new T.Vector3());
   }
-  // Measure against the ellipse drawn by the handle, even at grazing camera angles.
-  function turnBearing(pointer, center, aspect) {
-    const offset=pointer.clone().sub(center);
-    if(offset.length()<16) return null;
-    return Math.atan2(-offset.y/aspect,offset.x);
-  }
-  const rotationAspect=()=>Math.max(.28,Math.abs(camera().matrixWorld.elements[6]));
+  // The ground circle around the ship projects to an ellipse flattened by the camera elevation.
+  const rotationAspect=()=>Math.max(GRAZING,Math.abs(elevationOf(camera())));
 
   function start(e,pose,mode) {
     const start=pointer(e), pos=point(pose);
-    const center=screen(pos), aspect=rotationAspect();
-    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,aspect,
-      lastPointer:start,lastBearing:mode==='yaw'?turnBearing(start,center,aspect):null,turn:0};
+    const center=screen(pos), grip=mode==='yaw'?turnGrip(camera(),pose,center):null;
+    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,grip,
+      lastPointer:start,lastBearing:grip?grip(start,cast(start).ray):null,turn:0};
   }
   function move(e,d) {
     const p=pointer(e), delta=p.clone().sub(d.start), {pose,mode,base}=d;
@@ -100,7 +96,7 @@ export function flightHandles(root,canvas,camera,ares) {
       dest.x=clamp(pose.x+hit.x-d.origin.x);
       dest.y=clamp(pose.y-hit.z+d.origin.z);
     } else if (mode==='yaw') {
-      const bearing=turnBearing(p,d.center,d.aspect);
+      const bearing=d.grip(p,cast(p).ray);
       const previous=d.lastBearing;
       const from=d.lastPointer.clone().sub(d.center);
       const segment=p.clone().sub(d.lastPointer);

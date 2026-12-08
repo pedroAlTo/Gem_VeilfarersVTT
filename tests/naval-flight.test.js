@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
+import { Object3D, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
+import { elevationOf, GRAZING, turnGrip } from '../src/naval/turnGrip.js';
 import { createShields, sectors } from '../src/naval/shields.js';
 import { BANDS, BAND_KM } from '../src/naval/encounter.js';
 import { radii } from '../src/naval/layout.js';
@@ -47,4 +48,36 @@ test('las cuatro cúpulas siguen el rumbo y agotar una cara no atenúa las otras
   a.rotation.y=Math.PI/2;
   const nose=a.children[0].localToWorld(new Vector3(1,0,0));
   assert.ok(nose.distanceTo(new Vector3(0,0,-1))<1e-5);
+});
+
+test('el agarre ↻ gira la nave lo mismo que el ratón desde cualquier cámara, también bajo la mesa', () => {
+  const W=1600, H=1000;
+  for (const [position,shipAt] of [[[10,7,12],[0,0,0]],[[15,7,0.01],[2,0,-1]],[[0,22,0.01],[0,0,0]],
+    [[10,-7,12],[0,0,0]],[[-12,4,3],[1,0,2]],[[14,1.5,4],[0,0,0]],[[6,-1.2,-9],[0,0,0]]]) {
+    const camera=new PerspectiveCamera(55,W/H,.1,200);
+    camera.position.set(...position);camera.lookAt(...shipAt);camera.updateMatrixWorld();
+    const screen=v=>{const p=v.clone().project(camera);return new Vector2((p.x+1)*W/2,(1-p.y)*H/2);};
+    const ray=p=>{const r=new Raycaster();r.setFromCamera({x:p.x*2/W-1,y:1-p.y*2/H},camera);return r.ray;};
+    const pose=poseAt(shipAt,0), center=screen(new Vector3(...shipAt));
+    const grip=turnGrip(camera,pose,center);
+    // The pointer sweeps one radian counter-clockwise (seen from above) around the ship.
+    const pointer=t=>screen(new Vector3(shipAt[0]+2*Math.cos(t),shipAt[1],shipAt[2]-2*Math.sin(t)));
+    let turn=0, previous=grip(pointer(0),ray(pointer(0)));
+    for (let i=1;i<=20;i++) {
+      const p=pointer(i/20), bearing=grip(p,ray(p));
+      turn+=angleDelta(previous,bearing);previous=bearing;
+    }
+    // Almost edge-on the grip reads a flattened ellipse: same direction, approximate amount.
+    const ok=Math.abs(elevationOf(camera))>=GRAZING ? Math.abs(turn-1)<1e-6 : turn>.6 && turn<1.6;
+    assert.ok(ok, `cámara ${position}: giro ${turn.toFixed(3)}`);
+  }
+});
+
+test('colocar una burbuja copiada de la nave más allá de 90° no la refleja', () => {
+  const ship=new Object3D(), bubble=new Object3D();
+  ship.rotation.y=2.5;
+  bubble.quaternion.copy(ship.quaternion);
+  bubble.rotation.set(0,2.6,0);
+  const nose=new Vector3(1,0,0).applyQuaternion(bubble.quaternion);
+  assert.ok(Math.abs(nose.x-Math.cos(2.6))<1e-9 && Math.abs(nose.z+Math.sin(2.6))<1e-9);
 });

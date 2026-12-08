@@ -9,7 +9,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   const originMaterial=new T.MeshBasicMaterial({color:0x9feafa,transparent:true,opacity:.26,depthWrite:false});
   const listeners=new AbortController();
   let selected=null, drag=null, enabled=true, press=null;
-  const at=(obj,pose)=>{obj.position.fromArray(worldPoint(pose));obj.rotation.y=pose.yaw;};
+  // Set the whole rotation: an object whose quaternion was copied (the shield bubble)
+  // holds x = z = π for headings past 90°, and changing only y would mirror it.
+  const at=(obj,pose)=>{obj.position.fromArray(worldPoint(pose));obj.rotation.set(0,pose.yaw,0);};
 
   const samePose=(a,b)=>distance(a,b)<=1e-6 && Math.abs(angleDelta(a.yaw,b.yaw))<=1e-6;
 
