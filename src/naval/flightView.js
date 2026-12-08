@@ -149,7 +149,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(drag.pointerId!==e.pointerId)return;
     stop(e);
     const {entry,pose}=drag;
-    const changed=drag.shown;
+    // A quick release can arrive before the next render. Translation follows the
+    // release point, while rotation confirms the last heading shown by the ghost.
+    const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
       if(samePose(pose,changed)) return;
