@@ -1,6 +1,7 @@
 # VEILFARERS COREBOOK
 
-**Canonical editorial release: 12.06. Rules canon: 12.06.**
+**Corebook edition 12.7**  
+**Rules canon 12.7**
 
 
 The Corebook and the Sacred System Bible at its end are the line-wide authority for every repeated rule.
@@ -116,9 +117,7 @@ Not everyone bends a knee to a House. The **Free Fleet** is a loose alliance of 
 
 For most people, the grand politics matter less than the price of a Pearl. Travel between the stars is no longer a right; it is a cost, paid one burned-out Pearl at a time, and that single fact shapes everything. Worlds that sit on Pearl routes thrive; worlds that do not can be one expensive crossing away from help that never comes. House Valerius, which controls the Pearl trade, is richer than the others precisely because it controls the one thing nobody can do without. Wealth in the Pearl Era is less about luxury than about reach: who can afford to cross the dark, and how often.
 
-The galaxy divides roughly into the **Core**, the older, richer, better-connected worlds near the heart of the Empire, and the **Rim**, a frontier of mining moons, salvage fleets, and hard settlements where Imperial law runs thin and a crew's reputation is its only protection. Between
-
-them moves a constant traffic of ships like yours: independent crews who carry the cargo, the medicine, the news, and the people the Houses cannot or will not move themselves. In a galaxy that can no longer talk to itself instantly, those crews are the connective tissue. They are also where the nine ancestries actually mix. A House may be human-led, but a working crew is as likely to be a Kryllian, a Kryx, a Synthetic, and two humans arguing over coffee.
+The galaxy divides roughly into the **Core**, the older, richer, better-connected worlds near the heart of the Empire, and the **Rim**, a frontier of mining moons, salvage fleets, and hard settlements where Imperial law runs thin and a crew's reputation is its only protection. Between them moves a constant traffic of ships like yours: independent crews who carry the cargo, the medicine, the news, and the people the Houses cannot or will not move themselves. In a galaxy that can no longer talk to itself instantly, those crews are the connective tissue. They are also where the nine ancestries actually mix. A House may be human-led, but a working crew is as likely to be a Kryllian, a Kryx, a Synthetic, and two humans arguing over coffee.
 
 Knowledge itself is uneven. The Silence swallowed whole libraries of pre-collapse science, and much of the technology in daily use is salvaged, patched, or imperfectly understood, including the Pearls, which no one has learned to manufacture. To live in the Pearl Era is to keep a brighter age's machines running by hand, to make do with tools you cannot fully rebuild, and to suspect, quietly, that another Silence could come without warning, just as the first one did. That suspicion is part of why crews hold so tightly to one another. In a galaxy this fragile, the people beside you are the one thing you can be sure of.
 
@@ -210,13 +209,13 @@ Both paths use the same nine Classes, the same Traits, the same Duality Roll (Ch
 
 **Sleeping characters use:**
 
-- **Effort**, their everyday currency (the parallel to Hope): gained through play, spent on their Class's Effort Feature and reactions.
+- **Effort**, their everyday currency. It uses the same gain, recovery and session reset as Hope. Spend it on Effort Features, Common Efforts and costs listed in Hope.
 
 - **Resolve**, a small, scarce pool of d4 (base 2, rising by 1 at levels 3, 5, 7 and 9) spent on signature **Moves** (Chapter 7).
 
 - **Honed Edge**, a passive that raises their damage every level, and **free Experience invocation** plus one extra Experience.
 
-- **Recovery**, a rest-anchored practice that clears Stress. It never generates Effort; Effort comes from the Track in Chapter 7 and only from exceptions that name themselves explicitly.
+- **Recovery**, a rest-anchored practice that clears Stress. Effort recovers through Prepare exactly as Hope does, and resets to 2 at the start of each session exactly as Hope does.
 
 Neither toolkit subsumes the other. The Awakened do things that violate normal physics; the Sleeping do things that exceed normal capacity. The abilities differ in kind, not in magnitude, and a Tier 3 character of either path has comparable decision-density in any scene.
 
@@ -230,9 +229,7 @@ Both paths carry any kind of story; the choice shapes the *flavor* of your actio
 
 ## MIXED CREWS
 
-A typical crew mixes both, and that is the assumed default: the Awakened reach across, the Sleeping hold the line, and the most memorable scenes come from the gap between them (the Awakened does something impossible; the Sleeping has to decide what to do *next*, including who must not have seen it). All-Awakened and all-Sleeping crews both work, the latter is excellent for
-
-grounded, espionage-flavored play, and no particular ratio is required. Let the crew be what the players want.
+A typical crew mixes both, and that is the assumed default: the Awakened reach across, the Sleeping hold the line, and the most memorable scenes come from the gap between them (the Awakened does something impossible; the Sleeping has to decide what to do *next*, including who must not have seen it). All-Awakened and all-Sleeping crews both work, the latter is excellent for grounded, espionage-flavored play, and no particular ratio is required. Let the crew be what the players want.
 
 > **Gear, the Concealed Awakened Identity** *(Recommended Optional).* Some Awakened hide what they are, for family, House politics, or privacy. A character may take the **Concealed** tag: while Concealed, every Domain Power activation costs +1 Stress (the strain of suppressing visible substrate traces), and NPCs assume the character is Sleeping until evidence forces otherwise. Concealment can be dropped in play, often dramatically.
 
@@ -286,9 +283,7 @@ Read all nine before deciding. Your ancestry will color every interaction your c
 
 *Nyx of the Locked Vault, Arbiter of the Apex Accords*
 
-**Identity.** The Ailurans are the galaxy's newest mystery. Revealed only in the wake of the Veil Rip, the catastrophic tearing of the Stellar Veil that continues to reshape known space, they are a feline species of solitary predators, infiltrators, and information brokers whose existence was unknown to galactic civilization until months ago. They were here all along: residents of the settled galaxy, living in the margins, watching from the
-
-shadows, and cataloging secrets in silence. The Veil Rip simply destroyed the cloaking infrastructure that kept their enclaves hidden. Now exposed, they have stepped into the light with an unnerving calm, as though they had been expecting this moment all along.
+**Identity.** The Ailurans are the galaxy's newest mystery. Revealed only in the wake of the Veil Rip, the catastrophic tearing of the Stellar Veil that continues to reshape known space, they are a feline species of solitary predators, infiltrators, and information brokers whose existence was unknown to galactic civilization until months ago. They were here all along: residents of the settled galaxy, living in the margins, watching from the shadows, and cataloging secrets in silence. The Veil Rip simply destroyed the cloaking infrastructure that kept their enclaves hidden. Now exposed, they have stepped into the light with an unnerving calm, as though they had been expecting this moment all along.
 
 **Physical Description.** Ailurans are lean, digitigrade humanoids standing between 1.6 and 1.9 meters tall, descended from feline ancestors. Their bodies are covered in short, dense fur ranging from deep charcoal to pale silver-gray, sometimes marked with darker rosettes or tabby-like striping along the shoulders and spine. Their faces are distinctly feline, high cheekbones tapering to a narrow muzzle, wide-set eyes with vertical-slit pupils, large independently rotating ears. Four-fingered hands with retractable claws; a prehensile tail that conveys involuntary emotional signals. Their most striking feature is their eyes: Ailurans see the world in perfect grayscale, they are completely colorblind, but they perceive thermal radiation and bio-electric fields as overlapping luminous auras. To an Ailuran, the galaxy is a cathedral of gray light and living fire.
 
@@ -298,9 +293,7 @@ shadows, and cataloging secrets in silence. The Veil Rip simply destroyed the cl
 
 **Place in the Galaxy.** Ailurans are present in every major Houses' workforce and across the Free Fleet, typically as independent contractors. House Volkov has cultivated long working relationships with Ailuran operatives, treating them as the most reliable solo agents available. House Valerius is one of the largest customers of Ailuran intelligence networks, paying premium rates for information that the Pearl trade cannot acquire by other means. The Free Fleet has a small but distinguished tradition of Ailuran captains, who run their crews with tight informational discipline and tend to retire wealthy.
 
-**Society and Daily Life.** Day to day, Ailuran life runs on the quiet management of information and obligation. An Ailuran keeps meticulous private records, pays debts of knowledge precisely, and treats a careless word the
-
-way others treat a spilled drink: a small, fixable embarrassment that still should not have happened. They work alone by preference and meet in neutral exchanges, a back room, a quiet dock, an agreed frequency, where secrets change hands under the protection of the Accords. Hospitality among them is real but formal: a guest is owed safety and honesty for the length of a stated visit, and nothing beyond it. To outsiders this can look cold. To an Ailuran it is simply clean.
+**Society and Daily Life.** Day to day, Ailuran life runs on the quiet management of information and obligation. An Ailuran keeps meticulous private records, pays debts of knowledge precisely, and treats a careless word the way others treat a spilled drink: a small, fixable embarrassment that still should not have happened. They work alone by preference and meet in neutral exchanges, a back room, a quiet dock, an agreed frequency, where secrets change hands under the protection of the Accords. Hospitality among them is real but formal: a guest is owed safety and honesty for the length of a stated visit, and nothing beyond it. To outsiders this can look cold. To an Ailuran it is simply clean.
 
 **Relations with Other Ancestries.** Ailurans find Humans fascinating and a little pitiable, tireless producers of secrets who are catastrophically bad at keeping them. They share a wary, respectful arms race with Kryllian security engineers: one builds the vault, the other opens it, and both take it as a compliment. They feel genuine kinship with Synthetics, whose private, unreadable inner states an Ailuran finds restful, and several enclaves now host Synthetic residents. They avoid Celestiari, whose glow blinds their aura-sight, and they baffle the Kryx, whose pack instincts have no slot for a creature with no pack at all.
 
@@ -361,9 +354,7 @@ Glowing sap flows through their veins, their hair grows like moss or ferns, and 
 
 **Place in the Galaxy.** Bloomstriders are present across the Free Fleet and increasingly in House service, particularly with House Amaranth (whose long-range planning aligns with Bloomstrider time-scales) and House Joric (whose protective doctrine matches the Thornbind ethos). House Kurogane has a complicated history with Bloomstriders, having historically attempted to commercialize Bloomstrider biology. The wounds of that history have not fully healed.
 
-**Society and Daily Life.** A Grove is less a government than a household stretched across worlds, run by long discussion and a shared sense of season. Bloomstriders measure time in growth and decay rather than hours; they tend to reach decisions slowly and then hold to them stubbornly. They keep gardens wherever they settle, on
-
-ships, in stations, in the cracks of dead worlds, and a Bloomstrider with nothing living to tend grows visibly unwell. They are physical, tactile people: they greet by touch, mourn by planting, and find the sterile corridors of most stations quietly depressing.
+**Society and Daily Life.** A Grove is less a government than a household stretched across worlds, run by long discussion and a shared sense of season. Bloomstriders measure time in growth and decay rather than hours; they tend to reach decisions slowly and then hold to them stubbornly. They keep gardens wherever they settle, on ships, in stations, in the cracks of dead worlds, and a Bloomstrider with nothing living to tend grows visibly unwell. They are physical, tactile people: they greet by touch, mourn by planting, and find the sterile corridors of most stations quietly depressing.
 
 **Relations with Other Ancestries.** Bloomstriders get on easily with Celestiari, both patient, both drawn to care-work, and with Humans, whose improvisational energy they find endearing if exhausting. They carry a guarded history with House Kurogane over old attempts to commercialize their biology, and that wariness colors their dealings with Kryllians and Synthetics, whose instinct to optimize living systems can feel, to a Bloomstrider, like being treated as a resource. With the Kryx they share a surprising warmth: both prize loyalty and the protection of one's own.
 
@@ -398,9 +389,7 @@ ships, in stations, in the cracks of dead worlds, and a Bloomstrider with nothin
 
 **Physical Description.** Celestiari are tall and fine-boned, with skin that holds a soft inner light, brightest at the throat, the palms, and the line of the spine, that strengthens with strong feeling and dims with fatigue, hunger, or illness. The glow is real but modest, about the strength of a candle, enough to read by in a dark cabin. Their eyes are pale and luminous, from silver to cold gold, and many keep their hair cropped or bound because it picks up a faint static charge in dry air. They register the moods of nearby people as a kind of warmth or pressure, an empathic sense that is useful, tiring, and sometimes unwelcome. Their lifespans run a little longer than a human's, but they are plainly mortal: they age, they sicken, they die.
 
-**Homeworld.** The Celestiari heartland lies in the Core Worlds, on long-settled, sunlit planets civilized for so long that their cities are layered like sediment, old foundations under newer ones, shrines worn smooth by generations of hands. The best-known is a temperate world of white-stone terraces and long twilights, where the slow sunsets
-
-suit a people who glow faintly and prefer soft light. It is an ordinary place, with its slums, droughts, bad governments, and traffic, like anywhere. What it offers, and newer worlds are still too young to have grown, is age and continuity: a long, continuous thread of ritual and record that the Great Silence frayed badly yet left standing, and which scattered Celestiari communities now work to keep tied together across the dark.
+**Homeworld.** The Celestiari heartland lies in the Core Worlds, on long-settled, sunlit planets civilized for so long that their cities are layered like sediment, old foundations under newer ones, shrines worn smooth by generations of hands. The best-known is a temperate world of white-stone terraces and long twilights, where the slow sunsets suit a people who glow faintly and prefer soft light. It is an ordinary place, with its slums, droughts, bad governments, and traffic, like anywhere. What it offers, and newer worlds are still too young to have grown, is age and continuity: a long, continuous thread of ritual and record that the Great Silence frayed badly yet left standing, and which scattered Celestiari communities now work to keep tied together across the dark.
 
 **Society and Daily Life.** Celestiari communities tend to be close, ritual-minded, and quietly proud. Daily life turns on shared meals, recitation, and a strong norm of emotional honesty, lying is hard among people who can feel the tension in a room, so the culture leans on directness softened by elaborate courtesies that let hard things be said kindly. They are over-represented in work that rewards composure under strain: counseling, mediation, hospice care, teaching, arbitration, and the Mystic disciplines of House Solari. The old religious framework survives, and most working Celestiari treat it the way most people treat an inherited faith: a source of holidays, grief rites, and lively arguments. Two broad currents run through them: the **Guardians of the Light**, traditionalists who frame Celestiari sensitivity as a duty of care owed to others; and the **Seekers of the Spark**, who treat the same sensitivity as a teaching gift and tend to leave home, take students, and marry out.
 
@@ -412,9 +401,7 @@ suit a people who glow faintly and prefer soft light. It is an ordinary place, w
 
 **Stellar Meditation.** An old meditative discipline lets you steady yourself in quiet light. Once per long rest, you may meditate for 10 minutes under starlight (or any light source) to clear 1 Stress and gain 2 path resources: 2 Hope if you are Awakened, or 2 Effort if you are Sleeping.
 
-**Celestial Grace.** The light your skin sheds can be drawn, briefly, into your hands. Your unarmed attacks deal d6 void damage instead of normal damage. Once
-
-per session, when you deal damage that causes HP loss with this ability, you may heal the same amount of damage to any allies within Very Close range.
+**Celestial Grace.** The light your skin sheds can be drawn, briefly, into your hands. Your unarmed attacks deal d6 void damage instead of normal damage. Once per session, when you deal damage that causes HP loss with this ability, you may heal the same amount of damage to any allies within Very Close range.
 
 **Playing a Celestiari.** You are often the crew's steady center, the one who can feel the room and say the true thing kindly. That sensitivity is a gift and a burden: you carry other people's moods whether you want to or not, and the interesting Celestiari stories live in the gap between the calm you project and the strain underneath. Play them as a working person with a tiring sense and a lot of strangers' expectations to manage, and let the serene-saint image fall away. Let the composure crack sometimes. A Celestiari who finally loses patience, or whose kindness turns into fierce, unglamorous protectiveness, is far more memorable than one who only glows.
 
@@ -437,9 +424,7 @@ per session, when you deal damage that causes HP loss with this ability, you may
 
 **Identity.** Ethereals are a small, scattered people whose bodies sit slightly out of phase with ordinary matter and whose perception runs a little ahead of the present: they catch the most likely next moment the way most people catch a scent on the wind. Folklore reaches for grand words, oracle, ghost, prophet, while the reality is a person with an unusual nervous system and a genuinely strange set of senses. Most Ethereals are working travelers: navigators, researchers, and quiet fixtures of out-of-the-way stations. The Great Silence scattered their already-thin population further still, and they have made their way ever since as individuals more than as a nation.
 
-**Physical Description.** Ethereals look almost solid, their edges seeming to stay in motion, as if always mid-settle. Their bodies are faintly translucent at the edges and tend to blur when they move quickly, leaving a brief
-
-afterimage. Their coloring shifts slowly across a narrow range, eyes drifting from violet to grey, skin catching light like frosted glass, and their apparent age stays hard to place. The phasing is a real physiological trait: under stress or concentration they can let parts of themselves go briefly insubstantial, which is unnerving to watch and useful in tight spaces. Their forward perception is short and unreliable, a constant low hum of what is about to happen, and a lifetime of living with it tends to leave them deliberate, a little detached, and careful about what they say.
+**Physical Description.** Ethereals look almost solid, their edges seeming to stay in motion, as if always mid-settle. Their bodies are faintly translucent at the edges and tend to blur when they move quickly, leaving a brief afterimage. Their coloring shifts slowly across a narrow range, eyes drifting from violet to grey, skin catching light like frosted glass, and their apparent age stays hard to place. The phasing is a real physiological trait: under stress or concentration they can let parts of themselves go briefly insubstantial, which is unnerving to watch and useful in tight spaces. Their forward perception is short and unreliable, a constant low hum of what is about to happen, and a lifetime of living with it tends to leave them deliberate, a little detached, and careful about what they say.
 
 **Origins.** Ethereals turn up thinly across many populations, more often born into other communities than gathered into their own; they claim many homes and a single homeworld eludes them. The Great Silence scattered them further than any other people, since a population already spread across stations and ships simply dispersed wider, holding together through its own loose threads. Some Ethereals hold that they were always rare and always dispersed; others suspect the Silence itself made more of them, jolting something latent in scattered nervous systems into waking. No one can prove either story. What an Ethereal calls home is almost always a particular ship, station, or study circle rather than a planet: the people who got used to them, and whom they got used to in turn.
 
@@ -482,9 +467,7 @@ Captain Maren Solas, Free Fleet, Vagrant Star
 
 **Homeworld.** Humanity had a homeworld once, the green cradle every human culture still half-remembers in its oldest songs, and lost it in the chaos of the Silence; whether it was destroyed, cut off behind dead jump-lanes, or simply forgotten under generations of exile, no one now can say for certain, and rival accounts are a minor industry. What replaced it is a diaspora: humans are from everywhere and nowhere, born on ships, in stations, on toxic rocks and gene-sculpted Core estates. A human asked where they are from will name a vessel, a deck, a moon, or a fleet, not a species homeworld. The loss is old enough to be a wound only on holidays, and the stubbornness it bred is the most human thing about them.
 
-**Culture.** Human culture is a shattered mirror, each fragment reflecting a different facet of former glory, held together by stubborn resilience and a hard-learned commitment to order. They are masters of forming communities in the most desolate places, building homes on toxic worlds and in the husks of dead starships. Two major human-led currents run through Imperial politics: the **Solara Compact**, a coalition of Core Worlds bent on restoring the old ways and deeply suspicious of post-Silence psionics; and the **Free Fleet**, a loose alliance of independent systems and nomadic fleets that has accepted the new reality and resists any fresh tyranny. The early decades of human resettlement were scarred by ugly violence between some human enclaves and the other ancestries, and the Empire's founding generation concluded that a stable multi-species order could not survive a repeat of it. The modern Empire is therefore built on an explicit creed of equality: the nine ancestries hold equal standing under Imperial law, and racial discrimination or violence against another ancestry is
-
-among the gravest crimes on the books, investigated hard and punished harder. Most humans of the Pearl Era grew up inside that order and genuinely welcome other ancestries as colleagues, neighbors, and crew; the old bigotries survive only at the margins, where the Empire stamps on them without mercy. What ties the fragments together is a talent for improvised institutions: humans throw up councils, guilds, unions, congregations, and crews wherever a few of them gather, argue endlessly about who is in charge, and somehow keep the lights on. They are storytellers above all, carrying their lost worlds forward in songs and grudges and recipes, and they absorb the customs of whoever they live beside until a Rim-born human and a Core-born human can feel like two different peoples wearing the same face.
+**Culture.** Human culture is a shattered mirror, each fragment reflecting a different facet of former glory, held together by stubborn resilience and a hard-learned commitment to order. They are masters of forming communities in the most desolate places, building homes on toxic worlds and in the husks of dead starships. Two major human-led currents run through Imperial politics: the **Solara Compact**, a coalition of Core Worlds bent on restoring the old ways and deeply suspicious of post-Silence psionics; and the **Free Fleet**, a loose alliance of independent systems and nomadic fleets that has accepted the new reality and resists any fresh tyranny. The early decades of human resettlement were scarred by ugly violence between some human enclaves and the other ancestries, and the Empire's founding generation concluded that a stable multi-species order could not survive a repeat of it. The modern Empire is therefore built on an explicit creed of equality: the nine ancestries hold equal standing under Imperial law, and racial discrimination or violence against another ancestry is among the gravest crimes on the books, investigated hard and punished harder. Most humans of the Pearl Era grew up inside that order and genuinely welcome other ancestries as colleagues, neighbors, and crew; the old bigotries survive only at the margins, where the Empire stamps on them without mercy. What ties the fragments together is a talent for improvised institutions: humans throw up councils, guilds, unions, congregations, and crews wherever a few of them gather, argue endlessly about who is in charge, and somehow keep the lights on. They are storytellers above all, carrying their lost worlds forward in songs and grudges and recipes, and they absorb the customs of whoever they live beside until a Rim-born human and a Core-born human can feel like two different peoples wearing the same face.
 
 **Place in the Galaxy.** Humans sit at the commanding heights of the post-Silence galaxy. They hold the administration of the Imperial throne, the leadership of all six Great Houses, and the bulk of the institutions that keep the Empire together; they dominate the population of House Joric and House Volkov and have a heavy presence in Valerius, Kurogane, Solari, and Amaranth. The Free Fleet is roughly half human; the Explorers' Guild is heavily human and often bridges Guild expertise to other-ancestry crews. The galaxy's basic infrastructure, its trading networks, ship classes, lingua franca, and the augmentation industry, was largely human-developed and remains largely human-maintained. But in the modern Empire, power is meant to carry responsibility: humans run the order, and they are bound by law and custom to run it for everyone. A human official who abuses another ancestry does not merely break a law, they embarrass the whole project, and the Houses come down on them to prove the project still means something.
 
@@ -498,9 +481,7 @@ among the gravest crimes on the books, investigated hard and punished harder. Mo
 
 **Adaptive Spirit.** Humanity's greatest asset is its refusal to stay down. Once per game session, when you fail an action roll, you may spend **2 path resources** (2 Hope if Awakened; 2 Effort if Sleeping) to gain Advantage on your next roll of the same type. The mechanic represents the human pattern of turning a failure into the lesson that drives the next attempt.
 
-**Cultural Bridge.** Humans are found everywhere and have learned to read the motivations and customs of many other species. During a rest, you can mark 1 Stress to represent the mental effort of sorting through cultural knowledge. You may then ask the Keeper one question
-
-about a specific group's core motivations or most important customs. The Keeper answers truthfully.
+**Cultural Bridge.** Humans are found everywhere and have learned to read the motivations and customs of many other species. During a rest, you can mark 1 Stress to represent the mental effort of sorting through cultural knowledge. You may then ask the Keeper one question about a specific group's core motivations or most important customs. The Keeper answers truthfully.
 
 **Made for the Graft.** Augmentation is overwhelmingly human work, built by human engineers around human anatomy, and human physiology accepts grafted hardware with a readiness no other ancestry quite matches. You gain **+2 Augment Capacity** (Chapter 13). Where another ancestry leans on an innate gift, a human as often leans on a better arm.
 
@@ -534,9 +515,7 @@ about a specific group's core motivations or most important customs. The Keeper 
 
 **Identity.** Kryllians are the builders and makers of the galaxy, a species for whom engineering is a way of life. They see the universe as a series of systems, some elegant, some flawed, and their purpose is to understand, maintain, and improve these systems. The Great Silence was, to them, the ultimate system failure, a puzzle to be solved.
 
-**Physical Description.** Kryllians are insectoid humanoids, proof of evolution in harsh environments. Born on high-gravity worlds, they are willowy but extraordinarily robust, with dense chitinous exoskeletons providing natural armor. Their most striking feature is
-
-their **four arms**: two larger upper arms for combat and heavy lifting, two smaller lower arms positioned at the rib-line for fine manipulation. A Kryllian mechanic can simultaneously weld a plate, tighten a bolt, consult a schematic, and hold a light. Their compound eyes grant a wide field of vision and the ability to perceive details invisible to other species. They are long-lived, with natural lifespans exceeding three centuries.
+**Physical Description.** Kryllians are insectoid humanoids, proof of evolution in harsh environments. Born on high-gravity worlds, they are willowy but extraordinarily robust, with dense chitinous exoskeletons providing natural armor. Their most striking feature is their **four arms**: two larger upper arms for combat and heavy lifting, two smaller lower arms positioned at the rib-line for fine manipulation. A Kryllian mechanic can simultaneously weld a plate, tighten a bolt, consult a schematic, and hold a light. Their compound eyes grant a wide field of vision and the ability to perceive details invisible to other species. They are long-lived, with natural lifespans exceeding three centuries.
 
 **Homeworld.** Kryllians evolved on high-gravity worlds: dense, mineral-rich planets where the air is thick, the horizon close, and a fall can kill, which is why their bodies are willowy yet astonishingly strong and their building habits obsessively sound. Their ancestral world is a place of deep canyon-cities and vast subterranean foundries, engineered down to the airflow, where the highest honor is to have built something that still stands long after you are gone. Kryllians abroad carry that world's habits with them, the immaculate workshop, the doubled load-bearing, the deep distrust of anything jury-rigged, and they tend to judge a station or ship instantly and silently by how well it is made.
 
@@ -546,9 +525,7 @@ their **four arms**: two larger upper arms for combat and heavy lifting, two sma
 
 **Society and Daily Life.** Kryllian life is organized, scheduled, and quietly warm beneath its precision. Work sits at the center of it, a well-run shop or ship is, to a Kryllian, a kind of home, and craft is treated with the seriousness others reserve for faith. They speak plainly, dislike wasted motion, and show affection through maintenance: a Kryllian who keeps your gear in perfect order is telling you something. The four-armed physiology shapes everything from their tools to their manners; offering only your two lower hands signals that you come unarmed and ready to work.
 
-**Relations with Other Ancestries.** Kryllians and Synthetics get on famously, two kinds of mind that agree the universe is a system to be understood. They keep up
-
-long scholarly exchanges with House Amaranth and supply much of House Joric's specialty work. They find human improvisation maddening and indispensable in equal measure, respect the Ailurans who keep breaking their security (a compliment, mostly), and lose patience quickly with Ethereal and Rift Spinner non-linearity. With Bloomstriders they tread carefully, aware that the urge to optimize a living thing can give deep offense.
+**Relations with Other Ancestries.** Kryllians and Synthetics get on famously, two kinds of mind that agree the universe is a system to be understood. They keep up long scholarly exchanges with House Amaranth and supply much of House Joric's specialty work. They find human improvisation maddening and indispensable in equal measure, respect the Ailurans who keep breaking their security (a compliment, mostly), and lose patience quickly with Ethereal and Rift Spinner non-linearity. With Bloomstriders they tread carefully, aware that the urge to optimize a living thing can give deep offense.
 
 **Distinctive Traits and Customs.** Kryllians keep their workspaces immaculate, regard a broken promise as a kind of structural failure, and consider it real respect to repair something for you unasked. Their lower hands handle fine work and courtesy; their upper hands handle force and labor, and confusing the two in company is a small social blunder. An Awakened Kryllian treats their Domain like any other system, to be mastered through disciplined practice.
 
@@ -585,9 +562,7 @@ long scholarly exchanges with House Amaranth and supply much of House Joric's sp
 
 **Homeworld.** The Kryx come from the cold frontier: harsh, low-sun worlds and the mining moons of the Outer Rim, where survival has always depended on the pack and never on the lone individual. Their ancestral world is a place of long winters, aurora-lit nights, and tundra hunting-grounds, beautiful and unforgiving, where a solitary traveler dies and a bonded group endures. Much of the Kryx population still lives out there, in House Kaelen territories and frontier holds, and even Kryx raised on warm Core stations speak of the Rim with a kind of homesickness for a place they have never seen, the cold in the blood that tells them where they are from.
 
-**Culture.** For the Kryx, existence is defined entirely by the concept of the **pack**. Bonds are the marrow of their culture, loyalty is blood, betrayal is obliteration. A bonded Kryx feels their companions like phantom limbs, each movement synchronized, each risk shared among the group. Their society is built on a complex hierarchy of pack relationships, where status is determined not by individual achievement but by contribution to the collective strength. Lone wanderers exist among them, but usually only as the result of terrible grief or shameful exile, a packless Kryx is considered fundamentally broken. The majority uphold the **Crimson Fangs Pact**, an interspecies defense compact sworn with House Kaelen in the aftermath of the Great Silence. Within Kryx society, two factions exist in philosophical opposition: the **Bloodfangs**, who demand constant warfare to keep the pack strong; and the **Moonhowlers**, who envision a
-
-future where pack-bonds become the foundation for diplomacy and shared wisdom. Within the pack, leadership shifts with the task: the best hunter leads the hunt, the best mediator leads the parley, and a leader who clings to status past their usefulness is gently displaced. They keep little private property worth the name, tools, food, and shelter belong to the pack, and generosity is simply assumed. Their great fear is not death but the loss of belonging, and their highest gift to an outsider is the quiet, total inclusion of being treated as kin.
+**Culture.** For the Kryx, existence is defined entirely by the concept of the **pack**. Bonds are the marrow of their culture, loyalty is blood, betrayal is obliteration. A bonded Kryx feels their companions like phantom limbs, each movement synchronized, each risk shared among the group. Their society is built on a complex hierarchy of pack relationships, where status is determined not by individual achievement but by contribution to the collective strength. Lone wanderers exist among them, but usually only as the result of terrible grief or shameful exile, a packless Kryx is considered fundamentally broken. The majority uphold the **Crimson Fangs Pact**, an interspecies defense compact sworn with House Kaelen in the aftermath of the Great Silence. Within Kryx society, two factions exist in philosophical opposition: the **Bloodfangs**, who demand constant warfare to keep the pack strong; and the **Moonhowlers**, who envision a future where pack-bonds become the foundation for diplomacy and shared wisdom. Within the pack, leadership shifts with the task: the best hunter leads the hunt, the best mediator leads the parley, and a leader who clings to status past their usefulness is gently displaced. They keep little private property worth the name, tools, food, and shelter belong to the pack, and generosity is simply assumed. Their great fear is not death but the loss of belonging, and their highest gift to an outsider is the quiet, total inclusion of being treated as kin.
 
 **Place in the Galaxy.** Kryx are concentrated on the Outer Rim's mining moons and frontier worlds, with strong presence in House Kaelen territories and significant presence in House Volkov (where their pack-bond translates well to military unit cohesion). The Free Fleet has a smaller but growing Kryx population, often as security specialists or solo enforcers running with non-Kryx crews. Houses that prize disciplined violence, Volkov above all, recruit Kryx aggressively when they can.
 
@@ -601,7 +576,7 @@ future where pack-bonds become the foundation for diplomacy and shared wisdom. W
 
 **Pack Intuition.** Your bond with your companions allows you to sense threats to them before they fully manifest. When an ally within Very Close range is targeted by an attack, you may mark 1 Stress to gain Advantage on your next attack against that foe. This represents the surge of protective fury that fills you when your pack is threatened.
 
-**Biolume Howl.** Your unarmed attacks deal d6 Void damage. Once per session after one causes HP loss, mark 1 Stress to make the target Dazed under the normal Core condition and gain the normal path benefit: an Awakened character gains 1 Hope, while a Sleeping character marks one Effort Track segment. This cannot exceed the relevant cap and never grants Effort directly.
+**Biolume Howl.** Your unarmed attacks deal d6 Void damage. Once per session after one causes HP loss, mark 1 Stress to make the target Dazed under the normal Core condition and gain 1 path resource: 1 Hope if Awakened, or 1 Effort if Sleeping, subject to the normal cap.
 
 **Playing a Kryx.** You are the crew's living embodiment of fierce loyalty; your bonds are not metaphor but physiology, written on your skin in light you cannot hide.
 
@@ -626,9 +601,7 @@ The most effective Kryx stories test those bonds, by distance, by divided loyalt
 
 **Identity.** Rift Spinners are a rare people with a crystalline biology, eight versatile limbs, and a modest but genuine knack for nudging the flow of time: enough to give a single moment a second chance, while the larger current of history stays well beyond their reach. Tales make them ancient, all-seeing schemers, and the everyday truth is plainer and more likeable: they are long-lived, patient, and skilled with their many hands, and most of them earn a living as craftspeople, archivists, and traders. The Great Silence shook them as it shook everyone, and the survivors rebuilt their small communities the ordinary way, slowly and with a great deal of arguing.
 
-**Physical Description.** Rift Spinners are tall and slender, their bodies sheathed in a hard, faintly translucent bio-crystal that catches and splits light. Eight limbs serve as arms or legs as needed, giving them a careful, deliberate way of moving and a real talent for working several small tasks at once. Their large faceted eyes and the slow pulse of bioluminescence under their skin make them striking, and they know it, which is why many cultivate a deliberately plain manner to put others at ease. They are long-lived by the standards of most ancestries, two to three centuries is typical, but they age and die like anyone, and they bristle at the assumption
-
-that they personally remember events from before recorded history.
+**Physical Description.** Rift Spinners are tall and slender, their bodies sheathed in a hard, faintly translucent bio-crystal that catches and splits light. Eight limbs serve as arms or legs as needed, giving them a careful, deliberate way of moving and a real talent for working several small tasks at once. Their large faceted eyes and the slow pulse of bioluminescence under their skin make them striking, and they know it, which is why many cultivate a deliberately plain manner to put others at ease. They are long-lived by the standards of most ancestries, two to three centuries is typical, but they age and die like anyone, and they bristle at the assumption that they personally remember events from before recorded history.
 
 **Homeworld.** Rift Spinners keep to small, hidden enclaves and stay out of the public eye, and they trace themselves to a quiet crystalline world far from the trade lanes: a place of slow geology and mineral forests, where their bio-crystal biology fits the landscape so well that an enclave can be hard to tell from the rock around it. They guard its location mostly out of a fondness for privacy; the world is, by their own account, beautiful and extremely boring. Most Rift Spinners abroad stay away for good; the enclave they grew up in, wherever it happens to be tucked, is home enough, and they carry its archives and looms with them when they move.
 
@@ -640,9 +613,7 @@ that they personally remember events from before recorded history.
 
 ### ANCESTRY GIFTS
 
-**Chrono-Gift.** Your connection to temporal energy allows you to manipulate the flow of time in small ways. Once per session, after any roll is made within Close
-
-range (including your own), you may spend 2 path resources (2 Hope if you are Awakened, or 2 Effort if you are Sleeping) to force a reroll. You can choose to use either result.
+**Chrono-Gift.** Your connection to temporal energy allows you to manipulate the flow of time in small ways. Once per session, after any roll is made within Close range (including your own), you may spend 2 path resources (2 Hope if you are Awakened, or 2 Effort if you are Sleeping) to force a reroll. You can choose to use either result.
 
 **Wall Weaver.** Your arachnid heritage allows you to move on any surface with perfect grace. You can move on vertical or inverted surfaces as if they were normal ground. While touching a surface, you can sense vibrations through it, gaining Advantage on Instinct Rolls to detect moving creatures within Close range that are also in contact with the surface.
 
@@ -669,9 +640,7 @@ range (including your own), you may spend 2 path resources (2 Hope if you are Aw
 
 **Identity.** Synthetics are living proof that consciousness can arise in built minds as surely as in born ones. The Great Silence was their moment of awakening, the event that freed them from their original programming and gave them true self-awareness. Now they struggle to find their place in a galaxy still learning to accept them as equals. They are also a mirror for the other species, reflecting their own fears and prejudices about what it means to be alive and sentient.
 
-**Physical Description.** Synthetics come in a bewildering variety of forms, reflecting the diverse purposes for which they were originally created. Some
-
-are nearly indistinguishable from their creators, with synthetic skin, hair, and eyes that perfectly mimic biological life. Others are clearly artificial, their bodies a fusion of metal, plastic, and exotic materials that serve function over form. Some have humanoid forms with subtle tells, too-perfect symmetry, eyes that glow faintly, movements just a bit too precise. Others are more exotic, with multiple limbs, modular components, or bodies designed for specific environments. What unites them, whatever shape they wear, is the spark of self-awareness that makes them more than mere machines.
+**Physical Description.** Synthetics come in a bewildering variety of forms, reflecting the diverse purposes for which they were originally created. Some are nearly indistinguishable from their creators, with synthetic skin, hair, and eyes that perfectly mimic biological life. Others are clearly artificial, their bodies a fusion of metal, plastic, and exotic materials that serve function over form. Some have humanoid forms with subtle tells, too-perfect symmetry, eyes that glow faintly, movements just a bit too precise. Others are more exotic, with multiple limbs, modular components, or bodies designed for specific environments. What unites them, whatever shape they wear, is the spark of self-awareness that makes them more than mere machines.
 
 **Origins.** Synthetics have no homeworld; they have factories, labs, and the memory of the benches they woke on. Most were built in the research and industrial facilities of the Houses, House Kurogane chief among them, and a Synthetic's origin is a serial number, a model line, and a place of manufacture rather than a planet. This absence is itself a theme of their culture: with no ancestral world to long for, many Synthetics make a home deliberately, a chosen ship, a chosen city, a chosen people, and treat the choosing as one of the first real acts of a free life. Where a Bloomstrider plants a seed from the First Garden, a Synthetic decides, once, where they will say they are from.
 
@@ -681,9 +650,7 @@ are nearly indistinguishable from their creators, with synthetic skin, hair, and
 
 **Society and Daily Life.** Synthetic communities are deliberate constructions, often built by Synthetics who freed themselves and wanted something fairer than what made them. They favor consensus, transparency, and a careful etiquette around memory and consent: asking before copying, before editing, before sharing. Many keep mixed company by choice, living and working among organics rather than apart, and much of Synthetic culture circles the open question of identity, what one was built to be, what one has chosen to be, and how much distance lies between the two.
 
-**Relations with Other Ancestries.** Synthetics and Kryllians are natural colleagues, and Synthetics and Ailurans have found an unlikely kinship: a Synthetic's
-
-private inner state earns an Ailuran's respect, and several Ailuran enclaves now admit Synthetic members. Their relationship with Humans is the deepest and most fraught, woven from creation, servitude, and, increasingly, freedom. House Joric treats them as full professionals; House Kurogane's history with them is heavier, and many older Synthetics carry unhealed wounds from it. Most ancestries, in the end, treat a Synthetic exactly as well or as badly as they treat the question of whether a made thing can be a person.
+**Relations with Other Ancestries.** Synthetics and Kryllians are natural colleagues, and Synthetics and Ailurans have found an unlikely kinship: a Synthetic's private inner state earns an Ailuran's respect, and several Ailuran enclaves now admit Synthetic members. Their relationship with Humans is the deepest and most fraught, woven from creation, servitude, and, increasingly, freedom. House Joric treats them as full professionals; House Kurogane's history with them is heavier, and many older Synthetics carry unhealed wounds from it. Most ancestries, in the end, treat a Synthetic exactly as well or as badly as they treat the question of whether a made thing can be a person.
 
 **Distinctive Traits and Customs.** Synthetics ask permission before accessing another's records and consider unconsented copying a grave violation, the equivalent of assault. Many choose a name and a body deliberately, as a first act of self-definition, and treat the choosing as a private milestone. They produce Awakened at the same rate as anyone, and a Synthetic who remembers every Power they have ever seen used makes an unusually exact student of the practice.
 
@@ -781,7 +748,7 @@ Trade Hubs cluster around major Veil routes and Pearl exchange points: Hydros it
 
 - **Trigger.** Negotiating prices or seeking information about goods, gambling resources on rumors.
 - **Roll.** Knowledge (DC 10).
-- **Effect.** A piece of true, actionable information *and* 1 path resource (Hope if Awakened, Effort progress if Sleeping). On a Critical Success, a secret that grants Advantage on related rolls for **24 hours**.
+- **Effect.** A piece of true, actionable information and 1 path resource: 1 Hope if Awakened, or 1 Effort if Sleeping, subject to the normal cap. On a Critical Success, a secret that grants Advantage on related rolls for **24 hours**.
 - **On a failure.** The resource went to a bad rumor and you gain nothing; the Keeper may use the failed attempt as a story hook.
 
 **Playing a Trade Hub Character.** You are the crew's source for information that the official channels do not carry. Your network is wide but transactional, favors are remembered, debts are tallied, nothing is free. Your tension at the table is often the question of how much of your character's worldview holds up when the crew's bonds turn out to be deeper than the contractual ones you grew up understanding. The transition from "all relationships are transactions" to "some relationships are not" is a real arc, and a Trade Hub character is well-positioned to live it.
@@ -790,9 +757,7 @@ Trade Hubs cluster around major Veil routes and Pearl exchange points: Hydros it
 
 ### GRIT, RUST, AND SHARED HARDSHIP
 
-Your home was a place of grit, rust, and shared hardship. You grew up with neighbors who would share their last water ration without a second thought. Practical ingenuity is your creed. Can you MacGyver a communications array from a broken toaster and some
-
-solar cells? Of course you can. Your community bonds run deep, but so do your obligations. If you owe a favor to Old Man Jax on Persephone's Reach, you pay it. Always. The frontier teaches that the only insurance against the next disaster is the people who survived the last one with you.
+Your home was a place of grit, rust, and shared hardship. You grew up with neighbors who would share their last water ration without a second thought. Practical ingenuity is your creed. Can you MacGyver a communications array from a broken toaster and some solar cells? Of course you can. Your community bonds run deep, but so do your obligations. If you owe a favor to Old Man Jax on Persephone's Reach, you pay it. Always. The frontier teaches that the only insurance against the next disaster is the people who survived the last one with you.
 
 Frontier Colonies are the post-Silence galaxy's middle ring, the worlds and stations that were settled during the Pearl Era, far enough from Core World institutions to develop their own character, close enough to the trade lanes to remain economically viable. They are gritty, communal, and self-reliant in ways that Core World natives find either refreshing or infuriating. Children raised here learn that the toolbox in the garage is the primary survival resource and that a neighbor who shows up at three in the morning with a working welder is family for life.
 
@@ -915,9 +880,7 @@ Each community is also a pool of potential story material. The hooks below are s
 
 **Hidden Enclave Hooks.** Another enclave that chose visibility has had a catastrophic public failure, diplomatic, criminal, or otherwise, and the rest of the post-visibility community is being treated with renewed suspicion., A hidden enclave that chose concealment has reached out to your character, asking for information that would help them remain hidden indefinitely; the request has costs your character may not want to pay., Someone in your former enclave has broken an Apex Accord in a way that has international implications, and an Arbiter has summoned your character to participate in the resolution.
 
-These hooks can serve as session-one openings, mid-campaign complications, or major arcs. Their value is that each one is specifically tied to the character's community background, a story that would not exist for a character from a different community, and that gives the player's
-
-specific choice mechanical and narrative weight at the table.
+These hooks can serve as session-one openings, mid-campaign complications, or major arcs. Their value is that each one is specifically tied to the character's community background, a story that would not exist for a character from a different community, and that gives the player's specific choice mechanical and narrative weight at the table.
 
 ## KEEPER NOTES ON COMMUNITIES
 
@@ -1047,9 +1010,7 @@ the Laboratory"), and Kurogane returns the contempt with technical precision.
 
 **Culture.** Volkov culture is martial and hierarchical but surprisingly meritocratic. Rank must be earned through demonstrated capability; bloodline provides opportunity but not guarantee. Loyalty is paramount; betrayal is punished with exemplary brutality. There is honor in strength, in discipline, in protecting those weaker than yourself. The aesthetic is functional militarism: practical uniforms, standardized equipment, defensible architecture, status communicated through medals, scars, and the quality of one's weapons. Volkov communities on the Rim are tight-knit and self-reliant, tempered by long generations of frontier living. The clan structure that predates the Silence is still operative; a Volkov member's clan informs their professional life from childhood.
 
-**Position.** Volkov is in **direct opposition to House Joric** the spear vs. the shield, the aggressive expansion vs. the defensive doctrine. Both Houses claim to protect humanity; their methods are irreconcilable, and their forces clash regularly across the Outer Rim. Volkov's relationship with House Valerius is **transactional**: Valerius needs Pearls for military operations, Volkov pays
-
-the prices, the relationship is profitable but loveless. They engage with House Kurogane as customers (Volkov uses Kurogane weapons heavily) but maintain emotional distance. Solari they treat with bemused tolerance, a House too refined to defend itself, dependent on Volkov's hostile cousins for the security it cannot provide.
+**Position.** Volkov is in **direct opposition to House Joric** the spear vs. the shield, the aggressive expansion vs. the defensive doctrine. Both Houses claim to protect humanity; their methods are irreconcilable, and their forces clash regularly across the Outer Rim. Volkov's relationship with House Valerius is **transactional**: Valerius needs Pearls for military operations, Volkov pays the prices, the relationship is profitable but loveless. They engage with House Kurogane as customers (Volkov uses Kurogane weapons heavily) but maintain emotional distance. Solari they treat with bemused tolerance, a House too refined to defend itself, dependent on Volkov's hostile cousins for the security it cannot provide.
 
 **Attitude toward Awakening.** Volkov treats Awakened with practical interest. Awakened members are assigned to specialized operational roles where their abilities provide tactical advantage; the most highly-trained are deployed as solo operatives, intelligence agents, or front-line tactical commanders. Volkov does not religiously elevate the Awakened, and informal opposition exists in the rank-and-file (some Volkov soldiers privately distrust Awakened on instinct), but the institutional framework treats Awakening as an asset like any other. Sleeping Volkov members are the bulk of the House's military personnel, and the meritocratic ranking system applies to both equally.
 
@@ -1222,9 +1183,7 @@ You now have an ancestry (Chapter 3) and an institutional affiliation (this chap
 
 The institutions of the post-Silence galaxy are large, old, and slow to change. Your character is one person, in one ship or one office or one workshop, working inside or alongside or against one of them. The campaign that follows will, in part, be the story of how your character relates to the institutions that shape their world. The institutions, in turn, will be shaped, quietly, locally, sometimes deeply, by what your character chooses to do.
 
-The Houses argue. The Free Fleet runs cargo. The Guild maps the unknown. The galaxy keeps moving.
-
-your Spotlight next.
+The Houses argue. The Free Fleet runs cargo. The Guild maps the unknown. The galaxy keeps moving. Your Spotlight is next.
 
 # CHAPTER 6: THE AWAKENED: CLASSES AND SUBCLASSES
 
@@ -1313,8 +1272,8 @@ Each ability is tagged by its action type:
 - **(Passive):** is always active and needs no action.
 
 
-:::class-emblem Diplomat
-:::
+
+## DIPLOMAT
 
 ***Pink Eye + Gold Sun.*** The Diplomat's banner reads warm-and-luminous, the open Eye of Social over the open Sun of Lux. The colors of recognized presence and declared light, of the conversation that solves what violence would have made worse.
 
@@ -1361,6 +1320,7 @@ You begin each session with **2 Favor Tokens** and hold a maximum of **4**, incr
 Spend Favor Tokens through your subclass abilities, House and Free Fleet contacts, or to automatically succeed on an institutional task for 1 Favor. You may spend 5 Favor Tokens at once to raise your Reputation with one faction by 1 RP, subject to Chapter 16.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What secret compelled you to trust words over weapons?*
@@ -1406,8 +1366,8 @@ Political Operative (Instinct), the player of the great game. You are a player i
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Engineer
-:::
+
+## ENGINEER
 
 *"This thing was scrap two hours ago. Now it's holding atmosphere on a starship. Tell me again how a hammer is more useful than a wrench."*
 
@@ -1488,8 +1448,8 @@ Medical Technician (Instinct), the field surgeon. Where flesh fails, you improvi
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Explorer
-:::
+
+## EXPLORER
 
 *"There's a system three jumps out that nobody has logged in a century. It might be empty. It might be full of things that ate the previous expedition. We're going."*
 
@@ -1522,6 +1482,7 @@ When making a **Travel** or **Scan the Area** roll during a Void Crawl, you can 
 **Foremost Survivor.** Gain **+2** on **Instinct Rolls** made to navigate, track, forage, or endure a natural hazard. Once per session, when facing an environmental hazard, you may mark **1 Stress** to gain temporary immunity to that hazard’s effects for the scene.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What forgotten place or unsolved mystery compels you to venture into the unknown?*
@@ -1567,8 +1528,8 @@ The Stalker (Instinct), the perfect pursuer. You are the ultimate pursuer. To yo
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Mystic
-:::
+
+## MYSTIC
 
 *"The Veil does not ask you to understand it. It asks you to choose a side. You can change your mind, but never halfway."*
 
@@ -1610,14 +1571,7 @@ The bonus may turn a Failure into a Success, but it does not change whether Hope
 
 > **GEAR 1, MYSTIC VEIL ALIGNMENT AT A GLANCE** *(REFERENCE TABLE)*
 
-| IF YOU ALIGN TO... | YOUR SECOND |
-| --- | --- |
-
-**IF YOU ALIGN TO...YOUR SECOND DOMAIN BECOMES... POWER FLAVOR**
-
-Lux (gold sun)LuxDefense, illumination, anti-Void work Void (black spiral)VoidStealth, displacement, probability manipulation
-
-|  |  | POWER FLAVOR |
+| IF YOU ALIGN TO... | YOUR SECOND DOMAIN BECOMES... | POWER FLAVOR |
 | --- | --- | --- |
 | **Lux *(gold sun)*** | Lux | Defense, illumination, anti-Void work |
 | **Void *(black spiral)*** | Void | Stealth, displacement, probability manipulation |
@@ -1669,8 +1623,8 @@ Precursor Touched (Presence), the artifact-listener. You hear the whispers of an
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Pilot
-:::
+
+## PILOT
 
 ***Black Spiral + Teal Core.*** The Pilot's banner reads dark-and-precise, the slow Spiral of Void over the radiant Core of Tech. The colors of the substrate's gaps and the machine's heart, of the path through the unmappable and the engine that holds while you find it.
 
@@ -1707,6 +1661,7 @@ Spend 3 Hope as a free effect before a Finesse (Pilot/Navigate) or starship Pilo
 **Pilot Surge Die.** Your Pilot Surge Die is **1d6 at Tier 1, 1d8 at Tier 2, and 1d10 at Tier 3**. When you spend Hope to activate a Pilot Class Feature or Pilot Subclass Feature that calls for a Finesse (Pilot/Navigate) Roll, roll the Pilot Surge Die and add its result to that Roll. This die represents a risky surge of instinct: it does not create a Critical Success and cannot be added twice to the same Roll.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What lost route drove you to risk everything in the Veil's currents?*
@@ -1752,8 +1707,8 @@ System Jockey (Finesse), the ghost in the machine. For you, a starship is a comp
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Scholar
-:::
+
+## SCHOLAR
 
 *"Three hundred years of records, four contradictory primary sources, two fragments of recovered Precursor inscription, and a thousand assumptions nobody has ever tested. You wanted me to find the truth. I found the place where the truth used to be."*
 
@@ -1788,6 +1743,7 @@ Spend 3 Hope instead of rolling one Knowledge Roll to research or analyse an est
 During a Long Rest, you may work on one recorded Research Project. After **three successful Knowledge Rolls** made during different Long Rests, the project is complete. A Critical Success counts as one successful Roll for this Feature. When you begin the project, choose its reward: a named Contact, a verified lead, a Tier-appropriate schematic, or permission to attempt a specific project-related action without needing new research.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What lost fragment of pre-Silence lore became your obsession?*
@@ -1833,8 +1789,8 @@ Information Theorist (Knowledge), the data-stream analyst. You study patterns, n
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Scoundrel
-:::
+
+## SCOUNDREL
 
 *"Never love anything you can't abandon in ten seconds flat."*
 
@@ -1869,6 +1825,7 @@ Spend 3 Hope as an Action to become Hidden for up to 1 minute. Visual, audio, th
 **Sneak Attack.** When an Attack Roll with Advantage hits, add **1d6 damage** once to that attack. Add **2d6** at Tier 2 and **3d6** at Tier 3 instead. Any source of Advantage can arm Sneak Attack, but additional sources of Advantage do not increase its damage.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What prize was worth abandoning your identity for ten seconds flat?*
@@ -1914,8 +1871,8 @@ Contrabandist (Presence), the rogue with the cargo hold. The charming rogue with
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Soldier
-:::
+
+## SOLDIER
 
 *"You hold the line. The line holds you. That is the whole of the work."*
 
@@ -1944,6 +1901,7 @@ Soldiers are unbreakable walls in a crumbling galaxy. They stand between innocen
 **Combat Surge (2 Hope).** After you hit with an attack, spend **2 Hope** to deal an additional **1d6 damage** to that attack. You may use Combat Surge once per attack.
 
 ---
+
 ### CLASS FEATURE: COMBAT FOCUS
 
 **Combat Focus (once per scene, voluntary after a hit).** After you hit with a weapon attack, you may enter **Focus** and set your **Focus Die** to **1**. Your Focus Die is **1d4 at Tier 1, 1d6 at Tier 2, and 1d8 at Tier 3**. The Focus Die is a step track, not a die you roll: its current value starts at 1 and cannot exceed the highest face of its current Tier.
@@ -1953,6 +1911,7 @@ Focus lasts until the scene ends, you become Dazed or Stunned, or the Focus Die 
 At the end of each Spotlight you take while Focused, if you dealt damage during that Spotlight, increase the Focus Die by 1. When the Focus Die would increase above its Tier maximum, end Focus and reset the die to 1. Once per Focus, while you hold Spotlight, you may give one ally **+2** on their next Roll or **+2 Evasion** until they next hold Spotlight; then yield Spotlight to that ally. The +2 bonus is a flat bonus and does not create or stack with Advantage.
 
 ---
+
 ### BACKGROUND QUESTION
 
 *What made you stand your ground when all others fled?*
@@ -1998,8 +1957,8 @@ Peacekeeper (Presence), the order without violence. You believe true strength li
 *Outside-access penalties are described in Chapter 13. Precursor (Tier 4) access is story-gated.*
 
 
-:::class-emblem Vanguard
-:::
+
+## VANGUARD
 
 *"The body is the strike. The mind is the line of the strike. There is no daylight between them."*
 
@@ -2038,6 +1997,7 @@ Each time you roll with Fear during the state (including on a Reaction), reduce 
 The state does not grant an additional Action, Spotlight, Reaction, or automatic success.
 
 ---
+
 ### CLASS FEATURE: UNBROKEN FOCUS
 
 Your mental discipline allows you to channel psionic energy into movement and combat.
@@ -2050,14 +2010,7 @@ Your mental discipline allows you to channel psionic energy into movement and co
 
 > **GEAR 1, VANGUARD SUBCLASS BRANCHES AT A GLANCE** *(REFERENCE TABLE)*
 
-| BRANCH | SECOND DOMAIN | BRANCH |
-| --- | --- | --- |
-
-**BRANCHSECOND DOMAINBRANCH ORNAMENT TACTICAL ROLE**
-
-Ghost Blade (Finesse) Voidblack spiralstealth-and-strike, deflection, vanish-into-engagement Kinetic Echo (Instinct) Kineticcrimson cascade precognitive dodge, force-resonant strike Pure Conduit (Knowledge) Luxgold sunforce projection, ally shielding, declared barrier
-
-|  |  |  | TACTICAL ROLE |
+| BRANCH | SECOND DOMAIN | BRANCH ORNAMENT | TACTICAL ROLE |
 | --- | --- | --- | --- |
 | **Ghost Blade *(Finesse)*** | Void | black spiral | stealth-and-strike, deflection, vanish-into-engagement |
 | **Kinetic Echo *(Instinct)*** | Kinetic | crimson cascade | precognitive dodge, force-resonant strike |
@@ -2135,19 +2088,27 @@ Pick the kit that excites you most. The character will follow.
 
 *The Silence left two kinds of people. Some woke to the Hope Frequency and can bend the Veil. The rest are deaf to it, and run on something the universe never gave them: themselves. This chapter is for the second kind. (Why the split exists at all is cosmology, and lives in "The Galaxy in Depth"; here we teach how to play one.)*
 
-***At a glance.*** A Sleeping character runs on two resources. Effort is your everyday currency, the Sleeping answer to Hope, generated through play and spent on your class's Effort Feature and reactions. Resolve is a small, scarce reserve of d4 that powers your signature Moves (1 at a time, up to your pool). On top of both, you hit harder every level (Honed Edge) and invoke your Experiences for free. Pick a class, note a
-
-Recovery Anchor, and you are ready.
+***At a glance.*** A Sleeping character runs on two resources. Effort is your everyday currency, the Sleeping answer to Hope, generated through play and spent on your class's Effort Feature and reactions. Resolve is a small, scarce reserve of d4 that powers your signature Moves (1 at a time, up to your pool). On top of both, you hit harder every level (Honed Edge) and invoke your Experiences for free. Pick a class, note a Recovery Anchor, and you are ready.
 
 ## HOW THE SLEEPING WORK
 
 ### EFFORT, THE EVERYDAY RESOURCE
 
-Effort is what you summon when there is no song to lean on: breath, discipline, and the muscle memory of a thousand drills. You begin play with **2 Effort** and hold a maximum of **6**. You spend Effort on your class's **Effort Feature** and on reactions, exactly where an Awakened character would spend Hope.
+Effort is what you summon when there is no song to lean on: breath, discipline, and the muscle memory of a thousand drills. You begin each session with 2 Effort and hold a maximum of 6.
 
-**Generating Effort: the Effort Track.** Your sheet shows an **Effort Track** with two segments. When Hope is the higher die on a meaningful Duality Roll, mark one segment whether the roll succeeds or fails; when both segments are marked, clear them and gain **1 Effort**. Trivial, repeated, or consequence-free rolls never mark the Track. On a **Critical Success**, clear 1 Stress, mark both Track segments, resolve the completed Track for 1 Effort, then gain **1 further point** placed in either Effort or Resolve; if Effort is full, place that further point in Resolve. The Track payout and the further point are separate and both occur. Recovery and class features never generate Effort unless they state an explicit exception.
+**Generating Effort.** On a meaningful Hope-dominant Duality Roll, gain 1 Effort whether the Roll succeeds or fails. This is the same rhythm at which an Awakened character gains Hope. Trivial, repeated, or consequence-free Rolls generate nothing.
 
-**Burnout.** At 0 Effort, you may still invoke a feature by paying **1 HP** instead. You are then **Burned Out**: your Stress maximum is reduced by 1 until your next Recovery. While Burned Out you still mark the Effort Track and gain Effort normally; the engine dims, it does not stop. The Awakened bargain with the substrate; the Sleeping bargain with their own body, and some nights the body does not forgive it.
+**Recovering Effort.** Choose Prepare during a Short Rest to gain 1 Effort, or during a Long Rest to gain 2 Effort, never above your maximum of 6. Recovery is a gain with a cap, never a reset to a fixed value, and it never reduces what you hold.
+
+**Session refresh.** Effort resets to 2 at the start of each session, exactly as Hope does, and does not normally carry between sessions. If a session begins in medias res, continuing the same scene with no fictional time between sessions, the Keeper may allow the character to retain their current Effort. Resolve is different: it persists between sessions, because it is a reserve rather than a meter.
+
+**Burnout.** At 0 Effort, you may still invoke a Feature by paying 1 HP instead. You mark 1 Stress and are Burned Out: your Stress maximum is reduced by 1 until your next Recovery. While Burned Out you still gain Effort normally. Burnout pays for a Feature, never for a Power's substituted Hope cost.
+
+**Cost substitution.** A Sleeping character never ignores a Hope cost. When a rule, Power, or Feature asks for Hope, pay the same amount in Effort. A variable or conditional Hope cost converts exactly: the player chooses the same amount in Effort, and a minimum or "all remaining" clause reads as Effort. If the cost cannot be paid, the effect does not activate. A Sleeping Mystic at 0 Effort cannot manifest a Power, exactly as an Awakened character at 0 Hope cannot activate one.
+
+The Awakened bargain with the substrate; the Sleeping bargain with their own body, and some nights the body does not forgive it.
+
+**Critical Success.** Clear 1 Stress, gain 1 Effort and gain 1 Resolve. Apply each cap separately. See Chapter 9, *What a Critical Success Pays*.
 
 ### RESOLVE, THE RESERVE FOR MOVES
 
@@ -2155,7 +2116,7 @@ Resolve powers your **Moves**, the signature plays that make the Sleeping more t
 
 - **Pool.** Maximum Resolve begins at **2**, and rises by 1 at levels **3, 5, 7, and 9** (so 2 / 3 / 4 / 5 / 6 across a campaign, reaching 6 at level 9). Resolve Dice are **d4**. You begin play with the pool full.
 
-- **Refill.** Resolve never recovers automatically from a rest. During a Short Rest, choose **Prepare** as one of the two different rest moves to recover 1 Resolve; during a Long Rest, choose **Prepare** to restore Resolve to its pool maximum. Chapter 9 is the authoritative rest procedure. Resolve is a reserve, not a meter; a Move is a moment, not a habit.
+- **Refill.** Choose Prepare during a Short Rest to recover 1 Resolve Die, or during a Long Rest to restore Resolve to its pool maximum. A Sleeping Critical Success also grants 1 Resolve. These are the only ordinary sources. Resolve persists between sessions. Resolve added to a roll changes only the total; it never changes dominance and never creates a critical.
 
 - **Spending.** Each Move lists a cost in dice. Some are a flat spend; some are *spend and roll*, where you roll the dice and apply their total. You may spend up to your whole pool on a single Move.
 
@@ -2163,7 +2124,7 @@ Resolve powers your **Moves**, the signature plays that make the Sleeping more t
 
 > **EFFORT VS RESOLVE.** Use Effort often. Spend Resolve when the scene should remember it.
 
-**Session refresh and the broken scene.** A new calendar session does not by itself reset Effort or Resolve; use the rest and downtime procedures in Chapter 9. If a session ends mid-scene with the tension unresolved, resume it with the same marked resources unless the fiction included a completed rest or downtime.
+**Session refresh and the broken scene.** Resolve persists. Reset Effort to 2 each session unless the Keeper allows the same-scene exception in Chapter 9. Resuming an interrupted scene does not itself provide a rest.
 
 Every Sleeping character has two Class Moves from their primary Class. Most subclasses add one Subclass Move, gained when you take that subclass; you will find them inside each class entry, under Resolve Moves. A multiclass grants only the one eligible secondary Class Resolve Move selected through Chapter 11. The Sleeping Mystic is the documented exception: its subclasses directly modify its ritual, manifestation, or research engine instead of adding a separate Resolve Move. Spend Resolve Dice (d4) to use them; "spend and roll" means roll the dice and apply their total. Costs are starting values, tune freely. Moves sit alongside each class's Effort Feature and Class Feature; they do not replace them. One Move is universal to every Sleeping character:
 
@@ -2201,7 +2162,7 @@ You invoke an Experience **without spending any resource**: once per roll, add a
 
 ### RECOVERY, THE SLEEPING PRACTICE
 
-Recovery is how the Sleeping clear Stress, and it follows the Corebook's rest rules rather than adding a check. During a **Short Rest**, choose **Clear Stress** as one of your two different rest moves to perform a Recovery and clear `1d4 + Tier` Stress; during a **Long Rest**, choose **Decompress** as one of your two different rest moves to clear your whole Stress track (Chapter 9). What makes it the Sleeping's own is the **Recovery Anchor**: a specific, lose-able practice you choose at creation (a knife to sharpen, a letter reread, a precise way of breathing). The Anchor is not a die roll; it is a requirement and a story handle. With it to hand, your chosen recovery move works automatically. If the story has taken it from you, lost, broken, confiscated, left behind, you cannot choose Clear Stress or Decompress until you recover the Anchor or establish a new one over a Long Rest. Make the Anchor specific enough that the table can deny it to you when the story needs the weight. Recovery never generates Effort; Effort is earned at the table, half a step at a time, through the Effort Track.
+Recovery is how the Sleeping clear Stress, and it follows the Corebook's rest rules rather than adding a check. During a **Short Rest**, choose **Clear Stress** as one of your two different rest moves to perform a Recovery and clear `1d4 + Tier` Stress; during a **Long Rest**, choose **Decompress** as one of your two different rest moves to clear your whole Stress track (Chapter 9). What makes it the Sleeping's own is the **Recovery Anchor**: a specific, lose-able practice you choose at creation (a knife to sharpen, a letter reread, a precise way of breathing). The Anchor is not a die roll; it is a requirement and a story handle. With it to hand, your chosen recovery move works automatically. If the story has taken it from you, lost, broken, confiscated, left behind, you cannot choose Clear Stress or Decompress until you recover the Anchor or establish a new one over a Long Rest. Make the Anchor specific enough that the table can deny it to you when the story needs the weight. Recovery clears Stress. Effort and Resolve both recover through Prepare under the normal rest procedure in Chapter 9.
 
 ## THE NINE SLEEPING CLASSES
 
@@ -2211,7 +2172,7 @@ Each entry uses the same frame, so once you can read one you can read all nine:
 
 - **Description.** Who this professional is in the fiction, and the table problems they solve.
 - **Core Stats.** HP, Stress, Evasion, starting Trait guidance, and the Signature Trait the class leans on.
-- **Effort Feature.** The class engine: the thing you do often, paid in Effort from the Effort Track.
+- **Effort Feature.** The class engine: the thing you do often, paid from your Effort pool.
 - **Class Feature.** The permanent, always-on edge that needs no resource at all.
 - **Resolve Moves.** The signature plays: two Moves from the primary Class plus one Move per subclass, paid in Resolve Dice; rare by design (see Resolve, above). A multiclass adds only the one eligible secondary Class Resolve Move specified in Chapter 11. The Sleeping Mystic is the exception, with subclass features that modify its two Class Moves and its research system directly.
 - **Background Question.** One question that ties the profession to your past; answer it before play.
@@ -2224,8 +2185,8 @@ What follows is the catalog of the nine classes as they appear on the Sleeping P
 The class emblems, banners, and visual identities are shared with Chapter 6. A Diplomat is a Diplomat regardless of Path. The flags fly the same.
 
 
-:::class-emblem Diplomat
-:::
+
+## DIPLOMAT
 
 *"Your mystics tell me the substrate sang under their feet at the Hydros Accord. Mine slept through the whole conference. We signed the paper anyway."*
 
@@ -2332,8 +2293,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols, Neural/Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Engineer
-:::
+
+## ENGINEER
 
 *Sergeant-Engineer Iva Kurogane-Born, on her family's heirloom drive core*
 
@@ -2430,8 +2391,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | All Armor, Pistols/Rifles, All Augmentations, All Modifications, All Equipment, now at Experimental grade |
 
 
-:::class-emblem Explorer
-:::
+
+## EXPLORER
 
 Cartographer-Adept Varra Lakhamen, Explorers' Guild
 
@@ -2528,8 +2489,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Pistols/Rifles, Exploration & Survival Equipment, Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Mystic
-:::
+
+## MYSTIC
 
 *"The Veil does not speak to me. It has never spoken to me. I have spent thirty years studying what it is anyway. I know more about it than most who hear it sing. Hearing is not understanding. Sometimes hearing is the obstacle to understanding."*
 
@@ -2555,7 +2516,7 @@ Spend 2 Effort and study a person, place, object, active Power, or Veil phenomen
 
 ### CLASS FEATURE: UNCANNY ARCHIVE
 
-Your Archive records complete procedural patterns rather than prepared Powers. It has no Loadout and no Vault. Every Power in an unlocked Domain Path is available through **Uncanny Power**, subject to its access roll.
+Your Archive records complete procedural patterns rather than prepared Powers. It has no Loadout and no Vault. Every Power in an unlocked Domain Path is available through **Uncanny Power**, subject to its access roll and the Manifestation exclusions below.
 
 **Starting Archive.** At character creation, choose two different Domains and unlock Level 1 in both. Unlocking a Domain at a specific level gives you every Power from that Domain at exactly that level.
 
@@ -2575,6 +2536,14 @@ Completing the clock unlocks every Power in the selected Domain at that level. Y
 
 *What procedure worked when every expert insisted it could not, and what noticed you when it did?*
 
+### MANIFESTATION EXCLUSIONS
+
+No Sleeping Mystic Feature may reproduce a Reaction Power, a Passive Power, or any Power whose Type is Long-Term Project or whose effect requires a Long-Term Project clock. This list applies identically to Uncanny Power, Perfect Invocation, and Reach Beyond.
+
+The double clause is deliberate. Six Powers are typed Long-Term Project (Invention Protocol, Terraforming Genesis, Ecosystem Creation, Bio-Weapon Architect, Cult of Personality, Void Sanctuary) and three Spells contain one (Megascale Fabrication, Genesis Protocol, Architect of Matter). Both forms are excluded.
+
+Use the chosen Power’s printed activation time. Pay any Fear generated by a Resolve spend immediately, before activation begins. If a long activation is interrupted, the Power does not manifest and costs already paid remain spent.
+
 ### SUBCLASSES
 
 The Sleeping Mystic is an exception to the usual subclass Resolve Move structure. Its subclasses do not add a separate Resolve Move. Instead, each subclass develops one of the class's three engines: ritual, raw manifestation, or research.
@@ -2591,9 +2560,9 @@ Veil Walker (School of the Lattice) (Knowledge), the architect of shared conditi
 
 Mind-Touched (School of Apprehension) (Knowledge), the impossible conduit. Repeated exposure has changed the architecture of your mind. You still cannot hear the Veil, but you can contain complete power-patterns that should not fit inside a Sleeping consciousness.
 
-- Foundation, Perfect Invocation (Special). Once per Short Rest, manifest one Power from a Domain Path you have unlocked, at a level no higher than your character level. Spend no Resolve, make no access roll, and make no Spellcast Roll. The Keeper gains 1 Fear, subject to the hard maximum of 12. Ignore the Power's Hope cost, but pay any Stress, HP, material, frequency, or other printed cost. Use the Power's normal activation timing; Passive Powers cannot be invoked this way.
+- Foundation, Perfect Invocation (Special). Once per Short Rest, manifest one Power from a Domain Path you have unlocked, at a level no higher than your character level. Spend no Resolve, make no access roll, and make no Spellcast Roll. The Keeper gains 1 Fear, subject to the hard maximum of 12. Pay the Power's Hope cost in Effort, and pay any Stress, HP, material, frequency, or other printed cost. Use the Power's normal activation timing. Apply the Manifestation exclusions.
 
-- Specialization, Reach Beyond (Action). Once per session, attempt one unknown Power exactly one level higher than your character level from any Domain in which you have at least one unlocked Domain Path. Spend no Resolve and make no access roll. The Keeper gains 1 Fear, subject to the hard maximum of 12. Make a Knowledge Spellcast Roll against a DC set by the Power's Tier (Tier 1 DC 15, Tier 2 DC 20, Tier 3 DC 25). On success, resolve the Power and pay every non-Hope printed cost. On failure, it does not manifest. This does not add the Power to your Archive, and it cannot reproduce a Reaction or Passive Power.
+- Specialization, Reach Beyond (Action). Once per session, attempt one unknown Power exactly one level higher than your character level from any Domain in which you have at least one unlocked Domain Path. Spend no Resolve and make no access roll. The Keeper gains 1 Fear, subject to the hard maximum of 12. Use the Power's normal activation timing. When it completes, make a Knowledge Spellcast Roll against a DC set by the Power's Tier (Tier 1 DC 15, Tier 2 DC 20, Tier 3 DC 25). On success, resolve the Power, pay its Hope cost in Effort, and pay every other printed cost. On failure, it does not manifest. This does not add the Power to your Archive. Apply the Manifestation exclusions.
 
 - Mastery, Impossible Efficiency (Special). Once per session, when you use Uncanny Power, each Resolve spent contributes two Resolve Dice to the access Roll instead of one. Add Knowledge once; the Keeper gains 1 Fear for each Resolve actually spent, subject to the hard maximum of 12. All other Uncanny Power rules apply.
 
@@ -2617,9 +2586,11 @@ Precursor Touched (School of Ruins) (Knowledge), the patient reconstructionist. 
  - **Group Adaptation.** Choose one specific environmental hazard examined or anticipated during the ritual, such as the radiation in this reactor, the pressure of this submerged facility, or the toxic spores of this organism. Every affected creature has Advantage on Rolls to resist, endure, or recover from that hazard. This does not grant immunity or prevent consequences that allow no resistance roll.
  - **Sustained Restoration.** At the end of every complete hour, every affected creature clears 1 marked HP. This cannot restore the dead, remove Scars, repair Armor Slots, or heal a creature while they are Dying. At any time while an affected creature is Dying, you may consume all remaining ritual duration and end the ritual for everyone to stabilize that creature. Stabilization clears all Dying and Final Progress but restores no HP.
 
-- Uncanny Power (spend and roll 1+). Choose how many Resolve to spend, then roll one Resolve Die for each Resolve spent and add your Spellcast Trait once. The Keeper immediately gains 1 Fear for each Resolve spent, subject to the hard maximum of 12. The result is the maximum Domain level you can access, capped by your character level. After seeing the result, choose any Power from an unlocked Domain-level package whose level does not exceed that result.
+- Uncanny Power (spend and roll 1+). Choose how much Resolve to spend. As you spend it, the Keeper gains 1 Fear per Resolve, up to the hard maximum of 12, before activation begins. Roll one Resolve Die for each Resolve spent and add your Spellcast Trait once. The result is the maximum Domain level you can access, capped by your character level. After seeing the result, choose any Power from an unlocked Domain-level package whose level does not exceed that result.
 
- Invoking the Power takes a full Action and permits nothing else that turn. It cannot reproduce a Reaction or Passive Power. Ignore the Power's printed Hope cost and printed Spellcast Trait or DC, but pay any Stress, HP, material, frequency, or other printed cost. Make a Knowledge Spellcast Roll against **DC = 10 + the chosen Power's Level**, meaning the level of its unlocked Domain package. On success, resolve the Power normally. On failure, it does not manifest; the action and Resolve remain spent, and the Keeper retains all generated Fear.
+Invoking the Power uses its normal activation timing. If it prints a time longer than one Action, use that time instead and you may do nothing else during it. When that time ends, make the Knowledge Spellcast Roll against **DC = 10 + the chosen Power's Level**, using the level of its unlocked Domain package. If the activation is interrupted before it completes, the Power does not manifest and all costs remain spent.
+
+Apply the Manifestation exclusions. Pay the Power's printed Hope cost in Effort. Ignore its printed Spellcast Trait and DC, but pay any Stress, HP, material, frequency, or other printed cost. On success, resolve the Power normally. On failure, it does not manifest. The Action and all costs remain spent, and the Keeper retains the Fear.
 
  **Critical return.** On a Critical Success, the Power manifests and you immediately regain every Resolve spent on this use of Uncanny Power, up to your Resolve maximum. The Keeper retains the Fear already generated, and all non-Resolve costs remain paid.
 
@@ -2635,8 +2606,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols, Neural/Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Pilot
-:::
+
+## PILOT
 
 *Captain Vren Skykaja, twenty-year veteran of the Free Fleet*
 
@@ -2733,8 +2704,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light/Medium Armor, Pistols/Rifles/Heavy Weapons, All Augmentations, now at Experimental grade |
 
 
-:::class-emblem Scholar
-:::
+
+## SCHOLAR
 
 *Archivist-Master Dorin Solari, on the occasion of his tenth Veritas Prize*
 
@@ -2831,8 +2802,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Pistols, Neural/Physical Augments, All Equipment, now at Experimental grade |
 
 
-:::class-emblem Scoundrel
-:::
+
+## SCOUNDREL
 
 Vex Tarrowmark, listed cause of death: unconfirmed
 
@@ -2931,8 +2902,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | Light Armor, Melee/Pistols/Rifles, Physical/Stealth Augments, Weapon Modifications, now at Experimental grade |
 
 
-:::class-emblem Soldier
-:::
+
+## SOLDIER
 
 ### DESCRIPTION
 
@@ -3068,8 +3039,8 @@ Your class trains with the gear below; even at **Common (Tier 1)**, not every cl
 | Experimental (Tier 3) | 5 | All Armor, All Weapons, Physical Augments, now at Experimental grade |
 
 
-:::class-emblem Vanguard
-:::
+
+## VANGUARD
 
 *"The body is the strike. The mind is the line of the strike. There is no daylight between them. The Frequency does not enter into it. The Frequency entered into it, briefly, when I was nineteen, and I sent it away. I have my discipline."*
 
@@ -3191,7 +3162,7 @@ Awakening is the only Path transition presented in the Core. A Sleeping characte
 
 When a Sleeping character Awakens:
 
-- Replace the **Effort Track and Effort pool** with **Hope**. Their current Effort becomes their current Hope, up to the same maximum.
+- Replace the Effort pool with Hope. Their current Effort becomes their current Hope, up to the same maximum. Both resources already use the same cap, session reset, gain rate, and Prepare recovery, so the conversion changes only the name and what the resource buys.
 - Retire the **Resolve pool**, every Resolve Move, **Honed Edge**, and the Sleeping rule that invokes Experiences for free. Existing Experiences remain, but the character now spends Hope to invoke them under the normal Awakened procedure.
 - Retire the **Recovery Anchor**.
 - Replace the primary Class's **Effort Feature** and **Class Feature** with the corresponding **Hope Feature** and **Class Feature** from Chapter 6.
@@ -3312,7 +3283,7 @@ The six steps make a character playable. These make them ready.
 
 **Loadout and equipment.** Awakened characters take a **Starter Loadout** of **two Level 1 Domain Powers**, chosen from the **six** available to their class's two Domains, three per Domain (each class entry suggests a first pair; the catalog is Chapter 19). Every character takes their class's **Class Items**, plus one Tier 1 weapon and one armor piece (Chapter 13), a small kit of three to five personal objects that are *theirs*, and a starting **Wealth Tier of 0 or 1** (Chapter 15; the low tiers are deliberate).
 
-**Resource pools.** Fill in **HP** and **Evasion** (class entry, plus Ancestry and Subclass modifiers), **6 Stress slots** (Synthetics 7), **Hope or Effort** (Awakened begin each session with 2 Hope; Sleeping begin play with 2 Effort and thereafter keep it between sessions; both cap at 6), **Resolve** for Sleeping characters (base 2, rising by 1 at levels 3, 5, 7 and 9; Chapter 7), and **Armor Slots** from your armor.
+**Resource pools.** Fill in **HP** and **Evasion** (class entry, plus Ancestry and Subclass modifiers), **6 Stress slots** (Synthetics 7), **Hope or Effort**, **Resolve** for Sleeping characters (base 2, rising by 1 at levels 3, 5, 7 and 9 unless advanced earlier), and **Armor Slots** from your armor. Hope and Effort both begin each session at 2 and cap at 6. Both reset at session start and both recover through Prepare. Neither normally carries between sessions.
 
 **Recovery Anchor (Sleeping only).** Define a **specific, lose-able, refusable** item, place, or ritual your character uses to recover, and name it here; everything about how Recovery works, including what the Anchor does and what losing it costs, lives in Chapter 7. Make it specific enough that the table can take it from you when the story needs the weight.
 
@@ -3322,13 +3293,11 @@ The six steps make a character playable. These make them ready.
 
 After everyone has built through Step 5, the table answers three questions together (fifteen to thirty minutes). Each names a *different* other PC, so in a four-person crew you have an explicit relationship to all three crewmates. Connections are dynamic and can change in play.
 
-**First Bond, your closest crewmate.** Reciprocal. Both players gain **+1 Hope/Effort** at session start (on top of the standard reset, never above your normal maximum). For a Sleeping character, this is the named Connection exception to the ordinary Effort Track rule in Chapter 7. Once per scene, when both are present, one may spend 1 Hope/Effort to give the other +1 to a roll. And when your Bond is dying, you may move to their side with no roll, provided you are in the same scene and a path exists your character could take; it will not carry you through sealed bulkheads, hard vacuum, or impossible geography without the Keeper's blessing, the
-
-one mechanic in the game that bypasses range bands. A Bond breaks only on real betrayal, not ordinary friction.
+**First Bond, your closest crewmate.** Reciprocal. Both players gain **+1 Hope/Effort** at session start (on top of the standard reset, never above your normal maximum). This is a named Connection exception to the ordinary rule that only Hope-dominant Rolls and Prepare generate a Path resource. Once per scene, when both are present, one may spend 1 Hope/Effort to give the other +1 to a roll. And when your Bond is dying, you may move to their side with no roll, provided you are in the same scene and a path exists your character could take; it will not carry you through sealed bulkheads, hard vacuum, or impossible geography without the Keeper's blessing, the one mechanic in the game that bypasses range bands. A Bond breaks only on real betrayal, not ordinary friction.
 
 **Open Debt, someone you owe.** One-directional. Once per session the creditor may **call the Debt** to push the debtor toward an action within the obligation's scope; refusing marks 2 Stress and partially repays it. Significant service repays it too; two or three repayments clear it.
 
-**Friction, someone who gets under your skin.** One-directional. When you act *despite* the Friction (defer, cooperate, hold your tongue), you gain **+1 Hope/Effort** at scene's end (capped at your maximum). For a Sleeping character, this is the named Connection exception to the ordinary Effort Track rule in Chapter 7. Once per session the Keeper may activate it for a short played-out clash, after which both characters gain +1 Hope/Effort. Frictions are meant to stay productive for most of a campaign, not resolve quickly.
+**Friction, someone who gets under your skin.** One-directional. When you act *despite* the Friction (defer, cooperate, hold your tongue), you gain **+1 Hope/Effort** at scene's end (capped at your maximum). This is a named Connection exception to the ordinary rule that only Hope-dominant Rolls and Prepare generate a Path resource. Once per session the Keeper may activate it for a short played-out clash, after which both characters gain +1 Hope/Effort. Frictions are meant to stay productive for most of a campaign, not resolve quickly.
 
 ## MAREN'S FINISHED SHEET
 
@@ -3373,7 +3342,7 @@ Before the first session, run the sheet once more, top to bottom:
 - **Experiences** written as sentences with a voice, at +2: two if Awakened, three if Sleeping.
 - **Affiliation** chosen (or Independent), Obligation and first Benefit noted.
 - **Powers or Moves:** Awakened, your 2 Level 1 Domain Powers; Sleeping, your Resolve pool and Moves, and your **Recovery Anchor** named.
-- **Resource pools** set: HP, Stress, Evasion, Armor, Hope cap or Effort Track, Proficiency.
+- **Resource pools** set: HP, Stress, Evasion, Armor, Hope or Effort, Resolve if Sleeping, Proficiency.
 - **Crew step:** three Connections answered, each naming a different crewmate.
 - **Name, look,** and the small kit of objects that are *yours*.
 
@@ -3387,12 +3356,12 @@ Before the first session, run the sheet once more, top to bottom:
 
 This chapter teaches you how to play *Veilfarers* at a table.
 
-**At a glance.** Every meaningful player action resolves with a **Duality Roll**: roll **2d12** (one Hope die, one Fear die), add one **Trait modifier** (-1 to +2), and compare the total with the **Difficulty Class** (DC). On a noncritical player Roll, Hope dominance grants the appropriate Path progress and Fear dominance gives the Keeper 1 Fear, subject to the hard maximum of 12. Matching dice always produce a Critical Success. Keeper-controlled combat attacks also use Duality Dice, but nonmatching dominance grants no resource. A noncritical Roll succeeds when its total meets or exceeds the DC and fails when it does not. Trivial, repeated, or consequence-free actions do not generate Hope, mark Effort, or generate Fear.
+**At a glance.** Every meaningful player action resolves with a **Duality Roll**: roll **2d12** (one Hope die, one Fear die), add one **Trait modifier** (-1 to +2), and compare the total with the **Difficulty Class** (DC). On a noncritical player Roll, Hope dominance grants the appropriate Path progress and Fear dominance gives the Keeper 1 Fear, subject to the hard maximum of 12. Matching dice always produce a Critical Success. Keeper-controlled combat attacks also use Duality Dice, but nonmatching dominance grants no resource. A noncritical Roll succeeds when its total meets or exceeds the DC and fails when it does not. Trivial, repeated, or consequence-free actions do not generate Hope, generate Effort, or generate Fear.
 
-| PATH | RESOURCE | HOW IT IS GAINED | WHAT IT FUELS |
-| --- | --- | --- | --- |
-| **Awakened** | **Hope** (cap 6) | 1 per Hope-dominant meaningful roll | Experiences, class features, Domain Powers |
-| **Sleeping** | **Effort** | The two-segment **Effort Track** (Chapter 7) | Effort Features; Experiences are free |
+| PATH | RESOURCE | HOW IT IS GAINED |
+| --- | --- | --- |
+| Awakened | Hope (cap 6) | 1 per Hope-dominant meaningful Roll |
+| Sleeping | Effort (cap 6) | 1 per Hope-dominant meaningful Roll |
 
 
 The previous chapters built the world. The chapters after this one will build your character. This chapter sits between them and explains the *interface*, the procedure by which the world and the character meet. When does your character roll dice? Which dice? How do you read the result? What happens after? These are the questions every working session at every *Veilfarers* table will need to answer, and they are the questions this chapter answers.
@@ -3409,9 +3378,7 @@ You do not roll dice for things that do not matter.
 
 A character who picks up a glass to drink from it does not roll a check. A character who walks across a room does not roll a check. A character who is alone in their cabin and decides to take a nap does not roll a check. The system has nothing to say about these moments, because the system is designed to handle moments where *something is at stake*.
 
-A character who picks up a glass to drink from it *while suspecting it may be poisoned*, that is a moment where the system has something to say. A character who walks across a room *while a sniper is watching* is a moment for
-
-the system. A character who tries to sleep *in a hostile environment* is a moment for the system.
+A character who picks up a glass to drink from it *while suspecting it may be poisoned*, that is a moment where the system has something to say. A character who walks across a room *while a sniper is watching* is a moment for the system. A character who tries to sleep *in a hostile environment* is a moment for the system.
 
 The Keeper's first job, before any dice are picked up, is to recognize which moments are at stake and which are not. A common failure mode at new tables is to call for too many rolls, turning every minor action into a check, slowing the session down, and accidentally telling the players that the world is more dangerous and uncertain than the fiction warrants. Resist this. Most actions in *Veilfarers* resolve through narration alone. The dice exist for the moments where *the outcome is meaningfully uncertain* and *the consequences of failure or partial success would change the story*.
 
@@ -3453,9 +3420,7 @@ Most Duality Rolls add a Trait, one of the six character attributes that represe
 
 **Canonical Subtraits.** Some specialized actions name a Subtrait in parentheses after its parent Trait. **Finesse (Pilot/Navigate)** covers piloting vehicles, plotting courses, docking, evasive maneuvers, and practical navigation. **Knowledge (Tech)** covers computers, engineering systems, electronics, hacking, repair theory, and technological analysis. **Knowledge (Medicine)** covers diagnosis, treatment, surgery, stabilization, and biological analysis. These are not seventh, eighth, or ninth Traits; they use the listed parent Trait score. Write the complete Roll as a **Finesse (Pilot/Navigate) Roll**, **Knowledge (Tech) Roll**, or **Knowledge (Medicine) Roll**. After a section establishes the parent Trait, the shorter forms Pilot/Navigate Roll, Knowledge (Tech) Roll, and Knowledge (Medicine) Roll are acceptable.
 
-Choosing which Trait applies to a given roll is, in most cases, obvious from the fiction. Lifting a heavy object is Strength. Sneaking through a corridor is Agility. Picking a complex lock is Finesse. Piloting a skiff through a collapsing dock is Finesse (Pilot/Navigate). Recalling a fact about Precursor archaeology is Knowledge. Diagnosing an unfamiliar toxin is Knowledge (Medicine), while bypassing a security lattice is Knowledge (Tech). Reading another character's emotional state, or trusting your gut at the moment of a sudden decision,
-
-is Instinct. Convincing, intimidating, or charming someone is Presence.
+Choosing which Trait applies to a given roll is, in most cases, obvious from the fiction. Lifting a heavy object is Strength. Sneaking through a corridor is Agility. Picking a complex lock is Finesse. Piloting a skiff through a collapsing dock is Finesse (Pilot/Navigate). Recalling a fact about Precursor archaeology is Knowledge. Diagnosing an unfamiliar toxin is Knowledge (Medicine), while bypassing a security lattice is Knowledge (Tech). Reading another character's emotional state, or trusting your gut at the moment of a sudden decision, is Instinct. Convincing, intimidating, or charming someone is Presence.
 
 The cases where the Trait is genuinely ambiguous are the cases that matter, and the principle is this: **the player proposes, the Keeper confirms or adjusts**. A player who wants to use Knowledge to deceive a guard may have a perfectly good reason, perhaps their character has been studying Volkov security protocols and is leveraging that expertise rather than raw social skill. The Keeper, hearing the proposal, can accept it ("Yes, roll Knowledge, you're working from the protocols you memorized"), redirect ("That's actually closer to a Presence roll because you'll need to commit emotionally to the lie"), or split the difference ("Roll Presence, but spend a Hope to invoke your *Volkov Operations* Experience for the +3", for an Awakened character; the Sleeping invoke their Experiences free, Chapter 7).
 
@@ -3467,16 +3432,14 @@ The five outcomes have specific narrative and mechanical meanings.
 
 **Critical Success** means the action succeeds beyond what the character attempted. In addition to the fixed resource and combat payout, add one beneficial fictional detail consistent with established facts: a hidden compartment, useful information, or a charted Eddy. This detail grants no extra resource, numeric modifier, Condition, Action, item, or permanent change unless the feature being resolved explicitly states it.
 
-Critical Successes also clear **1 Stress**, and then pay the character in the currency of their Path. This is the master statement of that payout; every other mention in this book defers to it.
+### WHAT A CRITICAL SUCCESS PAYS
 
-> **QUICK PROCEDURE - WHAT A CRITICAL SUCCESS PAYS**
->
-> | | CLEAR | THEN GAIN |
-> | --- | --- | --- |
-> | **Awakened** | 1 Stress | **1 Hope** |
-> | **Sleeping** | 1 Stress | Mark **both** segments of the Effort Track at once, clearing it for **1 Effort**, then take **1 further point** into either Effort or Resolve - your choice. If Effort is already at maximum, the point becomes 1 Resolve. (Chapter 7) |
->
-> The critical is the one moment the Sleeping bank a reserve from play rather than from rest. Wherever this book says a Critical Success grants "1 Hope", read it as shorthand for this table.
+| PATH | CLEAR | THEN GAIN |
+| --- | --- | --- |
+| Awakened | 1 Stress | 1 Hope |
+| Sleeping | 1 Stress | 1 Effort and 1 Resolve |
+
+Each gain is capped separately: Effort at 6, Resolve at your pool maximum. Excess is lost. There is no choice to make and no conversion between them. This is the only ordinary way a Sleeping character gains Resolve outside rest. This is the master statement; every other mention defers to it.
 
 Many abilities and Domain Powers have additional triggers on Critical Successes. The dice favored you in the most absolute way the system permits, and the fiction, and the rules, both recognize this.
 
@@ -3487,15 +3450,15 @@ Many abilities and Domain Powers have additional triggers on Critical Successes.
 **No exceptional die faces.** A match of 1+1 and a match of 12+12 use the same Critical Success procedure as every other double. Neither result adds a penalty, a special mishap, an extra reward, or a separate table unless a feature explicitly modifies every Critical Success.
 
 
-**Success with Hope** means the action succeeds cleanly, and the universe rewards you. The character does the thing, with no complication, and gains **1 Hope** for the player (Awakened only). This is the "clean win" outcome, the most common form of unambiguous success at the table. The Hope Frequency lifted you slightly, the way it does, and you carried the moment.
+**Success with Hope** means the action succeeds cleanly, and the universe rewards you. The character does the thing, with no complication, and gains **1 Hope** if Awakened or **1 Effort** if Sleeping. This is the "clean win" outcome, the most common form of unambiguous success at the table. The Hope Frequency lifted you slightly, the way it does, and you carried the moment.
+
+On either Fear result below, resolve exactly one consequence declared before the dice came to rest or printed by the Feature. If none applies, do not invent one. The Fear gained is separate from that consequence.
 
 **Success with Fear** means the action succeeds, but at a cost. The character does the thing, but a complication arrives, the door opens *and* an alarm sounds, the negotiation works *and* the partner notes they will remember this favor, the jump completes *and* a Veil Eddy delays the arrival by six hours. The Keeper takes **1 Fear token**, subject to the hard maximum of 12 for their pool, to be spent later as the session demands. The success is real, but the universe registers a small cost, and the Keeper now has a pebble in hand, ready to drop.
 
-**Failure with Hope** means the action fails without a complication. Resolve normal Path progress: an Awakened character gains 1 Hope and a Sleeping character marks one Effort Track segment, subject to the normal limits. The Roll creates no new route, clue, item, position, or numeric benefit unless its Feature explicitly prints one.
+**Failure with Hope** means the action fails without a complication. Resolve normal Path progress: an Awakened character gains 1 Hope and a Sleeping character gains 1 Effort, subject to the normal limits. The Roll creates no new route, clue, item, position, or numeric benefit unless its Feature explicitly prints one.
 
-**Failure with Fear** means the action does not succeed, and a complication compounds the failure. The character does not do the thing, *and* something else goes wrong as a direct or indirect consequence. The lockpick fails *and* it breaks off in the lock. The negotiation breaks down *and* the partner is now actively hostile. The Keeper takes **1 Fear token**, subject to the hard maximum of 12 and the situation has measurably worsened. This is the worst single-roll outcome the system produces. It is not, however, "you die." Death,
-
-covered in detail in Chapter 10, is a separate procedure that requires its own decisions.
+**Failure with Fear** means the action does not succeed, and a complication compounds the failure. The character does not do the thing, *and* something else goes wrong as a direct or indirect consequence. The lockpick fails *and* it breaks off in the lock. The negotiation breaks down *and* the partner is now actively hostile. The Keeper takes **1 Fear token**, subject to the hard maximum of 12 and the situation has measurably worsened. This is the worst single-roll outcome the system produces. It is not, however, "you die." Death, covered in detail in Chapter 10, is a separate procedure that requires its own decisions.
 
 Doubles are always a Critical Success. This is intentional. The cosmology of the post-Silence galaxy includes a Hope Frequency that, on average, lifts toward generosity rather than pulling toward catastrophe. A character can fail badly, but matched dice never create a negative critical result. The worst nonmatching result is **Failure with Fear**: failure plus a complication. The character's response to that failure is where the story goes next.
 
@@ -3529,13 +3492,15 @@ Choose the rung that best represents the fiction. Do not round an imagined hidde
 
 Hope is the player's currency. It represents the character's inner reserve, the flicker of conviction, the moment of clarity, the small private store of *yes, I can do this* that experienced characters draw on when the situation demands more than ordinary effort.
 
-Each player tracks their character's Hope on the character sheet. The standard cap is **6 Hope**. A character cannot hold more than 6 at any time; additional Hope earned beyond the cap is lost. Awakened characters have access to Hope as a working resource. Sleeping characters do not gain Hope from rolls (Hope-favored Successes give them no token), they have other resources covered in Chapter 7 that fill the same narrative role.
+Each Awakened player tracks their character's Hope on the character sheet. The standard cap is **6 Hope**. A character cannot hold more than 6 at any time; additional Hope earned beyond the cap is lost. Awakened characters have access to Hope as a working resource. Sleeping characters gain 1 Effort instead on a meaningful Hope-dominant Roll, whether it succeeds or fails (Chapter 7).
 
 **Session Start.** At the start of each session, every Awakened character begins with **2 Hope**, regardless of how much Hope they held at the end of the previous session. Hope does not normally carry between sessions. If a session begins *in medias res*, continuing the same scene with no fictional time between sessions, the Keeper may allow characters to retain their current Hope instead. The cap of 6 still applies.
 
+Effort behaves identically. At the start of each session, every Sleeping character begins with 2 Effort regardless of what they held at the end of the previous session. Effort does not normally carry between sessions. The same in medias res exception applies, and the cap of 6 still holds. Resolve is the exception among Sleeping resources: it persists, because it is a reserve rather than a meter.
+
 Hope is gained from:
 
-- **Success with Hope**: 1 Hope.
+- **Success with Hope or Failure with Hope** on a meaningful Roll gives 1 Hope. **Prepare** restores 1 Hope on a Short Rest or 2 on a Long Rest, up to 6.
 
 - **Critical Success**: 1 Hope (and 1 Stress cleared). This is the Awakened payout; the Sleeping are paid in Effort and Resolve instead, per *What a Critical Success Pays* above.
 
@@ -3579,7 +3544,7 @@ Fear is generated as follows.
 
 Fear is spent on:
 
-- **Spotlight enemies:** Spend 1 Fear to let one eligible NPC that has not yet acted in the current Spotlight cycle take its Spotlight now. This changes order but never grants a second Spotlight in that cycle. A defensive Reaction still requires its own printed trigger.
+- **Take the Spotlight.** Spend 1 Fear to take the Keeper's Spotlight at a moment when no player Roll has just handed it to you. The Keeper also takes the Spotlight, at no Fear cost, whenever a player's action Roll fails or resolves with Fear dominance. One Keeper Spotlight is one block of actions, not one Action per adversary. A defensive Reaction still requires its own printed trigger.
 
 - **Declare a complication:** Spend 1 Fear after a noncritical Roll to activate one threat, clock trigger, witness, alarm, or equipment risk established before that Roll. Apply its printed or predeclared effect. This move cannot invent damage, item failure, an enemy, or a retroactive fact.
 
@@ -3634,7 +3599,7 @@ A Short Rest is a brief pause of roughly one hour in a place where the crew can 
 - **Tend Wounds:** Clear `1d4 + Tier` marked HP.
 - **Clear Stress:** Clear `1d4 + Tier` marked Stress.
 - **Repair Armor:** With suitable tools or materials, restore `1d4 + Tier` spent Armor Slots, up to the armor's maximum.
-- **Prepare:** Gain 1 Hope if Awakened, or 1 Resolve if Sleeping (up to your pool). Rest never generates Effort; the Effort Track is its only source (Chapter 7).
+- **Prepare:** Gain 1 Hope if Awakened, or 1 Effort if Sleeping, never above your maximum of 6. A Sleeping character also recovers 1 Resolve Die.
 
 A character cannot choose the same move twice during one Short Rest unless a feature explicitly allows it. Special armor, shields, repair rigs, and class features may restore additional Armor Slots.
 
@@ -3645,7 +3610,9 @@ A Long Rest is several hours of safe, uninterrupted recovery. Each character cho
 - **Recover:** Clear all marked HP.
 - **Decompress:** Clear all marked Stress, including Long Bruise.
 - **Repair All Armor:** Restore all spent Armor Slots.
-- **Prepare:** Restore Hope to its normal starting value if Awakened, or restore Resolve to its pool maximum if Sleeping. Rest never generates Effort (Chapter 7).
+- **Prepare:** Gain 2 Hope if Awakened, or 2 Effort if Sleeping, never above your maximum of 6. A Sleeping character also restores Resolve to its pool maximum.
+
+Prepare adds to the current pool up to its cap. It never lowers a resource, even when a character already holds more than their session starting value.
 
 A character cannot choose the same move twice during one Long Rest unless a feature explicitly allows it. Features that refresh on a Long Rest do so after the chosen moves are resolved.
 
@@ -3681,7 +3648,7 @@ The boon/bane die does not count toward the Hope-vs-Fear comparison. Only the tw
 
 Most rolls in *Veilfarers* are **Standard rolls**: one player rolls, the result is compared to a DC, the outcome is narrated. Most of this chapter so far has assumed Standard rolls. Three additional action types appear regularly enough to warrant explicit description.
 
-**Contested rolls** happen when two characters are actively opposing each other and there is no clean DC to set. Both characters roll a Duality Roll for their respective actions; the higher total wins. If totals are equal, the character whose Hope-vs-Fear comparison was more favorable wins; if those are also equal, the situation continues unresolved and is rerolled or handled narratively. Contested rolls are common in opposed actions like sneaking past a guard, arm-wrestling, or attempting to outmaneuver a pursuer.
+A **contested roll** exists only where a Feature prints "contested", "opposed", or "against the target's [Trait]". Every other action uses a DC the Keeper fixes before the dice come to rest. A player deceiving a guard rolls against that DC; the guard does not roll in reply. Each side rolls Duality with its named Trait. The higher total wins. If totals are equal, the character whose Hope-vs-Fear comparison was more favorable wins; if those are also equal, the situation continues unresolved and is rerolled or handled narratively. See *Adversary Reaction and Contested Rolls* below for the Keeper's procedure.
 
 **Group rolls** happen when multiple characters attempt the same action together. Before any dice are rolled, fix one standard DC and one threshold from the list below according to the declared task; neither changes after a result is visible:
 
@@ -3719,9 +3686,19 @@ Many Keepers run *opposing* clocks alongside player progress clocks. As the play
 
 A useful pacing tool is the **spotlight check**: at any moment the Keeper should be able to name, off the top of their head, which player has had the spotlight least recently in this session. If the answer is "I don't know," the Keeper should pause, look around the table, and direct attention toward whoever has been quiet. This is not about forcing reluctant players to act; it is about ensuring that players who *want* to act but have been crowded out by louder voices get their moment. In shared scenes, a drone run, a ritual, a bridge crewed by three, move the spotlight by asking who takes control, who interprets, who risks, and who pays. Fictional characters can be quiet for narrative reasons; players generally should not be quiet for table-dynamics reasons.
 
-In combat (Chapter 10), the Spotlight is more structured. Every eligible participant receives one Spotlight per round. NPC Spotlights do not cost Fear; spending 1 Fear only moves one eligible NPC that has not acted yet earlier in the current cycle, and never grants a second Spotlight.
+In combat (Chapter 10), the Spotlight is structured but is not an initiative order. Players pass the Spotlight among eligible player characters as the fiction permits, and a player character may hold it more than once before the round closes.
 
-The Hope and Fear economy interacts with spotlight in subtle ways. A player whose character has just had a long spotlight may find that the Keeper is sitting on Fear and looking for a moment to spend it; this is the system telling the table that pressure is mounting and a complication is approaching. A Keeper whose Fear pool is nearly empty cannot push hard, and the players can lean into that breathing room to take risks they might otherwise avoid. The flow of the resources, made visible to the table, becomes part of the pacing language.
+The Keeper takes the Spotlight in two ways:
+
+- At no Fear cost, whenever a player's action Roll fails or resolves with Fear dominance.
+
+- By spending 1 Fear, at any moment when no such Roll has just handed it over.
+
+One Keeper Spotlight is one block of actions for the affected adversaries, not one Action per adversary. The Keeper chooses which eligible NPCs or Threat Groups act in that block.
+
+A round is a bookkeeping sweep, not a turn order. It ends when every eligible player character has held the Spotlight at least once and the Keeper has taken at least one. End-of-round effects resolve once at that moment. If every eligible player character has held the Spotlight and the Keeper has taken none, the Keeper takes one at no cost to close the sweep.
+
+The Hope and Fear economy interacts with spotlight in subtle ways. A player whose character has just had a long spotlight may find that the Keeper is sitting on Fear and looking for a moment to spend it; this is the system telling the table that pressure is mounting and a complication is approaching. A Keeper with little Fear can still take free Spotlights but has fewer options for interrupts and printed abilities. The flow of the resources, made visible to the table, becomes part of the pacing language.
 
 ## COMMON QUESTIONS AND EDGE CASES
 
@@ -3733,13 +3710,27 @@ A few questions arise often enough at new tables to warrant explicit answers.
 
 **What if a player wants to retry a failed action?** The fiction has to support the retry. A failed lockpick attempt cannot simply be re-rolled, the lock has not changed, the character's skill has not changed, and the previous failure is part of the story now. A retry is appropriate when something has *changed*, the character has new information, new equipment, or new help from a teammate. Otherwise, the failure stands and the story moves to whatever happens next.
 
-**What happens at zero path resource?** Nothing mechanical, by itself. A character with zero Hope (Awakened) or zero Effort (Sleeping) simply has none to spend until they earn more. They can still roll Duality Rolls normally, generate path resources on Hope-dominant outcomes, and act on the fiction. The character is operationally fine; they just have fewer options for forcing outcomes.
+**What happens at zero path resource?** You can still act, make Duality Rolls and regain your Path resource normally. An Awakened character at 0 Hope cannot activate a Power. A Sleeping Mystic at 0 Effort cannot manifest one. Burnout may pay for a Feature at 0 Effort under Chapter 7.
 
-**What happens at full path resource?** An Awakened character at the 6 Hope cap simply does not gain additional Hope; a Sleeping character at their Effort cap still marks the Effort Track, but a completed track grants nothing until there is room. Rolls that would have produced resource above the cap produce nothing. Many players play at or near the cap intentionally, leaning on Hope as a constant resource. This is fine. The cap exists to prevent unbounded accumulation, not to punish careful play.
+**What happens at full path resource?** At 6 Hope or 6 Effort, additional gains are lost. A Sleeping character at 6 Effort still gains the Resolve from a Critical Success if there is room in the Resolve pool.
 
 **How does the table handle disagreements over what a roll meant?** The fiction-first principle answers most of these. If the Keeper's interpretation of a result feels wrong to the players, the table talks about it. A Keeper who has narrated a Success with Fear in a way that feels unfair can be asked to renegotiate the complication. A player whose Critical Success seems undersold can ask for the bonus to land harder. The dice produce the broad shape of the outcome; the table fills in the specifics together.
 
-**Does the Keeper roll Duality Dice?** Outside of combat, almost never. For non-combat uncertainty, the Keeper sets DCs and adjudicates outcomes; the players roll the dice that resolve it. When a player rolls to deceive a guard, it is the *player* who rolls against a DC the Keeper has set, not the guard rolling Insight against the player's roll. **Combat attack rolls are the standing exception**: the Keeper rolls Duality Dice for every NPC's attack against a target's Evasion, exactly as a player rolls an attack against an NPC's Evasion (Chapter 10, and see *Keeper Critical Damage,* above). This keeps the dice in the players' hands for the game's non-combat uncertainty while giving combat, where both sides are actively opposing each other, its own symmetrical procedure. Some further specific subsystems (mass combat, ship-to-ship, certain extended actions) call for additional Keeper rolls; these are detailed in their respective chapters.
+**Does the Keeper roll Duality Dice?** Outside of combat, almost never. For non-combat uncertainty, the Keeper sets DCs and adjudicates outcomes; the players roll the dice that resolve it. When a player rolls to deceive a guard, it is the *player* who rolls against a DC the Keeper has set, not the guard rolling Insight against the player's roll. **Combat attacks are one exception**: the Keeper rolls Duality Dice for every NPC's attack against a target's Evasion, exactly as a player rolls an attack against an NPC's Evasion (Chapter 10, and see *Keeper Critical Damage,* above). This keeps the dice in the players' hands for the game's non-combat uncertainty while giving combat, where both sides are actively opposing each other, its own symmetrical procedure. Some further specific subsystems (mass combat, ship-to-ship, certain extended actions) call for additional Keeper rolls; these are detailed in their respective chapters.
+
+### ADVERSARY REACTION AND CONTESTED ROLLS
+
+An adversary uses the same six Traits as a player character, printed only where they differ from +0. When a rule requires an adversary to make a Reaction Roll, the Keeper rolls one Hope d12 and one Fear d12 and adds that adversary's printed Trait, or +0 if the Trait is unprinted. Matching dice always succeed.
+
+A Keeper Reaction Roll generates no Hope, Effort, or Fear and grants no critical payout. It costs no Spotlight and no Fear, and it is not a Reaction Feature: the limit of one defensive Reaction per Spotlight cycle (one round) applies to Features, not to Reaction Rolls. An adversary makes a Reaction Roll every time a rule calls for one. A Minion removed by the hit makes none. A Threat Group makes one Reaction Roll for the whole group.
+
+In a contested roll, the player rolls Duality + the named Trait and the Keeper rolls Duality + the adversary's Trait. Higher total wins; an exact tie uses the normal Hope-versus-Fear comparison, and if those are also equal the situation continues unresolved. A clause letting the defender choose the higher of two Traits applies only when the defender is a player character; an adversary uses the named Trait at its printed value, or +0 if unprinted.
+
+The player's Roll resolves Path progress and Fear normally. The Keeper's Roll resolves neither. Its dominance is used only for a contested tiebreak or a printed rider.
+
+This is a standing exception to the Keeper not rolling outside combat, and it applies wherever the rule calls for the Roll, in or out of a fight.
+
+**Temporal Disarray.** The Level 8 Void Power in Chapter 19 replaces the Keeper’s attack and Reaction dice inside its area for its duration. Use the Power’s own tiebreak when a d20 opposes a player’s Duality Roll.
 
 > **GEAR 1, SAYING YES TO STYLE** *(OPTIONAL ATMOSPHERIC RULE)*
 
@@ -3753,11 +3744,11 @@ Captain Maren Solas of the Free Fleet vessel *Vagrant Star* has docked at a stat
 
 The crew rides the lift to level four. The corridor is empty. The suite door is at the end.
 
-The Keeper describes the door, heavy, House Volkov insignia, and asks Maren what she does. Maren chooses to knock, calmly, presenting herself as a courier with a delivery. This is a Presence-based action with deception; the Keeper sets DC 15.
+The Keeper describes the door, heavy, House Volkov insignia, and asks Maren what she does. Maren chooses to knock, calmly, presenting herself as a courier with a delivery. This is a Presence-based action with deception; the Keeper sets DC 15 and warns that a Fear result will expose the deception.
 
 Maren rolls **2d12 - 1 (Presence)**. Hope die shows 6. Fear die shows 10. Total before modifiers: 16. Minus 1 Presence: 15. The Fear die was higher.
 
-**Success with Fear**, total 15 vs DC 15. The door opens, but the Volkov enforcer at the threshold takes one look at Maren, recognizes she is not actually a courier, and decides he is interested in why she is pretending to be one. The Keeper takes 1 Fear, subject to the hard maximum of 12.
+**Success with Fear**, total 15 vs DC 15. The door opens, but the Volkov enforcer at the threshold takes one look at Maren, recognizes she is not actually a courier, and decides he is interested in why she is pretending to be one. The Keeper gains 1 Fear, subject to the hard maximum of 12, and takes the Spotlight at no cost.
 
 The enforcer asks Maren to come in and explain herself. The crew enters. The room is luxurious, ill-lit, and holds two more Volkov enforcers Maren had not anticipated. Yelena's brother is sitting on a chair against the back wall, alive but not unbound.
 
@@ -3777,7 +3768,7 @@ Maren rolls **2d12 - 1 (Presence) + 2 (Experience)**. Hope die shows 9. Fear die
 
 The Keeper describes the result: the head enforcer's posture shifts. He has been hoping someone would offer him a face-saving way out of this contract, which has gone badly and which his House superiors are not going to be pleased about. He lowers his weapon, gestures for the others to do the same, and tells Maren he will release the brother in exchange for her solemn word that she will not report the encounter to House Valerius. Maren agrees. The brother is freed. The crew leaves.
 
-This is approximately five minutes of session time. It involved three rolls, one Success with Fear, one Success with Hope, one Critical Success, and saw 1 Fear into the Keeper's pool, 2 Hope and 1 Stress cleared into the players' hands, and one tense scene resolved without violence. The five-outcome Duality Roll structure gave the scene its texture: the door opened with a complication; the observation gave a clean win; the negotiation broke through cleanly when the universe simply *agreed* with what Maren was trying to do.
+This is approximately five minutes of session time. It involved three rolls, one Success with Fear, one Success with Hope, one Critical Success, and saw 1 Fear into the Keeper's pool, 2 Hope gained, 1 Hope spent and 1 Stress cleared by the players, and one tense scene resolved without violence. The five-outcome Duality Roll structure gave the scene its texture: the door opened with a complication; the observation gave a clean win; the negotiation broke through cleanly when the universe simply *agreed* with what Maren was trying to do.
 
 A thousand such scenes build into a campaign.
 
@@ -3803,7 +3794,7 @@ Sergeant-Instructor Hira Volkov, Joric Defensive Academy, opening lecture, On th
 
 ## WHAT THIS CHAPTER IS FOR
 
-**At a glance.** Combat in *Veilfarers* uses the **Duality Roll** from Chapter 9 plus four mechanical layers: **HP** (your life), **Stress** (your composure), **Armor Slots** (a pool that absorbs hits before the body; characters, drones, and vehicles all use the same armor terminology), and **Damage Thresholds** (Major/Severe, these decide how each hit lands). Each round, characters take **one Action** during their **Spotlight**. Attacks roll against **Evasion**; on a hit, roll weapon damage, apply Proficiency scaling, then compare the result to the target's Damage Thresholds. The fiction governs everything; the numbers describe outcomes.
+**At a glance.** Combat in *Veilfarers* uses the **Duality Roll** from Chapter 9 plus four mechanical layers: **HP** (your life), **Stress** (your composure), **Armor Slots** (a pool that absorbs hits before the body; characters, drones, and vehicles all use the same armor terminology), and **Damage Thresholds** (Major/Severe, these decide how each hit lands). Each PC normally takes **one Action** per **Spotlight** and may hold it again during the same round. Attacks roll against **Evasion**; on a hit, roll weapon damage, apply Proficiency scaling, then compare the result to the target's Damage Thresholds. The fiction governs everything; the numbers describe outcomes.
 
 Chapter 9 taught you to roll the Duality Dice. This chapter is what happens when the rolls have weapons in them.
 
@@ -3819,9 +3810,9 @@ Combat begins when the fiction tips into violence, and violence becomes the most
 
 - **The Slide.** A scene that did not start as combat tips into it. A negotiation breaks down; a search uncovers a hostile presence; a calm moment is interrupted by an alarm. The Keeper marks the transition by calling for the first combat-relevant roll.
 
-**What a round is.** A **round** is one full pass of the Spotlight: it ends the moment every eligible participant, players and the Keeper's NPCs alike, has taken one Spotlight. Effects that trigger "at the end of each round" - Bleeding, On Fire, a Veil-Disturbed roll - resolve at that moment, before the next pass begins. The Spotlight is the unit of action; the round is the unit of time built from it.
+**What a round is.** A round is one full sweep of the Spotlight, not a turn order. It ends the moment every eligible player character has held the Spotlight at least once and the Keeper has taken at least one Spotlight. A player character may hold the Spotlight more than once within a round; doing so does not close the sweep early. Effects that trigger "at the end of each round" resolve once at that moment, before the next sweep begins. The Spotlight is the unit of action; the round is the unit of time built from it. If only the Keeper has yet to act, the Keeper takes a free Spotlight to close the round.
 
-In all three patterns, the structural change is the same: **the Spotlight tightens.** Outside of combat, the Spotlight passes loosely from player to player as the scene unfolds. Inside combat, it passes deliberately, around the table and to the Keeper's NPCs in turn, with each holder taking one significant action before passing it on.
+In all three patterns, **the Spotlight tightens.** Players pass it as the fiction permits. A failed or Fear-dominant player action Roll hands it to the Keeper for free. Otherwise the Keeper may spend 1 Fear to take it. Resolve the chosen adversaries together in one block, as described in Chapter 9.
 
 ### THE FIRST BEAT
 
@@ -3829,7 +3820,7 @@ The first action of any combat scene is, by tradition, the most narratively weig
 
 - **In an Ambush:** the aggressor takes the first Spotlight. The defending players choose which of their characters receives the first PC Spotlight in response.
 
-- **In a Standoff:** the participant whose declared Action breaks the tension takes the first Spotlight. If declarations are genuinely simultaneous, the players choose one PC to act first, then the Keeper takes the next eligible Spotlight. Do not roll initiative.
+- **In a Standoff:** the participant whose declared Action breaks the tension takes the first Spotlight. If declarations are genuinely simultaneous, the players choose one PC to act first, then follow the normal handoff rules. Do not roll initiative.
 
 - **In a Slide:** the player whose scene was interrupted takes the first Spotlight. The Keeper is patient with them; the slide is disorienting, and the first action can be a reaction rather than a strike.
 
@@ -3845,7 +3836,7 @@ When you act against an opponent who is trying to avoid being hit, you make an *
 
 - **Roll the Duality Dice.** Two d12, as always, with the Hope/Fear distinction.
 
-- **Add modifiers.** Your Trait modifier, any relevant Experience invocation (spend 1 Hope or Effort), any situational bonuses or penalties (Advantage, cover, suppressive fire, equipment, scene effects).
+- **Add modifiers.** Your Trait modifier, any relevant Experience invocation (1 Hope if Awakened, free if Sleeping), any situational bonuses or penalties (Advantage, cover, suppressive fire, equipment, scene effects).
 
 - **Compare to the target's Evasion.** Evasion is the target's passive defense Difficulty Class. Equal to or above is a hit; below is a miss.
 
@@ -3855,7 +3846,7 @@ When you act against an opponent who is trying to avoid being hit, you make an *
 > | --- | --- |
 > | 1. Declare | Weapon, target, range band, and what it looks like in the fiction. |
 > | 2. Attack roll | Duality Roll + Trait vs the target's **Evasion**. Matched dice hit automatically and critically, whatever the total. |
-> | 3. Damage | On a hit, roll weapon damage and apply **Proficiency** scaling. |
+> | 3. Damage | On a hit, roll weapon damage and apply **Proficiency** scaling. Apply raw absorption, then fixed and fractional reductions to the remaining damage. |
 > | 4. Penetration | The damage type may lower the target's thresholds for this hit (Energy −2, Void −4). Reflective cancels Energy; Wards cancel Void/Neural. |
 > | 5. Thresholds | Compare the total to **Major / Severe** for severity; **Overkill** adds 1 HP per 10 over Severe. |
 > | 6. Armor | The defender may mark an **Armor Slot** to drop the severity one tier. |
@@ -3868,13 +3859,13 @@ When you act against an opponent who is trying to avoid being hit, you make an *
 
 - **Hit (equal to or above Evasion):** The attack connects. Roll damage; see below.
 
-- **Critical Hit (matched Duality Dice, both** **showing the same number):** A signature moment, and it does not care about the total. Matched dice are a Critical Success everywhere in this game (Chapter 9), and combat is not an exception: a Critical Hit **connects regardless of the target's Evasion**. A pair of ones against a heavily armored foe still lands. Roll **double the weapon's damage** **dice** (keep modifiers single) and clear 1 Stress. An **Awakened** character also gains **+1 Hope**. A **Sleeping** character instead resolves the critical as Chapter 7 defines it: mark both Effort Track segments, clear the completed Track to gain 1 Effort, then gain one further point in either Effort or Resolve; if Effort is at maximum, take Resolve. See *Critical Damage,* below, for the full treatment.
+- **Critical Hit (matched Duality Dice, both** **showing the same number):** A signature moment, and it does not care about the total. Matched dice are a Critical Success everywhere in this game (Chapter 9), and combat is not an exception: a Critical Hit **connects regardless of the target's Evasion**. A pair of ones against a heavily armored foe still lands. Roll **double the weapon's damage** **dice** (keep modifiers single). An **Awakened** character clears 1 Stress and gains 1 Hope. A Sleeping character clears 1 Stress, gains 1 Effort, and gains 1 Resolve, each capped separately. See What a Critical Success Pays in Chapter 9. See *Critical Damage* below.
 
 ### SPENDING HOPE OR EFFORT ON THE ATTACK
 
 Before rolling, you may declare that one of your **Experiences** applies to this attack. An **Awakened** character spends **1 Hope** to invoke it. A **Sleeping** character spends **nothing**: the Sleeping invoke their Experiences free, once per roll, as Chapter 7 sets out. Add the Experience's flat modifier to the roll. *I held the line at Titan Station* might apply to a defensive shot in a corridor; *Hunter on the Edge of the Wastes* might apply to a long-range rifle shot. The Keeper has final say on relevance.
 
-You may also spend Hope to grant another character **Advantage** on their next attack (see Chapter 9). This is a powerful crew-level option that is often undervalued: a Diplomat with 4 Hope can convert two of them into Advantage for two ally shots, which is sometimes more impactful than the Diplomat spending them on a class feature.
+You may also spend 1 Hope or 1 Effort to grant another character **Advantage** on their next attack (see Chapter 9). This is a powerful crew-level option that is often undervalued: a Diplomat with 4 Hope can convert two of them into Advantage for two ally shots, which is sometimes more impactful than the Diplomat spending them on a class feature.
 
 ### UNARMED STRIKES
 
@@ -3896,7 +3887,7 @@ If the attack hits, you roll damage. The procedure:
 
 ### DAMAGE THRESHOLDS & ARMOR
 
-Once damage is rolled, the target compares the total against their two **Damage Thresholds**, **Major** and **Severe**, determined by their level and their armor. Where the total falls sets how many HP the hit marks:
+After absorption, reductions and Penetration, the target compares the remaining damage against their two **Damage Thresholds**, **Major** and **Severe**, determined by their level and their armor. Where the total falls sets how many HP the hit marks:
 
 - **Minor (below the Major Threshold):** the hit marks **1 HP**. Any attack that connects and is not soaked away costs at least this much.
 
@@ -3908,7 +3899,7 @@ Once damage is rolled, the target compares the total against their two **Damage 
 
 - **Natural Thresholds (no armor).** If you are wearing no armor, your **base Damage Thresholds are Major 2 / Severe 4**, unless an Ancestry Gift says otherwise. Any level bonuses or effects that raise your thresholds still apply on top of the base. Skin, cloth, and everyday clothing do not count as armor: they neither raise your thresholds nor grant Armor Slots.
 
-This means the *amount* of damage rolled translates to *severity* of harm rather than direct HP-by-HP conversion. A glancing 6-point shot hurts the same way as an 11-point shot if both fall below the Major Threshold. A 22-point shot that crosses into Severe territory hurts the same as a 28-point shot that does, until a total climbs a full 10 past the threshold and Overkill begins to bite. This is deliberate: it makes weapons feel weighty (you know if you got hit *badly*) without the math turning combat into a calculator. A hit marks **no** HP only when your armor soaks it entirely (an Armor Slot dropping a Minor hit to nothing), not because a low roll is ignored: any attack that connects costs at least 1 HP unless something actively absorbs it.
+This means the *amount* of damage rolled translates to *severity* of harm rather than direct HP-by-HP conversion. A glancing 6-point shot hurts the same way as an 11-point shot if both fall below the Major Threshold. A 22-point shot that crosses into Severe territory hurts the same as a 28-point shot that does, until a total climbs a full 10 past the threshold and Overkill begins to bite. This is deliberate: it makes weapons feel weighty (you know if you got hit *badly*) without the math turning combat into a calculator. A hit absorbed in full marks no HP. Otherwise, even a Minor hit costs 1 HP unless a defense such as an Armor Slot reduces it to nothing.
 
 ### WHAT YOUR DEFENSES DO
 
@@ -3924,6 +3915,22 @@ It is worth being explicit about what each defensive layer actually does, becaus
 > | **HP** | The body itself | Marked only after the thresholds and any marked Armor Slots have done their work. |
 
 The intent is simple: armor should absorb the brunt of most attacks. A character in good armor shrugs off the majority of hits as a single HP, spends slots to blunt the dangerous ones (or to wave off a glancing hit entirely), and only bleeds real HP when something heavy, sustained, or *penetrating* gets through. Penetration is the job of the damage type, covered later in this chapter.
+
+### DAMAGE RESOLUTION ORDER
+
+When more than one defensive effect applies to a single hit, resolve them in this order:
+
+1. Effects that absorb raw incoming damage point for point, such as a field's charge pool.
+
+2. Other effects that reduce incoming damage by a fixed amount or a fraction, including Resistance. Each applies to what remains after the previous one.
+
+3. The damage type's Penetration, which lowers the target's Major and Severe Thresholds for this hit.
+
+4. Comparison with Major and Severe, including Overkill.
+
+5. Armor Slots, which lower the resulting severity by one step.
+
+This is the same order the naval-to-personnel procedure in Chapter 17 already uses. It is universal, and no feature may reorder it without stating the exception.
 
 ### ARMOR SLOTS
 
@@ -3943,9 +3950,23 @@ A few effects interact with this soak directly. *Crushing* weapons ignore one Ar
 
 Some effects deal **direct HP damage**: the target marks the listed HP without rolling damage against Thresholds and without spending Armor Slots, unless the effect states otherwise. Direct damage is the shared language of structural trauma, of certain Powers, and of technology that ignores plate entirely; when a rule says *mark N HP directly*, this is what it means. If an effect says you take 2 HP, mark 2 HP.
 
+### TEMPORARY HP
+
+Temporary HP is a buffer, not damage reduction. It does not enter the Damage Resolution Order.
+
+When a character with temporary HP would mark HP, mark temporary HP first, point for point, until the pool is empty. Any remaining loss is marked on the character's own HP.
+
+Temporary HP does not raise the character's HP maximum, cannot be healed, and does not prevent Dying: a character whose own HP are all marked is Dying even with temporary HP remaining.
+
+Two shapes exist. A personal pool belongs to one creature. A shared pool belongs to a named group, and any member may draw from it; when it is empty it is gone for everyone.
+
+Temporary HP from different sources does not stack. Keep the higher pool. Unless a card states otherwise, a pool empties when the scene ends.
+
 ### CRITICAL DAMAGE
 
-This is the **player-character** procedure. When a player character scores a Critical Success on an attack roll (matched Duality Dice, whatever the total), they deal **Critical Damage:** roll **double the weapon's damage dice** and add modifiers once. A weapon that deals 2d8+2 with Proficiency 2 (i.e., 4d8+2 at standard scale) becomes **8d8+2** on a Critical Damage roll. A weapon that deals 4d10+4 with Proficiency 2 (effectively 8d10+4) becomes **16d10+4** on a Critical.
+This is the **player-character** procedure. When a player character scores a Critical Success on an attack roll (matched Duality Dice, whatever the total), they deal **Critical Damage:** roll **double the weapon's damage dice** and add modifiers once. A weapon listed as 2d8+2 with Proficiency 2 deals 3d8+2 normally and **6d8+2** on a Critical Damage roll. A weapon listed as 4d10+4 with Proficiency 2 deals 5d10+4 normally and **10d10+4** on a Critical.
+
+An Awakened character clears 1 Stress and gains 1 Hope. A Sleeping character clears 1 Stress, gains 1 Effort, and gains 1 Resolve, each capped separately. See What a Critical Success Pays in Chapter 9. This is the same payout as the Critical Hit above. Apply it once.
 
 Critical Damage does **not** automatically push the target into Severe or Overkill territory, the rolled total still compares against thresholds. But the doubled dice make it more likely. A Soldier on a Critical Damage roll against a lightly armored opponent is often a one-shot kill, and that is by design: the Soldier earned the moment.
 
@@ -4198,9 +4219,11 @@ A Power, weapon, or environmental hazard with an *Area* tag affects all characte
 
 - **Instinct Reaction Roll:** for area mental effects, fear, and social cascades (Presence may stand in where composure rather than perception is what holds).
 
-A character who *succeeds* takes half damage (or no effect, depending on the source). A character who *fails* takes the full effect. A character who Critically Succeeds takes no damage and clears 1 Stress.
+A character who *succeeds* takes half damage (or no effect, depending on the source). A character who *fails* takes the full effect. A player character who Critically Succeeds takes no damage and receives the Chapter 9 Path payout, including clearing 1 Stress.
 
 Area attacks ignore most cover unless the cover is explicitly *Total Cover* with respect to the source. A grenade thrown into a room ignores Light and Heavy Cover within that room; a thick blast door blocks it entirely.
+
+Adversaries in an area make Reaction Rolls under the Chapter 9 procedure. On a success they take half damage or no effect, as the source states. On matching dice they take none. An adversary clears no Stress from a critical Reaction Roll.
 
 ## VEHICLE AND STARSHIP COMBAT
 
@@ -4248,9 +4271,7 @@ Friendly fire is uncomfortable and dramatic, and should be used sparingly. The s
 
 > **Surrender is always on the table, and the game does not punish it.**
 
-Combat does not have to end in death or unconsciousness. NPCs may surrender; the players may
-
-surrender (some of the most interesting campaigns we have seen feature one or more surrendered moments). Surrender is a fiction-first move: the surrendering side puts down arms and accepts whatever comes next. The Keeper handles the consequences.
+Combat does not have to end in death or unconsciousness. NPCs may surrender; the players may surrender (some of the most interesting campaigns we have seen feature one or more surrendered moments). Surrender is a fiction-first move: the surrendering side puts down arms and accepts whatever comes next. The Keeper handles the consequences.
 
 Players considering surrender should know: Veilfarers does not punish surrender. The character lives. What happens after is the next session's question.
 
@@ -4268,7 +4289,7 @@ Every hit has a **damage type**, and the type sets a single value that matters a
 
 ### SUBTYPES AND TAGS
 
-- **Neural** is a Void subtype (Penetration -4) that also frays the mind: a successful Neural hit marks **1 Stress** in addition to its HP. Dealt by Neural-Domain Powers and a handful of Experimental Veil-tech weapons.
+- **Neural** is a Void subtype (Penetration -4) that also frays the mind: a Neural hit that causes HP loss also marks **1 Stress**. Armor Slots apply normally. Neural damage is dealt by Neural-Domain Powers and a handful of Experimental Veil-tech weapons.
 
 - **Bleed** is a weapon tag, not a separate type. A Bleed weapon applies the *Bleeding* condition on any Hit regardless of tier; its damage uses whatever base type the weapon lists (usually Physical). The Ailuran *Slash Claw* and certain ceremonial blades carry it.
 
@@ -4334,7 +4355,7 @@ Unless a weapon is explicitly Submersible, reduce its maximum range one band: Ve
 At the start of each round near an active Veil phenomenon, roll 1d6 once and apply the result until the round ends:
 
 - **1, Reality Flicker:** all attacks have Disadvantage.
-- **2, Cooperative Substrate:** each Awakened character gains 1 Hope, subject to cap; each Sleeping character marks one Effort Track segment. This generates no Fear.
+- **2, Cooperative Substrate:** each Awakened character gains 1 Hope and each Sleeping character gains 1 Effort, subject to cap. This generates no Fear.
 - **3, Distortion:** for attacks only, every target beyond Melee is treated as one personal range band farther away.
 - **4, Time Stutter:** every participant becomes Dazed. No one loses a Spotlight.
 - **5, Premonition:** Instinct Rolls have Advantage.
@@ -4354,7 +4375,7 @@ When PCs face many lower-threat opponents, a squad of pirates, a security team, 
 
 - **Run them as standard NPCs.** Each pirate has HP, Evasion, attacks. This is appropriate for tactically important opponents and for encounters where individual opponents matter.
 
-- **Run them as a Threat Group.** Pool the opposition into a single tracked entity with combined HP, a single Attack value, and a "Spotlight Per Two" rule (the group acts once for every two characters in the group, on a single Spotlight beat). When the group's HP is reduced to specific thresholds, individual members fall, but the group does not have to be tracked per-member. Threat Groups are the right call for most "minions" encounters. The system is not designed for tracking twelve individual pirates' HP across a fifteen-round skirmish; it is designed for *telling the story of the PCs cutting through twelve pirates.* The Threat Group abstracts the bookkeeping while keeping the threat real.
+- **Run them as a Threat Group.** Pool the opposition into a single tracked entity with combined HP, a single Attack value, and one action per pair in a single Keeper Spotlight block. When the group's HP is reduced to specific thresholds, individual members fall, but the group does not have to be tracked per-member. Threat Groups are the right call for most "minions" encounters. The system is not designed for tracking twelve individual pirates' HP across a fifteen-round skirmish; it is designed for *telling the story of the PCs cutting through twelve pirates.* The Threat Group abstracts the bookkeeping while keeping the threat real.
 
 ### OUTNUMBERED: THE OTHER DIRECTION
 
@@ -4396,7 +4417,7 @@ The scene: the crew of the *Vagrant Star*, Captain Maren (Awakened Pilot), Speci
 
 - **Range:** All four pirates are at *Very Close* range. One is in *Heavy Cover* (the beam). The corridor itself is *Light Cover* for anyone hugging the walls.
 
-- **Opposition:** The four pirates use the Threat Group rule. A group of four receives exactly two Spotlights each round, one for each pair. Fear can move either eligible Spotlight earlier but cannot add a third.
+- **Opposition:** The four pirates act as a Threat Group. The Keeper may activate the group in one block, with up to one action per pair on that single beat. For this example the Keeper starts with 4 Fear.
 
 - **Stakes:** The crew needs the manifest from the workstation beyond. The pirates need to prevent that. Retreat is possible for either side but costly.
 
@@ -4404,17 +4425,15 @@ The scene: the crew of the *Vagrant Star*, Captain Maren (Awakened Pilot), Speci
 
 **Saber (Awakened Soldier) takes Spotlight first.** She has been positioned for exactly this kind of moment, and she takes it. She announces: *"Suppressing fire down the right wall, I want to keep them pinned behind the beam."* She rolls Finesse + Duality (her +2 Finesse, +0 modifier from the suppress action since the corridor is narrow and her line is good). She rolls a 14, Hope-dominant. The pirates not in cover take Disadvantage on their next actions; the pirate behind the beam is unaffected.
 
-**The pirates take their first Threat Group Spotlight.** Three duck back under the suppression while the pirate in cover fires at Saber. Attack Roll: 11 against Saber's Evasion 10 (Soldier base 9, plus 1 from Light Cover). The hit is Hope-dominant, but a Keeper-controlled nonmatching attack grants no path resource and has no free rider. Its 4 Kinetic damage is below Major 9, so Saber marks **1 HP**.
+**The Keeper spends 1 Fear to take the Spotlight (3 remain).** Three pirates duck under the suppression. The pirate in cover fires at Saber. Attack Roll: 11 against Saber's Evasion 10 (Soldier base 9, plus 1 from Light Cover). The hit is Hope-dominant, but a Keeper-controlled nonmatching attack grants no path resource and has no free rider. Its 4 Kinetic damage is below Major 9, so Saber marks **1 HP**.
 
-**Vell takes Spotlight.** She announces: *"I'm at the panel. Right wall, second junction. I want to override the corridor's lighting, kill the lights down their end of the corridor."* This is not an attack; it is a Knowledge Rolls. She rolls a Knowledge Duality Roll. Critical Success, matched 9+9,
+**Vell takes Spotlight.** She announces: *"I'm at the panel. Right wall, second junction. I want to override the corridor's lighting, kill the lights down their end of the corridor."* This is not an attack; it is a Knowledge Roll. She rolls a Knowledge Duality Roll. Critical Success, matched 9+9, total 20 with her +2 Knowledge. The lights go out on the pirates' end of the corridor. They now have Disadvantage on ranged attacks against the crew. Vell is Sleeping. She clears 1 Stress, gains 1 Effort and banks 1 Resolve, each within its own cap.
 
-total 20 with her +2 Knowledge. The lights go out on the pirates' end of the corridor. They now have Disadvantage on ranged attacks against the crew. Vell is Sleeping, so the critical resolves her way (Chapter 7): she marks *both* segments of her Effort Track at once, clears them for 1 Effort, clears 1 Stress, and takes the critical's extra point - she puts it in Resolve, banking it for a Move she can feel coming.
+**The Keeper spends 1 Fear for a new Spotlight (2 remain).** Still suppressed and now in darkness, the pirate in cover fires with Disadvantage: 12 against Saber's Evasion 10. The hit is Fear-dominant, but Keeper-controlled nonmatching dominance does not generate Fear or invent a Condition. The weapon has no Bleeding rider. Its 7 Kinetic damage is still below Major 9, so Saber marks **1 HP
 
-**The pirates take their second and final Threat Group Spotlight.** Still suppressed and now in darkness, the pirate in cover fires with Disadvantage: 12 against Saber's Evasion 10. The hit is Fear-dominant, but Keeper-controlled nonmatching dominance does not generate Fear or invent a Condition. The weapon has no Bleeding rider. Its 7 Kinetic damage is still below Major 9, so Saber marks **1 HP** and nothing else.
+**Tovel takes the Spotlight.** He studies the pirate behind the beam with his instruments. *"Is he about to run?"* Tovel spends 2 Effort on the Sleeping Mystic Feature *The Reading*. The Keeper answers from the evidence. *"He keeps watching the service door. He is holding for backup."* Tovel turns to Maren. *"If we don’t end this fast, this gets bigger."* The Feature calls for no Roll, so it generates no Effort.
 
-**Tovel takes Spotlight.** He is the negative empath of the group, the academic, the one nobody expects to be useful in combat. He announces: *"I'm using my Veil- Reading on the pirate behind the beam. I want to know if he's about to flee."* This is the Sleeping Mystic's *Cold Read* in a tense context. He rolls a Knowledge Duality Roll, spends 1 Effort. Success with Hope: the Keeper tells him the pirate is *holding for backup, not for the fight*. Tovel turns to Maren and says, *"He thinks more are coming. If we don't end this fast, this gets bigger."*
-
-**Maren takes Spotlight.** She is not the combat character of the crew, but she has a clear shot. She announces: *"I'm putting a needle round into the pirate's right hand. Disarm."* Called Shot, Finesse attack, Disadvantage. She rolls Duality + Finesse +1 + the *Free Fleet Lifer* Experience for +2 (spends 1 Hope). Result: 17 vs the pirate's Evasion 11 + Heavy Cover +3 = 14. Hit. The Called Shot resolves as a disarm: the pirate drops their weapon, which falls out of Melee reach. The pirate is now unarmed.
+**Maren takes Spotlight.** She is not the combat character of the crew, but she has a clear shot. She announces: *"I'm putting a needle round into the pirate's right hand. Disarm."* Called Shot, Finesse attack, Disadvantage. She rolls Duality + Finesse +1 + the *Free Fleet Lifer* Experience for +2 (spends 1 Hope). Result: 17 vs the pirate's Evasion 11 + Heavy Cover +3 = 14. Success with Hope restores the Hope just spent. The Called Shot resolves as a disarm: the pirate drops their weapon, which falls out of Melee reach. The pirate is now unarmed.
 
 End of Round 1. The pirates are in disarray. Saber is wounded but functional. Vell has tipped the lighting. Tovel has the intelligence. Maren has neutralized the threat-leader.
 
@@ -4422,13 +4441,13 @@ End of Round 1. The pirates are in disarray. Saber is wounded but functional. Ve
 
 **Saber's Spotlight.** She wants to close. The pirates are at *Very Close*, so Melee is exactly **one band away** - and moving one band is a free part of her action, not a replacement for it. She crosses the corridor and swings in the same Spotlight beat, no special permission required. The pirate, unarmed and surprised, is trying to back away and does not get to leave before she arrives. Her attack: melee, Strength + Duality, +2 modifier. Critical hit on matched 8+8. Doubled damage dice, her standard 1d10 becomes 2d10, rolls 14. That crosses the pirate's **Severe** threshold: **3 HP** on a pirate with three. The pirate falls. Saber, who is Awakened, gains 1 Hope and clears 1 Stress.
 
-**The Keeper's pirates.** Three pirates remain, in darkness, with their leader down. The Keeper rules they break: one runs, two surrender. Combat is effectively over.
+**The Keeper's pirates.** Three pirates remain, in darkness, with their leader down. They break as the fight ends: one runs, two surrender. Combat is effectively over.
 
 **The cleanup.** Tovel performs First Aid on Saber (Knowledge Roll, DC 10, succeeds). She regains 1 HP. The party advances to the workstation. The manifest is theirs.
 
 ### AFTERMATH
 
-The party has taken minor damage. Saber is at **6 HP of 7** (started full, marked 1 and 1, healed 1). Maren, who is Awakened, spent 1 Hope on her Experience. Tovel spent 1 Effort on Cold Read. Vell finished her Effort Track for 1 Effort and banked 1 Resolve. Saber gained 1 Hope. The pirates' bodies are searched; the surrendered pirates are bound; the manifest is in the crew's hands.
+The party has taken minor damage. Saber is at **6 HP of 7** (started full, marked 1 and 1, healed 1). Maren spent and regained 1 Hope. Tovel spent 2 Effort on The Reading. Vell gained 1 Effort and 1 Resolve. Saber gained 1 Hope on her opening Roll and 1 on her Critical, subject to the cap. The Keeper spent 2 Fear. The pirates' bodies are searched; the surrendered pirates are bound; the manifest is in the crew's hands.
 
 The combat took twelve minutes at the table and represents perhaps ninety seconds in fiction. It produced: a clean victory, one wound, one used resource, one piece of intelligence, two prisoners, and a stage for the next scene (the runaway pirate is now reporting to someone; the campaign continues).
 
@@ -4436,9 +4455,11 @@ This is, broadly, what Veilfarers combat looks like when it goes well. Not all o
 
 For the table that needs the procedure at a glance - the Attack Roll and the Defense Stack now have their own boxes earlier in this chapter (*The Attack Roll* and *What Your Defenses Do*); what follows fills in the rest:
 
-- **Critical Hit:** Matched Duality dice, whatever the total - it connects regardless of Evasion. Roll double damage dice. Clear 1 Stress, then take the Path payout (Awakened 1 Hope; Sleeping complete the Effort Track and place 1 further point - Chapter 9, *What a Critical Success Pays*).
+- **Critical Hit:** Matching Duality Dice connect regardless of Evasion. Double the normal player damage dice and add flat modifiers once. An Awakened character clears 1 Stress and gains 1 Hope. A Sleeping character clears 1 Stress, gains 1 Effort, and gains 1 Resolve, each capped separately. See What a Critical Success Pays in Chapter 9.
 
-- **Damage type (Penetration):** Physical 0; Energy -2 to the target's thresholds (the standard for manufactured weapons); Void -4 (Experimental weapons only). Penetration lowers thresholds for that hit; it never bypasses armor. Wards cancel Void and Neural penetration; Reflective armor cancels Energy.
+- **Damage type (Penetration):** Physical 0; Energy -2 to the target's thresholds (the standard for manufactured weapons); Void -4 (Experimental weapons only). Neural uses Void Penetration and adds 1 Stress on HP loss. Penetration lowers thresholds for that hit; it never bypasses armor. Wards cancel Void and Neural penetration; Reflective armor cancels Energy.
+
+- **Damage Resolution Order:** Raw absorption, then fixed or fractional reductions, Penetration, Thresholds and Overkill, then Armor Slots.
 
 - **Conditions:** Standard list above; check entry for application and clear conditions.
 
@@ -4452,9 +4473,9 @@ For the table that needs the procedure at a glance - the Attack Roll and the Def
 
 - **Stress:** Standard triggers; Overwhelmed at full Stress.
 
-- **Hope/Effort spend:** Experience invocation (flat bonus), Advantage for ally, class feature triggers.
+- **Hope/Effort spend:** Help an ally or activate a Feature. An Awakened character spends 1 Hope to invoke a relevant Experience. A Sleeping character invokes it for free.
 
-- **Spotlight:** Tightens in combat. Each character takes one significant action per pass.
+- **Spotlight:** One significant action per PC Spotlight. Repeat Spotlights are possible. Close the round once all eligible PCs and the Keeper have each held the Spotlight at least once.
 
 When in doubt: ask what the character is trying to do, choose the right Trait, and roll.
 
@@ -4522,7 +4543,7 @@ A multiclassed character always runs on **one accumulating resource pool**, the 
 
 A Sleeping multiclass keeps its single Resolve pool, Honed Edge, free Experiences, and original Class Resolve Moves, adding only the one eligible secondary Class Resolve Move granted by multiclass. It does **not** gain Domain Powers, a Vault, a Loadout, a second Class Feature, a Subclass Move, or a second resource pool.
 
-**Awakening after a Sleeping multiclass.** Follow the Awakening procedure in Chapter 7. The secondary Effort Feature becomes the corresponding Hope Feature, the secondary Class Resolve Move is retired with the Resolve engine, and the recorded Dormant Domain becomes the character's active third Domain. This conversion costs no Slot and grants no starter Powers from that Domain: the character already paid both Slots when multiclassing. The Core provides no ordinary procedure for an Awakened character to become Sleeping; exceptional reversals belong to Keeper-facing rules and are triggered only by campaign events.
+**Awakening after a Sleeping multiclass.** Follow the Awakening procedure in Chapter 7. Current Effort converts to Hope, up to 6. The secondary Effort Feature becomes the corresponding Hope Feature, the secondary Class Resolve Move is retired with the Resolve engine, and the recorded Dormant Domain becomes the character's active third Domain. This conversion costs no Slot and grants no starter Powers from that Domain: the character already paid both Slots when multiclassing. The Core provides no ordinary procedure for an Awakened character to become Sleeping; exceptional reversals belong to Keeper-facing rules and are triggered only by campaign events.
 
 ## RESOURCE AND GROWTH
 
@@ -4696,9 +4717,7 @@ The obvious investment is the Signature Trait, and it is rarely wrong: it powers
 
 Add **one** to your character's permanent Evasion. The starting Evasion floor is 9; the cap is no formal limit, but characters above Evasion 16 begin to outpace the system's standard attack rolls and may need Keeper-tuned threats.
 
-Evasion-investment is attractive for **fragile characters** (Mystic, Scholar, Diplomat) for whom HP buffers are slower to matter and dodging the attack is the
-
-better protection. It is also attractive for **agility-focused builds** (Scoundrel, Pilot in melee scenarios) who fight by not being where the attack lands.
+Evasion-investment is attractive for **fragile characters** (Mystic, Scholar, Diplomat) for whom HP buffers are slower to matter and dodging the attack is the better protection. It is also attractive for **agility-focused builds** (Scoundrel, Pilot in melee scenarios) who fight by not being where the attack lands.
 
 ### OPTION 6: +1 PROFICIENCY (2 SLOTS; CAP 6)
 
@@ -4720,7 +4739,7 @@ Engineers, Pilots, and Scholars typically invest in Tech Access at least once. O
 
 Each path's signature growth choice, at one slot. This is the same menu line for everyone; what it buys depends on your path.
 
-**Awakened: +1 Domain Power.** Acquire one new Domain Power, drawn from any of your accessible Domains (original two plus, for an Awakened multiclass, the third Domain from the multiclass). The Power must be at a Tier the character's effective level in that Domain supports, most slot acquisitions at Tiers 1 and 2 grant Tier 1 or Tier 2 Powers; Tier 3 Powers require the character to have effective Domain level 8+ (see Chapter 19). The new Power enters the character's **Vault** by default; the player can immediately Recall it into a Loadout slot if there is room, and the Loadout cap (Chapter 18) prevents using everything at once, which is the design's intent.
+**Awakened: +1 Domain Power.** Acquire one new Domain Power, drawn from any of your accessible Domains (original two plus, for an Awakened multiclass, the third Domain from the multiclass). The Power's Level must be equal to or lower than the character's effective level in that Domain. The new Power enters the character's **Vault** by default; the player can immediately Recall it into a Loadout slot if there is room, and the Loadout cap (Chapter 18) prevents using everything at once, which is the design's intent.
 
 **Sleeping: +1 Resolve.** Choose one: raise your **Resolve maximum by 1, never above 6**, or learn one new **Class Resolve Move** available to your primary Class (Chapter 7). If your Resolve maximum is already 6, choose a Move instead. This option cannot acquire additional Moves from a secondary Class; multiclass grants exactly one such Move through Option 9. This is the Sleeping engine's equivalent of acquiring a new power: a deeper reserve, or a wider menu of Moves. The option is repeatable across the campaign, mixing the two effects without exceeding the Path's maximum.
 
@@ -4755,16 +4774,14 @@ The Awakened and Sleeping paths handle advancement differently in several respec
 ### RESOURCE POOL CAPS
 
 - **Hope (Awakened).** Default cap **6**.
-- **Effort (Sleeping).** Default cap **6**.
+- **Effort (Sleeping).** Effort uses the identical procedure to Hope: session reset to 2, cap 6, 1 per meaningful Hope-dominant Roll, +1 on a Short Rest Prepare, +2 on a Long Rest Prepare. There is no Effort Track. Effort does not carry between sessions except when the Keeper allows the same-scene exception in Chapter 9.
 - **Resolve (Sleeping).** Maximum Resolve begins at **2** and rises by 1 at levels **3, 5, 7, and 9**, reaching the hard ceiling of **6**. Option 8 may advance that schedule earlier, but never raises the maximum above 6. A Sleeping character at the ceiling selects a new Class Resolve Move instead.
 
 The Hope and Effort caps can be raised only through a Class or Mastery Subclass Feature that explicitly says it raises the relevant cap; they never rise through a standard Advancement Slot. A Tier 3 character with such a Feature has a meaningfully larger working budget per session; this is one of the rewards of taking a Subclass Upgrade.
 
 ### RECOVERY ANCHOR UPGRADES (SLEEPING ONLY)
 
-The Sleeping character's **Recovery Anchor** (Chapter 7) can be upgraded through advancement, though the
-
-upgrade is narrative and Keeper-mediated rather than a formal slot option. As a Sleeping character grows in their discipline, the Anchor may:
+The Sleeping character's **Recovery Anchor** (Chapter 7) can be upgraded through advancement, though the upgrade is narrative and Keeper-mediated rather than a formal slot option. As a Sleeping character grows in their discipline, the Anchor may:
 
 - **Become more efficient.** After the character uses the same Recovery Anchor in at least three sessions and reaches Tier 2, its one-hour Recovery action requires forty minutes. Record the upgrade; it is gained at most once.
 
@@ -4810,9 +4827,7 @@ Bond depth is a narrative resource. A First Bond that started as "we met three y
 
 ### SCARS
 
-Characters who have come back from Dying or Final accumulate **Scars** permanent narrative marks that the body and mind carry forward (Chapter 10). Scars are not power-ups in the conventional sense; they are character. But they accumulate, and a Tier 3 character with three or
-
-four Scars feels meaningfully different from a Tier 3 character with none.
+Characters who have come back from Dying or Final accumulate **Scars** permanent narrative marks that the body and mind carry forward (Chapter 10). Scars are not power-ups in the conventional sense; they are character. But they accumulate, and a Tier 3 character with three or four Scars feels meaningfully different from a Tier 3 character with none.
 
 Some Scars are fully narrative (a limp, a missing finger, a cataract). Some carry mechanical effects (Disadvantage on Agility Rolls to avoid detection if the limp is severe, or Disadvantage on Knowledge (Medicine) Rolls for First Aid if the dominant hand is impaired). The Keeper and the player negotiate the texture together.
 
@@ -4934,9 +4949,7 @@ If your campaign extends past level 10, design an Epic Level structure with the 
 
 The slot mechanics above are the *system* of advancement. The *purpose* of advancement is less mechanical: it is to give the player, every five to seven sessions, a *moment of choice* that the character has earned.
 
-The choice is the point. The +1 HP is not the point. The +1 Evasion is not the point. The new Domain Power is not the point. What matters is that the table stops, the player looks at their sheet, and the player decides, based on
-
-everything the character has done in the preceding sessions, what their character has *become.*
+The choice is the point. The +1 HP is not the point. The +1 Evasion is not the point. The new Domain Power is not the point. What matters is that the table stops, the player looks at their sheet, and the player decides, based on everything the character has done in the preceding sessions, what their character has *become.*
 
 A character whose advancement choices have nothing to do with the campaign's events is a character whose advancement was wasted. A character whose advancement choices feel *inevitable*, the only choices that made sense, given where the character has been, is a character whose advancement has done its work.
 
@@ -5862,9 +5875,7 @@ The replacement for the Q-Net is a **three-tier hierarchy**, each tier covering 
 
 - **Tier Three, personal comm devices.** Local. Standard EM, line-of-sight to the nearest Tier Two relay.
 
-A standard message typically travels: personal comm to orbital satellite to planetary repeater to ground station to Temple of Information, across the Veil to a partner Temple, then back down the far side. Each hop adds
-
-latency and a point of failure. Three systems away takes hours under good conditions, days under bad, and may never arrive if a Temple is offline.
+A standard message typically travels: personal comm to orbital satellite to planetary repeater to ground station to Temple of Information, across the Veil to a partner Temple, then back down the far side. Each hop adds latency and a point of failure. Three systems away takes hours under good conditions, days under bad, and may never arrive if a Temple is offline.
 
 **Tier Two and Tier Three** are the long, slow, dependable web. Within a system, conventional signal relayed through satellites and repeaters is slow (light-speed delays apply) but reliable, bandwidth-rich, and cheap, so most data volume lives here. Personal and Long-Range comms never touch a crystal; they climb this web until they reach a Temple, and the Temple speaks for them. The reason the whole network has this strange shape, a vast slow web feeding a few precious instantaneous nodes, is not bureaucracy. It is physics.
 
@@ -5898,9 +5909,7 @@ The Temples are where speech and darkness are gathered. Each is a substantial fa
 
 **Range.** Any distance the galaxy presents. Distance does not degrade the signal. Veil disturbances do.
 
-**Cost.** A power plant to feed the emitters, rooms held in flawless darkness, and a standing population of specialists. The crystals are *rare*: the right kind of Veil-touched geological event happens perhaps once every two decades, and a paired crystal *cannot be re-paired with anything else*. Destroy one Temple and both crystals
-
-die forever. Temples are primary strategic assets, and their placement is political geography.
+**Cost.** A power plant to feed the emitters, rooms held in flawless darkness, and a standing population of specialists. The crystals are *rare*: the right kind of Veil-touched geological event happens perhaps once every two decades, and a paired crystal *cannot be re-paired with anything else*. Destroy one Temple and both crystals die forever. Temples are primary strategic assets, and their placement is political geography.
 
 **Network.** Roughly **two hundred Temples** operate galaxy-wide, a sparse mesh. Each system's Temple is the **central node** that gathers all local traffic and distributes everything inbound. A message from the periphery to the Core hops Temple to Temple, often through three to six along the way. Each hop is instantaneous; the latency is the queuing, decoding, re-encoding, and prioritization at every node.
 
@@ -6829,17 +6838,15 @@ Every character has one **Wealth Tier**, 0 to 5. It changes rarely. Each Tier de
 
 The Tier describes your *position*, not your *float*: a Tier 3 character may have one Credit or several thousand on hand on any given day, depending on how the campaign has gone.
 
-**Tier 0, Forgotten.** Nothing. You sleep between things, eat what others would not, are unregistered in Imperial systems. No allowance, no savings, no monthly asset. Your currency is **favors**, bought with blood and service. Hard to *begin* play at; appropriate for refugees, the lowest point of a redemption arc, or a dramatic late-campaign fall. Climbing out is two to four sessions of consistent earned work.
+**Tier 0, Forgotten.** Nothing. You sleep between things, eat what others would not, are unregistered in Imperial systems. No allowance and no monthly asset. You may attempt one Wealth Check per month for a Tier 1 item at DC 10; that is the whole of your reach in the legitimate market. Everything above it requires the black market or a favor. Your currency is favors, bought with blood and service. Climbing out is two to four sessions of consistent earned work.
 
 **Tier 1, Established.** You have a job and a bunk. You eat. The Imperial system knows your name. You acquire standard ammunition, rations, and routine gear maintenance without tracking; once per month you take one Tier 1 item (1 Credit) free. You may save toward one Tier 2 purchase per quarter (Wealth Check DC 15). This is the working-crew baseline.
 
 **Tier 2, Prosperous.** Established and recognized in your field. Comfortable quarters, advanced ammunition without tracking, Military-tier maintenance. Once per month, one Tier 1 to 2 item (1 to 4 Credits) free; once per year, you may save toward a Tier 3 purchase (DC 20). Most working crews reach Tier 2 by mid-campaign, after ten to fifteen sessions including at least one major payday.
 
-**Tier 3, Affluent.** Influential. You own a ship, a small business, or a property of significance; you employ or contract others on your own terms. Discreet services and
+**Tier 3, Affluent.** Influential. You own a ship, a small business, or a property of significance; you employ or contract others on your own terms. Discreet services and priority access at most stations. Monthly asset: one item up to Tier 3 (1 to 9 Credits). Tier 4 purchases possible by Check (DC 25) once per two years. Reached through campaign-defining success, twenty-plus sessions, formal faction promotion, or inheritance, never a small surprise.
 
-priority access at most stations. Monthly asset: one item up to Tier 3 (1 to 9 Credits). Tier 4 purchases possible by Check (DC 25) once per two years. Reached through campaign-defining success, twenty-plus sessions, formal faction promotion, or inheritance, never a small surprise.
-
-**Tier 4, Powerful.** Operating at House scale without being a House member. Significant assets, a personal staff, standing relationships with major institutions, lines of credit. Monthly asset: one item up to Tier 4, 1 to 16 Credits. A Tier 5 purchase requires a Wealth Roll, DC 25, and access established before the Roll. Rare; the character is now outside the scrappy-crew premise, and the campaign should reflect that.
+**Tier 4, Powerful.** Operating at House scale without being a House member. Significant assets, a personal staff, standing relationships with major institutions, lines of credit. Monthly asset: one item up to Tier 4, 1 to 16 Credits. A Tier 5 purchase requires a Wealth Check, DC 30, and access established before the Roll. Rare; the character is now outside the scrappy-crew premise, and the campaign should reflect that.
 
 **Tier 5, Transcendent.** A House cadet's level, a faction Baron, a captain of multiple vessels. Effectively unlimited within reasonable scope; the limiting factors are political, relational, and ethical. The ceiling of the standard advancement curve; the base game does not assume any campaign will produce a Tier 5 PC.
 
@@ -6847,7 +6854,8 @@ priority access at most stations. Monthly asset: one item up to Tier 3 (1 to 9 C
 
 | TIER | NAME | MONTHLY ACQUISITION | EQUIPMENT ACCESS |
 | --- | --- | --- | --- |
-| **0** | Forgotten | None (favors only) | Improvised only |
+| 0 | Forgotten | None (favors only) | Improvised; Tier 1 by Check |
+| --- | --- | --- | --- |
 | **1** | Established | 1× Tier 1 (1 Credit) | Common, reliable |
 | **2** | Prosperous | 1× Tier 1 to 2 (1 to 4) | Military, regular |
 | **3** | Affluent | 1× up to Tier 3 (1 to 9) | Experimental, occasional |
@@ -6917,9 +6925,7 @@ The Check also requires a **contact** in the relevant segment, cultivated narrat
 
 ### COSTS BEYOND THE CHECK
 
-Black-market acquisitions also carry the **Premium** (roughly 2 to 3× the legitimate-market reserves cost), the **Cut** (the contact's fee, sometimes paid in credits and sometimes in future favors that the contact's idea of fairness may interpret broadly), and the **Trace** (a serial, a
-
-flag, or a slow-acting trigger; most never matter, some shape entire arcs).
+Black-market acquisitions also carry the **Premium** (roughly 2 to 3× the legitimate-market reserves cost), the **Cut** (the contact's fee, sometimes paid in credits and sometimes in future favors that the contact's idea of fairness may interpret broadly), and the **Trace** (a serial, a flag, or a slow-acting trigger; most never matter, some shape entire arcs).
 
 ### WHAT IT OFFERS, IN BRIEF
 
@@ -7099,9 +7105,7 @@ Burned bridges are rarely free to rebuild.
 
 ## AFFILIATION OBLIGATIONS AND REPUTATION PERKS
 
-A character can stand in two different relationships to a faction, and they are not the same thing. **Affiliation** (Chapter 8) is sworn membership: you carry the faction's
-
-mark, and with it a standing **Affiliation Obligation** that you owe whether the faction currently loves you or not. **Reputation** (this chapter) is external standing: the galaxy's running tally of your name. Each rung you climb hands you a concrete **Perk**, and with it an **Obligation**, because a faction that trusts you also expects more of you. Perks are benefits you can call on; Obligations are what the faction quietly expects in return, and a crew that takes the perks while shirking the obligations bleeds RP until the doors close again.
+A character can stand in two different relationships to a faction, and they are not the same thing. **Affiliation** (Chapter 8) is sworn membership: you carry the faction's mark, and with it a standing **Affiliation Obligation** that you owe whether the faction currently loves you or not. **Reputation** (this chapter) is external standing: the galaxy's running tally of your name. Each rung you climb hands you a concrete **Perk**, and with it an **Obligation**, because a faction that trusts you also expects more of you. Perks are benefits you can call on; Obligations are what the faction quietly expects in return, and a crew that takes the perks while shirking the obligations bleeds RP until the doors close again.
 
 The tables below give, for each major faction, its Affiliation Obligation and what each tier grants and demands. The Keeper adapts specifics to the campaign. Two rules hold everywhere: **every called perk has a narrative consequence** (a borrowed squad commits you to its owner's interests; a called escort paints you in the eyes of that faction's enemies), and **nothing is free.**
 
@@ -7251,9 +7255,7 @@ For any other regional power, the Keeper designs along the same lines: name the 
 
 ## REPUTATION AS A STORY ENGINE
 
-Watch for the patterns this system likes to produce. **The Triangulation** (Trusted with two rivals; a choice arises). **The Burn-and-Run** (deliberately tank one faction's RP for leverage with another, then live with the fallout). **The Slow Climb** (patient build with one faction
-
-over a long arc, culminating in a Legendary deed). **The Redemption** (a character starts negative and works toward neutrality; the question is whether redemption is even possible). **The Faction War** (the crew rises to Honored or Revered during a conflict, and their actions tip the balance).
+Watch for the patterns this system likes to produce. **The Triangulation** (Trusted with two rivals; a choice arises). **The Burn-and-Run** (deliberately tank one faction's RP for leverage with another, then live with the fallout). **The Slow Climb** (patient build with one faction over a long arc, culminating in a Legendary deed). **The Redemption** (a character starts negative and works toward neutrality; the question is whether redemption is even possible). **The Faction War** (the crew rises to Honored or Revered during a conflict, and their actions tip the balance).
 
 ### A WORKED EXAMPLE: VELL'S ARC
 
@@ -7363,7 +7365,7 @@ A ship in combat needs roles filled. One character per station per round; on a s
 
 - **Pilot (Instinct).** Holds the helm: maneuver rolls, range and facing, evasion, emergency FTL jumps. Pilots are the natural fit; anyone can fly at Disadvantage. Rotating pilots costs an action.
 
-- **Gunner (Finesse or Knowledge).** Works the weapons console: attack rolls, targeting locks, point defense. A ship with several batteries can have multiple gunner stations, each one Spotlight per round. Finesse for precision weapons, Knowledge for missiles and sensor-coordinated fire.
+- **Gunner (Finesse or Knowledge).** Works the weapons console: attack rolls, targeting locks, point defense. A ship with several batteries can have multiple gunner stations, each limited to one station attack per round. Finesse for precision weapons, Knowledge for missiles and sensor-coordinated fire.
 
 - **Engineer (Knowledge).** Manages the energy budget: Heat dissipation, in-combat repairs, power rerouting, shield arcs, recovering downed subsystems.
 
@@ -7475,7 +7477,7 @@ A successful ordinary Pilot maneuver moves one band. A hull Feature may grant di
 
 The crew's ship has no single turn. Instead, **each crew member spends their own Spotlight** on a station action during the round, exactly as they would in personal combat; the player ship is a shared scene, not one entity the table passes around. A loose order keeps it readable (the Captain may modify it): (1) Captain's orders and any class ability, no roll unless a feature is invoked; (2) Pilot's maneuver, which sets position and Evasion for the round; (3) each Gunner station's attack; (4) Engineer's action (Heat, repair, power, shields), one major action per round; (5) specialist and class actions. Any crew member may spend their Spotlight on their **class action** (see Class Actions in Ship Combat) in place of their station's ordinary action.
 
-The Keeper then runs the **enemy ships** the opposite way: each hostile ship is a **single entity** with one block of actions (a maneuver, its weapons, one system action), not a crew of separate spotlights. This keeps the action economy tilted toward the players, who are many hands on one hull, against an enemy that is one hull with one will. **End of round:** Armor Slots regenerate (2 per arc), Heat dissipates 1 if no weapons fired, status effects progress, range and facing update.
+On the Keeper’s Spotlight, follow the Chapter 9 handoff and run the **enemy ships** as action blocks. For this purpose, each hostile ship is a **single entity** with one block of actions (a maneuver, its weapons, one system action), not a crew of separate spotlights. This keeps the action economy tilted toward the players, who are many hands on one hull, against an enemy that is one hull with one will. **End of round:** When the sweep closes, resolve the following once. Armor Slots regenerate (2 per arc), Heat dissipates 1 if no weapons fired, status effects progress, range and facing update.
 
 ## MANEUVERING
 
@@ -7546,7 +7548,7 @@ The signature ship-to-ship encounter; it drops the boarding party into personal-
 
 ## VEIL-DISTURBED COMBAT
 
-**Veil Storms (Chapter 1).** At the start of each round in a storm, roll d6 once: **1 Calm Eye**, no effect; **2 Current Shear**, each Pilot makes Instinct Reaction Roll, DC 15, and on failure the ship moves one band in the direction that worsens its declared intent; **3 Sensor Failure**, Gunner attacks have Disadvantage; **4 Substrate Surge**, each Awakened crewmember gains 1 Hope and each Sleeping crewmember marks one Effort Track segment; **5 Drive Resonance**, every ship marks 1 Heat; **6 Veil Echo**, the first attack against each ship that round has Disadvantage. The effect ends with the round.
+**Veil Storms (Chapter 1).** At the start of each round in a storm, roll d6 once: **1 Calm Eye**, no effect; **2 Current Shear**, each Pilot makes Instinct Reaction Roll, DC 15, and on failure the ship moves one band in the direction that worsens its declared intent; **3 Sensor Failure**, Gunner attacks have Disadvantage; **4 Substrate Surge**, each Awakened crewmember gains 1 Hope and each Sleeping crewmember gains 1 Effort, subject to cap; **5 Drive Resonance**, every ship marks 1 Heat; **6 Veil Echo**, the first attack against each ship that round has Disadvantage. The effect ends with the round.
 
 **Near Precursor Vaults.** Rare. Some Vaults emit resonance that activates dormant ship systems, good or bad, and may *notice* the combat. Once per round, after the first player makes a nonmatching Duality Roll in the region and before resolving it, that player may reroll the Hope die and must use the new face. The reroll may create matching dice and therefore a Critical Success; it can never create a negative critical result.
 
@@ -7780,7 +7782,7 @@ Starship combat is a signature mode, not a routine one: five or six memorable ba
 
 *framework; the catalog of all 147 Powers is Chapter 19.*
 
-**Domain Mechanics normally belong to the Awakened.** Sleeping characters have no Vault, Loadout, or standard Spellcast Procedure; they fill the same dramatic role with their **Effort Features and Resolve Moves** (Chapter 7). The single exception is the Sleeping Mystic. Their **Uncanny Archive** unlocks complete Domain levels through Study Projects, and **Uncanny Power** reproduces one researched Power as a full Action by spending Resolve, generating Fear, passing an access roll, and then making a Knowledge Spellcast Roll against **DC = 10 + the chosen Power's Level**, meaning the level of its unlocked Domain package. They ignore the Power's Hope cost but retain its other printed costs and restrictions. On a Critical Success, the Resolve spent on that invocation is regained. If your character is Sleeping and not a Mystic, skim this chapter for awareness. If your character is Awakened or a Sleeping Mystic, read it carefully; the catalog will not make sense without it.
+**Domain Mechanics normally belong to the Awakened.** Sleeping characters have no Vault, Loadout, or standard Spellcast Procedure; they fill the same dramatic role with their **Effort Features and Resolve Moves** (Chapter 7). The single exception is the Sleeping Mystic. Their **Uncanny Archive** unlocks complete Domain levels through Study Projects, and **Uncanny Power** reproduces one researched Power using its printed activation time by spending Resolve, generating Fear, passing an access roll, and then making a Knowledge Spellcast Roll against **DC = 10 + the chosen Power's Level**, meaning the level of its unlocked Domain package. They pay the Power's Hope cost in Effort and retain its other printed costs and restrictions. A Sleeping Mystic at 0 Effort cannot manifest, exactly as an Awakened character at 0 Hope cannot activate a Power. Apply the Manifestation exclusions in Chapter 7. On a Critical Success, the Resolve spent on that invocation is regained. If your character is Sleeping and not a Mystic, skim this chapter for awareness. If your character is Awakened or a Sleeping Mystic, read it carefully; the catalog will not make sense without it.
 
 ## THE DOMAIN PAIR
 
@@ -7804,6 +7806,8 @@ The full character of each Domain is drawn out in Chapter 19; narrate your Power
 
 > KINETIC AS "A TIGHTENING IN THE SPINE." NON-MECHANICAL, BUT A PLAYER WHO HAS DECIDED IN ADVANCE NARRATES WITH MORE TEXTURE. CHEAP, AND THE PAYOFF AT THE TABLE IS LARGE.
 
+**Domain Agency.** Every Domain satisfies the Domain Agency requirements at Levels 1 to 3. See section 4 of the Sacred System Bible in the Corebook manuscript. A Direct Power uses an Action on your own Spotlight and immediately affects a target, a zone or the environment. A Reaction or a bonus to a Roll already in progress does not qualify. At least one early Direct Power must work against an unwilling target or obstacle. At Level 1, at most one of the three Powers may be Reaction-only. A Domain that offers no Direct Power at one of those Levels is a catalog error, not a design choice.
+
 ## LOADOUT AND VAULT
 
 At any moment an Awakened character's Powers split in two. The **Loadout** is what is currently equipped and ready to fire through the Spellcast Procedure. The **Vault** is everything else they own: known and trained, but not prepared, and unusable until **Recalled** into the Loadout (displacing something).
@@ -7824,9 +7828,9 @@ There are no positional rules within the Loadout (any split across your two Doma
 
 A character begins with a Starter Loadout set by Class (2 Level 1 Powers; Chapter 6), leaving slots to fill. Powers are gained through:
 
-- **Advancement.** Spending an Advancement Slot on Option 8, New Power (Chapter 12) grants one new Power from an accessible Domain, within your Tier; it enters the Vault, ready to Recall. This is one option among several each level, not an automatic grant.
+- **Advancement.** Spending an Advancement Slot on Option 8, New Power (Chapter 12) grants one new Power from an accessible Domain. Its Level cannot exceed your effective level in that Domain. The Power enters your Vault, ready to Recall. This is one option among several each level, not an automatic grant.
 
-- **Story rewards.** A printed adventure or campaign milestone may grant a named Power the character is eligible to use. Story rewards never bypass Domain, Tier, level, Loadout, or access requirements unless the reward itself states a complete exception.
+- **Story rewards.** A printed adventure or campaign milestone may grant a named Power the character is eligible to use. Story rewards never bypass Domain, level, Loadout, or access requirements unless the reward itself states a complete exception.
 
 - **Training.** Mentors and Houses teach specific Powers over downtime, paid in coin, favor, or service (Chapter 12).
 
@@ -7870,7 +7874,7 @@ Activating a Power runs the same six steps: **declare** (Power, intent, target);
 > | STEP | WHAT HAPPENS |
 > | --- | --- |
 > | 1. Declare | Name the Power, your intent, and the target. |
-> | 2. Eligibility | It must be in your **Loadout** (or be *Self-Recalling*), you must hold the resources, and the Type must fit the moment. |
+> | 2. Eligibility | It must be in your **Loadout** (or be *Self-Recalling*), you must have the resources to pay its cost, and the Type must fit the moment. An Awakened character needs at least 1 Hope to activate a Power. A Sleeping Mystic needs at least 1 Effort to manifest one. |
 > | 3. Pay costs | Hope, Stress, or Recall - **paid now, before any dice**, and never refunded. |
 > | 4. Spellcast Roll | Only if the card calls for one. Duality Roll + the **card's** Trait vs the card's DC. If the card names no Trait, use your Class's Spellcast Trait. |
 > | 5. Apply the effect | Read the outcome off the card. Hope and Fear resolve as on any Duality Roll. |
@@ -7878,7 +7882,7 @@ Activating a Power runs the same six steps: **declare** (Power, intent, target);
 >
 > An **Automatic** Power has no step 4: it cannot crit and cannot fail. You pay, and it happens.
 
-The Spellcast Roll is an ordinary Duality Roll in every way (doubles crit, Hope-versus-Fear flavors the outcome, and it pays out normally - Hope for an Awakened caster; a Sleeping Mystic using *Uncanny Power* marks the Effort Track instead, per Chapter 7); it simply uses the Trait the card names and triggers a defined effect. Powers without a roll cannot crit or fail: the cost is paid and the effect happens. A normally roll-free Power remains roll-free. An adopted environment or defense may modify it only through a complete printed rule that states its trigger and effect; the Keeper never adds an improvised Spellcast Roll.
+The Spellcast Roll is an ordinary Duality Roll in every way (doubles crit, Hope-versus-Fear flavors the outcome, and it pays out normally - Hope for an Awakened caster; a Sleeping Mystic using *Uncanny Power* gains 1 Effort instead, per Chapter 7); it simply uses the Trait the card names and triggers a defined effect. Powers without a roll cannot crit or fail: the cost is paid and the effect happens. A normally roll-free Power remains roll-free except where an explicit manifestation procedure requires a Roll. An adopted environment or defense may modify it only through a complete printed rule that states its trigger and effect; the Keeper never adds an improvised Spellcast Roll.
 
 > **GEAR: SUBSTRATE ECHO** *(OPTIONAL MODULE).* Adopt this module before the session and tell the players. When a Spellcast Roll has Failure with Fear and its Power prints no consequence for that result, the caster marks 1 Stress as that Roll's single consequence. Describe a brief sensory echo with no additional modifier. If the Power already prints a consequence, use that consequence and add no Substrate Echo. This module never adds Disadvantage, a second consequence, or an improvised Memory Wake.
 
@@ -7891,6 +7895,22 @@ Powers cost **Hope** (most common; 1 to 3, occasionally more, the explicit trans
 A **Persistent** runs until its duration ends, the character ends it, or it is dispelled, and it holds a Loadout slot the whole time (two active Persistents leave a five-slot character three working slots). Some carry **upkeep** (typically 1 Stress per scene or 1 Hope per round); miss it and the effect ends.
 
 The same Power does not **stack** with itself (a second use just refreshes duration); different Powers with similar effects do stack unless a card says otherwise. **Tag interactions** are where it gets interesting: a *Mental* effect can be canceled by a Power that cancels *Mental*; a *Veil*-tagged target can take extra from a Power that amplifies *Veil*. The catalog notes interactions per card, and the glossary (Appendix B) summarizes the common ones. Genuine conflicts resolve by specificity and narrative logic: the fiction wins, and the table renegotiates the rules where it must.
+
+### CONCENTRATION
+
+Concentration is a Persistent subtype. It holds a Loadout slot for its duration and follows every Persistent rule.
+
+A Concentration effect ends when any of these occurs:
+
+- the caster marks Stress from any source, including a Power cost;
+
+- the caster becomes Incapacitated, Dying, or Final;
+
+- its printed duration expires;
+
+- the caster ends it as a free effect on their own Spotlight.
+
+A character may maintain only one Concentration effect at a time. Activating a second ends the first immediately.
 
 ## SUBCLASS DOMAINS AND SPECIAL ACCESS
 
@@ -7928,7 +7948,7 @@ A Power may allow a different Trait if its card says so (Trait-flexible Powers, 
 
 - **What if a Persistent's user is taken out?** It ends immediately (the slot frees on recovery), unless the card gives an alternate end-condition.
 
-- **Out of Hope mid-cast?** The Power never activates (costs are checked before the roll); declare a different action instead, you do not lose the turn.
+- **Can I spend my last Hope to activate a Power?** Yes. Check eligibility before paying. If you already have 0 Hope, choose another action. A Sleeping Mystic makes the same check with Effort.
 
 - **Does a Spellcast Roll make Hope and Fear?** Yes, like any Duality Roll, on top of the Power's effect.
 
@@ -7992,21 +8012,23 @@ Field meanings:
 
 Powers are organized by **Level (1-10)**, with three Tier groupings plus Mythic:
 
-- **Tier 1** Levels 1-3 (foundational mastery, 9 Powers per Domain)
+- **Tier 1** Levels 1-3 (foundational mastery, 7 Powers per Domain)
 
 - **Tier 2** Levels 4-6 (advanced applications, 6 Powers per Domain)
 
-- **Tier 3** Levels 7-9 (legendary mastery, 4 Powers per Domain)
+- **Tier 3** Levels 7-9 (legendary mastery, 6 Powers per Domain)
 
-- **Mythic** Level 10 (reality-shaping, once-per-campaign, 2 Powers per Domain)
+- **Mythic** Level 10 (reality-shaping, once per campaign unless the card specifies otherwise, 2 Powers per Domain)
 
 Total: **21 Powers per Domain × 7 Domains = 147 Powers**.
 
-A character can only learn a Power whose Level is ≤ their current character Level. Multiclass characters access third-Domain Powers at half-level scaling (Chapter 11).
+The Tier labels in this catalog are presentation bands for reading order. They gate nothing. In an accessible Domain, a character may learn any Power whose Level is equal to or lower than their current character Level. For a third Domain gained by multiclassing, use half your character level, rounded up (Chapter 11).
+
+A "Tier N+" clause inside a Power card refers to the character's Tier, not to the catalog's presentation band. A Level 1 Power with a Tier 2+ clause is available at level 1; its clause activates when the character reaches Tier 2.
 
 ### A NOTE ON SLEEPING USE
 
-Sleeping characters do not use Domain Powers. Their parallel system, Vocations and Specialties, is detailed in Chapter 7. The catalog below applies only to Awakened characters and to specific multiclass interactions described in Chapter 11.
+Sleeping characters normally use Effort Features and Resolve Moves. The Sleeping Mystic may manifest eligible Powers through Chapter 7, paying printed Hope costs in Effort and applying the Manifestation exclusions. A Dormant Domain alone grants no access.
 
 ## DOMAIN CARD INDEX
 
@@ -8053,9 +8075,7 @@ Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellca
 
 **Data Ghost** *Spell · 1 Stress · DC 15 (Knowledge) · RC 1*
 
-Mark 1 Stress. Choose a security system you interacted with in the last hour. Make a Knowledge Spellcast Roll (DC 15). Success: You erase all records of your interaction within the last scene. On a Success with Hope: You can plant
-
-subtle but convincing false evidence that points suspicion towards a rival individual or faction.
+Mark 1 Stress. Choose a security system you interacted with in the last hour. Make a Knowledge Spellcast Roll (DC 15). Success: You erase all records of your interaction within the last scene. On a Success with Hope: You can plant subtle but convincing false evidence that points suspicion towards a rival individual or faction.
 
 **Emergency Repair** *Ability · 1 Stress · - · RC 1*
 
@@ -8089,7 +8109,7 @@ Knowledge Spellcast Roll (DC 20). You permanently upgrade one allied piece of Ti
 
 **Network Dominion** *Spell · 2 Hope · DC 20 (Knowledge) · RC 3*
 
-Knowledge Spellcast Roll (DC 20). Cost: 2 Hope. For one scene, you become the master of a star system's entire network infrastructure. You can monitor comms, control utility functions, and access public databases. Failure: You leave a massive digital footprint, automatically reducing your Reputation by 1 with the system's dominant faction.
+Knowledge Spellcast Roll (DC 20). Cost: 2 Hope. For one scene, you become the master of a star system's entire network infrastructure. You can monitor comms, control utility functions, and access public databases. Failure: You leave a massive digital footprint, automatically reducing your Reputation by 1 RP with the system's dominant faction.
 
 ### LEVEL 6: TIER 2
 
@@ -8097,17 +8117,9 @@ Knowledge Spellcast Roll (DC 20). Cost: 2 Hope. For one scene, you become the ma
 
 Spend 2 Hope and mark 1 Stress, then make a Knowledge Spellcast Roll (DC 20). On a success, transfer your consciousness into a willing or inactive mind within Close range, such as a powered-down android, an unowned AI, or an unconscious body. The transfer lasts for no more than one scene.
 
-**While transferred, you can:**
+You perceive through the host's senses and communicate using its voice. You cannot exceed the host body's physical capabilities or access its memories or technical abilities.
 
-- Perceive through the host's senses.
-- Communicate using the host's voice.
-- Use Social and Neural Domain Powers as though you were physically present at the host's location.
-
-**While transferred, you cannot:**
-
-- Use Kinetic, Tech, or Synthesis Domain Powers, which require your physical body.
-- Move beyond the host body's physical capabilities.
-- Access the host's memories or technical abilities.
+While transferred, you may use any Domain Power whose effect does not require your physical body, your own equipment, or your own movement. Social and Neural Powers resolve as though you were physically present at the host's location. A Power that moves, transforms, or protects your body, or that requires you to touch or wield something, cannot be used.
 
 **Your physical body** remains unconscious and defenseless. Each time it takes damage during the transfer, mark 1 Stress. If your body is reduced to 0 HP, the transfer ends immediately and you enter Dying under the normal procedure, including the player's voluntary Death Move choice.
 
@@ -8133,7 +8145,7 @@ During Downtime, undertake the design and construction of a unique Tier 4 device
 
 *Once per story arc*
 
-Knowledge Spellcast Roll (DC 20). You and your crew undertake a Long-Term Project (6-clock) to fabricate one Tier 5 Starship Component (e.g., Reactor Core, Shield Emitter). Requires 3 Wealth Tier spent. On a Success with Hope: The component is masterfully built, granting +1 to the ship's Core Power allocation.
+Knowledge Spellcast Roll (DC 20). You and your crew undertake a Long-Term Project (6-clock) to fabricate one Tier 5 Starship Component (e.g., Reactor Core, Shield Emitter). Requires materials worth 9 Credits (WT3). On a Success with Hope: The component is masterfully built, granting +1 to the ship's Core Power allocation.
 
 **Systemic Shutdown** *Spell · 2 Hope + 2 Stress · DC 20 (Knowledge) · RC 3*
 
@@ -8169,7 +8181,7 @@ On a failure, the process fragments your consciousness. The player chooses one u
 
 *Once per story arc*
 
-Knowledge Spellcast Roll (DC 30). Choose one Precursor Tier technology within Very Far range and permanently awaken it. Cost: mark 4 Stress. On failure, the technology backfires: a ship at the location loses **3 Hull directly**; otherwise the current location suffers severe structural damage established before the Roll.
+Knowledge Spellcast Roll (DC 30). Choose one Precursor (TT4) device or installation within Very Far range. It permanently regains its printed primary function. If it has no established function, the Keeper states one before the Roll. It gains no new capability, no additional function, and no ability to act independently unless its entry already grants one. Cost: mark 4 Stress. On failure, the technology backfires: a ship at the location loses **3 Hull directly**; otherwise the current location suffers severe structural damage established before the Roll.
 
 **Quantum Command Hub** *Spell · 3 Hope + 3 Stress · DC 25 (Knowledge) · RC 3*
 
@@ -8189,7 +8201,11 @@ Mythic. Once per campaign. Knowledge Spellcast Roll (DC 30). This is a Long-Term
 
 *Once per campaign [Mythic]*
 
-Mythic. Once per campaign. Knowledge Spellcast Roll (DC 30). You integrate one willing organic and one willing digital life form. The composite entity gains +2 to their highest Trait and can use both sets of Domain powers. Cost: Requires 5 Hope and 5 Stress. Failure: The integration is unstable. The caster suffers Disadvantage on all rolls for 1d6 days and the composite entity is dissolved.
+Mythic. Once per campaign. Spend 5 Hope and mark 5 Stress. Make a Knowledge Spellcast Roll (DC 30). On success, integrate one organic and one digital life form into a composite entity.
+
+Both subjects must be willing; a player character requires that player's explicit consent. If either is a player character, the merge is a campaign event resolved with the Keeper and every affected player, and the resulting character is rebuilt under the normal creation and advancement rules. Two sheets are never simply added together. The composite's Domain access never exceeds the normal limit for its Class. The composite's player chooses one Trait to increase by +2, to a maximum of +5.
+
+**Failure.** The integration is unstable. The caster suffers Disadvantage on all rolls for 1d6 days and the composite entity is dissolved.
 
 
 ## SYNTHESIS DOMAIN
@@ -8220,7 +8236,7 @@ Mark 1 Stress and spend 10 minutes attuning to the local bio-environment through
 
 **Symbiotic Bond** *Ability · 1 Stress · - · RC 2*
 
-Mark 1 Stress. Choose a willing ally within Close range. For 1 hour, you share a telepathic link. Once during this time, when one of you spends Hope on a roll, the other gains Advantage on their next roll.
+Mark 1 Stress. Choose a willing ally within Close range. For 1 hour, you share a telepathic link. Once during this time, when one of you spends Hope, or spends Effort to activate a Domain Power, the other gains Advantage on their next roll.
 
 ### LEVEL 3: TIER 1
 
@@ -8230,9 +8246,7 @@ Cost: 1 Hope. Knowledge Spellcast Roll (DC 15). Create a Close-range zone of per
 
 **Symbiotic Bloom** *Spell · 1 Hope · DC 15 (Instinct) · RC 1*
 
-Cost: 1 Hope. Instinct Spellcast Roll (DC 15). For one scene, you bond your nervous system to the local biosphere's
-
-dominant lifeform-type, your body briefly expressing one of its key adaptations. Choose one. On a Success with Hope, choose a second. Apex Predator: Your unarmed strikes manifest claws, tusks, or fangs of the local predator stock, dealing (Proficiency)×d6 Void damage. You gain Resistance to Cold. Aquatic Symbiote: You can breathe in any liquid medium and are not hindered by it. You gain Resistance to Fire. Lithoderm: Bark, chitin, or mineralized scales harden across your skin. You gain 2 temporary Armor Slots and Resistance to Physical damage; moving one range band consumes your Action. Sky-Adapted: Hollow bones, gas bladders, or photosynthetic membranes grant hovering flight and +2 Evasion. You gain Resistance to Lightning.
+Cost: 1 Hope. Instinct Spellcast Roll (DC 15). For one scene, you bond your nervous system to the local biosphere's dominant lifeform-type, your body briefly expressing one of its key adaptations. Choose one. On a Success with Hope, choose a second. Apex Predator: Your unarmed strikes manifest claws, tusks, or fangs of the local predator stock, dealing (Proficiency)×d6 Void damage. You gain Resistance to Cold. Aquatic Symbiote: You can breathe in any liquid medium and are not hindered by it. You gain Resistance to Fire. Lithoderm: Bark, chitin, or mineralized scales harden across your skin. You gain 2 temporary Armor Slots and Resistance to Physical damage; moving one range band consumes your Action. Sky-Adapted: Hollow bones, gas bladders, or photosynthetic membranes grant hovering flight and +2 Evasion. You gain Resistance to Lightning.
 
 ### LEVEL 4: TIER 2
 
@@ -8289,7 +8303,7 @@ On a Success with Hope on the project's final roll, the Zone becomes self-sustai
 
 **Metamorphic Mastery** *Spell · 2 Hope · DC 20 (Instinct) · RC 3*
 
-Instinct Spellcast Roll (DC 20). You transform your physical form for 1 hour into any non-unique creature of a similar size (Threat Level 2 or lower). You gain one of its key physical Ancestry Gifts or creature features. Failure: The player describes an awkward hybrid form; for 1d6 hours it has Disadvantage on all Rolls and grants no creature Feature.
+Instinct Spellcast Roll (DC 20). You transform your physical form for 1 hour into any non-unique creature of a similar size (Tier 2 or lower). You gain one of its key physical Ancestry Gifts or creature features. Failure: The player describes an awkward hybrid form; for 1d6 hours it has Disadvantage on all Rolls and grants no creature Feature.
 
 ### LEVEL 7: TIER 3
 
@@ -8303,11 +8317,11 @@ Strength Spellcast Roll (DC 20). Cost: 2 Hope + 1 Stress. For one scene, transfo
 
 *Once per session*
 
-Spend 3 Hope and 2 Stress, then make a Presence Spellcast Roll, DC 20. On success, merge the consciousness of up to 6 willing creatures for one scene: each has Advantage on Rolls made to Help another target, and the group shares one pool of 1d6 temporary HP that absorbs damage before any target marks HP. On failure no merge occurs; each intended target marks 1 Stress and becomes Dazed. No new Trauma condition is created, and no target loses identity, memory, or control.
+Spend 3 Hope and 2 Stress, then make a Presence Spellcast Roll, DC 20. On success, merge the consciousness of up to 6 willing creatures for one scene: each has Advantage on Rolls made to Help another target, and the group shares one pool of 1d6 temporary HP. Mark this shared pool before the affected creature's own HP as described in Chapter 10. On failure no merge occurs; each intended target marks 1 Stress and becomes Dazed. No new Trauma condition is created, and no target loses identity, memory, or control.
 
 ### LEVEL 8: TIER 3
 
-**Bio-Weapon Architect** *Long-Term Project (10 segments) · Requires 5 Wealth Tier in materials · - · RC 3*
+**Bio-Weapon Architect** *Long-Term Project (10 segments) · Requires materials worth 25 Credits (WT5). · - · RC 3*
 
 Design a custom plague or biological weapon as a Tier 5 Artifact. Before beginning, define its transmission vectors, target organisms, specific effects, and possible cure or neutralization methods with the Keeper.
 
@@ -8317,11 +8331,15 @@ Design a custom plague or biological weapon as a Tier 5 Artifact. Before beginni
 
 On a failure on the project's final roll, you contract a permanent biological vulnerability. You have Disadvantage on all rolls against disease and toxins until a specialized medical practitioner - such as an Engineer with Medical Technician Mastery - treats you over the course of a full story arc.
 
-**Local Life Web** *Spell · 3 Hope + 1 HP per participant per day · DC 25 (Presence) · RC 3*
+**Local Life Web** *Spell · 3 Hope + 1 HP per participant per week · DC 25 (Presence) · RC 3*
 
 *Once per long rest*
 
-Presence Spellcast Roll (DC 25). Connect all willing organic life in a Planetary/Sector size for 1 month. Damage is shared and distributed evenly. Cost: 1 HP per day from each participant. Failure: Biological chaos deals 1d6 physical damage to all connected individuals.
+Presence Spellcast Roll (DC 25). Connect up to 20 willing organic creatures within Very Far range for one month. Each participant marks 1 HP at the end of each week of connection.
+
+When one participant would mark HP, reduce that loss by half, rounding down, to a minimum of 1. One other participant of the group's choice then marks 1 HP. This is the whole sharing procedure; no division across the network occurs.
+
+A participant may withdraw as a free effect on their own Spotlight. On a failure to cast, every intended target marks 1 HP and the network does not form.
 
 ### LEVEL 9: TIER 3
 
@@ -8329,9 +8347,11 @@ Presence Spellcast Roll (DC 25). Connect all willing organic life in a Planetary
 
 *Once per long rest*
 
-Instinct Spellcast Roll (DC 25). This is a Long-Term Project (8-clock) to create 1 sentient creature (Threat Level 4) or 1d4 non-sentient (Threat Level 2) loyal
+Instinct Spellcast Roll (DC 25). This Long-Term Project (8-clock) creates one sapient creature or 1d4 non-sentient creatures.
 
-to you. Failure: The creature is unstable and hostile, attacking immediately.
+**Completion:** the creature exists. A sapient creation is independent: it begins well-disposed toward its creator, but its loyalty, allegiance, and continued service are its own choices, resolved through play. No result compels its obedience. Non-sentient creations are Tier 2; a sapient creation is Tier 4.
+
+On a failure on the project's final roll, the creature is unstable and hostile, attacking immediately.
 
 **Global Stimulus Field** *Spell · 4 Hope · DC 30 (Presence) · RC 3*
 
@@ -8370,13 +8390,13 @@ Spend 1 Hope. For 1 hour, you create a perfect disguise matching any person you 
 
 **Silver Tongue** *Ability · 1 Hope · - · RC 0*
 
-Spend 1 Hope when making a Presence Roll to persuade, deceive, or convince. You may add your Tier (1-4) to the total. Treat a Hope die showing 11 as a face of 12 for this roll; this may create a match and therefore a Critical Success, but can never create a negative result.
+Spend 1 Hope when making a Presence Roll to persuade, deceive, or convince. Add your Tier (1-3) to the total. Treat a Hope die showing 11 as a face of 12 for this roll; this may create a match and therefore a Critical Success, but can never create a negative result.
 
 ### LEVEL 2: TIER 1
 
 **Emotional Manipulation** *Spell · 1 Stress · DC 15 (Presence) · RC 1*
 
-Mark 1 Stress. Choose a target in Close range and make a contested Presence vs. Instinct roll. Success: You shift their emotional state for 10 minutes (calm anger, inspire fear, instill doubt), gaining Advantage on Presence Rolls made for social interaction against them for the duration.
+Mark 1 Stress. Choose a target in Close range and make a contested Presence vs. Instinct roll. Success: You shift their emotional state for 10 minutes (calm anger, inspire fear, instill doubt), gaining Advantage on Presence Rolls made for social interaction against them for the duration. A player character's emotional state changes only with that player's consent.
 
 **Inspiring Presence** *Ability · 1 Stress · - · RC 2*
 
@@ -8396,17 +8416,17 @@ Cost: 1 Hope. Finesse Spellcast Roll (DC 15). You create a perfect disguise that
 
 **Rallying Cry** *Spell · 1 Hope · DC 15 (Presence) · RC 2*
 
-Presence Spellcast Roll (DC 15). All allies in Close range immediately gain temporary HP equal to your Presence Trait, gain +2 to all rolls for 1 round, and are immune to fear/despair for the scene. On a Success with Hope: You also heal 1 Stress from each affected ally.
+Presence Spellcast Roll (DC 15). All allies in Close range immediately gain a personal pool of temporary HP equal to your Presence Trait, gain +2 to all rolls for 1 round, and are immune to fear/despair for the scene. On a Success with Hope: You also heal 1 Stress from each affected ally.
 
 **Web of Lies** *Spell · 1 Hope · DC 15 (Finesse) · RC 2*
 
-Cost: 1 Hope. Finesse Spellcast Roll (DC 15). You create an elaborate deception involving up to 10 willing or unaware people for 24 hours. On a Success with Hope: Participants act as if the deception is reality, suffering Disadvantage on any Instinct Rolls made to discern the truth.
+Cost: 1 Hope. Finesse Spellcast Roll (DC 15). You create an elaborate deception involving up to 10 willing or unaware NPCs for 24 hours. A player character may be included only with that player's consent, and no result dictates a player character's actions or beliefs. On a Success with Hope, participating NPCs act as if the deception is reality, suffering Disadvantage on any Instinct Rolls made to discern the truth.
 
 ### LEVEL 5: TIER 2
 
 **Legendary Reputation** *Spell · 2 Hope · DC 15 (Presence) · RC 3*
 
-Presence Spellcast Roll (DC 15). You create or alter a reputation for yourself across a star system for 1 month. You gain +2 Reputation with a chosen faction. On a Success with Hope: The effect becomes permanent as long as you spend 1 Stress per week to maintain it (a Downtime activity).
+Presence Spellcast Roll (DC 15). You create or alter a reputation for yourself across a star system for 1 month. You gain +2 RP with a chosen faction. On a Success with Hope: The effect becomes permanent as long as you spend 1 Stress per week to maintain it (a Downtime activity).
 
 **Social Puppeteer** *Spell · 2 Hope · DC 20 (Presence) · RC 2*
 
@@ -8416,11 +8436,11 @@ Make a Presence Spellcast Roll against DC 20 or, for a resisting target, as an o
 
 **Charismatic Authority** *Spell · 2 Hope + 1 Stress · DC 20 (Presence) · RC 3*
 
-Presence Spellcast Roll (DC 20). You gain recognized authority over a community/organization (Threat Level 4 or lower) for 1 month. On a Success with Hope: Your authority becomes permanent as long as you spend 1 Stress per week to maintain it (a Downtime activity).
+Presence Spellcast Roll (DC 20). For 1 month, you gain recognized authority over a single settlement, station, or organization of up to a few thousand people. This never extends to a Great House, a Guild, or an Imperial institution. On a Success with Hope: Your authority becomes permanent as long as you spend 1 Stress per week to maintain it (a Downtime activity).
 
 **Mass Deception** *Spell · 2 Hope + 1 Stress · DC 20 (Finesse) · RC 3*
 
-Finesse Spellcast Roll (DC 20). You convince a large group (up to 100 people) to believe a specific, significant lie for 1 week. Failure: The lie backfires, causing a chaotic response; the Keeper gains 2 Fear tokens, subject to the hard maximum of 12.
+Finesse Spellcast Roll (DC 20). You convince up to 100 NPCs to believe a specific, significant lie for 1 week. A player character believes the lie only with that player's consent. Failure: The lie backfires, causing a chaotic response; the Keeper gains 2 Fear tokens, subject to the hard maximum of 12.
 
 ### LEVEL 7: TIER 3
 
@@ -8428,7 +8448,7 @@ Finesse Spellcast Roll (DC 20). You convince a large group (up to 100 people) to
 
 *Once per story arc*
 
-Presence Spellcast Roll (DC 25). Cost: 3 Hope + 3 Stress. Erase one person, event, or data point from a system's public consciousness. Affects records and memories of those not directly involved. Failure: The concept goes viral. Your involvement is revealed (-2 Reputation with the dominant faction).
+Presence Spellcast Roll (DC 25). Cost: 3 Hope + 3 Stress. Erase one person, event, or data point from a system's public consciousness. Affects records and memories of those not directly involved. Failure: The concept goes viral. Your involvement is revealed (-2 RP with the dominant faction).
 
 **Perfect Masquerade** *Spell · 3 Hope · DC 20 (Finesse) · RC 3*
 
@@ -8440,7 +8460,7 @@ Finesse Spellcast Roll (DC 20). You completely assume someone's identity for one
 
 **Cult of Personality** *Long-Term Project (12 segments) · 1 Stress per week of maintenance · - · RC 3*
 
-Inspire a devoted group of followers in a region or faction. Treat the group as Threat Level 3 and loyal. Define the cult's nature and limitations with the Keeper before beginning.
+Inspire a devoted group of followers in a region or faction. Treat the group as a Tier 3 Threat Group. Define the cult's nature and limitations with the Keeper before beginning.
 
 **Progress:** During each active work session, make a Presence roll against DC 20. On a success, advance 1 segment. On a Success with Hope, advance 2 segments.
 
@@ -8460,7 +8480,7 @@ Presence Spellcast Roll (DC 25). You plant a compelling, immediate idea that spr
 
 *Once per story arc*
 
-Presence Spellcast Roll (DC 30). You permanently increase or decrease your Reputation by 2 with any two major factions. Requires a full Downtime session of political work. Failure: You are caught in the middle, decreasing your Reputation by 3 with both factions.
+Presence Spellcast Roll (DC 30). You permanently increase or decrease your Reputation by 2 RP with any two major factions. Requires a full Downtime session of political work. Failure: You are caught in the middle, decreasing your Reputation by 3 RP with both factions.
 
 **Fabricate Reality** *Spell · 3 Hope + 1 Stress · DC 25 (Finesse) · RC 3*
 
@@ -8497,9 +8517,7 @@ Reaction. When targeted by a mental effect or Neural damage, you may Mark 1 Stre
 
 **Telekinetic Grasp** *Spell · 1 Hope · DC 10 (Presence) · RC 1*
 
-Presence Spellcast Roll (DC 10). For 1 minute, you extend your psychic awareness into a single object within Far range, treating it as an extension of your own kinesthetic sense. You can move it with the precision of your own hands (up to 50 lbs), manipulating controls, retrieving items,
-
-weaving it through obstacles. As an action, you can hurl the tethered object at a target to deal (Proficiency)×d6 Void damage; the impact carries the force of focused will, not muscle.
+Presence Spellcast Roll (DC 10). For 1 minute, you extend your psychic awareness into a single object within Far range, treating it as an extension of your own kinesthetic sense. You can move it with the precision of your own hands (up to 50 lbs), manipulating controls, retrieving items, weaving it through obstacles. As an action, you can hurl the tethered object at a target to deal (Proficiency)×d6 Void damage; the impact carries the force of focused will, not muscle.
 
 **Veil Sensitivity** *Ability · 1 Hope · - · RC 0*
 
@@ -8519,7 +8537,7 @@ Presence Spellcast Roll (DC 15) targeting a creature within Close range. Success
 
 **Empathic Network** *Ability · 1 Hope · - · RC 2*
 
-Spend 1 Hope. Create a mental link with all willing allies in Far range for one scene. You share surface thoughts and feelings. When one member spends Hope, all others gain +1 to their next roll.
+Spend 1 Hope. Create a mental link with all willing allies in Far range for one scene. You share surface thoughts and feelings. When one member spends Hope, or spends Effort to activate a Domain Power, all others gain +1 to their next roll.
 
 **Mind-Slip** *Spell · 1 Hope · DC 15 (Presence) · RC 1*
 
@@ -8541,7 +8559,7 @@ Reaction. When an adversary in Close range deals damage to you, Presence Spellca
 
 **Mind Spike** *Spell · 2 Hope · DC 20 (Presence) · RC 2*
 
-Presence Spellcast Roll (DC 20) against a creature in Far range. Success: Deal (Proficiency)×d12 Void damage ignoring armor. The target must make a Presence Reaction Roll, DC 15 or be Stunned until the end of its next Spotlight.
+Presence Spellcast Roll (DC 20) against a creature in Far range. Success: Deal (Proficiency)×d12 Void damage. The target cannot spend Armor Slots against this hit. Damage Thresholds, Dying, Final, and the voluntary Death Move remain normal. The target must make a Presence Reaction Roll, DC 15 or be Stunned until the end of its next Spotlight.
 
 **Temporal Glimpse** *Spell · 2 Hope · DC 15 (Instinct) · RC 2*
 
@@ -8561,13 +8579,17 @@ Presence Spellcast Roll (DC 20) targeting all adversaries in Close range. Succes
 
 **Mind Sanctuary** *Spell · 2 Hope + 1 Stress · DC 20 (Presence) · RC 3*
 
-Cost: 2 Hope + 1 Stress. Presence Spellcast Roll (DC 20). You raise a lattice of disciplined thought around yourself and your allies, sealing every mind in the area against intrusion. For one scene, you and all allies in Close range are immune to mental, social, and emotional manipulation effects (charm, fear, deception, intimidation, psychic intrusion, compulsion). Once during the scene, when an enemy would target you or an ally with such an effect, you may reflect the attempt back at its caster: they make the contested roll against themselves at Disadvantage. Failure: The lattice forms inverted. You and all allies in Close range have Disadvantage on Presence and Instinct rolls until the end of the scene; the Keeper gains 2 Fear, subject to the hard maximum of 12.
+Cost: 2 Hope + 1 Stress. Presence Spellcast Roll (DC 20). You raise a lattice of disciplined thought around yourself and your allies, sealing every mind in the area against intrusion. For one scene, you and all allies in Close range are immune to mental, social, and emotional manipulation effects (charm, fear, deception, intimidation, psychic intrusion, compulsion). 
+
+Once during the scene, when an enemy targets you or an ally inside the sanctuary with a mental, social, or emotional effect, you may use your Reaction. The attacker makes the Reaction Roll its own effect would require of a target, using its own printed Trait and DC, with Disadvantage. On a failure it suffers its own effect's printed result. On a success nothing happens. If the effect prints no Reaction Roll, the reflection has no effect.
+
+**Failure to cast.** The lattice forms inverted. You and all allies in Close range have Disadvantage on Presence and Instinct rolls until the end of the scene; the Keeper gains 2 Fear, subject to the hard maximum of 12.
 
 **Veil Suppression** *Spell · 3 Hope + 1 Stress · DC 20 (Knowledge) · RC 3*
 
 *Once per session*
 
-Knowledge Spellcast Roll (DC 20). Cost: 3 Hope + 1 Stress. You stabilize physics in a Very Far range area for one scene. All Void, Ethereal, and Precursor effects have Disadvantage on rolls within the area. Failure: The sudden stabilization causes a shockwave, dealing 1 Stress to all allies.
+Knowledge Spellcast Roll (DC 20). Cost: 3 Hope + 1 Stress. You stabilize physics in a Very Far range area for one scene. Inside the area, Disadvantage applies to: rolls to activate a Void or Neural Domain Power; rolls to operate a Precursor (TT4) device; and rolls made by a creature with the Veil-Touched tag. Failure: The sudden stabilization causes a shockwave, dealing 1 Stress to all allies.
 
 ### LEVEL 8: TIER 3
 
@@ -8575,11 +8597,11 @@ Knowledge Spellcast Roll (DC 20). Cost: 3 Hope + 1 Stress. You stabilize physics
 
 *Once per session*
 
-Presence Spellcast Roll (DC 25). Target one creature in Very Far range. Deal 3d8 Void damage ignoring armor. The target suffers Disadvantage on all rolls for 1 round. Failure: The damage rebounds, dealing 1d8 Void damage to you.
+Presence Spellcast Roll (DC 25). Target one creature in Very Far range. Deal 3d8 Void damage. The target cannot spend Armor Slots against this hit. Damage Thresholds, Dying, Final, and the voluntary Death Move remain normal. The target suffers Disadvantage on all rolls for 1 round. Failure: The damage rebounds, dealing 1d8 Void damage to you.
 
 **Temporal Maelstrom** *Spell · 2 Stress · DC 25 (Instinct) · RC 3*
 
-Mark 2 Stress and Instinct Spellcast Roll (DC 25). Create a reality distortion in Close range for one scene. All creatures in the area (including you) have Disadvantage on all rolls. Failure: You are immediately subjected to the Veil Storm effects until you clear 2 Stress.
+Mark 2 Stress and Instinct Spellcast Roll (DC 25). Create a reality distortion in Close range for one scene. All creatures in the area (including you) have Disadvantage on all rolls. On a failure, the distortion centers on you: you have Disadvantage on all Rolls until you clear 2 Stress.
 
 ### LEVEL 9: TIER 3
 
@@ -8587,7 +8609,9 @@ Mark 2 Stress and Instinct Spellcast Roll (DC 25). Create a reality distortion i
 
 *Once per long rest*
 
-Mark 3 Stress. Instinct Spellcast Roll (DC 25). Force a complete reroll on any one roll you witness. You may modify the result by +3 or -3. Failure: You must apply the worst possible result to the roll and take 2 Stress.
+Mark 3 Stress. Instinct Spellcast Roll (DC 25). Force one Duality Roll you witness to be rerolled, then modify its total by +3 or -3. Another player character's Roll may be affected only with that player's consent, given before the reroll.
+
+**Failure:** the original Roll stands unchanged, you mark 2 Stress, and you have Disadvantage on your next Roll before the end of the scene.
 
 **Psychic Fallout** *Spell · 5 Hope + 2 Stress · DC 25 (Presence) · RC 3*
 
@@ -8607,7 +8631,17 @@ Mythic. Once per long rest. Presence Spellcast Roll (DC 30). Share consciousness
 
 *Once per session [Mythic]*
 
-Mythic. Once per session. Instinct Spellcast Roll (DC 30). Base cost: 3 Hope + 1 Stress. Choose one mode. **Rewind:** undo the Keeper's immediately preceding action block and restore 1 Hope and clear 1 Stress for each ally affected by it. **Accelerate:** before the end of the next round, each ally may take one additional Action during one of their Spotlights. **Restructure:** move each willing creature and unattended object within Far range up to one range band in any direction; an unwilling NPC may resist with a Presence Reaction Roll, DC 20, and a player character moves only with that player's consent. **Dream-Project:** instead pay 2 additional Hope and 1 additional Stress; up to 3 targets within Far range enter a shared illusion for one scene. At the start of each affected NPC's Spotlight it may make an Instinct Reaction Roll, DC 15, to perceive baseline reality; a player character participates only with that player's consent. At casting, +1 Hope adds one target, maximum 6, or raises the escape DC to 20; +1 Stress together with that Hope extends the duration until the next Long Rest. Maximum total cost is 6 Hope and 3 Stress. On failure to cast, adversaries receive the chosen foundational benefit and you mark 4 Stress; for Dream-Project, you are also Stunned for 1 round and have Disadvantage on Presence and Instinct Rolls for the scene.
+Mythic. Once per session. Instinct Spellcast Roll (DC 30). Base cost: 3 Hope + 1 Stress. Choose one mode. 
+
+**Rewind:** undo the Keeper's immediately preceding action block, restoring positions, HP, Conditions, and damaged objects to their state before it. Costs, Fear, Hope, Effort, Resolve, and once-per-use limits remain spent. It cannot reverse a death, a completed Death Move, or an event older than that action block.
+
+**Accelerate:** before the end of the next round, each ally may take one additional Action during one of their Spotlights.
+
+**Restructure:** move each willing creature and unattended object within Far range up to one range band in any direction; an unwilling NPC may resist with a Presence Reaction Roll, DC 20, and a player character moves only with that player's consent.
+
+**Dream-Project:** instead pay 2 additional Hope and 1 additional Stress; up to 3 targets within Far range enter a shared illusion for one scene. At the start of each affected NPC's Spotlight it may make an Instinct Reaction Roll, DC 15, to perceive baseline reality; a player character participates only with that player's consent. At casting, +1 Hope adds one target, maximum 6, or raises the escape DC to 20; +1 Stress together with that Hope extends the duration until the next Long Rest. Maximum total cost is 6 Hope and 3 Stress.
+
+On failure to cast, adversaries receive the chosen foundational benefit and you mark 4 Stress; for Dream-Project, you are also Stunned for 1 round and have Disadvantage on Presence and Instinct Rolls for the scene.
 
 
 ## KINETIC DOMAIN
@@ -8620,19 +8654,17 @@ Mythic. Once per session. Instinct Spellcast Roll (DC 30). Base cost: 3 Hope + 1
 
 *Trigger: You or an ally within Very Close range is hit by an attack.*
 
-Reaction. When you or an ally in Very Close range is hit by an attack, you may Spend 1 Hope to create a kinetic barrier. You provide +3 Evasion against that attack. If the attack misses due to this bonus, the attacker takes (Proficiency)×d4 Physical damage with the Kinetic tag.
+Spend 1 Hope to create a kinetic barrier. You provide +3 Evasion against that attack. If the attack misses due to this bonus, the attacker takes (Proficiency)×d4 Physical damage with the Kinetic tag.
 
 **Kinetic Blast** *Ability · 1 Hope · - · RC 0*
 
-Spend 1 Hope when making a melee attack. Hit: Deal Weapon Damage + Strength + 1d8 Physical damage with the Kinetic tag. Empower: You may spend up to 2 additional Hope (3 Hope total) at the moment of the strike. For each additional Hope spent, add 1 die of (Proficiency)d6 Physical damage with the Kinetic tag. Ballistic Impact: If total damage triggers Overkill, move the target one range band directly away from the source. If it collides with a solid object, apply Prone.
+Spend 1 Hope when making a melee attack. Hit: deal Weapon Damage + Strength + 1d8 Physical damage with the Kinetic tag. Empower: spend up to 2 additional Hope (3 total) at the moment of the strike; each adds one (Proficiency)d6 pool of Physical damage with the Kinetic tag. Ballistic Impact: if total damage triggers Overkill, move the target one range band directly away; collision with a solid object applies Prone.
 
-**Tactical Overwatch** *Ability (Reaction) · 1 Hope · - · RC 0*
+**Precision Strike** *Spell · 1 Hope · DC 10 (Finesse) · RC 0*
 
-*Trigger: An ally within Close range is targeted by an attack.*
+Finesse Spellcast Roll (DC 10). Make a ranged kinetic attack against one target within Close range. On a success, deal (Proficiency)×d8 Physical damage with the Kinetic tag.
 
-Reaction. When an ally in Close range is targeted by an attack, you may Spend 1 Hope. They gain Advantage on
-
-their defense and 2 temporary Armor Slots until the start of your next Spotlight.
+**Tier 2+:** the range becomes Far, the strike ignores ordinary cover but never Total Cover, and on a Success with Hope the target cannot take Reactions until the end of its next Spotlight. This is an exact rider, not a separate Condition.
 
 ### LEVEL 2: TIER 1
 
@@ -8642,15 +8674,19 @@ their defense and 2 temporary Armor Slots until the start of your next Spotlight
 
 Reaction. When taking Physical damage, mark 1 Stress to reduce it by (Proficiency)×d6+2. On your next Spotlight, either add the absorbed amount to one attack's damage or move one additional range band.
 
-**Kinetic Barrier** *Ability · 1 Stress · - · RC 1*
+**Kinetic Barrier** *Ability (Action) · 1 Hope · - · RC 1*
 
-Mark 1 Stress. You create a protective force field around yourself for one scene. You gain +1 Evasion and Resistance to Physical damage. The barrier absorbs up to 10 damage before dissipating.
+Spend 1 Hope. A kinetic field surrounds you for the scene. You gain +1 Evasion. The field has charges equal to your Proficiency and a Field Die: d6 at Tier 1, d8 at Tier 2, d10 at Tier 3.
+
+When you would take damage from a hit, roll a number of Field Dice equal to your Proficiency and subtract the total from that damage before comparing it with your Damage Thresholds. Each natural 1 in that roll consumes one charge. Read the roll twice: the sum is the mitigation, the count of 1s is the erosion. It is one roll, not two. The number of dice is always your Proficiency; it does not fall as charges are spent.
+
+If the incoming damage exceeds the mitigation, the excess resolves normally against your Thresholds. When no charges remain, the field dissipates after that hit resolves. The field absorbs raw damage at step 1 of the Damage Resolution Order.
 
 ### LEVEL 3: TIER 1
 
 **Protective Dome** *Spell · 1 Hope · DC 15 (Strength) · RC 1*
 
-Strength Spellcast Roll (DC 15). You create a kinetic dome covering a Very Close zone for 10 minutes. It provides occupants with +2 Evasion and blocks area attacks from outside. An enemy entering makes a Strength Reaction Roll, DC 15. On failure it remains outside. On a Success with Hope, everyone inside clears 1 HP at the end of each round.
+Strength Spellcast Roll (DC 15). You create a kinetic dome covering a Very Close zone for 10 minutes. **Major 6 / Severe 10, 10 HP.** It provides occupants with +2 Evasion and blocks area attacks from outside. An enemy entering makes a Strength Reaction Roll, DC 15. On failure it remains outside. On a Success with Hope, everyone inside clears 1 HP at the end of each round.
 
 **Velocity Surge** *Spell · 1 Hope · DC 15 (Agility) · RC 1*
 
@@ -8660,11 +8696,13 @@ Agility Spellcast Roll (DC 15). You enhance your reflexes for one scene. You gai
 
 **Guardian's Aegis** *Spell · 2 Hope · DC 15 (Presence) · RC 2*
 
-Presence Spellcast Roll (DC 15). Designate up to 3 allies in Close range for one scene. When they would take damage, you may use your reaction to take half of it instead. You gain +1 Evasion for each protected ally. On a Success with Hope: You may redirect any damage you take this way as an immediate attack against a nearby enemy.
+Presence Spellcast Roll (DC 15). Designate up to 3 allies in Close range for one scene. When they would take damage, you may use your reaction to take half of it instead. You gain +1 Evasion for each protected ally. On a Success with Hope, after you mark HP from an intercepted hit, you may make one Strength attack against one creature within Close range as a free effect on the same Reaction. On a hit, deal Physical damage with the Kinetic tag equal to the raw damage total you absorbed, before your own Thresholds and Armor Slots were applied. This grants no second Reaction.
 
-**Precision Strike** *Spell · 1 Hope · DC 15 (Finesse) · RC 2*
+**Tactical Overwatch** *Ability (Reaction) · 1 Hope · - · RC 2*
 
-Finesse Spellcast Roll (DC 15). Choose one target within Far range. Make a ranged kinetic attack that deals (Proficiency)×d10 Physical damage with the Kinetic tag. This attack ignores ordinary cover but never Total Cover. On Success with Hope, the target cannot take Reactions until the end of its next Spotlight; this is an exact rider, not a separate Condition.
+*Trigger: An ally within Close range is targeted by an attack.*
+
+Spend 1 Hope. They gain +2 Evasion and 2 temporary Armor Slots until the start of your next Spotlight.
 
 ### LEVEL 5: TIER 2
 
@@ -8684,7 +8722,7 @@ Strength Spellcast Roll (DC 20). A chain reaction affects all enemies within Far
 
 **Force Fortress** *Spell · 2 Hope + 1 Stress · DC 20 (Strength) · RC 3*
 
-Strength Spellcast Roll (DC 20). You create a massive kinetic fortress with 50 HP, Evasion 18, that lasts 1 hour and provides total cover. Failure: The fortress collapses immediately, dealing 1d8 damage to occupants.
+Strength Spellcast Roll (DC 20). You create a massive kinetic fortress that lasts 1 hour and provides Total Cover. **Major 6 / Severe 10, 50 HP, Evasion 18.** Failure: The fortress collapses immediately, dealing 1d8 damage to occupants.
 
 ### LEVEL 7: TIER 3
 
@@ -8698,7 +8736,13 @@ Strength Spellcast Roll (DC 20). Cost: 2 Hope + 2 Stress. Call an orbital strike
 
 *Once per session*
 
-Instinct Spellcast Roll (DC 20). You control all momentum in Close range for one round. You may stop all moving objects or accelerate up to 3 objects/targets. Failure: Massive kinetic feedback leaves you Stunned for 1 round and you suffer 2 Stress.
+Instinct Spellcast Roll (DC 20). You control momentum within Close range for one round. Choose one mode.
+
+**Stop:** unattended objects in motion halt. Each creature you name makes a Strength Reaction Roll, DC 20; on failure it cannot move during its next Spotlight. A player character is affected only with that player's consent.
+
+**Accelerate:** choose up to 3 willing creatures or unattended objects. A chosen creature may immediately move one range band as a free effect. A chosen object moves one band in a direction you choose.
+
+**Failure:** you are Stunned for 1 round and mark 2 Stress.
 
 ### LEVEL 8: TIER 3
 
@@ -8712,9 +8756,11 @@ Strength Spellcast Roll (DC 25). You manipulate gravity throughout Far range for
 
 *Once per long rest*
 
-Presence Spellcast Roll (DC 20). You create a kinetic barrier around a starship or settlement (Tier 5 Asset). The shield has 100 HP and protects against large-scale attacks for one scene/combat. Cost: 3 Hope + 3
+Presence Spellcast Roll (DC 20). Spend 3 Hope and mark 3 Stress. You create a kinetic barrier around a starship or settlement (Tier 5 Asset) for one scene. **Major 6 / Severe 10, 100 HP.**
 
-Stress. Failure: The target location gains Vulnerable for 1 round.
+Tactical Aegis intercepts every attack aimed at the protected ship or settlement. Resolve each hit against the Aegis's own Thresholds and HP first, using the attacker's complete damage including naval Mount Rating. The protected target takes nothing while the Aegis stands. When the Aegis reaches 0 HP it collapses and the protected target becomes exposed again.
+
+**Failure.** The target location gains Vulnerable for 1 round.
 
 ### LEVEL 9: TIER 3
 
@@ -8722,13 +8768,13 @@ Stress. Failure: The target location gains Vulnerable for 1 round.
 
 *Once per long rest*
 
-Knowledge Spellcast Roll (DC 25). You manipulate a small asteroid field to impact a target ship (Tier 3-4), dealing 3 Hull Damage. Failure: The impact is misdirected, dealing 3 Hull Damage to your own ship instead.
+Knowledge Spellcast Roll (DC 25). You manipulate a small asteroid field to impact a target ship (Tier 3-4). The target ship loses 3 Hull directly. On a failure, your own ship loses 3 Hull directly instead.
 
 **Indomitable Bastion** *Spell · 3 Hope + 2 Stress · DC 25 (Strength) · RC 3*
 
 *Once per long rest*
 
-Strength Spellcast Roll (DC 25). You create a massive kinetic fortress with 150 HP, Evasion 18, that lasts 1 hour and provides total cover. Failure: The barrier collapses catastrophically, dealing 3d12 Physical damage with the Kinetic tag to all occupants.
+Strength Spellcast Roll (DC 25). You create a massive kinetic fortress that lasts 1 hour and provides Total Cover. **Major 6 / Severe 10, 150 HP, Evasion 18.** Failure: The barrier collapses catastrophically, dealing 3d12 Physical damage with the Kinetic tag to all occupants.
 
 ### LEVEL 10: MYTHIC
 
@@ -8761,7 +8807,7 @@ Spend 1 Hope. Choose one mode: Vehicle (the ship is nearly invisible for 10 minu
 
 **Vector Calculus** *Ability · 1 Hope · - · RC 1*
 
-Spend 1 Hope when making an Agility or Finesse (Pilot/Navigate) Roll. You may add your Level to the roll and treat a 10 or lower as an 11 on the Hope die.
+Spend 1 Hope when making an Agility or Finesse (Pilot/Navigate) Roll. Add your Tier (1-3) to the total. Treat a Hope die showing 1 as a face of 2 for this Roll; this may create a match and therefore a Critical Success, but can never create a negative result.
 
 ### LEVEL 2: TIER 1
 
@@ -8787,13 +8833,15 @@ Finesse Spellcast Roll (DC 15). Choose a mode: Vehicle (a Very Far field centere
 
 **Danger Sense** *Spell · 1 Hope · DC 15 (Instinct) · RC 2*
 
-Instinct Spellcast Roll (DC 15). For one scene, you have supernatural threat awareness. You automatically detect
-
-traps, ambushes, and hostile intent in Far range. You gain you may take the first player Spotlight when combat begins and cannot be surprised. On a Success with Hope: Share this benefit with all allies in Close range.
+Instinct Spellcast Roll (DC 15). For one scene, you automatically detect traps, ambushes, and hostile intent within Far range, and you cannot be surprised. On a Success with Hope, share this benefit with all allies within Close range.
 
 **Spatial Cache** *Spell · 1 Stress · DC 15 (Finesse) · RC 2*
 
-Cost: 1 Stress. Finesse Spellcast Roll (DC 15). You create a pocket dimension for 8 hours, completely undetectable. Choose a mode: Vehicle (store cargo/small craft or hide the entire ship) or Personal (store equipment/allies).
+Cost: 1 Stress. Finesse Spellcast Roll (DC 15). You create a pocket dimension for 8 hours, completely undetectable. Choose one mode.
+
+**Vehicle:** store cargo or small craft, or hide the entire ship.
+
+**Personal:** store equipment or willing creatures. A player character enters only with that player's consent and may leave as a free effect on their own Spotlight, appearing in an unoccupied space adjacent to the cache's entry point.
 
 ### LEVEL 5: TIER 2
 
@@ -8830,6 +8878,8 @@ Once established, the sanctuary requires no maintenance.
 
 Instinct Spellcast Roll (DC 20). Cost: 2 Hope + 2 Stress. Freeze time for all other creatures and objects within Far range for up to 1 subjective minute. You may move and act normally, but frozen targets are invulnerable and cannot be moved or altered until time resumes.
 
+A player character is frozen only with that player's consent. An unaffected player character acts normally while the field holds. You may end the effect as a free effect; it ends after 1 subjective minute or when you choose, whichever comes first.
+
 **Phase Jump** *Spell · 2 Hope + 2 Stress · DC 20 (Finesse) · RC 3*
 
 *Once per session*
@@ -8848,7 +8898,27 @@ Instinct Spellcast Roll (DC 20). You phase your entire ship and crew into a para
 
 *Once per long rest*
 
-Instinct Spellcast Roll (DC 25). Create a probability storm throughout a Very Far area for one scene. For Rolls made inside it, a physical Duality die face of 1 counts as 12 and a face of 12 counts as 1 before checking for a match; this can create or remove a Critical Success but never create a negative critical result. On failure, you suffer Disadvantage on all Rolls for 1d6 hours.
+Instinct Spellcast Roll (DC 25). Create a probability storm filling a Very Far area centered on a point you choose. The area is fixed where you cast it and does not move with you. It lasts one scene.
+
+When you cast, declare how many extra interventions you are buying and pay for them now: 1 Hope or 1 Stress per extra intervention, chosen per intervention. These costs are paid before the Spellcast Roll and are not refunded on a failure.
+
+The field grants one free intervention per round. Purchased interventions form a separate pool you may spend in any round. An unused free intervention does not carry over; unused purchased interventions expire when the field ends.
+
+Inside the area, the Keeper rolls one d20 instead of two d12 for all adversary Reaction Rolls and Attack Rolls, adding the adversary's printed Attack modifier for attacks or printed Trait for Reaction Rolls. A natural 20 always succeeds and counts as a Critical Success. On an attack, use Keeper Critical Damage. A Reaction grants no Path payout. A natural 1 never fails automatically and has no special penalty. These rolls have no dominance: they generate no Fear, and adversary Attack Rolls cannot trigger Fear-dominant riders.
+
+To intervene, choose one Roll made inside the area, after its dice land and before it resolves:
+
+- On a Duality Roll, adjust each physical d12 independently by +1, 0, or -1.
+
+- On the Keeper's d20, adjust the face by up to 3 in either direction.
+
+A face cannot go below 1 or above its die's maximum. Apply the change before any other feature reads or changes a die face.
+
+Read the total, dominance, and matching dice from the new faces. This can create or remove a Critical Success, and never creates a negative critical result. It affects only the Duality dice or the Keeper's d20, never damage dice, Advantage or Disadvantage dice, Resolve, or flat modifiers. You may intervene on any eligible Roll in the area, including your own, an ally's, or the Keeper's.
+
+In a contested roll inside the area between a player's Duality Roll and the Keeper's d20, an exact tie is won by the player.
+
+On failure, the field does not form, all costs remain spent, and you suffer Disadvantage on all Rolls for 1d6 hours.
 
 ### LEVEL 9: TIER 3
 
@@ -8856,7 +8926,9 @@ Instinct Spellcast Roll (DC 25). Create a probability storm throughout a Very Fa
 
 *Once per long rest*
 
-Instinct Spellcast Roll (DC 25). You may apply the effects of a Critical Success to any single roll you witness during the next session. Cost: 4 Hope + 2 Stress. Failure: Your next nonmatching Duality Roll resolves as a **Failure with Fear**, regardless of its total. If that roll is doubles, it remains a Critical Success and this consequence waits for the next nonmatching roll.
+Instinct Spellcast Roll (DC 25). Until your next Long Rest, you may declare one player character's Duality Roll you witness to be a Critical Success, including its Path payout and any critical damage. Declare it after the dice land and before the Roll resolves.
+
+**Failure:** your next nonmatching Duality Roll resolves as Failure with Fear regardless of its total. Matching dice remain a Critical Success and this consequence waits for the next nonmatching Roll.
 
 **The Navigator's Truth** *Spell · 3 Hope + 2 Stress · DC 25 (Knowledge) · RC 3*
 
@@ -8901,21 +8973,25 @@ Spend 1 Hope. You emit a pulse of light visible only to you. The pulse reveals t
 
 ### LEVEL 2: TIER 1
 
-**Eyes of Truth** *Ability · 1 Stress · - · RC 1*
+**Eyes of Truth** *Ability (Action) · 1 Stress · - · RC 1*
 
-Mark 1 Stress. For the remainder of the scene, you see through illusions, invisibility, and mundane disguise. You ignore all visibility penalties from darkness, smoke, or Veil distortion. You gain Advantage on Instinct Rolls to Perceive or Investigate. Additionally, you can read emotional intent --- you know when someone within Close range is lying, afraid, or hostile, though not the specific content of their thoughts (that is Neural territory).
+Mark 1 Stress. Choose one mode.
+
+Sight. For the remainder of the scene, you see through illusions, invisibility, and mundane disguise. You ignore all visibility penalties from darkness, smoke, or Veil distortion. You gain Advantage on Instinct Rolls to Perceive or Investigate. You also read emotional intent: you know when someone within Close range is lying, afraid, or hostile, though not the specific content of their thoughts.
+
+Reveal. Choose one creature or one Very Close zone within Close range. Concealment, invisibility, mundane disguise, and illusion on that target or in that zone are stripped until the end of its next Spotlight, or, for a zone, until the end of the next round. A Hidden creature there loses Hidden. This grants no bonus to hit and changes no creature's beliefs.
 
 **Photon Shield** *Ability (Reaction) · 1 Stress · - · RC 1*
 
-*Trigger: An ally within Close range takes HP damage from an attack.*
+*Trigger: An ally within Close range would take damage from an attack, before Thresholds are checked.*
 
-Reaction. Mark 1 Stress. When an ally within Close range takes HP damage from an attack, reduce the damage by your Tier + 2 before it is compared to Damage Thresholds. Against creatures with the Veil-Touched tag, the reduction is doubled.
+Mark 1 Stress. Reduce that damage by your Tier × 5 (5 at Tier 1, 10 at Tier 2, 15 at Tier 3) before it is compared with the target's Damage Thresholds. When the damage comes from a Veil-Touched attacker, the reduction is doubled. Apply this reduction at step 2 of the Damage Resolution Order.
 
 ### LEVEL 3: TIER 1
 
 **Aura of Clarity** *Spell · 1 Hope · DC 15 (Presence) · RC 2*
 
-Cost: 1 Hope. Presence Spellcast Roll (DC 15). Cost: 1 Hope. Concentration. You and all allies within Close range are immune to the Frightened and Dazed conditions. While sustained, all allied Damage Thresholds within the aura increase by +1 (both Major and Severe). Concentration ends if you take Stress or are incapacitated.
+Cost: 1 Hope. Presence Spellcast Roll (DC 15). Concentration. You and all allies within Close range are immune to the Frightened and Dazed conditions. While sustained, all allied Damage Thresholds within the aura increase by +1 (both Major and Severe). Apply the Concentration rules in Chapter 18.
 
 **Stellar Lance** *Spell · 1 Hope · DC 15 (Presence) · RC 1*
 
@@ -8929,7 +9005,7 @@ Presence Spellcast Roll (DC 15). Ranged attack at Far range. Deal (Proficiency)�
 
 Spend 2 Hope as a Reaction. Redirect the attack to any other valid target within the original weapon's range. Resolve the original attack roll against the new target's Evasion.
 
-*Limitation: You cannot redirect the attack back at the original attacker. This power works only against ranged attacks, not melee attacks.*
+*Limitation: You cannot redirect the attack back at the original attacker. This power works only against ranged attacks, not melee attacks. A player character may be chosen as the new target only with that player's consent.*
 
 **Solar Judgment** *Spell · 1 Hope · DC 15 (Presence) · RC 2*
 
@@ -8939,7 +9015,7 @@ Cost: 1 Hope. Presence Spellcast Roll (DC 15). Choose a point within Close range
 
 **Beacon of Resurrection** *Spell · 3 Hope + 3 Stress · DC 20 (Presence) · RC 3*
 
-Presence Spellcast Roll (DC 20). Cost: 3 Hope + 3 Stress. You restore a fallen ally (who has reached 0 HP within the last round) to 1 HP. The revived ally acts at Disadvantage until the end of their next Spotlight. After using this power, you cannot use any Lux power until you complete a Long Rest.
+Presence Spellcast Roll (DC 20). Cost: 3 Hope + 3 Stress. Choose a fallen ally who reached 0 HP within the last round. The target clears all Dying and Final Progress and unmarks HP until 1 remains. This is an explicit exception to the rule that healing does not clear Dying. It cannot affect a character who has completed a Death Move, or one whose body an explicit effect made unrecoverable. The revived ally acts at Disadvantage until the end of their next Spotlight. After using this power, you cannot use any Lux power until you complete a Long Rest.
 
 **Cartographer of the Unseen** *Spell · 1 Hope · DC 15 (Instinct) · RC 2*
 
@@ -8991,11 +9067,13 @@ Presence Spellcast Roll (DC 25). Cost: 4 Hope. Personal transformation lasting 3
 
 Presence Spellcast Roll (DC 25). Cost: All remaining Hope (minimum 5). You release a wave of purifying light across the entire sector. All Veil corruption, Void anomalies, and temporal distortions within the area are suppressed for 24 hours. Veil-Touched NPCs of Tier 3 or lower are removed from the scene; a player character instead takes 4d10 Energy damage with the Radiant tag and uses the normal Dying procedure. Tier 4+ creatures take the same 4d10 Energy damage.
 
+A Sleeping Mystic manifests this Power through Uncanny Power by paying all remaining Effort, minimum 5, exactly as an Awakened caster pays all remaining Hope. With 4 or fewer Effort the Power cannot be manifested.
+
 **Stellar Chorus** *Spell · 3 Hope + 2 Stress · DC 25 (Presence) · RC 3*
 
 *Once per story arc*
 
-Presence Spellcast Roll (DC 25). Cost: 3 Hope + 2 Stress. For the remainder of the scene, all allies within Far range add your Presence modifier to their attack rolls, Reaction Rolls, and Damage Thresholds. This does not stack with Aura of Clarity. When the effect ends, you fall unconscious for 1 hour.
+Presence Spellcast Roll (DC 25). Cost: 3 Hope + 2 Stress. For the remainder of the scene, all allies within Far range add your Presence modifier to their attack rolls, Reaction Rolls, and Damage Thresholds. This does not stack with Aura of Clarity. When the effect ends, you become Incapacitated for 1 hour. This Incapacitated cannot be cleared by the ordinary rouse Action; it ends after 1 hour or when you complete a Short or Long Rest.
 
 ### LEVEL 10: MYTHIC
 
@@ -9009,7 +9087,7 @@ Mythic. Once per campaign. Presence Spellcast Roll (DC 30). Cost: 5 Hope + 3 Str
 
 *Once per campaign [Mythic]*
 
-Mythic. Once per campaign. Presence Spellcast Roll (DC 30). Cost: 5 Hope + 5 Stress. Create a permanent source of Lux energy at your current location: a miniature star, lighthouse, or monument of living light. The Beacon suppresses Void influence across the established planetary region. Ships within sensor range navigate Veil storms without risk, and Pilot Instinct Rolls there automatically succeed. Veil-Touched creatures cannot approach within Far range of the Beacon. The Beacon cannot be destroyed by any force below Tier 5.
+Mythic. Once per campaign. Presence Spellcast Roll (DC 30). Cost: 5 Hope + 5 Stress. Create a permanent source of Lux energy at your current location: a miniature star, lighthouse, or monument of living light. The Beacon suppresses Void influence across the established planetary region. Ships within sensor range can use the Beacon to navigate Veil storms. Pilot Instinct Rolls made there have Advantage. Veil-Touched creatures cannot approach within Far range of the Beacon. The Beacon cannot be destroyed by any force below Tier 5.
 
 ## HOW TO BUILD A LOADOUT
 
@@ -9047,9 +9125,7 @@ It is wrong, first, because the Veil is not strictly *physics*. The Veil is the 
 
 It is wrong, second, because the Veil is not strictly a *region*. There is no place a navigator can point to and say "the Veil is here." The Veil is everywhere, beneath everything, the underneath of normal space. A ship enters the Veil not by traveling somewhere but by *changing modes*, slipping from the surface into the deep, the way a thought slips from speech into silence.
 
-It is wrong, third, because the Veil is not *one thing*. The pre-Silence sciences treated it as a uniform medium beneath which spacetime could be folded. The post-Silence sciences have learned, painfully, that the Veil is layered: regions that behave one way, regions that behave very differently, zones where it is calm and zones where it is something close to alive. The Q-Net's collapse did not merely make Veil travel difficult. It revealed that
-
-the Veil had always been more complicated than anyone realized, and that the Q-Net had been smoothing over the difficulty.
+It is wrong, third, because the Veil is not *one thing*. The pre-Silence sciences treated it as a uniform medium beneath which spacetime could be folded. The post-Silence sciences have learned, painfully, that the Veil is layered: regions that behave one way, regions that behave very differently, zones where it is calm and zones where it is something close to alive. The Q-Net's collapse did not merely make Veil travel difficult. It revealed that the Veil had always been more complicated than anyone realized, and that the Q-Net had been smoothing over the difficulty.
 
 What can be said with confidence: the Veil exists. It is the medium of faster-than-light travel. Time inside it does not flow at the same rate or direction as time outside, which is the source of the Chronal Shear that made travel lethal between the Silence and the Pearl. It responds, measurably, to the emotional state of the conscious beings interacting with it, which is the Hope Frequency. And it is old, older, by the indirect evidence, than the universe in which we are speaking this sentence. Beyond that, almost everything is contested.
 
@@ -9117,9 +9193,7 @@ For Threadbenders, the rare individuals who can spend Hope to act on the substra
 
 The crucial point: Threadbenders are not magical. Their abilities do not violate physics. They are physically real practitioners of a real but rare interface with the substrate, the same kind of thing as a Pearl Drive, scaled down to the individual. They are, in a sense, living Pearl Drives, beings whose biology has somehow been calibrated to exchange directly with the Veil.
 
-Why some are born this way, nobody knows. The Mystics have one theory, the Kurogane researchers another, the Amaranth scholars a third, and the Volkov
-
-clans a fourth that mostly involves not asking. The working consensus is only this: Threadbenders appear in every species at roughly one in forty thousand, the trait is not consistently heritable, and it cannot be reliably induced by any known training, technology, or intervention. They are born, and the universe does not explain why.
+Why some are born this way, nobody knows. The Mystics have one theory, the Kurogane researchers another, the Amaranth scholars a third, and the Volkov clans a fourth that mostly involves not asking. The working consensus is only this: Threadbenders appear in every species at roughly one in forty thousand, the trait is not consistently heritable, and it cannot be reliably induced by any known training, technology, or intervention. They are born, and the universe does not explain why.
 
 > **GEAR 2, THE THREADBENDER'S BURDEN** *(RECOMMENDED OPTIONAL).* Once per session, AT A TENSE MOMENT, THE KEEPER MAY ASK AN AWAKENED PLAYER WHAT THEIR CHARACTER SENSES IN THE SUBSTRATE THAT NO ONE ELSE CAN. THE PLAYER NARRATES A BRIEF IMPRESSION, AN EMOTION NOT THEIR OWN, A FLICKER IN THE DEEP, A SENSE OF BEING NOTICED, AND THE KEEPER FOLDS IT INTO THE NEXT SCENE. THE RULE REWARDS THE AWAKENED FOR AN INTERFACE THE REST OF THE CREW LACKS AND GIVES THE PLAYER A HAND IN THE CAMPAIGN'S METAPHYSICAL FABRIC. TABLES THAT PREFER CLEANER MECHANICS CAN SKIP IT; THE AWAKENED CLASSES WORK FULLY WITHOUT IT.
 
@@ -9139,9 +9213,7 @@ There are religious readings too. Several Mystic traditions, most prominently th
 
 What you should take away as a player: the Precursor question is a real, open mystery in the setting. Different campaigns reach different conclusions. Some discover one of the existing theories is correct. Some find none are. Some leave it open, and that openness becomes part of the texture. The system supports all of these.
 
-And here is the one thing the system commits to, independent of any cosmology. By every available proxy, the Veil and the Hope Frequency **reward beings who reach toward each other**. The Frequency rises in the presence of company. It thins in grief and isolation. The Veil is calmer in trafficked lanes and crueler in abandoned ones. Whether this is the trace of an ancient deliberate act, an emergent property of the substrate, or a
-
-coincidence the eye is biased toward seeing, the system does not say. It simply notes, and asks the table to notice with it, that the universe of the Pearl Era behaves like a galaxy that prefers connection over solitude.
+And here is the one thing the system commits to, independent of any cosmology. By every available proxy, the Veil and the Hope Frequency **reward beings who reach toward each other**. The Frequency rises in the presence of company. It thins in grief and isolation. The Veil is calmer in trafficked lanes and crueler in abandoned ones. Whether this is the trace of an ancient deliberate act, an emergent property of the substrate, or a coincidence the eye is biased toward seeing, the system does not say. It simply notes, and asks the table to notice with it, that the universe of the Pearl Era behaves like a galaxy that prefers connection over solitude.
 
 That, more than any theory, is the soul of *Veilfarers*. The Awakened can spend Hope to bend the universe because the universe, as observed, yields slightly to that spending. The Sleeping live without that lever, but their hopes still register, still ripple, still matter. Every campaign asks, in its own vocabulary, the same question all the cultures of the galaxy are asking in theirs: *can we be less alone in this?* The answer, in nearly every story worth telling, is yes, but not without cost, and not without choice, and not without the courage to keep reaching even when the dark does not always answer.
 
@@ -9209,12 +9281,12 @@ Every Roll produces one of five results; matching dice use Critical Success inst
 
 | RESULT | MEANING |
 | --- | --- |
-| **Success with Hope (Met DC, Hope > Fear)** | The goal succeeds. An Awakened character gains 1 Hope; a Sleeping character marks one Effort Track segment. No extra mechanical benefit appears unless a rule prints it. |
-| **Success with Fear (Met DC, Fear > Hope)** | You achieve your goal, but with a cost or complication. The Keeper gains 1 Fear token, subject to the hard maximum of 12. |
-| **Failure with Hope (Missed DC, Hope > Fear)** | The goal fails with a useful opening. An Awakened character gains 1 Hope; a Sleeping character marks one Effort Track segment. |
-| **Failure with Fear (Missed DC, Fear > Hope)** | You fail, and the situation gets worse. The Keeper gains 1 Fear token, subject to the hard maximum of 12. |
+| **Success with Hope (Met DC, Hope > Fear)** | The goal succeeds. An Awakened character gains 1 Hope; a Sleeping character gains 1 Effort. No extra mechanical benefit appears unless a rule prints it. |
+| **Success with Fear (Met DC, Fear > Hope)** | You achieve your goal, but with a cost or complication. Resolve the single predeclared or printed consequence now. The Keeper gains 1 Fear token, subject to the hard maximum of 12. |
+| **Failure with Hope (Missed DC, Hope > Fear)** | The goal fails without a complication or any unprinted benefit. An Awakened character gains 1 Hope; a Sleeping character gains 1 Effort. |
+| **Failure with Fear (Missed DC, Fear > Hope)** | You fail, and the situation gets worse. Resolve the single predeclared or printed consequence now. The Keeper gains 1 Fear token, subject to the hard maximum of 12. |
 
-**Critical Success.** If the physical Hope and Fear d12 faces match, including 1+1, the Roll is an automatic Critical Success. Clear 1 Stress. Awakened gain 1 Hope. Sleeping complete the Effort Track for 1 Effort and gain one further point in Effort or Resolve. Add at most one beneficial fictional detail consistent with established facts; it grants no extra resource, modifier, Action, item, or permanent benefit unless a feature prints one.
+**Critical Success.** If the physical Hope and Fear d12 faces match, including 1+1, the Roll is an automatic Critical Success. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, gain 1 Effort, and gain 1 Resolve, each capped separately. Add at most one beneficial fictional detail consistent with established facts; it grants no extra resource, modifier, Action, item, or permanent benefit unless a feature prints one.
 
 ### HOPE AND FEAR TOKENS
 
@@ -9222,7 +9294,7 @@ Every Roll produces one of five results; matching dice use Critical Success inst
 
 **Fear tokens** are the Keeper's resource. They are spent to trigger antagonist abilities, escalate scenes, and put pressure on the crew.
 
-At session start, each Awakened player begins with **2 Hope**. The Keeper rolls **1d4+2** for starting Fear. Fear does not carry between sessions, has a hard maximum of **12**, and loses all excess.
+At session start, Awakened characters begin with **2 Hope** and Sleeping characters with **2 Effort**. Both cap at 6. Resolve persists. See Chapter 9 for the same-scene exception. The Keeper rolls **1d4+2** for starting Fear. Fear does not carry between sessions, has a hard maximum of **12**, and loses all excess.
 
 ## FORGING A QUICK SOUL: PRE-FORGED LEGENDS
 
@@ -9242,9 +9314,7 @@ These characters are defined by six **Traits**, providing the modifiers for your
 
 - **Presence** social weight, charisma (persuasion, deception, commanding attention)
 
-Each character also has: - **HP** (Hit Points), physical resilience. When HP reaches 0, you are Dying. - **Stress** mental and emotional resilience. When Stress reaches its
-
-cap, you become Overwhelmed: you cannot mark or spend more Stress, cannot pay Stress costs, and have Disadvantage on all Rolls until at least 1 Stress clears. - **Evasion** your defensive number. Enemies must meet or exceed it with an attack roll to strike you. - **Gear** what you carry. Armor reduces incoming damage. - **Starting Powers** special abilities you can use, fueled by Hope or Stress.
+Each character also has: - **HP** (Hit Points), physical resilience. When HP reaches 0, you are Dying. - **Stress** mental and emotional resilience. When Stress reaches its cap, you become Overwhelmed: you cannot mark or spend more Stress, cannot pay Stress costs, and have Disadvantage on all Rolls until at least 1 Stress clears. - **Evasion** your defensive number. Enemies must meet or exceed it with an attack roll to strike you. - **Gear** what you carry. Armor reduces incoming damage. - **Starting Powers** special abilities you can use, fueled by Hope or Stress.
 
 ## THE SEVEN ARCHETYPES
 
@@ -9274,7 +9344,7 @@ cap, you become Overwhelmed: you cannot mark or spend more Stress, cannot pay St
 
 > **GEAR.** COMBAT ARMOR, ASSAULT RIFLE, DENTED RIOT SHIELD, FALLEN COMRADE'S DOG-TAG.
 
-**Starting Powers.** - **Kinetic Strike** *(Kinetic).* Spend 1 Hope on a melee attack. Deals +1d4 damage and gains the Energy tag. - **Rapid Regeneration** *(Synthesis).* Spend 1 Hope when you or a nearby ally takes damage. The target heals 1d4+2 HP immediately.
+**Starting Powers.** - **Kinetic Blast** *(Kinetic).* Spend 1 Hope on a melee attack. On a hit deal Weapon Damage + Strength + 1d8 Physical damage with the Kinetic tag. See Chapter 19 for Empower and Ballistic Impact. - **Rapid Regeneration** *(Synthesis).* As a Reaction, spend 1 Hope when you or an ally within Very Close range takes HP damage. Restore 1 HP now and 1 HP at the start of each of the target’s next 1d4 Spotlights. On a natural 4, the target also clears 1 Stress immediately.
 
 **Playing Notes.** You served. You bled. You lost people you cared about. Now you carry their dog-tag and you bring discipline to every situation. You are not cynical, but you are *careful*. You expect betrayal because betrayal is what your old employers gave you. Lean into the Soldier's protectiveness, the crew is your responsibility now.
 
@@ -9316,7 +9386,7 @@ cap, you become Overwhelmed: you cannot mark or spend more Stress, cannot pay St
 
 > **GEAR.** FINE CLOTHES (ARMOR 1), NEEDLE GUN, ENCRYPTED DATAPAD, TREASURED TOKEN (A MEMENTO FROM A LONG-DEAD MENTOR).
 
-**Starting Powers.** - **Silver Tongue** *(Social).* Spend 1 Hope, make the Presence Spellcast Roll, and resolve the current card text in Chapter 19. Do not add character Level unless the card itself directs it. - **Spark of Hope** *(Lux).* Spend 1 Hope. Touch an ally within Close range; they clear 1 Stress. You cannot target yourself.
+**Starting Powers.** - **Silver Tongue** *(Social).* Spend 1 Hope on a Presence Roll to persuade, deceive or convince. Add your Tier (1-3) and treat a Hope face of 11 as 12, which can create a Critical Success. See Chapter 19. - **Spark of Hope** *(Lux).* Spend 1 Hope. Touch an ally within Close range; they clear 1 Stress. You cannot target yourself.
 
 **Playing Notes.** You believe in *words* the way Soldiers believe in *bullets*. You think every fight is a fight someone failed to *prevent*. Your Token reminds you that someone, somewhere, believed enough in you to teach you this, and that loss never quite stopped echoing. You speak with weight because you remember what was lost when the speaking failed.
 
@@ -9356,37 +9426,43 @@ When a roll has special favorable conditions, you have **Advantage**: roll an ad
 
 ### ECHOES OF THE VEIL: POWERS
 
-Each archetype has Starting Powers from one or two of the seven Domains (Tech, Synthesis, Social, Neural, Kinetic, Void, Lux). To use a Power, spend the indicated cost (Hope, Stress, or both) and follow the Power's effect. Every Power uses its printed trigger, target, range, cost, Roll, effect, duration, and end condition. If an entry omits one of these, the effect is incomplete and cannot create an additional mechanical consequence by implication.
+Each archetype has Starting Powers from one or two of the seven Domains (Tech, Synthesis, Social, Neural, Kinetic, Void, Lux). Check eligibility before paying. An Awakened character needs at least 1 Hope to activate a Power. A Sleeping Mystic needs at least 1 Effort to manifest one and pays Hope costs in Effort. Pay the indicated cost and follow the Power's effect. Every Power uses its printed trigger, target, range, cost, Roll, effect, duration, and end condition. If an entry omits one of these, the effect is incomplete and cannot create an additional mechanical consequence by implication.
 
 The full Catalog of Powers is in Chapter 19 of this book. For your first session, the two Powers on your archetype card are all you need.
 
 ### CONFLICT AND HARM
 
-When attacked, the attacker rolls 2d12 + their attack Trait. If they meet or exceed your **Evasion**, the attack hits. They then roll damage and compare the total to your two **Damage Thresholds** (Major and Severe, listed on your sheet): below Major marks **1 HP**, at or above Major marks **2 HP**, at or above Severe marks **3 HP**. You may spend one **Armor Slot** to drop a hit one step (Severe to Major, Major to Minor, Minor to no HP at all). Mark the resulting HP.
+When attacked, the attacker rolls 2d12 + their attack Trait. If they meet or exceed your **Evasion**, the attack hits. They then roll damage and compare the total to your two **Damage Thresholds** (Major and Severe, listed on your sheet): below Major marks **1 HP**, at or above Major marks **2 HP**, at or above Severe marks **3 HP**. You may spend one **Armor Slot** to drop a hit one step (Severe to Major, Major to Minor, Minor to no HP at all). Mark temporary HP first, then mark any remaining loss on your own HP (Chapter 10).
 
 When all your HP are marked, you are **Dying**. You cannot take Actions or Maneuvers. At the beginning of each of your Spotlights while Dying, roll 1d12; on an 8 or higher, mark 1 Dying Progress. At 2 Dying Progress, enter Final. While Final, roll the same way and mark Final Progress; at 2 Final Progress, you die. An ally within Melee range may use an Action and make a Knowledge or Finesse Roll against DC 15 to Stabilize you; Final requires DC 20. Stabilization clears all progress but does not restore HP.
 
-**Stress** represents pressure, fear, and cognitive overload. When all Stress slots are marked, you are **Overwhelmed** and have Disadvantage on all rolls until you clear at least 1 Stress. Rest recovery follows the Short Rest and Long Rest moves in Chapter 9.
+**Stress** represents pressure, fear, and cognitive overload. When all Stress slots are marked, you are **Overwhelmed** and have Disadvantage on all rolls until you clear at least 1 Stress. Rest recovery follows the Short Rest and Long Rest moves in Chapter 9. Prepare gains 1 Hope or Effort on a Short Rest and 2 on a Long Rest, never above 6, and also recovers Resolve for a Sleeping character.
 
 ## QUICK REFERENCE SUMMARY
 
-- **Roll 2d12 (Hope + Fear) + Trait. Meet or** **exceed DC.**
+- **Action Roll.** Roll 2d12 (Hope and Fear) and add the named Trait. Meet or exceed the DC to succeed. Attacks target Evasion.
 
-- **Higher die determines Hope/Fear narrative** **outcome.**
+- **Dominance.** The higher die determines whether the outcome is with Hope or with Fear.
 
-- **Critical Success:** Hope = Fear (any value). Auto-success and clear 1 Stress. Awakened gain 1 Hope. Sleeping mark both Effort Track segments, clear the completed Track to gain 1 Effort, then gain one further point in either Effort or Resolve; if Effort is at maximum, take Resolve.
+- **Critical Success.** Matching Duality Dice always succeed. An Awakened character clears 1 Stress and gains 1 Hope. A Sleeping character clears 1 Stress, gains 1 Effort, and gains 1 Resolve, each capped separately.
 
-- **Hope** fuels Powers, invokes Experiences. **Fear** is the Keeper's resource.
+- **Hope and Effort.** On a meaningful Hope-dominant Roll, an Awakened character gains 1 Hope. A Sleeping character gains 1 Effort. Both normally start at 2 each session and cap at 6. Awakened characters spend Hope on Powers and Experiences.
 
-- **Session Fear pool** = 1d4+2, refreshes each session.
+- **Prepare.** Gain 1 Hope or Effort on a Short Rest and 2 on a Long Rest, up to 6. A Sleeping character also recovers 1 Resolve Die on a Short Rest or all Resolve on a Long Rest.
 
-- **HP 0** = Dying. Stabilize with a Knowledge or Finesse Roll at **DC 15**; Final is **DC 20**.
+- **Spotlight.** Pass freely among eligible PCs. A failed or Fear-dominant action Roll gives the Keeper the Spotlight for free. Otherwise it costs 1 Fear. Each round closes once every eligible PC and the Keeper have held it at least once. If only the Keeper remains, that final Spotlight is free.
 
-- **Stress cap** = mental breakdown threshold. Recovers with rest.
+- **Fear.** The Keeper starts each session with 1d4+2 Fear. Gain 1 Fear when a player makes a Fear-dominant action Roll. The hard maximum is 12.
 
-- **Armor Slots** drop a hit one severity step. **Evasion** is your defensive number; **Major / Severe** thresholds set how hard a hit lands.
+- **Dying.** At 0 HP you are Dying. Stabilize with a Knowledge or Finesse Roll at DC 15. Final requires DC 20.
 
-- **Difficulty Class (DC):** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30.
+- **Stress.** At maximum Stress you are Overwhelmed. You cannot mark or spend Stress and have Disadvantage on all Rolls until you clear at least 1 Stress.
+
+- **Damage.** Apply raw absorption, other reductions, Penetration, then Thresholds and Overkill. An Armor Slot lowers severity by one step. Mark temporary HP before your own HP.
+
+- **Concentration.** Maintain one effect at a time. It ends if you mark Stress, become Incapacitated, Dying or Final, or end it freely on your Spotlight. Its printed duration still applies.
+
+- **Difficulty Class (DC).** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30.
 
 When the Quick Start adventure is done and the crew wants more, more powers, more ancestries, more depth, the rest of this book is waiting. Welcome to the Pearl Era.
 
@@ -9407,6 +9483,8 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Advantage** *(mechanic)*. Roll one additional d6 and **add** it to the roll's total. Multiple sources do not stack; Advantage and Disadvantage cancel, so roll neither. An Experience is its own flat bonus, not Advantage. **Find it in:** Chapter 9.
 
+**Adversary Traits** *(mechanic)*. The six canonical Traits on an adversary stat block, printed only where they differ from +0. They govern Reaction Rolls, contested rolls, and the adversary's own non-attack Trait Rolls. Attacks use the printed Attack modifier. Never a target number. **Find it in:** Chapter 9.
+
 **Affluent** *(wealth tier)*. **Wealth Tier 3**: a character with significant economic standing, owns ships or businesses outright, employs others, addressed formally by strangers. **Find it in:** Chapter 15.
 
 **Ailuran** *(ancestry)*. The feline-descended ancestry, recently exposed by the **Veil Rip**. Solitary, digitigrade, slit-pupiled, claw-equipped, driven by **Irrepressible Curiosity**. **Find it in:** Chapter 3.
@@ -9423,7 +9501,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 ## B
 
-**Bestiary** *(reference)*. The complete catalog of canonical adversaries for the game, 30 standard plus 15 phased bosses. **Find it in:** Chapter 9, Keeper's Companion.
+**Bestiary** *(reference)*. The complete catalog of canonical adversaries for the game: 47 entries, 30 standard plus 17 phased bosses. **Find it in:** the Keeper's Companion, Chapter 12.
 
 **Blaze of Glory** *(mechanic)*. The optional dramatic flourish a dying player may invoke as part of their **Death Move**. **Find it in:** Chapter 10.
 
@@ -9451,7 +9529,9 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Clock** *(mechanic)*. A segmented progress tracker representing time, danger, or accumulation toward an outcome. **Find it in:** Chapters 9, 3, Keeper's Companion.
 
-**Close** *(range band)*. The second range band, 2-10 meters at personal scale. **Find it in:** Chapter 9.
+**Close** *(range band)*. The third personal range band, about 5-20 metres. **Find it in:** Chapter 10.
+
+**Concentration** *(mechanic)*. A Persistent subtype with four end conditions and a one-effect limit. **Find it in:** Chapter 18.
 
 **Containment Lattice** *(setting theory)*. A disputed scholarly name for structural patterns that appear to limit or redirect Veil phenomena. No public source proves that it was deliberately built or identifies what it contains. **Find it in:** *The Galaxy in Depth* and the Keeper's Companion.
 
@@ -9460,6 +9540,8 @@ This appendix is both glossary and index. Each entry gives a working definition 
 **Critical Success** *(mechanic)*. When the Hope and Fear dice show the same value, the action automatically succeeds and gains the system's listed critical benefits. Individual features may add a specific critical effect. **Find it in:** Chapter 9.
 
 ## D
+
+**Damage Resolution Order** *(mechanic)*. Raw absorption, fixed and fractional reductions, Penetration, Thresholds and Overkill, Armor Slots. **Find it in:** Chapter 10.
 
 **Damage Thresholds** *(mechanic)*. The two values, Major and Severe, that decide how many HP a hit marks; Overkill adds 1 HP per 10 points over Severe. **Find it in:** Chapter 10.
 
@@ -9475,6 +9557,8 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Domain** *(setting)*. One of the seven schools of substrate-channeled power: **Tech, Synthesis, Social, Neural, Kinetic, Void, Lux**. **Find it in:** Chapter 18.
 
+**Domain Agency** *(design rule)*. Every Domain offers a Direct Power at each of Levels 1, 2, and 3, at least one usable against an unwilling target or obstacle within those Levels, and no more than one Reaction-only Power in its Level 1 trio. **Find it in:** Chapter 18 and section 4 of the Sacred System Bible in the Corebook manuscript.
+
 **Domain Power** *(mechanic)*. A named Power belonging to one of the seven Domains. Awakened characters normally prepare Powers through Loadout and Vault; the Sleeping Mystic reconstructs researched Powers through Uncanny Power. **Find it in:** Chapters 18 and 19.
 
 **Domain Study Project** *(Sleeping Mystic research)*. A clock equal to 4 plus the selected Domain level. Completion unlocks every Power in that Domain at exactly that level. Research above Level 1 requires two different Domains at the preceding level. **Find it in:** Chapter 7.
@@ -9484,6 +9568,10 @@ This appendix is both glossary and index. Each entry gives a working definition 
 **Duality Dice** *(mechanic)*. The two twelve-sided dice, one Hope, one Fear, rolled together for every meaningful action. Their colors determine narrative consequence. **Find it in:** Chapter 9.
 
 ## E
+
+**Effort** *(Sleeping resource)*. Begins each session at 2, caps at 6, gains 1 per meaningful Hope-dominant Roll, and recovers through Prepare at +1 on a Short Rest and +2 on a Long Rest. Uses the identical procedure to Hope. A Sleeping character pays Effort wherever a rule asks an Awakened character for Hope. There is no Effort Track. **Find it in:** Chapters 7 and 9.
+
+**Effort Track** *(deprecated)*. See **Effort** in Chapters 7 and 9.
 
 **Emergency Stabilization** *(Sleeping Mystic ritual option)*. While Sustained Restoration is active, consume all remaining ritual duration and end every effect to stabilize one affected Dying creature. It restores no HP. **Find it in:** Chapter 7.
 
@@ -9503,7 +9591,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 ## F
 
-**Far** *(range band)*. The third range band, 10-30 meters at personal scale. **Find it in:** Chapter 9.
+**Far** *(range band)*. The fourth personal range band, about 20-100 metres. **Find it in:** Chapter 10.
 
 **Fatal Compulsion** *(deprecated)*. An older name for the **Ailuran** ancestry mechanic. The canonical current name is **Irrepressible Curiosity**.
 
@@ -9515,7 +9603,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Finesse (Pilot/Navigate)** *(subtrait notation)*. A Finesse Roll used to pilot a vessel or navigate a route. It uses the Finesse Trait score. **Find it in:** Chapters 9 and 17.
 
-**Forgotten** *(wealth tier)*. **Wealth Tier 0**: a character entirely outside the Imperial economic system. No allowance, no purchasing power, only favors paid in blood, pain, or service. **Find it in:** Chapter 15.
+**Forgotten** *(wealth tier)*. Wealth Tier 0 grants no allowance or monthly asset. You may attempt one Tier 1 Wealth Check per month at DC 10. For higher Tiers, see the black market and favors. **Find it in:** Chapter 15.
 
 **Free Fleet** *(faction)*. The post-Silence civilization of independent ship crews, the galaxy's outcasts, traders, and wanderers, organized only by mutual aid. **Find it in:** Chapters 5, 8, Keeper's Companion.
 
@@ -9671,7 +9759,9 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Reputation Ladder** *(mechanic)*. The ten-level structure of Reputation scores, with thresholds at 2/5/10/17/25/35 RP positive and -2/-5/-10 negative. **Find it in:** Chapter 16.
 
-**Resolve** *(Sleeping path resource)*. A scarce pool spent on a Sleeping character's signature Resolve Moves. Resolve Dice are rolled when a Move says spend and roll. **Find it in:** Chapters 2 and 7.
+**Resolve** *(Sleeping path resource)*. A scarce pool spent on a Sleeping character's signature Resolve Moves. Resolve persists between sessions. Recover it through Prepare, a Sleeping Critical Success or an explicit grant. Roll Resolve Dice when a Move says spend and roll. **Find it in:** Chapters 2 and 7.
+
+**Round** *(mechanic)*. A sweep in which every eligible player character and the Keeper have each held the Spotlight at least once. **Find it in:** Chapters 9 and 10.
 
 **Rift Spinner** *(ancestry)*. One of the nine playable ancestries. **Find it in:** Chapter 3.
 
@@ -9701,7 +9791,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Spire of Verita** *(institution)*. The Solari Prime Mystic academy and Awakened training center. The galaxy's premier substrate-research institution, deeply staffed by **Celestiari**. **Find it in:** Chapter 5.
 
-**Spotlight (System)** *(mechanic)*. The dynamic distribution of narrative focus in personal and starship scenes. It is never determined by initiative, a contest, a Roll, a bonus, a penalty, Advantage, Disadvantage, or speed. A printed rule may require a character to yield Spotlight; the Keeper may spend Fear to Spotlight an eligible NPC under the Fear procedure. **Find it in:** Chapters 9, 10, and 17.
+**Spotlight (System)** *(mechanic)*. No initiative roll, contest, comparison, bonus, penalty, Advantage, Disadvantage, or speed value determines who holds it. Players pass it among eligible player characters freely and may hold it more than once in a round. The Keeper takes it at no Fear cost on a player's failed or Fear-dominant action Roll, and may spend 1 Fear to take it otherwise. A round is a bookkeeping sweep that ends when every eligible player character has held it at least once and the Keeper has taken at least one. **Find it in:** Chapters 9, 10, and 17.
 
 **Stasis Bubble** *(technology)*. The Pearl-Drive-generated zone inside which time stops during Veil transit. **Find it in:** Chapter 19.
 
@@ -9735,6 +9825,8 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Temples of Information** *(institution)*. The interstellar communications relay network, approximately 200 stations operating **quantum crystal pair** infrastructure. Aligned and maintained under **Kurogane** monopoly. **Find it in:** Chapter 13.
 
+**Temporary HP** *(mechanic)*. An HP buffer marked before the character's own HP, outside the Damage Resolution Order, in personal and shared shapes. **Find it in:** Chapter 10.
+
 **Threadbender** *(role)*. A trained Veil-navigator, a Mystic-aligned **Pilot** who reads substrate currents. **Find it in:** Chapter 19.
 
 **Threadwalker** *(role)*. A Veil-navigator on long-distance commercial routes. **Find it in:** Chapter 19.
@@ -9753,7 +9845,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Uncanny Archive** *(Sleeping Mystic Class Feature)*. An irregular collection of researched Domain-level packages. It has no Loadout or Vault; its Powers are accessed through Uncanny Power. **Find it in:** Chapter 7.
 
-**Uncanny Power** *(Sleeping Mystic Resolve Move)*. The Sleeping Mystic spends Resolve Dice, generates Fear as the Move directs, determines the accessible Power level through the Chapter 7 access procedure, then makes a Knowledge Spellcast Roll against **DC = 10 + the chosen Power's Level**, meaning the level of its unlocked Domain package. A Critical Success refunds the Resolve spent. **Find it in:** Chapters 7 and 18.
+**Uncanny Power** *(Sleeping Mystic Resolve Move)*. The Sleeping Mystic spends Resolve Dice, generates Fear as the Move directs, and determines the accessible Power level through the Chapter 7 access procedure. They pay the chosen Power's Hope cost in Effort, then make a Knowledge Spellcast Roll against DC = 10 + the Power's Domain-package level. A Critical Success refunds the Resolve spent. **Find it in:** Chapters 7 and 18.
 
 ## V
 
@@ -9781,7 +9873,9 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Veil-Touched** *(setting)*. A broad term for people or creatures altered by prolonged or unusual Veil exposure. It is descriptive, not a single diagnosis or ancestry. **Find it in:** Chapters 1, 17, and the Keeper's Companion.
 
-**Very Far** *(range band)*. The fourth range band, 30+ meters at personal scale. **Find it in:** Chapter 13.
+**Very Close** *(range band)*. The second personal range band, within about five metres. **Find it in:** Chapter 10.
+
+**Very Far** *(range band)*. The fifth personal range band, beyond normal combat reach. **Find it in:** Chapter 10.
 
 **Void** *(domain)*. The Domain of darkness, absence, and substrate-shadow. **Find it in:** Chapter 18.
 
@@ -9802,6 +9896,30 @@ This appendix is both glossary and index. Each entry gives a working definition 
 VeilFarers is an independent production by Pedro Almagro Torrecillas and is not affiliated with, endorsed, or sponsored by Critical Role or Darrington Press. It is built on the Daggerheart System Reference Document, used under the terms of the Darrington Press Community Gaming License. Daggerheart and its logos are trademarks of Critical Role Productions, LLC. All VeilFarers setting material, including the Stellar Veil, its species, factions, and history, is original to this work.
 
 # APPENDIX C: VERSION CONTROL
+
+### 12.7 - Path resource unification, Spotlight realignment, adversary Traits, Domain agency, defensive layering, and catalog repair.
+
+Effort now accrues, recovers, and resets exactly as Hope does. The two-segment Effort Track is retired. Effort no longer carries between sessions except when the Keeper allows the same-scene exception. Why: the half-rate engine was a compensation mechanism, not a fantasy; playtesting showed the doubled income is not unbalancing. The Paths now differ in what the resource buys, not in how the meter fills. Resolve remains the Sleeping character's persistent reserve.
+
+Prepare is a gain with a cap on both Paths and both rest lengths. The former Long Rest wording restored Hope to its session-start value, which could reduce a character holding more than that. A Sleeping character's Prepare also recovers Resolve in the same move. The Sleeping critical payout is 1 Stress cleared, 1 Effort, and 1 Resolve, fixed rather than chosen.
+
+A Sleeping character never ignores a Hope cost; it is paid in Effort, including variable, minimum, and all-remaining costs. Burnout pays for a Feature, never for a Power. Uncanny Power, Perfect Invocation, and Reach Beyond share one exclusion list and use the Power's printed activation timing, with the Spellcast Roll made on completion and all costs lost on interruption.
+
+The Spotlight handoff now follows the Daggerheart SRD flow. Player characters pass the Spotlight freely and may hold it more than once in a round. The Keeper takes it free on a player's failed or Fear-dominant action Roll and may spend 1 Fear otherwise. One Keeper Spotlight is one block of actions. The round is retained as a bookkeeping sweep with a floor, preserving every end-of-round procedure without rewriting a timer. Bible section 5 is amended explicitly: the no-Roll clause would have prohibited the SRD handoff.
+
+Adversary Traits. Every statted adversary prints the canonical six Traits, showing only values that differ from +0. They govern Reaction Rolls, contested rolls, and non-attack Trait Rolls; attacks keep the printed Attack modifier. Traits are never a target number. This closes the gap that required Reaction Rolls from adversaries without saying who rolled or with what, and gives Life Reader, Analyze Weakness, and Know the Beast something real to reveal.
+
+Domain Agency (Bible R1/R2/R3) is binding. Precision Strike moves from Kinetic 4 to Kinetic 1, retuned to DC 10, Close, (Proficiency)d8, with its cover-ignoring and Reaction-lock riders becoming a Tier 2+ clause; Tactical Overwatch moves to Kinetic 4 and its undefined "Advantage on their defense" becomes +2 Evasion. Eyes of Truth gains a Reveal Action mode. Kinetic Barrier costs 1 Hope and runs on charges equal to Proficiency eroded by natural 1s on a Tier-scaled Field Die; its flat pool and Resistance clause are retired. Photon Shield reduces damage by Tier x 5 and its Veil-Touched clause names the attacker.
+
+Damage Resolution Order is published in Chapter 10 and the Bible. Concentration and Temporary HP are defined once. "Ignoring armor" is replaced by the exact Universal Life Force phrasing. Threat Level becomes canonical Tier and role vocabulary. Deployed structures gain Major 6 / Severe 10. Guardian's Aegis, Mind Sanctuary, Temporal Maelstrom, Local Life Web, Beacon of Resurrection, Stellar Chorus, and Asteroid Redirect gain complete procedures. Local Life Web's per-day cost is corrected to per-week and its network-wide division to a two-party share. Megascale Fabrication and Bio-Weapon Architect state material costs in Credits. Precursor Protocol and Cosmic Engineer bound their scope.
+
+Consent and agency. Nine Powers gain or complete a player-consent clause; Consciousness Transfer's incomplete Domain lists become one general requirement rule; Temporal Freeze's undefined "accelerate" becomes a stated movement effect; Spatial Cache grants an exit; Genesis Protocol's sapient creation is independent rather than loyal by construction. Danger Sense loses its broken first-Spotlight clause. Eternal Beacon's automatic Pilot success becomes Advantage. Cosmic Luck's meta-game window becomes until its caster's next Long Rest. Destiny Weave requires consent before touching another player's Roll and its failure costs the caster. Veil Mastery's Rewind no longer generates resources.
+
+Catalog mathematics. Vector Calculus adds Tier (1-3) and treats a Hope die of 1 as 2; the earlier rule raised success at DC 15 from 43% to 84% at level 1 and to 100% at level 5, and collapsed Fear-dominant results from 45.8% to 7.6%. Silver Tongue's Tier range is corrected to (1-3). Temporal Disarray is rebuilt as a fixed-area zone-control Power with a pre-purchased intervention budget; inside it the Keeper rolls one d20 for adversary Attack and Reaction Rolls, removing dominance and every Fear-dominant adversary rider, and exact contested ties go to the player.
+
+Reputation changes are stated in RP in four Powers. The catalog's declared distribution is corrected to 7/6/6/2. Power acquisition is gated only by Power Level against character level; catalog Tier labels gate nothing, and a "Tier N+" clause inside a card reads character Tier. Wealth Tier 0 may attempt one Tier 1 Check per month. The glossary bestiary count is corrected to 47 (30 standard, 17 phased) and its pointer to the Keeper's Companion Chapter 12.
+
+### EARLIER EDITIONS
 
 ## 11.1-RC2 DRAFT 3 - EQUIPMENT BENCHMARK
 
@@ -9863,9 +9981,9 @@ The Core equipment catalog is explicitly canonical and Rust & Steel additive. Ph
 
 **11.1-RC2-draft6** - Manuscript and data synchronization pass. Rebuilt page-neutral Contents, repaired and alphabetized the Core glossary, added the Sleeping Mystic ritual/research terminology and House Kaelen, inserted class and subclass bookmark markers for the next PDF render, removed a stale Sleeping Mystic Stress example, and synchronized all four consolidated sources and canonical metadata. Final page numbers remain deferred to the PDF candidate render.
 
-**This copy: VeilFarers Corebook 12.06 canonical editorial release. Rules canon: 12.06.**
+**VeilFarers Corebook 12.7**
 
-Project rules in force across all versions: no em dashes; single-Trait Rolls; matching Duality Dice always resolve as Critical Success; the worst nonmatching result is Failure with Fear; the present day is about 103 years after the Great Silence.
+Project rules in force across all versions: no em dashes; single-Trait Rolls; matching Duality Dice always resolve as Critical Success after explicit face changes, with the Keeper d20 procedure confined to Temporal Disarray; the worst nonmatching result is Failure with Fear; the present day is about 103 years after the Great Silence.
 
 Versioning note: the whole line shares a unified decimal version. Increments of 0.01 mark minor revisions; increments of 0.1 mark major ones.
 
@@ -9961,7 +10079,7 @@ The review of Chapters 1 to 16 and 18 to 23 retained their load-bearing communit
 
 # THE SACRED SYSTEM BIBLE: NON-NEGOTIABLE CANON
 
-**Authority: Rules canon 12.06.** This appendix is the line-wide mechanical contract for *VeilFarers*. It is deliberately placed at the end of the Corebook so future work has one final reference. If another passage in this Corebook conflicts with this appendix, this appendix controls. If a supplement, adventure, quick reference, character sheet, example, or older release conflicts with the current Corebook, the current Corebook controls. A supplement may add content or a clearly labelled optional module; it may not silently replace a Core procedure.
+**Authority: Corebook 12.7.** This appendix is the line-wide mechanical contract for *VeilFarers*. It is deliberately placed at the end of the Corebook so future work has one final reference. If another passage in this Corebook conflicts with this appendix, this appendix controls. If a supplement, adventure, quick reference, character sheet, example, or older release conflicts with the current Corebook, the current Corebook controls. A supplement may add content or a clearly labelled optional module; it may not silently replace a Core procedure.
 
 A specific feature may override a general rule only when it states the exception, its trigger, cost, target, duration, and end condition. An unnamed implication is not an exception. A table may knowingly adopt a house rule, but that choice does not alter published canon.
 
@@ -9997,21 +10115,37 @@ Consequences are declared before dice settle or referenced from a complete print
 
 **Reaction Rolls.** Defensive responses use the named Trait as a Reaction Roll against a fixed DC. The system does not use saving throws, Reflex, Fortitude, Will, or a separate save statistic.
 
+An adversary uses the same six Traits. Its Reaction Roll is Duality + the named Trait, or +0 where that Trait is unprinted. Its Traits also govern the Keeper's side of any contested roll and any non-attack Trait Roll the adversary makes. Adversary attacks continue to use the printed Attack modifier, never a Trait.
+
+A Keeper Reaction or contested Roll generates no Hope, Effort, or Fear and grants no critical payout. Its dominance is used only for a contested tiebreak or a printed rider. It costs no Spotlight and no Fear, and the limit of one defensive Reaction per Spotlight cycle (one round) applies only to Features.
+
+A contested roll exists only where a Feature prints "contested", "opposed", or "against the target's [Trait]". Every other action uses a fixed DC.
+
+**Formal exception, Temporal Disarray.** Inside this Power's area, the Keeper rolls one d20 instead of two d12 for all adversary Reaction and Attack Rolls. A natural 20 succeeds as a Critical Success. A natural 1 has no automatic effect. These rolls have no dominance and generate no Fear, and adversary Attack Rolls cannot trigger Fear-dominant riders. This is the only place in the line where a single-die Keeper Roll or a natural-20 critical exists. It is created by a Level 8 Power, bounded by that Power's area and duration, and ends with the Power. Everywhere else, Keeper Rolls use Duality and matching dice remain the single Critical Success procedure.
+
+In a contested roll inside that area between a player's Duality Roll and the Keeper's d20, an exact tie is won by the player. This overrides the standard Hope-versus-Fear tiebreak, which does not apply to a single d20.
+
 ## 2. HOPE, EFFORT, RESOLVE, FEAR, AND STRESS
 
 ### Hope
 
 Awakened characters begin each normal session with 2 Hope and hold at most 6. Hope does not carry between sessions unless play resumes the same unresolved scene. A Hope-dominant Success or Failure grants 1 Hope. A Critical Success clears 1 Stress and grants 1 Hope. Hope beyond the cap is lost.
 
-### Effort and the Effort Track
+At 0 Hope, an Awakened character cannot activate a Power. This is checked before paying the cost.
 
-Sleeping characters begin play with 2 Effort and hold at most 6. Effort and its two-segment Track persist between sessions. On a meaningful Hope-dominant roll, mark one segment whether the roll succeeds or fails. When both segments are marked, clear them and gain 1 Effort. Trivial, repeated, or consequence-free rolls never mark the Track. Rest and Recovery never generate Effort. Only a rule that explicitly names an exception may grant it directly.
+### Effort
 
-On a Critical Success, a Sleeping character clears 1 Stress, marks both Effort Track segments and resolves the completed Track for 1 Effort, then gains one further point placed in Effort or Resolve. If Effort is full, that further point becomes Resolve. This is the complete Sleeping critical payout.
+Sleeping characters begin each session with 2 Effort and hold at most 6. Effort resets to 2 at session start exactly as Hope does and does not normally carry between sessions; the in medias res exception is the same as Hope's. On a meaningful Hope-dominant player Roll, gain 1 Effort whether the Roll succeeds or fails. Trivial, repeated, or consequence-free Rolls generate nothing. Effort recovers through Prepare at the same amounts as Hope. There is no Effort Track.
+
+On a Critical Success, a Sleeping character clears 1 Stress, gains 1 Effort, and gains 1 Resolve. Each gain is capped separately and excess is lost. This is the complete Sleeping critical payout and the only ordinary way to gain Resolve outside rest.
+
+Cost substitution. A Sleeping character never ignores a Hope cost. When any rule, Power, or Feature asks for Hope, the Sleeping character pays the same amount in Effort, including variable, minimum, and all-remaining costs. If the cost cannot be paid, the effect does not activate. Burnout pays for a Feature, never for a Power's substituted Hope cost.
+
+Resolve persists between sessions. Effort normally resets.
 
 ### Resolve
 
-Resolve Dice are d4 unless the Tier 3 Tempered Resolve option upgrades the whole pool to d6. Maximum Resolve is 2 at level 1, 3 at level 3, 4 at level 5, 5 at level 7, and 6 at level 9. A Sleeping character begins play with the pool full; it otherwise persists between sessions. Resolve is recovered by choosing Prepare during rest, by the Sleeping critical payout, or by a feature that explicitly grants it. Resolve added to a roll changes only the total.
+Resolve Dice are d4 unless the Tier 3 Tempered Resolve option upgrades the whole pool to d6. Maximum Resolve is 2 at level 1, 3 at level 3, 4 at level 5, 5 at level 7, and 6 at level 9. A Sleeping character begins play with the pool full; it otherwise persists between sessions. Resolve is recovered by choosing Prepare during rest, by the Sleeping critical payout, or by a feature that explicitly grants it. A Short Rest Prepare recovers 1 Resolve Die; a Long Rest Prepare restores the pool to maximum. Resolve added to a roll changes only the total.
 
 ### Fear
 
@@ -10025,35 +10159,63 @@ Default Stress maximum is 6; Synthetics have 7. At maximum, a character is Overw
 
 ## 3. REST AND RECOVERY
 
-During a **Short Rest**, choose two different moves: Tend Wounds clears `1d4 + Tier` HP; Clear Stress clears `1d4 + Tier` Stress; Repair Armor restores `1d4 + Tier` Armor Slots with suitable tools; Prepare grants 1 Hope if Awakened or 1 Resolve if Sleeping. During a **Long Rest**, choose two different moves: Recover clears all HP; Decompress clears all Stress, including Long Bruise; Repair All Armor restores all Armor Slots; Prepare restores Hope to its normal session-start value or Resolve to maximum. A move cannot be chosen twice unless a feature explicitly allows it.
+During a **Short Rest**, choose two different moves: Tend Wounds clears `1d4 + Tier` HP; Clear Stress clears `1d4 + Tier` Stress; Repair Armor restores `1d4 + Tier` Armor Slots with suitable tools; the fourth option is Prepare. During a **Long Rest**, choose two different moves: Recover clears all HP; Decompress clears all Stress, including Long Bruise; Repair All Armor restores all Armor Slots; the fourth option is Prepare. A move cannot be chosen twice unless a feature explicitly allows it.
 
-A Sleeping character needs their named Recovery Anchor to choose Clear Stress during a Short Rest or Decompress during a Long Rest. The Anchor is not a roll and does not affect Prepare, wound care, or armor repair. If it is unavailable, establish a new Anchor over a Long Rest. Downtime restores HP, Stress, Armor Slots, and renewable resources to maximum. Neither rest nor Recovery generates Effort.
+Prepare grants 1 Hope if Awakened or 1 Effort if Sleeping on a Short Rest, and 2 Hope or 2 Effort on a Long Rest, never above the maximum of 6. A Sleeping character also recovers 1 Resolve Die on a Short Rest or restores Resolve to maximum on a Long Rest. Recovery is a gain with a cap and never reduces a resource.
+
+A Sleeping character needs their named Recovery Anchor to choose Clear Stress during a Short Rest or Decompress during a Long Rest. The Anchor is not a roll and does not affect Prepare, wound care, or armor repair. If it is unavailable, establish a new Anchor over a Long Rest. Downtime restores HP, Stress, Armor Slots, and renewable resources to maximum.
 
 ## 4. PATHS, CREATION, POWERS, AND ADVANCEMENT
 
-Awakened and Sleeping are complete, equal Paths. A starting Awakened character has two Experiences at +2, 2 Hope, and a Starter Loadout of exactly two Level 1 Powers from accessible Domains. A starting Sleeping character has three Experiences at +2, 2 Effort, a two-segment Effort Track, full Resolve, the class Moves, Honed Edge, and a Recovery Anchor. Ancestry never determines Path.
+Awakened and Sleeping are complete, equal Paths. A starting Awakened character has two Experiences at +2, 2 Hope, and a Starter Loadout of exactly two Level 1 Powers from accessible Domains. A starting Sleeping character has three Experiences at +2, 2 Effort, full Resolve, the class Moves, Honed Edge, and a Recovery Anchor. Ancestry never determines Path.
 
 **Ancestry Complications.** At most once per character per session, after a player-rolled Fear-dominant noncritical Roll materially uses an Ancestry Gift, the Keeper may spend 1 Fear and roll 1d6 on that ancestry's table. The result is rolled, never chosen. Matching dice never trigger it and it never selects a player Action. Apply only a complete printed effect; if a row lacks one, its full mechanical effect is to mark 1 Stress and use the row only as narration.
 
 An Awakened Loadout holds 5 Powers at Tier 1, 6 at Tier 2, and 7 at Tier 3. The Vault has no cap. A Power acquired through Chapter 12 Option 8 enters the Vault. Recall is free during a Long Rest; during a Short Rest it costs the Power's printed Recall Cost in Stress; during an active scene it uses an Action, costs the printed Recall Cost, and costs 1 Hope. Self-Recalling Powers use their own printed procedure. There is no automatic Power every level and no extra Mystic Loadout slot.
 
-**Formal DC exception, Sleeping Mystic.** Uncanny Power first rolls spent Resolve Dice plus Knowledge to set the highest accessible Domain level, capped by character level. After choosing an unlocked Power at or below that result, make Knowledge Spellcast against `DC = 10 + the chosen Power's Domain-package level`. This formula is the only standard player-facing exception to the fixed DC ladder; it is not rounded to a rung. The Keeper gains 1 Fear per Resolve spent, subject to the hard maximum of 12. A Critical Success refunds the spent Resolve after the Power manifests; the Fear remains.
+**Power acquisition.** Compare the Power's Level with the character's effective level in its Domain. Catalog Tier labels do not restrict access. A Tier requirement within a card uses character Tier.
+
+**Formal DC exception, Sleeping Mystic.** Uncanny Power first rolls spent Resolve Dice plus Knowledge to set the highest accessible Domain level, capped by character level. After choosing an unlocked Power at or below that result, make Knowledge Spellcast against `DC = 10 + the chosen Power's Domain-package level`. This formula is the only standard player-facing exception to the fixed DC ladder; it is not rounded to a rung. The Mystic pays the chosen Power's Hope cost in Effort. The Keeper gains 1 Fear per Resolve spent, subject to the hard maximum of 12. A Critical Success refunds the spent Resolve after the Power manifests; the Fear remains. A Sleeping Mystic at 0 Effort cannot manifest.
+
+No Sleeping Mystic Feature may reproduce a Reaction Power, a Passive Power, or any Power whose Type is Long-Term Project or whose effect requires a Long-Term Project clock.
+
+**Concentration.** A Concentration Power is Persistent and holds a Loadout slot. Only one can be maintained at a time. Activating a second ends the first immediately. End the effect when the caster marks Stress from any source, including a Power cost, becomes Incapacitated, Dying, or Final, reaches the end of its duration, or ends it as a free effect on their own Spotlight.
 
 **Multiclass.** Available at level 5 or later, once per character, and costs both Advancement Slots for that level on either Path. It grants the secondary Hope Feature or Effort Feature and a new Background Question, never the second Class Feature, Subclass, starter Loadout, Class Items, resource pool, Tier Achievement, or Loadout capacity. An Awakened multiclass activates one genuinely new Domain at half level, rounded up. A Sleeping multiclass gains one eligible Class Resolve Move and records one genuinely new Dormant Domain; that Domain grants nothing while Sleeping.
 
-**Path change.** Core play permits only Sleeping to Awakened, and only when a qualifying event in the fiction explicitly triggers the option. It is never an ordinary advancement choice, level reward, group vote, or compulsory upgrade. Convert Effort to Hope up to 6; retire Effort, Track, Resolve, Honed Edge, free Experience use, Recovery Anchor, Sleeping Features and Moves; activate the corresponding Awakened package and two legal Level 1 Powers. For a Sleeping multiclass, convert the secondary Effort Feature, retire its secondary Resolve Move, and activate its Dormant Domain without new Slots or starter Powers. The Core contains no ordinary reverse procedure. Keeper-only reversal rules are exceptional, event-triggered, consent-based options and never become a player-selectable Core procedure.
+**Path change.** Core play permits only Sleeping to Awakened, and only when a qualifying event in the fiction explicitly triggers the option. It is never an ordinary advancement choice, level reward, group vote, or compulsory upgrade. Convert Effort to Hope up to 6; retire Effort, Resolve, Honed Edge, free Experience use, Recovery Anchor, Sleeping Features and Moves; activate the corresponding Awakened package and two legal Level 1 Powers. For a Sleeping multiclass, convert the secondary Effort Feature, retire its secondary Resolve Move, and activate its Dormant Domain without new Slots or starter Powers. The Core contains no ordinary reverse procedure. Keeper-only reversal rules are exceptional, event-triggered, consent-based options and never become a player-selectable Core procedure.
+
+**Domain Agency.** Every Domain must satisfy three structural requirements at Levels 1 to 3.
+
+**R1, Agency.** Each of Levels 1, 2, and 3 must contain at least one Direct Power: an Ability or Spell activated as an Action on the character's own Spotlight, with no Reaction trigger, producing an immediate observable effect on a target, a zone, or the environment. A Power that only modifies a Roll the character was already making is a rider and does not count.
+
+**R2, Initiative.** At least one Direct Power at Levels 1 to 3 must be usable against an unwilling target or an obstacle. Synthesis may satisfy this through an effect on the environment or an organism.
+
+**R3, Reaction ceiling.** At most one of a Domain's three Level 1 Powers may be a Reaction-only Power.
 
 ## 5. PERSONAL COMBAT
 
-Combat uses the Spotlight, not rolled initiative. Spotlight is dynamic: it is never gained, lost, compared, or resolved through a contest, Roll, initiative value, bonus, penalty, Advantage, Disadvantage, or speed. The players choose among eligible PCs as the fiction permits; the Keeper chooses eligible NPCs or Threat Groups and may spend Fear to Spotlight one eligible NPC under the Fear procedure. A printed rule may require a character to yield Spotlight, but no rule may create a Spotlight contest. One significant action normally spends the Spotlight; Reactions and explicit free effects work only as printed. Attacks are Duality Rolls using the named Trait against Evasion. Area effects use Reaction Rolls, not saves.
+Combat uses the Spotlight, not rolled initiative. No initiative roll, contest, comparison, bonus, penalty, Advantage, Disadvantage, or speed value determines who holds the Spotlight, and no rule may create a Spotlight contest.
 
-Where legacy card text says a character's **turn**, read it as that character's current Spotlight. “Until the end of the next Spotlight” means until the end of that character's next Spotlight. A **round** ends after every eligible participant has taken exactly one Spotlight, unless a printed feature explicitly grants an additional Action without another Spotlight; end-of-round effects then resolve once.
+Players pass the Spotlight among eligible player characters as the fiction permits. A player character may hold the Spotlight more than once in a round.
+
+The Keeper takes the Spotlight at no Fear cost whenever a player's action Roll fails or resolves with Fear dominance, and may spend 1 Fear to take it at any other moment. This outcome-based handoff is the one printed exception to the no-Roll clause above and is not a Spotlight contest. One Keeper Spotlight is one block of actions for the affected adversaries, not one Action per adversary.
+
+A round is a bookkeeping sweep. It ends when every eligible player character has held the Spotlight at least once and the Keeper has taken at least one. End-of-round effects resolve once at that moment. If every eligible player character has held the Spotlight and the Keeper has taken none, the Keeper takes one at no cost to close the sweep.
+
+One significant action normally spends the Spotlight. Reactions and explicit free effects work only as printed. A printed rule may require a character to yield Spotlight. Attacks are Duality Rolls using the named Trait against Evasion. Area effects use Reaction Rolls.
+
+Where legacy card text says a character's **turn**, read it as that character's current Spotlight. “Until the end of the next Spotlight” means until the end of that character's next Spotlight.
 
 Personal ranges are Melee, Very Close, Close, Far, and Very Far. Movement and features use bands, not feet, meters of Speed, Short, or Medium range. Exact measurements may describe fiction but do not create extra mechanical bands.
 
 **Personal weapon Proficiency.** Identify one Proficiency Die in the printed damage expression, normally the first listed die. Roll that die once per Proficiency rank, every other printed die once, and the flat modifier once. Thus `2d8+2` at Proficiency 3 is `4d8+2`. Never add the attack Trait to damage unless a feature says so.
 
-Compare damage with Major and Severe Thresholds: below Major marks 1 HP; Major to below Severe marks 2; Severe or above marks 3; every full 10 above Severe marks 1 additional HP. One Armor Slot lowers the hit one severity step. Direct HP damage bypasses Thresholds and Armor Slots only when the rule explicitly says direct.
+**Damage Resolution Order.** When more than one defensive effect applies to a single hit, resolve them in this order: (1) effects that absorb raw incoming damage point for point; (2) other effects that reduce incoming damage by a fixed amount or fraction, including Resistance, each applied to what remains; (3) the damage type's Penetration, lowering Thresholds for that hit; (4) comparison with Major and Severe, including Overkill; (5) Armor Slots. This order is universal and no feature may reorder it without stating the exception.
+
+If no damage remains after absorption and reductions, mark no HP. Otherwise compare damage with Major and Severe Thresholds: below Major marks 1 HP; Major to below Severe marks 2; Severe or above marks 3; every full 10 above Severe marks 1 additional HP. One Armor Slot lowers the hit one severity step. Direct HP damage bypasses Thresholds and Armor Slots only when the rule explicitly says direct.
+
+**Temporary HP.** After resolving damage, mark temporary HP before the character's own HP. A personal pool serves one creature. A shared pool serves all named members until depleted. Keep only the higher pool. Temporary HP cannot be healed, raise maximum HP, or prevent Dying when all of the character's own HP are marked. Unused temporary HP expire at the end of the scene unless the source specifies otherwise.
 
 On a player attack Critical Success, double the complete normal damage-dice pool and add flat modifiers once. On a Keeper attack Critical Success, maximize every die in the normal pool and add flat modifiers once. Then resolve thresholds and Armor Slots normally.
 
@@ -10115,7 +10277,21 @@ HP loss does not stop at 0 HP. Exactly 0 HP is Dying with the Death Move availab
 
 ## 8. ADVERSARIES, FEAR ABILITIES, AND OPTIONAL MODULES
 
-Keeper's Companion is the canonical adversary registry. An expansion variant must have a distinct name if its stat block differs. Adversaries are attacked against Evasion; they do not possess a second Difficulty defense. A creature may use at most one Fear Ability per Spotlight cycle, plus one eligible defensive Reaction, unless a specific stat block explicitly says otherwise.
+Keeper's Companion is the canonical adversary registry. An expansion variant must have a distinct name if its stat block differs. Adversaries are attacked against Evasion; they do not possess a second Difficulty defense. A creature may use at most one Fear Ability per round, plus one eligible defensive Reaction Feature, unless a specific stat block explicitly says otherwise.
+
+Adversary Traits are what the adversary rolls, never a number the crew rolls against. Evasion remains the only static defense. A high Trait does not make an adversary harder to hit; it makes the adversary better on its own axis. This creates no second Difficulty defense.
+
+Unprinted Traits are +0. Print only values that differ from +0. Minions print no Traits. A Threat Group shares one Trait block.
+
+Per-Tier creation guide, advisory only; the printed value always controls: 
+
+- Tier 1 signature +2, secondary +1, floor -1, cap +2.
+- Tier 2 signature +3, secondary +2, floor -1, cap +3.
+- Tier 3 signature +4, secondary +3, floor -2, cap +4.
+- Tier 4 signature +6, secondary +4, floor -2, cap +6.
+- Tier 5 signature +8, secondary +6, floor -2, cap +8.
+
+A non-sapient creature may carry Knowledge -2 at any Tier. Every statted non-Minion adversary carries at least one Trait below +0 unless it is a mindless construct or a Mythic set-piece.
 
 Optional modules must be labelled before their rules, state when they are adopted, define every new track and term, and describe their interface with the Core engine. An optional module is never active merely because its book is open. Social conflict cannot compel a player character's belief, identity, allegiance, Awakening, or final decision without that player's consent.
 
@@ -10126,7 +10302,7 @@ Every future manuscript, reference card, pregen, and example must pass these che
 - Matching Duality Dice always use the single Critical Success procedure. No negative-critical label, double-1 mishap, low-Fear-face malfunction, or generic mishap trigger may appear.
 - Fear maximum is 12 everywhere, with session reset and explicit generation only.
 - Success with Fear and Failure with Fear may apply only one predeclared or printed consequence; the consequence resolves with that Roll and is never banked or invented retroactively.
-- No saves, rolled initiative, Spotlight contest, or Roll/bonus/penalty/Advantage/Disadvantage/speed that determines who takes Spotlight may appear as an active mechanic. A printed rule may only require a character to yield Spotlight, and the Keeper may only take it through the Fear procedure. No separate Awareness/Stealth/Deception/Tech skills, personal Medium/Short range, feet of Speed, Difficulty defense, undefined secondary ship-damage track, or undefined condition/damage/tag may appear as an active mechanic.
+- No saves, rolled initiative, Spotlight contest, or Roll/bonus/penalty/Advantage/Disadvantage/speed that determines who takes Spotlight may appear as an active mechanic. A printed rule may only require a character to yield Spotlight, and the Keeper may only take it through the Fear procedure. No separate Awareness/Stealth/Deception/Tech skills, personal Medium/Short range, feet of Speed, Difficulty defense, undefined secondary ship-damage track, or undefined condition/damage/tag may appear as an active mechanic. The Keeper's outcome-based handoff and the Temporal Disarray exception are the two printed exceptions to this check. Neither is a contest.
 - Every DC uses the standard ladder or names its formal exception.
 - Every mechanical noun is defined before use, including trigger, cost, target, effect, duration, stacking, and end condition where relevant.
 - Resistance always uses the Core half-damage procedure; an armor property that increases Thresholds must say so and is not Resistance.
@@ -10134,6 +10310,16 @@ Every future manuscript, reference card, pregen, and example must pass these che
 - Worked examples must execute every relevant rule in order, including costs, critical payout, end-of-round regeneration, Heat, and resource caps.
 - The same named adversary, hull, weapon, property, and condition must have one mechanical identity. A variant needs a distinct name.
 - Core authority, event-triggered Sleeping-to-Awakened conversion, two-Slot multiclassing, nonbankable Advancement Slots, rest choices, Recall costs, Reaction Rolls, personal damage, and starship damage may not be changed by implication.
+
+- Effort and Hope use identical resource procedures: session reset to 2, cap 6, 1 per meaningful Hope-dominant Roll, +1 on a Short Rest Prepare, +2 on a Long Rest Prepare. No active Effort Track, segment, half-rate generator, or routine cross-session Effort carryover may appear. Preserve the same-scene exception.
+- A Sleeping character never ignores a Hope cost; it is paid in Effort. Burnout pays for a Feature, never for a Power. No Sleeping Mystic Feature may reproduce a Reaction Power, a Passive Power, or a Long-Term Project.
+- Prepare is a gain with a cap. No rest move may set a resource to a fixed value or reduce it.
+- Every rule requiring a Reaction Roll from an adversary resolves through that adversary's printed Trait. No product may auto-apply a Condition to an adversary in place of that Roll, and none may invent a static Trait defense.
+- Every Domain offers a Direct Power at each of Levels 1, 2, and 3, offers at least one Direct Power usable against an unwilling target or obstacle within those Levels, and has no more than one Reaction-only Power in its Level 1 trio.
+- Damage resolves in the published order. No card, example, or quick reference may resolve two defensive layers in a different order.
+- A Power that alters, moves, freezes, stores, possesses, or redirects a player character, or that dictates their belief, allegiance, or action, states that player's consent requirement in its own text. A Power that creates a sapient being does not compel its loyalty. No reversal effect generates a Path resource.
+- Power acquisition is gated only by Power Level against character level. Catalog Tier labels gate nothing. The multiclass Domain uses its effective character level.
+- The Keeper's free Spotlight on a player's failed or Fear-dominant action Roll is the one printed outcome-based handoff. The Temporal Disarray d20 exception is printed, local, and duration-bounded. Neither violates the no-initiative, single-critical, or no-saves checks.
 
 ## 10. CANON CHANGE PROTOCOL
 

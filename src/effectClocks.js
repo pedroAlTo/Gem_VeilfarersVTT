@@ -63,7 +63,7 @@ export function cardDuration(card, token = {}, roll = rollDie) {
   if (rolled) {
     const n = clamp(rolled[1] || 1, 1, 4), sides = clamp(rolled[2], 2, 20);
     const faces = Array.from({ length: n }, () => roll(sides)), total = clamp(faces.reduce((a, b) => a + b, 0), 1, MAX_SEGMENTS);
-    return { ...base, segments: total, faces, note: `${n}d${sides} [${faces.join(', ')}]: dura ${total} turno${total > 1 ? 's' : ''}.`, perTick };
+    return { ...base, segments: total, faces, note: `${n}d${sides} [${faces.join(', ')}]: dura ${total} turno${total > 1 ? 's' : ''}.`, perTick, ...(/turns|rounds/i.test(rolled[0]) ? { unit: 'turn' } : {}) };
   }
   const timedContext = { 'Ecosystem Analysis': '24 horas', 'Perfect Facade': '1 hora' };
   if (Object.hasOwn(timedContext, card?.name)) return { ...base, segments: 1, tick: 'manual', note: 'Dura ' + timedContext[card.name] + '.' };
@@ -71,7 +71,7 @@ export function cardDuration(card, token = {}, roll = rollDie) {
   const rounds = own.match(/(?:lasts?|lasting|for) (\d+|one|two|three|four|five|six) (?:more |additional )?(?:Spotlights|turns|rounds?)\b/i);
   if (rounds) {
     const n = clamp(num(rounds[1]), 1, MAX_SEGMENTS);
-    return { ...base, segments: n, note: `Dura ${n} turno${n > 1 ? 's' : ''}.`, perTick };
+    return { ...base, segments: n, note: `Dura ${n} turno${n > 1 ? 's' : ''}.`, perTick, ...(/turns|rounds?\b/i.test(rounds[0]) ? { unit: 'turn' } : {}) };
   }
   if (/\b(?:until|for|on) (?:the (?:start|end) of )?your next Spotlight\b/i.test(own)) {
     return { ...base, segments: 1, note: 'Dura hasta tu próximo Spotlight.', perTick };
@@ -83,8 +83,15 @@ export function cardDuration(card, token = {}, roll = rollDie) {
 }
 
 export function newClock(duration, { id = `fx_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, source = '' } = {}) {
-  return { id, name: duration.name, segments: clamp(duration.segments, 1, MAX_SEGMENTS), filled: 0, tick: duration.tick || 'spotlight', ...(duration.perTick ? { perTick: duration.perTick } : {}), ...(duration.scene ? { scene: true } : {}), ...(duration.die ? { die: duration.die } : {}), ...(source ? { source: String(source).slice(0, 80) } : {}) };
+  return { id, name: duration.name, segments: clamp(duration.segments, 1, MAX_SEGMENTS), filled: 0, tick: duration.tick || 'spotlight', ...(duration.perTick ? { perTick: duration.perTick } : {}), ...(duration.scene ? { scene: true } : {}), ...(duration.die ? { die: duration.die } : {}), ...(duration.unit === 'turn' ? { unit: 'turn' } : {}), ...(source ? { source: String(source).slice(0, 80) } : {}) };
 }
+
+// A clock counted in turns (v2.68.5, user report: «avanzar una ronda no hace trigger del rapid
+// regeneration»): with the round tracker each round is one turn of every participant. The turn
+// counts when the target takes the Spotlight, as before; if the round closes without it having
+// taken it, it counts then (effectClockRuntime). Once per round: `turnRound` keeps the round in
+// which it was counted. Clocks saved before `unit` existed: Rapid Regeneration by name.
+export const isTurnClock = c => c?.tick === 'spotlight' && (c.unit === 'turn' || /^rapid regeneration$/i.test(String(c.name || '')));
 
 // Starting the same effect again restarts its clock.
 export function addClock(list = [], clock) {
@@ -143,6 +150,8 @@ export function validEffectClocks(v) {
     && (c.cascade === undefined || typeof c.cascade === 'boolean') && (c.sanctum === undefined || typeof c.sanctum === 'boolean')
     && (c.endStress === undefined || (Number.isInteger(c.endStress) && c.endStress >= 1 && c.endStress <= 6))
     && (c.grantWeapon === undefined || (typeof c.grantWeapon === 'string' && c.grantWeapon.length <= 100))
+    && (c.dome === undefined || typeof c.dome === 'boolean') && (c.domeHeal === undefined || typeof c.domeHeal === 'boolean')
+    && (c.unit === undefined || c.unit === 'turn') && (c.turnRound === undefined || (typeof c.turnRound === 'string' && c.turnRound.length <= 160))
     && (c.source === undefined || (typeof c.source === 'string' && c.source.length <= 80)));
 }
 

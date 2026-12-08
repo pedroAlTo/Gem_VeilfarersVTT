@@ -13,6 +13,8 @@ import { mountEquipmentPanel } from './equipmentUI.js';
 import { conditionBadges, openConditions } from './conditionUI.js';
 import { isPath, pathBadge } from './statePowers.js';
 import { clockPieHTML, editClock, tickClocks, MAX_SEGMENTS } from './effectClocks.js';
+import { cardData, loadCardData } from './cardData.js';
+import { identityFieldsHTML, readIdentity, identityPatch, bindIdentity, RANKS, readDomainPowers, applyDomainPowers } from './identityPicker.js';
 
 // Effect clocks (Path to Nirvana, Rapid Regeneration…): mark, unmark, resize or end them.
 function effectClocksEditorHTML(token) {
@@ -98,7 +100,8 @@ export function openDossier(token, openSettings, initialTab = 'stats') {
         ${!pc && token.actorType !== 'drone' ? '<label class="dossier-field"><span>Descripción</span><textarea class="hud-input" name="description" rows="3" maxlength="10000">' + e(adversaryDescription(token)) + '</textarea></label>' : ''}
         <div class="dossier-condition-summary"><button type="button" class="hud-btn" data-open-conditions>Condiciones</button><div class="condition-badges" data-condition-badges>${conditionBadges(token)}</div></div>
         <div class="effect-clock-editor" data-effect-clocks>${effectClocksEditorHTML(token)}</div>
-        <div class="dossier-identity">${field('Nombre', 'actorName', token.name)}${field(pc ? 'Clase' : 'Rol', pc ? 'characterClass' : 'roleTag', pc ? token.characterClass || '' : token.roleTag || '')}${pc ? field('Subclase', 'subclass', token.subclass || '') : ''}${field('Ancestry / especie', 'species', token.species || '')}${pc ? field('Pronombres', 'portraitPronouns', token.pronouns || '') + `<label class="dossier-field"><span>Género del retrato</span><vf-select class="hud-select" data-gender>${portraitGenderOptions(sheetGender(token, token.sourceCharacter?.document?.fields))}</vf-select></label>` + field('Comunidad', 'community', token.community || '') + stat('Nivel', 'level', token.level ?? 1, 1, 100) + stat('Proficiency', 'proficiency', token.proficiency ?? 1, 1, 100) : ''}${stat('Evasion', 'evasion', token.evasion ?? 10, 0, 100)}</div>
+        <div class="dossier-identity">${field('Nombre', 'actorName', token.name)}${pc ? `<div class="dossier-identity-picker" data-identity-box>${identityFieldsHTML(token, cardData())}</div>` : field('Rol', 'roleTag', token.roleTag || '') + field('Ancestry / especie', 'species', token.species || '')}${pc ? field('Pronombres', 'portraitPronouns', token.pronouns || '') + `<label class="dossier-field"><span>Género del retrato</span><vf-select class="hud-select" data-gender>${portraitGenderOptions(sheetGender(token, token.sourceCharacter?.document?.fields))}</vf-select></label>` + stat('Nivel', 'level', token.level ?? 1, 1, 100) + stat('Proficiency', 'proficiency', token.proficiency ?? 1, 1, 100) : ''}${stat('Evasion', 'evasion', token.evasion ?? 10, 0, 100)}</div>
+        ${pc ? '<div class="dossier-identity-cards sheet-full" data-identity-cards></div><div class="dossier-identity-cards identity-domain-powers sheet-full" data-domain-powers hidden></div>' : ''}
         <div class="dossier-resources">
           ${[['hp', 'HP · disponibles'], ['armor', 'Armor · disponibles'], ['stress', 'Stress · marcado']].map(([k, label]) => `<section class="dossier-resource ${k}"><h4>${label}</h4><div>${stat('Actual', `${k}_current`, token[k]?.current)}${stat('Máximo', `${k}_max`, token[k]?.max, k === 'hp' ? 1 : 0)}</div></section>`).join('')}
           ${pc ? `<section class="dossier-resource path"><h4>${e(token.path || 'Awakened')}</h4><div>${token.path === 'Sleeping' ? stat('Effort', 'effort', token.effort, 0, token.effortMax ?? 6) + stat('Resolve', 'resolve_current', token.resolve?.current, 0, token.resolve?.max ?? 2) : stat('Hope', 'hope', token.hope, 0, token.hopeMax ?? 6)}</div></section>` : ''}
@@ -249,7 +252,15 @@ export function openDossier(token, openSettings, initialTab = 'stats') {
     for (const key of ['hp', 'armor', 'stress']) updated[key] = { ...current[key], current: Number(data[`${key}_current`]), max: Number(data[`${key}_max`]) };
     for (const key of ['majorThreshold', 'severeThreshold']) updated.hp[key] = data[key] === '' ? null : Number(data[key]);
     if (pc) {
+      // Class, Subclass, its rank, Ancestry and Community come from the Corebook lists; only what
+      // changed is written, so an imported free text nobody touched stays as it was.
+      const identity = identityPatch(current, readIdentity(modal), cardData());
+      Object.assign(updated, identity);
+      if ('subclassRank' in identity) updated.advancement = { ...(updated.advancement || {}), subclassUpgrades: Math.max(0, RANKS.indexOf(identity.subclassRank)) };
       updated.roleTag = [updated.characterClass, updated.subclass].filter(Boolean).join(' · ');
+      // A new Class (or Veil Alignment, or Vanguard branch) brings the Powers of its Domains.
+      const domainChoice = readDomainPowers(modal, current, cardData());
+      if (domainChoice) { const next = applyDomainPowers(updated, cardData(), domainChoice); if (next.sourceCharacter) updated.sourceCharacter = next.sourceCharacter; if (next.sheetFields) updated.sheetFields = next.sheetFields; }
       updated.traits = Object.fromEntries(TRAIT_IDS.map(k => [k, Number(data[`trait_${k}`])]));
       if (token.path === 'Sleeping') updated.resolve = { current: Number(data.resolve_current), max: Number(data.resolve_max), dieType: data.resolve_die };
     }
@@ -264,6 +275,15 @@ export function openDossier(token, openSettings, initialTab = 'stats') {
   };
   modal.querySelector('#dossier_export').onclick = () => run(() => downloadJSON(exportNativeCharacter(read()), `${token.name}-VTT.json`));
   if (imported) modal.querySelector('#dossier_system').onclick = () => run(() => downloadJSON(exportSystemCharacter(read()), `${token.name}.json`));
+  // The Corebook lists load in the background the first time; the picker fills in when they arrive.
+  const mountIdentity = rules => {
+    const box = modal.querySelector('[data-identity-box]');
+    if (!box) return;
+    if (rules && !box.dataset.ready) { box.innerHTML = identityFieldsHTML(store.state.tokens.find(t => t.id === token.id) || token, rules); box.dataset.ready = '1'; }
+    if (rules) bindIdentity(modal, token, rules);
+    if (playerView) box.querySelectorAll('vf-select').forEach(el => { el.disabled = true; });
+  };
+  if (pc) { if (cardData()) { modal.querySelector('[data-identity-box]').dataset.ready = '1'; mountIdentity(cardData()); } else loadCardData().then(rules => { if (modal.isConnected) mountIdentity(rules); }).catch(() => {}); }
   if (playerView) {
     modal.querySelectorAll('form input, form textarea, form vf-select, form button[type=submit], #dossier_token').forEach(el => el.disabled = true);
     if (store.canEditToken(token.id)) {

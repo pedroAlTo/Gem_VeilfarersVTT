@@ -1,4 +1,5 @@
 import { store as defaultStore } from './state.js';
+import { isRoundFoe, roundRules } from './roundTracker.js';
 import { newId } from './persistence.js';
 import { cardDuration, newClock, addClock, tickClocks, helpsOthers, durationDice, tierOf } from './effectClocks.js';
 import { rollVeilfarersCheck, checkMath, TRAITS, SUBTRAITS, damageTypeOf } from './rulesEngine.js';
@@ -8,7 +9,7 @@ import { cardTargets, createResolution, awaitingRoll, cardToAmend, completeCardR
 import { firstStrikeRider } from './damageRiders.js';
 import { REACTIONS, holdsReaction, canPay } from './powerReactions.js';
 import { rollBonus, armedRoll, NEXT_ROLL, barrier } from './powerEffects.js';
-import { weaponRangeBand, rollAdversaryCheck, distanceInfo, rangeCheck, isMeleeAttack } from './attackFlow.js';
+import { weaponRangeBand, rollAdversaryCheck, adversaryTrait, distanceInfo, rangeCheck, isMeleeAttack } from './attackFlow.js';
 import { finite } from './validation.js';
 import { normalizeConditions, specialState, SPECIAL_PREFIX, visibleConditions } from './conditions.js';
 import { isPartyToken } from './tokenPermissions.js';
@@ -45,7 +46,14 @@ export const sneakAttacker = token => /scoundrel/i.test(String(token?.characterC
 export function performGameAction(action, store = defaultStore) {
   const before = store.tableActing;
   store.tableActing = store.sessionRole !== 'player' || !!before;
-  try { return resolveGameAction(action, store); } finally { store.tableActing = before; }
+  try { const result = resolveGameAction(action, store); enterRoundOnAction(store, action?.actorId); return result; } finally { store.tableActing = before; }
+}
+// An adversary the Keeper acts with enters the round (round tracker, v2.68.0).
+function enterRoundOnAction(store, actorId) {
+  if (!actorId || store.sessionRole === 'player') return;
+  const map = store.getActiveMap?.(), actor = store.state.tokens.find(t => t.id === actorId);
+  if (!map || !actor || actor.inRound || !isRoundFoe(actor, map) || !roundRules(map).touched) return;
+  store.update({ tokens: store.state.tokens.map(t => t.id === actorId ? { ...t, inRound: true, roundOut: false } : t) });
 }
 function resolveGameAction(action, store, navalCheck = {}) {
   if (action.type === 'NAVAL_STATION' || action.type === 'NAVAL_KEEPER') return resolveNavalAction(store, action, resolveGameAction);
@@ -388,7 +396,7 @@ function resolveGameAction(action, store, navalCheck = {}) {
       const cast = cardToAmend(store, previous);
       if (cast) completeCardRoll(store, cast, result, previous);
       lastRoll.set(rollKey, result);
-      const log = { sender: actor.name, type: 'CHECK', title: `${actor.name}: Lucky Break · ${result.outcomeTitle}`, details: `${result.outcomeDesc} Total ${total} vs DC ${previous.dc}. Marca 1 Stress.${actor.path === 'Sleeping' && hopeOf(result) !== hopeOf(previous) ? ' Ajusta el Effort Track si cambia el dado mayor.' : ''}` };
+      const log = { sender: actor.name, type: 'CHECK', title: `${actor.name}: Lucky Break · ${result.outcomeTitle}`, details: `${result.outcomeDesc} Total ${total} vs DC ${previous.dc}. Marca 1 Stress.${actor.path === 'Sleeping' && hopeOf(result) !== hopeOf(previous) ? ' Ajusta el Effort si cambia el dado mayor.' : ''}` };
       store.addLog(log);
       return { ...result, log };
     }
@@ -396,13 +404,15 @@ function resolveGameAction(action, store, navalCheck = {}) {
     // and leaves what lasts (the amount Impact Absorption keeps, Tactical Overwatch's Armor Slots).
     if (action.type === 'REACTION_PAY') {
       const name = String(action.name ?? ''), rule = REACTIONS[name];
-      // Kinetic Barrier absorbs from its pool; at 0 it dissipates (and its Evasion and Resistance go).
+      // Kinetic Barrier (Corebook 12.7): each natural 1 of the Field Dice spends a charge; with none
+      // left the field dissipates after this hit (and its +1 Evasion goes).
       if (name === 'Kinetic Barrier') {
         const wall = barrier(actor);
         if (!wall) throw new Error('La barrera ya no está.');
-        const used = Math.max(0, Math.min(wall.left, Math.round(Number(action.amount) || 0))), left = wall.left - used;
-        apply({ effectClocks: left > 0 ? actor.effectClocks.map(c => c.id === wall.clock.id ? { ...c, absorbed: left } : c) : actor.effectClocks.filter(c => c.id !== wall.clock.id) });
-        const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: Kinetic Barrier`, details: `Absorbe ${used} de daño.${left > 0 ? ` Quedan ${left}.` : ' La barrera se disipa.'}` };
+        const used = Math.max(0, Math.min(200, Math.round(Number(action.amount) || 0)));
+        const ones = Math.max(0, Math.min(wall.dice, Math.round(Number(action.ones) || 0))), left = wall.charges - ones;
+        apply({ effectClocks: left > 0 ? actor.effectClocks.map(c => c.id === wall.clock.id ? { ...c, charges: left } : c) : actor.effectClocks.filter(c => c.id !== wall.clock.id) });
+        const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: Kinetic Barrier`, details: `Absorbe ${used} de daño.${ones ? ` ${ones} × 1 en los Field Dice.` : ''}${left > 0 ? ` Quedan ${left} cargas.` : ' El campo se disipa.'}` };
         store.addLog(log);
         return { id: newId(), actorId: actor.id, log, summary: log.details };
       }
@@ -422,7 +432,7 @@ function resolveGameAction(action, store, navalCheck = {}) {
         const armor = target.armor || { current: 0, max: 0 };
         store.updateToken(target.id, { armor: { ...armor, current: (armor.current || 0) + 2, max: (armor.max || 0) + 2 },
           effectClocks: addClock(target.effectClocks, { ...newClock({ name, segments: 1, tick: 'manual', scene: true }), tempArmor: 2, sourceId: actor.id }) });
-        details += ` ${target.name}: Ventaja en su defensa y +2 Armor Slots temporales hasta el próximo Spotlight de ${actor.name}.`;
+        details += ` ${target.name}: +2 Evasion y +2 Armor Slots temporales hasta el próximo Spotlight de ${actor.name}.`;
       }
       const log = { sender: actor.name, type: 'CARD', title: `${actor.name}: ${name}`, details };
       store.addLog(log);
@@ -524,8 +534,9 @@ function resolveGameAction(action, store, navalCheck = {}) {
     // A mode that costs more than the printed first cost (Cellular Reconstruction · Distributed: 2 Hope).
     const extraHope = Math.max(0, (procedure?.cost?.hope || 0) - (card.cost?.hope || 0));
     if (extraHope && !result.failed) {
-      if ((result.token.hope || 0) < extraHope) throw new Error(`${card.name} · ${procedure.mode} cuesta ${procedure.cost.hope} Hope.`);
-      result.token.hope -= extraHope;
+      const pool = actor.path === 'Sleeping' ? 'effort' : 'hope';
+      if ((result.token[pool] || 0) < extraHope) throw new Error(`${card.name} · ${procedure.mode} cuesta ${procedure.cost.hope} ${pool === 'effort' ? 'Effort' : 'Hope'}.`);
+      result.token[pool] -= extraHope;
     }
     const areaChecks = area?.check && !result.roll && !result.failed;
     if (drone) result.notes.push(`A través de ${drone.name}.`);
@@ -707,10 +718,13 @@ function resolveGameAction(action, store, navalCheck = {}) {
       powerNotes.push(`${armed.clock.name}: +${armed.rule.bonus(actor)}${forcedHope !== face ? ` · Hope ${face} cuenta como ${forcedHope}` : ''}`);
     }
     const powerMod = surge + (armed ? armed.rule.bonus(actor) : 0);
+    // An adversary attacks with its Attack modifier; any other roll adds the named Trait (canon 12.7).
+    const keeperMod = ownAttack || !o.traitId ? actor.attackModifier ?? 0 : adversaryTrait(actor, o.traitId);
     const result = keeperRoll ? rollAdversaryCheck({
       actorName: actor.name,
-      modifier: (actor.attackModifier ?? 0) + (o.customMod || 0) + (actor.pendingCheckBonus || 0),
-      traitMod: actor.attackModifier ?? 0,
+      traitName: ownAttack || !o.traitId ? 'Attack' : o.traitId,
+      modifier: keeperMod + (o.customMod || 0) + (actor.pendingCheckBonus || 0),
+      traitMod: keeperMod,
       dc: o.dc,
       hasAdvantage: edge.advantage,
       hasDisadvantage: edge.disadvantage,
@@ -743,27 +757,20 @@ function resolveGameAction(action, store, navalCheck = {}) {
       patch.hope = clamp(
         (actor.hope || 0) -
           (exp ? 1 : 0) +
-          (result.dominance === 'Hope' || result.isCritical ? 1 : 0),
+          ((result.dominance === 'Hope' && o.meaningful !== false) || result.isCritical ? 1 : 0),
         6
       );
     } else if (player) {
-      let effort = actor.effort || 0,
-        track = [...(actor.effortTrack || [false, false])];
+      // Corebook 12.7: Effort follows the Hope procedure (the Effort Track is retired). A meaningful
+      // Hope-dominant Roll gives 1 Effort; a Critical Success clears 1 Stress (below) and gives 1
+      // Effort and 1 Resolve, each capped separately.
+      let effort = actor.effort || 0;
       if (result.isCritical) {
         effort = clamp(effort + 1, 6);
-        track = [false, false];
-        if (o.criticalChoice === 'resolve' || effort >= 6) {
-          const r = patch.resolve || actor.resolve;
-          patch.resolve = { ...r, current: clamp(r.current + 1, r.max) };
-        } else effort = clamp(effort + 1, 6);
-      } else if (result.dominance === 'Hope' && o.meaningful !== false) {
-        if (track[0]) {
-          effort = clamp(effort + 1, 6);
-          track = [false, false];
-        } else track = [true, false];
-      }
+        const r = patch.resolve || actor.resolve;
+        if (r) patch.resolve = { ...r, current: clamp((r.current || 0) + 1, r.max ?? 0) };
+      } else if (result.dominance === 'Hope' && o.meaningful !== false) effort = clamp(effort + 1, 6);
       patch.effort = effort;
-      patch.effortTrack = track;
     }
     if (player && result.isCritical)
       patch.stress = { ...actor.stress, current: Math.max(0, (actor.stress?.current || 0) - 1) };
@@ -855,6 +862,12 @@ function resolveGameAction(action, store, navalCheck = {}) {
     // not, with what a new Spotlight brings (effect clocks such as Rapid Regeneration). A Reaction
     // Roll a card asks for (an area, Mind-Slip) does not.
     if (player && !standalone && !action.cardReplyId) grantActorSpotlight(store, actor.id);
+    // A player's action Roll that fails or resolves with Fear hands the Keeper the Spotlight for
+    // free (Corebook 12.7); it lapses when a character takes the Spotlight again.
+    if (player && !standalone && !action.cardReplyId && !result.isCritical && (result.dominance === 'Fear' || result.total < result.dc)) {
+      const map = store.getActiveMap?.();
+      if (map?.id && !map.keeperFree && Array.isArray(store.state.maps)) store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, keeperFree: true } : m) });
+    }
     for (const c of integrityEnded) store.addLog({ sender: actor.name, type: 'EFFECT', title: `Fin de ${c.name}`, details: `${actor.name}: el Integrity Die llega a 0 y «${c.name}» termina.` });
     const record = { id: newId(), actorId: actor.id, ...result,
       ...(cast ? { cardPlayId: cast.id, ...(cast.replyId ? { cardReplyId: cast.replyId } : {}) } : {}),

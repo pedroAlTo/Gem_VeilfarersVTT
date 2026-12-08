@@ -25,7 +25,8 @@ export function initAccount() {
     el.dataset.signedIn = String(!!account.user);
     el.setAttribute('aria-label', `Cuenta: ${name}. ${status}`);
     el.title = account.user ? `Cuenta: ${name} · sesión iniciada` : 'Cuenta: Offline · iniciar sesión';
-    el.onclick = openAccount;
+    // With the session menu (v2.68.0) the button opens the drop-down; «Archivo personal» is in it.
+    if (!el.dataset.sessionMenu) el.onclick = openAccount;
   });
   if (!accountSubscribed) account.subscribe(async user => {
     paint();
@@ -117,7 +118,7 @@ export function openAccount(options = {}) {
     <form id="account_form">
       <label class="dossier-field">Email<input class="hud-input" name="email" type="email" autocomplete="email" required></label>
       <label class="dossier-field">Password<input class="hud-input" name="password" type="password" autocomplete="current-password" minlength="6" required></label>
-      <label class="dossier-field">Call sign · for a new account<input class="hud-input" name="name" maxlength="80" autocomplete="nickname"></label>
+      <label class="dossier-field">Call sign · for a new account<input class="hud-input" name="callsign" maxlength="80" autocomplete="nickname"></label>
       <label><input type="checkbox" name="remember" checked> Keep me signed in on this device</label>
       <div class="session-actions" style="margin-top: 14px;">
         <button class="hud-btn hud-btn-primary" type="submit" id="btn_signin_account">Sign in</button>
@@ -251,7 +252,8 @@ export function openAccount(options = {}) {
       run(async () => {
         await account.signIn(values.get('email'), values.get('password'), {
           create: isCreate,
-          name: values.get('name') || '',
+          // «callsign», not «name»: the sanitizer drops a field named «name» (v2.65.3).
+          name: values.get('callsign') || '',
           remember: values.has('remember')
         });
         signedIn(modal, options);

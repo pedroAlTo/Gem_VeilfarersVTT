@@ -33,3 +33,6 @@ System/*.pdf
 *-debug.log
 
 Claude outputs/
+
+# Git bundles
+*.bundle

@@ -6,7 +6,7 @@ import { currentArc } from './cardLimits.js';
 import { throwDice } from './tableDice.js';
 import { CONDITIONS, SPECIAL_MAX } from './conditions.js';
 import { LIFE_STATES } from './combatState.js';
-import { EFFECT_OPTIONS, TARGET_RULES, eligible, adjudicateCard, requestCardChecks, cardRollOptions, resolutionLog, areaRule, areaTargets, SELF_EFFECTS, POWER_DAMAGE, CARD_MODES } from './cardResolution.js';
+import { EFFECT_OPTIONS, TARGET_RULES, reachOf, eligible, adjudicateCard, requestCardChecks, cardRollOptions, resolutionLog, areaRule, areaTargets, SELF_EFFECTS, POWER_DAMAGE, CARD_MODES } from './cardResolution.js';
 import { PROCEDURES } from './powerProcedures.js';
 import { PATH_TRAITS } from './statePowers.js';
 import { tokenInventory } from './equipment.js';
@@ -43,7 +43,7 @@ function choicesFor(card, actor, picked) {
   const rule = TARGET_RULES[card.name];
   const options = store.state.tokens.filter(t => eligible(actor, t, store.getActiveMap(), rule));
   const marked = options.find(t => t.id === picked)?.id || (rule?.self && options.some(t => t.id === actor.id) ? actor.id : '');
-  const targets = rule ? field('Objetivo · ' + rule.reach, '<vf-select name="card_target">' + opt('', rule.object ? 'Sistema sin token' : 'Elige un objetivo') + options.map(t => opt(t.id, t.name, t.id === marked)).join('') + '</vf-select>') :
+  const targets = rule ? field('Objetivo · ' + reachOf(rule, actor), '<vf-select name="card_target">' + opt('', rule.object ? 'Sistema sin token' : 'Elige un objetivo') + options.map(t => opt(t.id, t.name, t.id === marked)).join('') + '</vf-select>') :
     '<details class="card-targets"' + (marked ? ' open' : '') + '><summary>Objetivos en la escena</summary>' + options.map(t => '<label><input type="checkbox" name="card_target" value="' + e(t.id) + '"' + (marked === t.id ? ' checked' : '') + '> ' + e(t.name) + '</label>').join('') + '</details>';
   const dcs = card.kind === 'archive' ? null : cardRollOptions(card);
   const modes = CARD_MODES[card.name] ? field('Modo', '<vf-select name="card_mode">' + CARD_MODES[card.name].map((m, i) => opt(m, m, i === 0)).join('') + '</vf-select>') : '';

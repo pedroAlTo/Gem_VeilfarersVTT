@@ -82,6 +82,14 @@ export function validateCampaign(data) {
   for (const m of data.maps) {
     if (m.spotlightRound !== undefined) assert(Number.isSafeInteger(m.spotlightRound) && m.spotlightRound >= 1, 'Invalid Spotlight round.');
     if (m.lastSpotlightId !== undefined) assert(typeof m.lastSpotlightId === 'string' && m.lastSpotlightId.length <= 200, 'Invalid Spotlight holder.');
+    for (const stamp of [m.keeperBlock, m.keeperRound]) if (stamp != null) assert(typeof stamp === 'string' && stamp.length <= 220, 'Invalid Keeper Spotlight.');
+    if (m.roundRules != null) {
+      const r = m.roundRules;
+      assert(typeof r === 'object' && !Array.isArray(r), 'Invalid round rules.');
+      for (const key of ['seen', 'touched', 'agro', 'agroWalls']) if (r[key] != null) assert(typeof r[key] === 'boolean', 'Invalid round rules.');
+      if (r.agroMeters != null) assert(Number.isFinite(r.agroMeters) && r.agroMeters >= 0 && r.agroMeters <= 1000, 'Invalid agro radius.');
+    }
+    if (m.keeperFree !== undefined) assert(typeof m.keeperFree === 'boolean', 'Invalid Keeper Spotlight.');
     validateEnvironment(m.environment);
     if (m.drawings !== undefined) {
       assert(Array.isArray(m.drawings) && m.drawings.length <= 500, 'Invalid drawings.');
@@ -122,6 +130,7 @@ export function validateCampaign(data) {
     if (t.frame != null) assert(t.frame === '' || !!frameById(t.frame), 'Invalid token frame.');
     if (t.frightenedBy != null) assert(typeof t.frightenedBy === 'string' && t.frightenedBy.length <= 200, 'Invalid fear source.');
     for (const stamp of [t.roundSpotlight, t.lifeRollRound, t.ftlRound]) if (stamp != null) assert(typeof stamp === 'string' && stamp.length <= 220, 'Invalid Spotlight round.');
+    for (const flag of [t.inRound, t.roundSeen, t.roundOut]) if (flag != null) assert(typeof flag === 'boolean', 'Invalid round tracker flag.');
     assert(t.mapId === 'reserve' || t.inReserve || data.maps.some(m => m.id === t.mapId), 'Token refers to an unknown map.');
   }
   for (const c of data.clocks)
@@ -163,6 +172,24 @@ export function validateCampaign(data) {
         Object.values(s.systems).every((n) => Number.isInteger(n) && finite(n, 0, 3)),
         'Invalid system Integrity.'
       );
+    // PROJECT ARES — estado de combate espacial 3D (state.starship.combat).
+    if (s.combat != null) {
+      const c = s.combat;
+      assert(typeof c === 'object' && !Array.isArray(c), 'Invalid combat state.');
+      assert(finite(c.round, 1, 100000) || c.round === undefined, 'Invalid combat round.');
+      assert(c.engineMode == null || ['Cruise', 'Combat', 'Overdrive'].includes(c.engineMode), 'Invalid engine mode.');
+      assert(c.stationsDone == null || (Array.isArray(c.stationsDone) && c.stationsDone.every((x) => typeof x === 'string')), 'Invalid stations list.');
+      assert(c.exposedArcs == null || (Array.isArray(c.exposedArcs) && c.exposedArcs.length <= 50 && c.exposedArcs.every((e) => e && typeof e.shipId === 'string' && ['fore', 'aft', 'port', 'starboard'].includes(e.arc))), 'Invalid exposed arcs.');
+      assert(c.contacts == null || (Array.isArray(c.contacts) && c.contacts.length <= 20), 'Invalid contacts list.');
+      for (const ct of c.contacts || []) {
+        assert(ct && typeof ct.id === 'string' && typeof ct.name === 'string' && ct.name.length <= 200 &&
+          ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'].includes(ct.band) &&
+          finite(ct.hull ?? 0, 0, 10000) && finite(ct.maxHull ?? 1, 1, 10000) &&
+          (ct.armorSlots == null || ['fore', 'aft', 'port', 'starboard', 'maxPerArc'].every((k) => finite(ct.armorSlots[k] ?? 0, 0, 10000))) &&
+          (ct.weapons == null || (Array.isArray(ct.weapons) && ct.weapons.length <= 20 && ct.weapons.every((w) => w && typeof w.name === 'string'))),
+          'Invalid contact data.');
+      }
+    }
   } else throw new Error('Missing starship data.');
   if (data.rest !== undefined) assert(validRest(data.rest), 'Invalid rest.');
   if (data.logs !== undefined) assert(Array.isArray(data.logs) && data.logs.length <= 150 && data.logs.every(x => x && typeof x === 'object'), 'Invalid session log.');

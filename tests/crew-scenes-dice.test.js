@@ -183,14 +183,37 @@ test('two clients complete host/join, token assignment, scene sync, submission a
   // v2.29.1: damage is always the Keeper's call; a player's direct damage is refused.
   assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 10);
   const hit = { type: 'APPLY_DAMAGE', attackerId: token.id, targetId: enemy.id, hpLoss: 3, newHp: 7, armorLoss: 1, newArmor: 1 };
-  guest.sendToHost({ type: 'DAMAGE_REQUEST', request: { attackerName: 'Imported pilot', targetId: enemy.id, targetName: enemy.name, raw: 5, severity: 'Minor', options: [hit, { ...hit, armorLoss: 0, newArmor: 2 }] } });
+  // v2.68.0: the damage reaches the Keeper's window at once and is in the log; Bear Down before
+  // the Keeper decides sends it again with the same key, which replaces the window (no cancel).
+  const decided = []; const onDecided = event => decided.push(event.detail); window.addEventListener('veil:damage-decided', onDecided);
+  const weak = { ...hit, hpLoss: 1, newHp: 9 };
+  guest.sendToHost({ type: 'DAMAGE_REQUEST', request: { key: 'dmg_test1', attackerName: 'Imported pilot', targetId: enemy.id, targetName: enemy.name, raw: 2, severity: 'Minor', roll: '1d4 [2]', options: [weak] } });
   await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(document.querySelectorAll('#kdmg_apply').length, 1);
+  assert.ok(hostStore.state.logs.some(l => l.title === `Daño tirado · ${enemy.name}`), 'the rolled damage is in the log');
+  guest.sendToHost({ type: 'DAMAGE_REQUEST', request: { key: 'dmg_test1', update: true, attackerName: 'Imported pilot', targetId: enemy.id, targetName: enemy.name, raw: 5, severity: 'Minor', roll: 'Bear Down +3 · 1d4 [2]', options: [hit, { ...hit, armorLoss: 0, newArmor: 2 }] } });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(document.querySelectorAll('#kdmg_apply').length, 1, 'the new damage replaces the open window');
+  assert.ok(hostStore.state.logs.some(l => l.title === `Daño actualizado · ${enemy.name}`));
+  assert.deepEqual(decided, [], 'a replaced window is not a cancel');
   assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 10, 'nothing until the Keeper decides');
   document.querySelector('#kdmg_apply').click(); await new Promise(resolve => setTimeout(resolve, 15));
   assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7);
+  assert.deepEqual(decided, [{ key: 'dmg_test1', applied: true }], 'the player learns the damage is closed (Bear Down goes out)');
+  window.removeEventListener('veil:damage-decided', onDecided);
   assert.equal(guestStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7);
   guest.broadcast({ ...hit, approval: 'forged', newHp: 4 }); await new Promise(resolve => setTimeout(resolve, 15));
   assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7, 'a forged approval does nothing');
+  // v2.68.6: a Stress weapon (Taser Pistol) marks its whole roll as Stress; the Keeper's adjustment moves the Stress.
+  hostStore.updateToken(enemy.id, { stress: { current: 0, max: 6 } }); host.syncAll(); await new Promise(resolve => setTimeout(resolve, 5));
+  const taser = { type: 'APPLY_DAMAGE', attackerId: token.id, targetId: enemy.id, hpLoss: 0, newHp: 7, armorLoss: 0, newArmor: 2, stressMark: 4, stressHit: true };
+  guest.sendToHost({ type: 'DAMAGE_REQUEST', request: { key: 'dmg_taser', attackerName: 'Imported pilot', targetId: enemy.id, targetName: enemy.name, raw: 4, severity: 'Stress', roll: '2d4 Stress [1+3]', options: [taser] } });
+  await new Promise(resolve => setTimeout(resolve, 15));
+  assert.match(document.querySelector('#kdmg_preview').textContent, /Marca 4 Stress/);
+  document.querySelector('[data-kadj="1"]').click();
+  document.querySelector('#kdmg_apply').click(); await new Promise(resolve => setTimeout(resolve, 15));
+  assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).stress.current, 5, 'more than 3 Stress from one Stress weapon hit');
+  assert.equal(hostStore.state.tokens.find(t => t.id === enemy.id).hp.current, 7, 'no HP lost');
   hostStore.assignTokenControllers(droneToken.id, []); host.syncAll(); await new Promise(resolve => setTimeout(resolve, 5)); assert.equal(guestStore.canEditToken(droneToken.id), false);
 
   guest.disconnect(); assert.equal(guestStore.state.campaignName, 'Local backup'); assert.equal(guestStore.sessionRole, 'local'); host.disconnect();

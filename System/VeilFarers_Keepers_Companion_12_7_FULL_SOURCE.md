@@ -1,8 +1,9 @@
 # VEILFARERS: KEEPER'S COMPANION
 
 
-**Canonical editorial release: 12.06. Rules canon: 12.06.**
-Corebook 12.06 controls every repeated procedure; this companion controls only the Keeper-facing material it introduces.
+**Keeper's Companion edition 12.7**  
+**Rules canon 12.7**
+Corebook 12.7 governs all shared procedures. This companion introduces the rules and tools specific to the Keeper.
 
 # CONTENTS
 
@@ -59,9 +60,7 @@ You do not have to read it in order, and you certainly do not have to use all of
 
 If you are new to running Veilfarers, read this chapter, then Chapter 1 and Chapter 2, then run one of the starter adventures in Chapter 17. That is enough to get a confident table through its first few sessions. Everything else is there for when you need it.
 
-If you are an experienced Keeper, treat the early chapters as a refresher and skip to what you need: the Houses and factions when you want political texture, the environments and bestiary when you are building a
-
-session, the secrets chapters when you are planning the long arc.
+If you are an experienced Keeper, treat the early chapters as a refresher and skip to what you need: the Houses and factions when you want political texture, the environments and bestiary when you are building a session, the secrets chapters when you are planning the long arc.
 
 If you are at the table right now and something just went sideways, the improvisation tools and the quick-reference appendix are built for exactly that moment.
 
@@ -106,9 +105,7 @@ Three things give Veilfarers its particular flavor, and they are worth holding i
 
 The first is scarcity with a human face. This is not a galaxy of endless fleets and bottomless wealth. It runs on salvage, on jury-rigged machines, on the Pearls that make travel a luxury. Distance is real again, and that makes every crossing matter and every ship a kind of home.
 
-The second is the Veil. Beneath the ordinary physics of the galaxy runs something stranger, reached through what the peoples call the Hope Frequency: the source of the powers a rare Mystic can touch, and the medium through which the Pearls do their impossible work. The Veil is wonder and danger at once, and almost no one
-
-truly understands it. The galaxy is full of ruins, signals, and sleeping things that hint at how much was known once, and lost.
+The second is the Veil. Beneath the ordinary physics of the galaxy runs something stranger, reached through what the peoples call the Hope Frequency: the source of the powers a rare Mystic can touch, and the medium through which the Pearls do their impossible work. The Veil is wonder and danger at once, and almost no one truly understands it. The galaxy is full of ruins, signals, and sleeping things that hint at how much was known once, and lost.
 
 The third is the peoples themselves, and the loneliness that connection answers. The Silence scattered everyone, and the long work of the Era of the Pearl is the work of reaching across that gap to one another. Veilfarers is, at heart, a setting about found family: about strangers becoming a crew, about the warmth two very different people can build in a cold and broken place. Keep that throughline in view and the rest of the galaxy arranges itself around it.
 
@@ -140,7 +137,7 @@ The Core Rules explain the dice to the players. This section explains them to yo
 ### THE DUALITY DICE AND THE CONVERSATION
 
 
-Every roll uses two twelve-sided dice, one Hope and one Fear, added to a Trait against a Difficulty you set. The total tells you whether the action succeeds. The two dice, compared to each other, tell you who gains momentum. When Hope is higher, the player keeps narrative momentum and the warm side of the outcome. When a **player-rolled** noncritical result has Fear higher, you gain 1 Fear, subject to the hard maximum of 12. Keeper-controlled attack dominance never generates Fear by itself. When the two physical d12 faces match, the result is always a Critical Success, including 1+1. On a player Roll, apply the complete Core Path payout: Awakened clear 1 Stress and gain 1 Hope; Sleeping clear 1 Stress, complete the Effort Track for 1 Effort, then gain one further point in Effort or Resolve. On a Keeper-controlled attack, maximize the normal damage dice and grant no path resource or Fear.
+A standard Duality Roll uses two twelve-sided dice, one Hope and one Fear, added to a Trait against a Difficulty you set. The total tells you whether the action succeeds. The two dice, compared to each other, tell you who gains momentum. When Hope is higher, the player keeps narrative momentum and the warm side of the outcome. When a **player-rolled** noncritical result has Fear higher, you gain 1 Fear, subject to the hard maximum of 12. Keeper-controlled attack dominance never generates Fear by itself. When the two physical d12 faces match, the result is always a Critical Success, including 1+1. On a player Roll, apply the complete Core Path payout: Awakened clear 1 Stress and gain 1 Hope; Sleeping clear 1 Stress, gain 1 Effort, and gain 1 Resolve, each capped separately. On a Keeper-controlled attack, maximize the normal damage dice and grant no path resource or Fear.
 
 Underneath the math, the game is a conversation. You describe the situation, the players tell you what they do, the dice decide how cleanly it goes, and you narrate the result, which becomes the next situation. The single most useful instinct you can build is this: only call for a roll when both success and failure are interesting. If failure is boring or stops the story dead, do not roll. Say yes, or say yes with a cost, and keep the table moving.
 
@@ -150,29 +147,29 @@ Underneath the math, the game is a conversation. You describe the situation, the
 
 Fear is the Keeper's currency and the engine that lets the galaxy push back. Gain it only from Success with Fear, Failure with Fear, session reset, or a printed trigger that states an amount. At the start of each session the pool resets to 1d4+2, never carries over, and can never exceed 12; excess is lost. Spend it within the session it lives in.
 
-You spend Fear to seize the spotlight: to make a hard move, to act with or activate an adversary, to introduce a
+The Keeper takes the Spotlight at no Fear cost whenever a player's action Roll fails or resolves with Fear dominance. You also take a free Spotlight to close a round if all eligible player characters have acted and you have not. At any other moment, spend 1 Fear to take it. One Keeper Spotlight is one block of actions for the affected adversaries, not one Action per adversary. Beyond activation, Fear buys a declared complication, an interrupt, or a printed adversary ability. It never supplies a consequence retroactively. Think of it as breath. You draw it in through meaningful player Rolls and printed triggers, and you let it out in bursts when a scene is ready to turn. A table feels the difference between a Keeper who dribbles single Fear tokens at random and one who banks four and then unleashes a sequence that flips the whole encounter.
 
-complication, to escalate a clock, to turn a success-with-Fear into a real and felt consequence. Think of it as breath. You draw it in through the quiet, low-stakes beats, and you let it out in bursts when a scene is ready to turn. A table feels the difference between a Keeper who dribbles single Fear tokens at random and one who banks four and then unleashes a sequence that flips the whole encounter.
-
-You never roll to oppose the players. You set the Difficulty, you frame the stakes, and you spend Fear. That is the whole of your mechanical power, and it is plenty.
+You normally set the Difficulty and frame the stakes. Roll for adversary attacks, for required Reaction Rolls, and for explicit contests under Corebook Chapter 9. Use the printed Attack modifier for attacks and the named Trait for other Rolls. The Level 8 Void Power Temporal Disarray has its own local dice rule.
 
 
 ### ACTION ROLLS, DIFFICULTY, AND FAILING FORWARD
 
 
-Set Difficulty from the fiction, not a chart: routine-but-pressured actions sit low, genuinely hard ones sit high, and most things land in the comfortable middle. Then read the result as a sentence, not a pass or fail. Success with Hope is a clean yes. Success with Fear is yes, but, and you spend the Fear to supply the "but." Failure with Hope is no, but the player keeps a sliver, a position, a clue, a way out. Failure with Fear is the hard no, and the cost lands.
+Set the DC before the dice come to rest, using the Corebook ladder. Success with Hope is a clean yes. Success with Fear is yes, but. The "but" was declared before the dice came to rest or is printed by the Feature, and it resolves with that Roll. The Fear you gain is a separate resource. You may later spend it only on a printed Keeper Move or ability; you may never return to an earlier Roll and add a second consequence to it.
 
-Whenever you can, fail forward. A failed roll should change the situation, not freeze it. The lock stays shut, but the patrol is coming. The jump misses the mark, but you learn why. Momentum is the lifeblood of a Veilfarers session, and a roll that leads nowhere is the fastest way to lose it.
+Failure with Hope is no, and the player keeps their Path progress. It creates no new route, clue, item, position, or numeric benefit unless the Feature prints one. Failure with Fear is the hard no, and its one declared consequence lands with the Roll.
+
+Keep play moving by following the established situation. A lock can stay shut while the patrol already on its way draws nearer. On Failure with Hope, ask the crew what they do next. Do not award an unprinted clue or advance a clock without its trigger.
 
 
 ### DAMAGE, THRESHOLDS, AND SURVIVAL
 
 
-Veilfarers resolves harm through two thresholds, Major and Severe, printed on every attack and creature. Compare the damage dealt to those numbers. Damage that lands but stays below Major marks 1 Hit Point. Damage that reaches the Major threshold marks 2. Damage that reaches the Severe threshold marks 3. Overkill adds 1 more for every full 10 points over the Severe threshold (under the optional Deadly variant, every 5). A landed hit costs at least 1 HP unless an Armor Slot drops a Minor hit to no HP; there is no other soak floor.
+Veilfarers resolves harm through two thresholds, Major and Severe, on the target. Compare the damage dealt to those numbers. Damage that lands but stays below Major marks 1 Hit Point. Damage that reaches the Major threshold marks 2. Damage that reaches the Severe threshold marks 3. Overkill adds 1 more for every full 10 points over the Severe threshold (under the optional Deadly variant, every 5). Apply absorption and reductions before Penetration and Thresholds. An Armor Slot can drop a Minor hit to no HP.
 
-Armor Slots are a pool you spend to soften blows, dropping a hit one severity tier per Slot spent. They are not a bonus to Evasion, and they do not make a character harder to hit; they make the hits that land hurt less. Evasion itself comes from class and Agility, adjusted only by an armor piece's weight tags.
+Armor Slots are a pool you spend to soften blows, dropping a hit one severity tier per Slot spent. They are not a bonus to Evasion, and they do not make a character harder to hit; they make the hits that land hurt less. Personal Evasion comes from the Class entry, raised by Advancement Option 5 and by features that say so, and adjusted by an armor piece's weight tags. Agility does not add to personal Evasion. Ship Evasion is the separate scale procedure in Corebook Chapter 17.
 
-Stress sits in front of Hit Points as the buffer of nerve and stamina. Players mark Stress to power their best moves, to resist, and to avoid harm; when Stress fills, they are exposed, and the next blow goes straight to flesh. Death in Veilfarers is a move, a moment of player choice and table drama, not a single number ticking to zero. You tune the whole feel of mortality with two knobs: the thresholds on the threats you build, and how freely you spend Fear to make their attacks land hard.
+Stress is the buffer of nerve and stamina. At maximum a character is Overwhelmed: they cannot mark or spend more Stress, cannot pay Stress costs, and have Disadvantage on all Rolls until at least 1 Stress clears. Overwhelmed does not make the next blow bypass armor and does not render anyone unconscious. Death in Veilfarers is a move, a moment of player choice and table drama, not a single number ticking to zero. You tune the whole feel of mortality with two knobs: the thresholds on the threats you build, and how freely you spend Fear to make their attacks land hard.
 
 Healing is reflavored by ancestry, and one case is worth flagging for Keepers up front: Synthetics are repaired, not healed. Organic First Aid, stims, and medicine do nothing for them; a Synthetic mends through self-repair, an engineer's tools, or a dose of Reconstructive Nanites, its version of a stim. Keep a Synthetic crew member from being stranded by making sure repair options are on hand, the same way you would for an organic medic.
 
@@ -180,9 +177,9 @@ Healing is reflavored by ancestry, and one case is worth flagging for Keepers up
 ### STRESS, HOPE, AND THE RHYTHM OF A SCENE
 
 
-Hope is the players' fuel. They earn it on Hope results and spend it to help one another, to fire off special moves, and above all to invoke their Experiences. When a player spends Hope to invoke an Experience, they add that Experience's flat bonus to the roll; it is a reliable, scaling boost, not advantage, so it stacks predictably with everything else.
+Hope fuels Awakened characters. Sleeping characters gain Effort at the same rate and invoke their Experiences for free. They earn it on Hope results and spend it to help one another, to fire off special moves, and above all to invoke their Experiences. When a player spends Hope to invoke an Experience, they add that Experience's flat bonus to the roll; it is a reliable, scaling boost, not advantage, so it stacks predictably with everything else.
 
-A good scene breathes in three beats. Pressure rises as Stress accumulates and you quietly bank Fear. Pressure breaks when you spend that Fear in a hard, dramatic turn. Pressure eases on a Rest, when Stress clears and Hope returns. Learn to feel those beats, and you will pace a session without ever looking at a clock.
+A good scene breathes in three beats. Pressure rises as Stress accumulates and you quietly bank Fear. Pressure breaks when you spend that Fear in a hard, dramatic turn. Pressure eases on a Rest, when the crew can clear Stress or choose Prepare to regain Hope or Effort. Learn to feel those beats, and you will pace a session without ever looking at a clock.
 
 
 ### EXPERIENCES, CONNECTIONS, AND THE SPOTLIGHT
@@ -190,7 +187,7 @@ A good scene breathes in three beats. Pressure rises as Stress accumulates and y
 
 Experiences are the short phrases that capture who a character is and what they have done; they are the players' invitation for you to lean into their backstory, and your cue for what kind of trouble will resonate. Connections bind the crew to one another and to the world; pull on them when you want a scene to matter rather than merely happen.
 
-The spotlight is yours to move, and moving it well is most of the art. Follow your Fear toward the player whose choices are heating up. Follow the Stress toward the character on the edge. And every so often, deliberately turn it to the quiet player and ask the question only their character can answer. A galaxy this large is only ever as alive as the person you are pointing it at right now.
+Players pass the Spotlight. Help the whole table share it. Follow your Fear toward the player whose choices are heating up. Follow the Stress toward the character on the edge. And every so often, deliberately turn it to the quiet player and ask the question only their character can answer. A galaxy this large is only ever as alive as the person you are pointing it at right now.
 
 For the full treatment of all of this, see Chapter 1, the Keeper's Oath and the art of the scene, and Chapter 2, the Hope/Fear engine. This primer is the working overview; those chapters are the depth behind it.
 
@@ -198,9 +195,7 @@ For the full treatment of all of this, see Chapter 1, the Keeper's Oath and the 
 ## TUNING THE TECHNOLOGY: THREE DIALS
 
 
-Before your first session, make one decision that will quietly shape everything else: how advanced, and how abundant, technology feels in your corner of the galaxy. Veilfarers's default is gritty salvage, but the same rules flex to very different registers, and the dial you choose reshapes scarcity, wealth, lethality, and the kinds of problems your crew spends its nights solving. Three presets follow. They are dials, not walls; mix them freely,
-
-and the classic Veilfarers texture is often two of them at once.
+Before your first session, make one decision that will quietly shape everything else: how advanced, and how abundant, technology feels in your corner of the galaxy. Veilfarers's default is gritty salvage, but the same rules flex to very different registers, and the dial you choose reshapes scarcity, wealth, lethality, and the kinds of problems your crew spends its nights solving. Three presets follow. They are dials, not walls; mix them freely, and the classic Veilfarers texture is often two of them at once.
 
 
 ### DIAL ONE: THE SCRAP FRONTIER
@@ -310,9 +305,7 @@ Being a fan does not mean being lenient. It means being **interested**. The most
 
 The universe of *Veilfarers* is dangerous and often unforgiving, but it is **not inherently malevolent**. The Great Silence was a catastrophe, not an act of cosmic spite. Most of the "villains" the players encounter should not be evil for the sake of being evil. They should be **desperate**. They should be **misguided**. They should be **products of their harsh environment**.
 
-The pirate captain is not raiding ships because he loves violence. He is raiding ships because his colony is starving, and he sees no other choice. This principle of a "broken" world applies to technology as well. A plasma rifle does not overheat because it is poorly made; it overheats because the very laws of physics are frayed at
-
-the edges. This creates a world that is **challenging but not nihilistic**. There is always a flicker of hope.
+The pirate captain is not raiding ships because he loves violence. He is raiding ships because his colony is starving, and he sees no other choice. This principle of a "broken" world applies to technology as well. A plasma rifle does not overheat because it is poorly made; it overheats because the very laws of physics are frayed at the edges. This creates a world that is **challenging but not nihilistic**. There is always a flicker of hope.
 
 **In practice:** When creating an antagonist, always ask yourself two questions: - *What is their hunger?* (Survival Desperation, Power Consolidation, Ideological Conviction, or Revenge, see Chapter 11) - *What did they lose in the Silence?*
 
@@ -563,9 +556,11 @@ Fear is your **primary resource** as Keeper. It represents the universe pushing 
 
 You gain Fear tokens whenever a player's roll resolves into:
 
-- **Success with Fear** the player succeeded, but the Fear die was higher. You gain 1 Fear, subject to the hard maximum of 12.
+- **Success with Fear:** The player succeeded with the Fear die higher. Gain 1 Fear, subject to the hard maximum of 12.
 
 - **Failure with Fear:** the player failed and the Fear die was higher. Gain 1 Fear, subject to the hard maximum of 12. Fear is otherwise gained only from session reset or a printed antagonist, environment, adventure, clock, or feature trigger that states an amount.
+
+**The handoff.** A failed or Fear-dominant player action Roll hands you the Spotlight for free, even when the player failed with Hope. Failure with Fear gives one handoff. If all eligible PCs have acted and you have yet to act, take a free Spotlight to close the round. Otherwise, when no Roll hands you the Spotlight, you may spend 1 Fear to take it. A handoff costs the player no additional resource and creates no extra consequence.
 
 You can hold a maximum of **12 Fear tokens**. The pool can never exceed 12; excess Fear is lost. Fear resets to 1d4+2 at the start of every session and never carries over.
 
@@ -579,9 +574,9 @@ This is the foundational rule:
 ### YOU DO NOT SPEND FEAR TO BE MEAN  TO YOUR PLAYERS. YOU SPEND IT TO  MAKE THE STORY MORE INTERESTING.
 
 
-Every time you spend a Fear token, you are making a **Keeper Move**. A Keeper Move is a deliberate, narratively meaningful act that the system has *paid for*. The economy ensures that you cannot freely punish your players, every hard consequence costs something from your pool, which means every hard consequence has been *earned* by the rolls that came before it.
+Every Fear spend pays for an established Keeper Move. Success with Fear is yes, but. The "but" was declared before the dice came to rest or is printed by the Feature, and it resolves with that Roll. The Fear you gain is a separate resource. You may later spend it only on a printed Keeper Move or ability; you may never return to an earlier Roll and add a second consequence to it.
 
-This means: when you do spend Fear, the players know the move was *generated by the table*, not handed down from above. They paid into the pool by missing rolls and triggering complications. You are now drawing the consequence back out. That feels fair, even when it hurts.
+This means: when you do spend Fear, the players know the move was *generated by the table*, not handed down from above. The pool grows through Fear-dominant player Rolls and explicit triggers. Spend it on a printed move when its trigger applies. That feels fair, even when it hurts.
 
 
 ## PART TWO: THE THREE TYPES OF KEEPER MOVES
@@ -612,10 +607,10 @@ A **soft move** is a warning. It is a sign that things are about to get worse. I
 Soft moves are *free*. They cost no Fear. Use them constantly. They are the texture of a *Veilfarers* session, the small atmospheric details that tell the players *something is happening* without forcing the question *what will you do about it?* The players will start asking that question on their own as the soft moves accumulate.
 
 
-### HARD MOVES (1-3 FEAR, IN RESPONSE TO A FAILED ROLL)
+### HARD MOVES (1-3 FEAR, AS PRINTED)
 
 
-A **hard move** is a direct consequence. The danger is no longer coming; it is *here*. You spend Fear to make a hard move. The more Fear you spend, the harder the move should be.
+A **hard move** brings an established danger into play. Pay its printed cost and respect its trigger. If a move resolves the declared consequence of a Failure with Fear, it must be the only consequence of that Roll. The free Spotlight is a handoff, not permission to inflict a second consequence.
 
 **Examples of Hard Moves:**
 
@@ -667,7 +662,7 @@ A few practical heuristics:
 
 **The Quiet Session.** Some sessions are slower by design, investigation, negotiation, recovery. In a quiet session, you should still spend Fear, but the moves should be softer. Less "the bomb goes off" and more "the diplomat receives a coded message and quietly stands up." Fear can buy *atmospheric pressure*, not just damage.
 
-**The Combat Session.** In combat-heavy sessions, Fear spends faster. Printed enemy abilities, established environmental Features, and spending 1 Fear to move one eligible NPC Spotlight earlier in the current cycle consume the pool. No spend gives an NPC a second Spotlight in that cycle. Plan for it; carry 6-8 Fear into a major combat and spend it down deliberately.
+**The Combat Session.** Every failed or Fear-dominant player action Roll hands you a Spotlight at no cost. That frees the pool for printed adversary abilities, declared complications, interrupts, and the extra Spotlight you take when the dice have not handed you one. Carry 6-8 Fear into a major combat and spend it on abilities and turns.
 
 **Choosing not to spend.** Holding Fear for a later beat in the same session is legitimate. It creates anticipation, not a debt owed by a future session. At session end, discard what remains.
 
@@ -677,15 +672,17 @@ A few practical heuristics:
 
 Maren the Captain (Celestiari Awakened Pilot) is negotiating with a Volkov officer. Vell the Engineer is repairing the ship's drive in the cargo bay. Tovel the Mystic is investigating a strange psionic signal coming from a sealed crate.
 
-**Round 1.** Maren rolls Persuade, Success with Fear. You gain 1 Fear, subject to the hard maximum of 12 (total: 4). You make a Soft Move: *"The Volkov officer's smile tightens, but he nods. 'We have a deal. Of course.' Behind you, you hear his lieutenant quietly leave the room."* You have planted a future problem.
+Begin with 3 Fear. Before the Rolls, establish the lieutenant’s route to the escort, the fault in the drive coils and the visible clock that tracks it. If the lieutenant leaves, the escort can reach the doorway in Round 4. The Keeper may then spend 1 Fear on the declared complication to bring them into the room. State what a Fear result will mean in each case.
 
-**Round 2.** Vell rolls a Knowledge Rolls on the drive, Failure with Fear. You gain 1 Fear, subject to the hard maximum of 12 (total: 5). You make a Hard Move (1 Fear, total: 4): *"The drive coils heat up. Vell, you smell ozone. You have one round before the drive coils rupture."* Now Vell has a *clock*, see Chapter 4.
+**Round 1.** Maren rolls Presence to negotiate, Success with Fear. You gain 1 Fear, subject to the hard maximum of 12 (total: 4). The declared consequence lands. You take the Spotlight at no cost. *"The Volkov officer's smile tightens, but he nods. 'We have a deal. Of course.' Behind you, you hear his lieutenant quietly leave the room."* Her departure signals the escort, as established before the scene.
+
+**Round 2.** Vell makes a Knowledge Roll on the drive. Failure with Fear gives you 1 Fear (total 5) and the Spotlight for free. The declared clock starts. *"The drive coils heat up. Vell, you smell ozone. You have one round before they rupture."* See Chapter 4.
 
 **Round 3.** Tovel investigates the crate. Success with Hope. You gain no Fear; she gains 1 Hope. *"You feel the signal as a kind of grief, old, layered, but it's not hostile. You think the thing inside the crate is asleep."* This is **collaboration** Tovel's success has expanded the world.
 
-**Round 4.** The lieutenant who left the room returns with armed escort. You spend 2 Fear (total: 2) to make a Hard Move: *"The lieutenant returns. Behind her, four Volkov enforcers fan out into the room. 'Captain Solas,' she says, 'I believe there has been a misunderstanding regarding the terms of your deal.'"* The negotiation has become a confrontation. The seeds you planted in Round 1 have come due.
+**Round 4.** The escort reaches the already established doorway. Spend 1 Fear to take the Spotlight (4 remain) and 1 Fear for the established route’s declared complication (3 remain). *"The lieutenant returns. Behind her, four Volkov enforcers fan out into the room. 'Captain Solas,' she says, 'I believe there has been a misunderstanding regarding the terms of your deal.'"* The negotiation has become a confrontation. The seeds you planted in Round 1 have come due.
 
-You ended the round at 2 Fear, the negotiation has escalated, and the players have generated tension organically. This is the engine running well.
+You ended the sequence at 3 Fear, the negotiation has escalated, and the players have generated tension organically. This is the engine running well.
 
 
 ## PART FOUR: HOPE: THE PLAYERS' ANSWER TO THE DARK
@@ -734,11 +731,11 @@ You should know, at any moment in your session, *roughly* how much Hope each pla
 
 The corebook lists the canonical Hope triggers (Success with Hope, Failure with Hope, certain Class Features, etc.). The Keeper-specific ones worth noting:
 
-- **Players gain 1 path resource whenever a significant roll resolves** **with the Hope die higher**, regardless of success or failure: the Awakened gain 1 Hope; the Sleeping mark one segment of their two-segment Effort Track (both segments full converts to 1 Effort; trivial rolls mark nothing). This is the system's *positive engine*, even losing produces forward motion.
+- **Players gain 1 path resource** whenever a significant roll resolves with the Hope die higher, regardless of success or failure: 1 Hope if Awakened, 1 Effort if Sleeping, subject to the cap of 6. Both Paths use the identical rate. Trivial, repeated, or consequence-free rolls generate nothing.
 
 - **Experiences are invoked, not farmed.** The Awakened spend 1 Hope to invoke an Experience; the Sleeping invoke theirs for free. Your prompt still matters: *"How does your Experience help you here?"* When they answer well, let the invocation shine in the fiction.
 
-- **Critical Successes use the complete Core payout.** Any matched Duality Dice, including 1+1, are an automatic success. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, mark both Effort Track segments, resolve the Track for 1 Effort, then gain one further point in Effort or Resolve; if Effort is full, take Resolve. On a player attack, double the complete normal damage-dice pool; on a Keeper attack, maximize that pool. Add flat modifiers once and resolve Armor Slots normally.
+- **Critical Successes use the complete Core payout.** Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, gain 1 Effort, and gain 1 Resolve. Apply each cap separately. Matching Duality Dice always succeed, including 1+1. On a player attack, double the complete normal damage-dice pool. On a Keeper attack, maximize that pool. Add flat modifiers once and resolve Armor Slots normally.
 
 
 ## PART FIVE: READING THE ENGINE
@@ -862,6 +859,8 @@ Across a 4-hour session, expect roughly:
 
 - **1-2 major reveals** (high-cost Fear spends, often combined with information drops)
 
+Under the 12.7 Spotlight rules, roughly two of every three player action Rolls hand the Keeper a free Spotlight at DC 15 with a +2 modifier and no other adjustments. The share varies with the DC and modifiers. The 8-12 spends above go mostly toward abilities, complications, and interrupts.
+
 The Hope-to-Fear spend ratio is roughly 2:1. This is the system's gravity: players should spend twice as much narrative currency as you do. They are the engines of the story; you are the resistance. Their currency outpaces yours because the story is *theirs*.
 
 
@@ -928,10 +927,7 @@ How to save Fear without falling into the hoarding trap:
 
 ### THE HOPE RECIPROCATION
 
-
-When a player makes a particularly affecting Hope spend, invoking a Mastery in a way that lands the table, or describing the cost of the invocation in genuinely moving terms, you can *reciprocate* by giving them 1 Hope back at the end of the scene. This is not a regular thing; do it perhaps three or four times per campaign. But when you do, it tells the table that *roleplay matters* in this game's economy as much as mechanical efficiency does.
-
-Some of the best moments of *Veilfarers* play come from players who are willing to *spend Hope just for the description*, and that willingness only grows when the table sees it occasionally rewarded.
+When a player makes a particularly affecting spend, honor it in the fiction. Narrate the result with full weight. This grants no resource. As Corebook Chapter 9 and section 2 of the Sacred System Bible explain, Hope and Effort come only from a Hope-dominant Roll, a Critical Success, Prepare, or a printed trigger that states an amount. Let the world respond to what the player paid for.
 
 
 ### THE PAUSE FOR PERMISSION
@@ -941,9 +937,7 @@ Once or twice per campaign, a Fear spend will feel *too consequential to use wit
 
 This is not weakness. It is the deepest form of Keeper craft. The game is collaborative; the table has authority over the campaign's emotional shape; and a Keeper who recognizes when their planned move exceeds the unspoken contract earns trust that pays back tenfold over.
 
-The pause for permission is rare. When you use it, it should always be on the side of *more care, not less*. You
-
-never need to ask before a routine Fear spend. You *always* need to ask before a move that crosses into the table's emotional territory in ways the table hasn't pre-agreed to.
+The pause for permission is rare. When you use it, it should always be on the side of *more care, not less*. You never need to ask before a routine Fear spend. You *always* need to ask before a move that crosses into the table's emotional territory in ways the table hasn't pre-agreed to.
 
 
 ## PART NINE: DIAGNOSING YOUR ECONOMY
@@ -1006,9 +1000,7 @@ This chapter is divided into four parts:
 
 Before play begins, the Keeper makes a series of decisions that will define the entire campaign. The framing sets what kind of campaign this is, what stakes will feel true, what behavior will be rewarded, what kinds of stories the system will produce.
 
-This is **Part Zero** because it happens before the campaign starts. Get this right, and everything else gets
-
-easier. Get it wrong, and you will fight friction for thirty sessions.
+This is **Part Zero** because it happens before the campaign starts. Get this right, and everything else gets easier. Get it wrong, and you will fight friction for thirty sessions.
 
 
 ### THE THREE TONE SLIDERS
@@ -1196,11 +1188,9 @@ The most common Activity. The character takes deliberate, careful rest.
 
 **Effect:**
 
-- All Stress cleared.
+Downtime restores all HP, Stress, Armor Slots, and renewable character resources to maximum, exactly as Corebook Chapter 9 states. There is no marked-Experience state in the Core.
 
-- All HP recovered to maximum.
-
-- Choose: clear one marked Experience, recover one Augmentation Degradation Level, or recover one Bruise/Scar that is healing (Keeper's call on whether it qualifies).
+If the table adopted the Rust & Steel Condition Track before play, a character may also recover one Augmentation Degradation Level. If that module is inactive, an offline augmentation returns to service instead. A healing Bruise or Scar may resolve here only through the fiction and the affected player's agreement; no Downtime activity removes a permanent Scar by default.
 
 **Cost:** No mechanical cost. Time and intentionality.
 
@@ -1236,11 +1226,13 @@ The character works deliberately on a skill or capability.
 
 **Effect:**
 
-- Advance one Experience by one rank (max 3). Lower-rank Experiences require ten sessions to advance from this Activity alone; higher-rank Experiences require focused training or specific teaching.
+- Complete the training narrative for one existing Experience. The next time this character spends an Advancement Slot on Option 3, that trained Experience must be one of the two raised. Training grants no permanent modifier by itself. Experience modifiers rise to a maximum of +5 through Advancement and Tier Achievements only.
 
-- *Or* begin work on acquiring a new Experience entirely, this typically takes 2-3 Downtime phases of training before the Experience is fully formed and usable.
+- Or lay the groundwork for a new Experience. Two Downtime phases establish it narratively; it becomes usable when an Advancement Slot or Tier Achievement grants it.
 
-- *Or* train an ally, give them a +1 to one specific roll type for the next arc, in your specialty.
+- Or train an ally. Name one specific roll type and one arc. That ally gains +1 on that roll type until the arc ends. Declare it before the arc begins.
+
+**Cost:** Time, a teacher or a practice, and the Downtime phase itself.
 
 **Use it when:** The character wants to improve specifically and the campaign has space for it. Particularly useful between Tier transitions.
 
@@ -1332,9 +1324,9 @@ The *Vagrant Star* crew has just completed the Tellurian Reach arc. The ship nee
 
 **Maren, Activity Two: Investigation.** Researches the Tellurian incident's deeper backstory. The Keeper provides one significant piece of information: the cargo's manifest mentions a House Kurogane shadow company. This becomes a campaign thread.
 
-**Tovel, Activity One: Rest and Recovery.** Clears 1 Stress, recovers a marked Experience.
+**Tovel, Activity One: Rest and Recovery.** Downtime clears all Stress and restores HP, Armor Slots and renewable resources. Tovel works with the player of a crewmate to describe how an old bruise has healed.
 
-**Tovel, Activity Two: Train and Practice.** Begins work on a new Experience, *"Patient Diplomat."* The training is partial; one more Downtime phase will complete it.
+**Tovel, Activity Two: Train and Practice.** Begins work on a new Experience, *"Patient Diplomat."* The training is partial; one more Downtime phase will establish it in the fiction. It becomes usable when advancement or a Tier Achievement grants it.
 
 
 **Saber, Activity One: Reconciliation.** She has been carrying the weight of a moment in Tellurian Reach where she failed to save a civilian. She spends three days in deliberate processing, writes the civilian's name in her father's logbook. The campaign now treats this as a resolved arc.
@@ -1649,7 +1641,7 @@ Pilot: "I'm going to dive into the debris field to shake them!" (Makes a Finesse
 
 Keeper: "You navigate the first wave of asteroids, but they're matching your maneuvers perfectly, staying right on your tail. You tick your 'Escape' clock once, but they tick their 'Pursuit' clock once too."
 
-The chase becomes a series of decisions: when to take risks, when to play defensively, when to spend Hope for a critical advance. The dice translate to *visible progress*.
+The chase becomes a series of decisions: when to take risks, when to play defensively, when to spend Hope or Effort to Help a crewmate. The dice translate to *visible progress*.
 
 
 ### DESIGNING CUSTOM CLOCKS
@@ -1679,7 +1671,7 @@ The clocks become the *Keeper's preparation* for the next session. They tell you
 ## PART TWO: THE NARRATIVE ECONOMY
 
 
-While Hope and Fear are the primary currencies of the game, there are three other specialized narrative resources you can introduce to enrich your campaign. These are intangible assets that the players can earn and spend, representing **information**, **obligations**, and **factional support**.
+While Hope, Effort and Fear drive the basic economy, there are three other specialized narrative resources you can introduce to enrich your campaign. These are intangible assets that the players can earn and spend, representing **information**, **obligations**, and **factional support**.
 
 The three resources are **Intel**, **Favors**, and **Heat**. Together, they form the Narrative Economy, a parallel system to the dice-driven mechanics that gives political weight to player choices.
 
@@ -1753,9 +1745,7 @@ Examples of Favor-level actions: - *Small Favor:* A name. A location. A small lo
 ### TRACKING FAVORS
 
 
-Keep a list of Favors owed to the crew, by which NPC, for what reason, at what scope. When a player wants to
-
-call in a Favor, the relevant NPC's name should already be on the list. (If the player tries to "call in a Favor" with someone who hasn't earned the relationship, that is a *negotiation*, not a Favor, handle it through normal play.)
+Keep a list of Favors owed to the crew, by which NPC, for what reason, at what scope. When a player wants to call in a Favor, the relevant NPC's name should already be on the list. (If the player tries to "call in a Favor" with someone who hasn't earned the relationship, that is a *negotiation*, not a Favor, handle it through normal play.)
 
 
 ### RUNNING CRIMINAL HEAT
@@ -1846,11 +1836,11 @@ This is how campaigns acquire **density**. The world feels rich because the thre
 ### CLOSING: THE TOOLS ARE THE TEXTURE
 
 
+**Path resources and clocks.** Track clock segments separately from Path resources. A meaningful Hope-dominant player Roll earns 1 Hope or 1 Effort, even on failure. Mark clock progress only under the clock’s stated trigger.
+
 Clocks and the Narrative Economy are not, strictly speaking, *required* for running *Veilfarers*. The corebook's basic mechanics, Duality Dice, Hope, Fear, the Spotlight, the Difficulty Class scale, are enough to run a complete campaign on their own.
 
-But the Keepers who add **clocks** and **Intel/Favors/Heat** to their toolkit are the Keepers whose campaigns feel *alive*. The clocks make the world tick. The
-
-31 Narrative Economy makes the world politically real. The Quantum Snares make the campaign feel like *a story being uncovered*, not a series of problems being presented.
+But the Keepers who add **clocks** and **Intel/Favors/Heat** to their toolkit are the Keepers whose campaigns feel *alive*. The clocks make the world tick. The Narrative Economy makes the world politically real. The Quantum Snares make the campaign feel like *a story being uncovered*, not a series of problems being presented.
 
 Use these tools sparingly when you are starting. One clock per session. One Favor in play at a time. One Intel Token per investigation arc. Build the rhythm. As your table becomes comfortable, you can layer more.
 
@@ -1981,6 +1971,8 @@ A few practical rules for combat at the table:
 
 - **Aim for 3-5 rounds.** Most *Veilfarers* fights resolve in this range. Longer fights become slogs; shorter fights feel anticlimactic.
 
+A round is a bookkeeping sweep, not a turn order. It ends when every eligible player character has held the Spotlight at least once and the Keeper has taken at least one. If every eligible PC has held it and the Keeper has taken none, the Keeper takes one at no cost to close the sweep, so end-of-round effects always resolve.
+
 - **Escalate at round 2 or 3.** The fight changes. A new wave arrives. The environment shifts. A named antagonist reveals an ability. Combat that stays at one intensity for five rounds loses energy.
 
 
@@ -2020,9 +2012,7 @@ The Keeper, preparing a social encounter, should be able to articulate, for each
 
 - **Price:**"Vex would change his mind if shown undeniable evidence the deaths were caused by something else, *and* the evidence would have to come from a source he respects. He won't believe just any data dump."
 
-This preparation is what makes the Keeper able to play the NPC honestly. NPCs in *Veilfarers* are not puzzles to be
-
-defeated. They are people with logic. The crew's job is to find the right approach, not the right code.
+This preparation is what makes the Keeper able to play the NPC honestly. NPCs in *Veilfarers* are not puzzles to be defeated. They are people with logic. The crew's job is to find the right approach, not the right code.
 
 
 ### 3. INFORMATION ASYMMETRIES
@@ -2184,9 +2174,7 @@ For the Vorlak murder above:
 
 - **Surveillance path.** Reviewing station footage shows Mira slipping away during the recess. Her movements during this window cannot be accounted for through normal duties.
 
-Any of these paths can break the case. The crew that uses all three has a *strong* case. The crew that uses only
-
-one has *strong evidence*, and might bluff their way through.
+Any of these paths can break the case. The crew that uses all three has a *strong* case. The crew that uses only one has *strong evidence*, and might bluff their way through.
 
 
 ### 3. RED HERRINGS, SPARINGLY
@@ -2258,9 +2246,7 @@ Aim, across each session, for **all four modes to receive meaningful play**. Not
 
 A practical workflow for designing encounters before a session:
 
-1. ***List the scenes you expect this session.*** 3-5 of them. 2. For each scene, identify the encounter type. Combat, social, exploration, mystery, or mixed. 3. Apply the four pillars for that type. Stakes, environment, opposition/NPCs, paths. 4. Identify what will change by scene's end. What does the crew leave
-
-with that they didn't have at the start? What does the world look like after they have passed through? 5. **Plant one seed for the next session.** A loose thread the crew might or might not pull.
+1. ***List the scenes you expect this session.*** 3-5 of them. 2. For each scene, identify the encounter type. Combat, social, exploration, mystery, or mixed. 3. Apply the four pillars for that type. Stakes, environment, opposition/NPCs, paths. 4. Identify what will change by scene's end. What does the crew leave with that they didn't have at the start? What does the world look like after they have passed through? 5. **Plant one seed for the next session.** A loose thread the crew might or might not pull.
 
 For each scene, you should be able to write **three sentences** describing what you expect to happen. If you can't, the scene is under-prepared.
 
@@ -2308,9 +2294,7 @@ Your actions and your loyalties will matter here more than anywhere else. The Gr
 ## PART ONE: THE UNDYING KING: EMPEROR AURELIUS MAGNUS
 
 
-He sits upon the **Sol Throne**. He is not a god. He is a monument to human endurance. His name is **Aurelius Magnus**. His face, etched with the experience of five centuries of rule, refuses to age. He looks to be a man of perhaps forty years. He carries himself with the quiet
-
-weight of someone who has borne both triumph and tragedy in equal measure.
+He sits upon the **Sol Throne**. He is not a god. He is a monument to human endurance. His name is **Aurelius Magnus**. His face, etched with the experience of five centuries of rule, refuses to age. He looks to be a man of perhaps forty years. He carries himself with the quiet weight of someone who has borne both triumph and tragedy in equal measure.
 
 But you must look deeper. **Look into his eyes.** There you will see the crushing weight of time itself. Entire stars have been born, have burned, and have died since he first drew breath.
 
@@ -2346,9 +2330,7 @@ His court is a study in paradox. It is a place of silk and steel. Laughter rings
 
 To run scenes set in the Imperial court, the Keeper benefits from knowing the **rhythm of the Emperor's eternity**:
 
-**Mornings.** His day begins in silence. He meditates in the **Sunken Garden** a place of impossible flora, grown from seeds recovered from dead worlds. He says this practice *"grounds him across the centuries."* The truth is more complex. This garden is the only place where the
-
-mask of the Emperor slips. Here, he is just a man who has outlived everything he has ever loved.
+**Mornings.** His day begins in silence. He meditates in the **Sunken Garden** a place of impossible flora, grown from seeds recovered from dead worlds. He says this practice *"grounds him across the centuries."* The truth is more complex. This garden is the only place where the mask of the Emperor slips. Here, he is just a man who has outlived everything he has ever loved.
 
 **Afternoons.** This is the time for the grind of rule. He receives briefings from his Barons. He settles trade disputes between squabbling Houses. He quells star-system rebellions with a single, coded signature. It is the endless, crushing calculus of keeping a fractured galaxy alive for one more day. Each decision adds another microscopic layer to the weight on his soul.
 
@@ -2422,9 +2404,7 @@ Each Baron has the same Three-Layer Method structure: a **Public Persona** (Surf
 
 **Public Persona:** His face looks like it was carved from granite. His movements are like controlled detonations. He is the image of the perfect soldier, the unwavering protector of the realm. He is a figure of immense strength and martial pride.
 
-**The Legend and the Truth:** Legends say that he once held up a collapsing orbital elevator for three hours, saving thousands of lives. The truth is more subtle, and
-
-far more powerful. His real power is not in his own strength. **It is in his ability to make broken men believe they are heroes.** He will stand beside a terrified soldier in the mud and the blood. His smile is rare and fierce. It is like sunlight on scorched earth. And suddenly, that soldier finds the courage to charge the enemy machine-gun nest. Maximus does not command armies. *He inspires them.*
+**The Legend and the Truth:** Legends say that he once held up a collapsing orbital elevator for three hours, saving thousands of lives. The truth is more subtle, and far more powerful. His real power is not in his own strength. **It is in his ability to make broken men believe they are heroes.** He will stand beside a terrified soldier in the mud and the blood. His smile is rare and fierce. It is like sunlight on scorched earth. And suddenly, that soldier finds the courage to charge the enemy machine-gun nest. Maximus does not command armies. *He inspires them.*
 
 **The Inner Conflict:** He feels the weight of every soldier's death. He sees their faces in his dreams. He knows his power comes from sending good people to their deaths. He carries this burden with a stoic silence that his siblings mistake for coldness.
 
@@ -2454,7 +2434,7 @@ far more powerful. His real power is not in his own strength. **It is in his abi
 
 **The Legend and the Truth:** He is the galaxy's finest negotiator. His gift is a raw, almost violating, **empathy**. He does not just hear your words. He feels your fear. He feels your greed. He feels your hidden, secret shames.
 
-41 This allows him to know exactly what you want and what you are willing to give up to get it.
+This allows him to know exactly what you want and what you are willing to give up to get it.
 
 **The Inner Conflict:** The cost of his gift is immense. He carries every emotional wound he soothes. After a successful summit where he prevents a war, he will often sit alone for days, trembling as he processes the collected pain and hatred of all sides. He is the **most connected man in the galaxy, and also the loneliest**.
 
@@ -2792,9 +2772,7 @@ Amaranth citizens speak slowly, with archaic vocabulary and many quotations from
 ### AESTHETIC
 
 
-**Unyielding functionality.** Their fortresses are carved from the living rock of asteroids and mountain ranges. Their armor is unscratched, their weapons are carefully clean. There is no art, only gunmetal gray and stark, white insignia. The air on a Joric base smells of polished
-
-metal, recycled air, and the quiet, ever-present tension of a coiled spring.
+**Unyielding functionality.** Their fortresses are carved from the living rock of asteroids and mountain ranges. Their armor is unscratched, their weapons are carefully clean. There is no art, only gunmetal gray and stark, white insignia. The air on a Joric base smells of polished metal, recycled air, and the quiet, ever-present tension of a coiled spring.
 
 Walking into a Joric command post is walking into a place where every face turns to assess you, where every door has a guard, where the silence is not peace but discipline.
 
@@ -3004,9 +2982,7 @@ A campaign that treats the Houses as the only powers in play impoverishes itself
 ### OVERVIEW
 
 
-The Stellar Commerce Guild is the largest and most influential **consortium of independent merchants, traders, and haulers** in the galaxy. They were born
-
-from the chaos of the Silence, when shattered supply lines meant starvation for billions. Small groups of traders banded together for mutual protection, forming the first convoys. These convoys grew into the Guild.
+The Stellar Commerce Guild is the largest and most influential **consortium of independent merchants, traders, and haulers** in the galaxy. They were born from the chaos of the Silence, when shattered supply lines meant starvation for billions. Small groups of traders banded together for mutual protection, forming the first convoys. These convoys grew into the Guild.
 
 Today, they are the **indispensable engine of the galactic economy**. They go where the Great House fleets will not. They carry the goods that keep frontier worlds alive. They are seen by many as heroes, the embodiment of the free-market spirit.
 
@@ -3221,9 +3197,7 @@ A campaign that engages with Free Fleet politics inherits this tension. The crew
 
 - **The Council Vote.** A divisive vote is approaching in the Captain's Council. The crew is hired (by one side) to influence wavering captains. (By the other side, they are hired to *prevent* that influence.)
 
-- **The Plague Station.** A small Free Fleet station has been struck by a plague that may or may not be naturally occurring. The crew, with relevant medical or technical
-
-skills, is asked to investigate. Other factions, Kurogane, the Church, are also interested. Why?
+- **The Plague Station.** A small Free Fleet station has been struck by a plague that may or may not be naturally occurring. The crew, with relevant medical or technical skills, is asked to investigate. Other factions, Kurogane, the Church, are also interested. Why?
 
 
 ## PART FIVE: THE SOLARA COMPACT
@@ -3339,9 +3313,7 @@ Life on a Compact world is *aesthetically* pleasant and *substantively* constrai
 
 Compact citizens are *not* unhappy as a general rule. Many genuinely believe in the project. Many simply enjoy the predictability and find the Compact's restrictions reasonable trades for stability. **The horror of the Compact is not that it is a dystopia** it is that it *works* as a society, for most of its citizens, most of the time. The cost is paid by a minority that most citizens never see.
 
-The Compact's most disturbing feature for outsiders is the *blandness of its evil*. The Aegis Protocol's operators are *not* sadistic. They go home to their families. They believe what they are doing is necessary. The Mystic children disappeared from a Compact school are not visibly mourned because their identification as psionic was *handled* before anyone could form attachment to
-
-them. *The system is calibrated to minimize the experience of cruelty for everyone except the targets*.
+The Compact's most disturbing feature for outsiders is the *blandness of its evil*. The Aegis Protocol's operators are *not* sadistic. They go home to their families. They believe what they are doing is necessary. The Mystic children disappeared from a Compact school are not visibly mourned because their identification as psionic was *handled* before anyone could form attachment to them. *The system is calibrated to minimize the experience of cruelty for everyone except the targets*.
 
 
 ### ADVENTURE HOOKS
@@ -3435,9 +3407,7 @@ A Kaelen judgment should begin an adventure rather than finish one. Give the cre
 ## PART SIX: FACTION POLITICS: THE WEB OF ALLIANCES AND RIVALRIES
 
 
-The galaxy is **not a simple chessboard** with black and white pieces. It is a three-dimensional web of tangled loyalties, shifting alliances, and bitter rivalries. Understanding these complex relationships is the key to
-
-navigating the political landscape without getting caught in the crossfire.
+The galaxy is **not a simple chessboard** with black and white pieces. It is a three-dimensional web of tangled loyalties, shifting alliances, and bitter rivalries. Understanding these complex relationships is the key to navigating the political landscape without getting caught in the crossfire.
 
 A wise crew knows not just who their friends are, but also **who their friends' enemies are**.
 
@@ -3757,9 +3727,7 @@ Forge Worlds are planetary factories. The atmosphere is choked with smog, the oc
 
 *"Suit integrity is at 80%. Radiation filters are red-lining. If we don't find shelter in ten minutes, we're going to cook in our own skins."*
 
-Death Worlds are places where biology has failed or gone horribly wrong. The atmosphere is poisonous, the rain is acid, or the sun emits lethal radiation. Survival
-
-here is a minute-by-minute calculation of oxygen reserves and filter integrity.
+Death Worlds are places where biology has failed or gone horribly wrong. The atmosphere is poisonous, the rain is acid, or the sun emits lethal radiation. Survival here is a minute-by-minute calculation of oxygen reserves and filter integrity.
 
 
 ### SENSORY PROFILE
@@ -3803,9 +3771,7 @@ here is a minute-by-minute calculation of oxygen reserves and filter integrity.
 
 *"There is no land. Only the platform, the storm above, and the endless dark below. And the things below are much, much bigger than the things above."*
 
-On an Ocean World, solid ground is a myth. Civilization clings to floating pontoons, oil-rig-like cities, or
-
-hermetically sealed domes on the sea floor. The ocean is not just water; it is a heavy, crushing presence that hides ancient secrets.
+On an Ocean World, solid ground is a myth. Civilization clings to floating pontoons, oil-rig-like cities, or hermetically sealed domes on the sea floor. The ocean is not just water; it is a heavy, crushing presence that hides ancient secrets.
 
 
 ### SENSORY PROFILE
@@ -3894,9 +3860,7 @@ Ice Worlds are planets locked in eternal winter, either too far from their sun, 
 
 *"Everything here wants to kill you. The flowers. The vines. The water. The air, if you breathe it wrong. We don't fight nature here. We negotiate with it. And it always wins."*
 
-Jungle Worlds are planets where the biosphere has become **overwhelming and aggressive**. The vegetation is dense, the predators are clever, and many
-
-native life forms have evolved aggressive defenses. These are the worlds where House Kurogane's bio-engineers love to "experiment", and where many of those experiments have escaped.
+Jungle Worlds are planets where the biosphere has become **overwhelming and aggressive**. The vegetation is dense, the predators are clever, and many native life forms have evolved aggressive defenses. These are the worlds where House Kurogane's bio-engineers love to "experiment", and where many of those experiments have escaped.
 
 
 ### SENSORY PROFILE
@@ -3940,9 +3904,7 @@ native life forms have evolved aggressive defenses. These are the worlds where H
 
 *"You don't fight the desert. You out-wait it. And the desert? The desert has been waiting since before your species existed."*
 
-Desert Worlds are planets where surface water is rare or absent. Civilization clings to oases, deep aquifers, or
-
-fully enclosed cities. Outside the cities, the conditions are brutal: heat, dust storms, scarce shelter, predators adapted to environments where most life cannot persist.
+Desert Worlds are planets where surface water is rare or absent. Civilization clings to oases, deep aquifers, or fully enclosed cities. Outside the cities, the conditions are brutal: heat, dust storms, scarce shelter, predators adapted to environments where most life cannot persist.
 
 
 ### SENSORY PROFILE
@@ -4030,9 +3992,7 @@ Gas Giants are not solid worlds. The "civilization" on a gas giant exists in **f
 
 *"Down here, you don't worry about gravity. You worry about momentum. The rock that drifts past your shoulder didn't intend to hit you. The next one might."*
 
-Asteroid Belts are zero-gravity environments where mining colonies have set up shop on or inside larger
-
-rocks. They are claustrophobic, dangerous, and full of pirates, smugglers, and prospectors who do not want to be found.
+Asteroid Belts are zero-gravity environments where mining colonies have set up shop on or inside larger rocks. They are claustrophobic, dangerous, and full of pirates, smugglers, and prospectors who do not want to be found.
 
 
 ### SENSORY PROFILE
@@ -4403,9 +4363,7 @@ The Bazaar is the universal constant of the post-Silence era. Wherever two ships
 
 - **Sight:** A chaotic web of hanging silks, holographic price tags flickering in multiple languages, and the press of bodies. Every species is here. The neon glare of street food vendors fights the shadows of the alleyways.
 
-- **Sound:** A deafening wall of noise. The shouting of hagglers, the sizzle of cooking oil, the hum of hundreds of
-
-personal force fields, and the rhythmic thumping of music from nearby bars.
+- **Sound:** A deafening wall of noise. The shouting of hagglers, the sizzle of cooking oil, the hum of hundreds of personal force fields, and the rhythmic thumping of music from nearby bars.
 
 - **Smell:** Ozone from cheap electronics, unwashed bodies in vac-suits, exotic spices used to mask the scent of recycled air, and the metallic tang of raw credits.
 
@@ -4561,9 +4519,7 @@ A vertical maze of rusting hab-blocks, laundry lines, and neon signs built on to
 
 **Veilfarers Lore:**
 
-The Stacks are where the "non-essential" population lives. They are ignored by the Great Houses until tax day. Gangs run the streets, but there is also a strong sense of
-
-neighborhood loyalty. The locals hate the police/guards more than they hate criminals. **Sector 7** on the moon of Titan is a slum so deep that new species of blind rats have evolved in the lower levels.
+The Stacks are where the "non-essential" population lives. They are ignored by the Great Houses until tax day. Gangs run the streets, but there is also a strong sense of neighborhood loyalty. The locals hate the police/guards more than they hate criminals. **Sector 7** on the moon of Titan is a slum so deep that new species of blind rats have evolved in the lower levels.
 
 
 ### TIER SCALING: THE DEPTH OF THE ROT - TIER 1 (SHANTYTOWN): TENTS AND SCRAP SHACKS. DC 10. HAZARDS: DISEASE, PICKPOCKETS, STRAY DOGS.
@@ -4698,7 +4654,7 @@ Temples to the **Eternal Veil** or the **Machine Spirits** are common. They are 
 | FEATURE NAME | TYPE | DESCRIPTION & MECHANICS |
 | --- | --- | --- |
 | **Sanctuary** | Passive | Violence is a declared social taboo, not supernatural control. A player character always chooses whether to attack. An attacker loses 1 Reputation with the sanctuary faction after the scene; an NPC bound by the taboo will not attack unless its own stat block states an exception. |
-| **Psychic Resonance** | Passive | The Veil is thin here. Psionic and Void abilities extend one additional range band and cost 1 less Stress, to a minimum of 0. A Fear-dominant noncritical result while using one summons a minor Veil Spirit, a neutral observer or mischievous trickster. |
+| **Psychic Resonance** | Passive | The Veil is thin here. Neural and Void abilities extend one additional range band and cost 1 less Stress, to a minimum of 0. A Fear-dominant noncritical result while using one summons a minor Veil Spirit, a neutral observer or mischievous trickster. |
 | **Confessional** | Action | A character meditates or confesses to a priest. Mechanic: Roll Presence. Success: Clear all Stress. Hope: Gain a vision or clue about your current quest (Intel Token). |
 
 
@@ -4735,7 +4691,7 @@ Cells, force fields, and guards who enjoy their jobs too much. The sound of mise
 
 | FEATURE NAME | TYPE | DESCRIPTION & MECHANICS |
 | --- | --- | --- |
-| **Suppression Field** | Passive | Anti-tech and anti-Void field. Mechanic: Tech and Void users suffer Disadvantage on all rolls. Psionic powers cost double Stress to use. |
+| **Suppression Field** | Passive | Anti-tech and anti-Void field. Mechanic: Tech and Void users suffer Disadvantage on all rolls. Neural Powers cost double Stress to use. |
 | **Prison Riot** | Action | Chaos erupts. The area becomes Difficult Terrain. Guards are distracted, granting Advantage on Agility Rolls to avoid detection. A character who ends their Spotlight in the open takes 1d6 Physical damage from the melee. |
 | **Lockdown** | Reaction | *Trigger:* An alarm sounds. *Effect:* Blast doors divide the route into Close-range sections. Opening one under pressure requires Knowledge (Tech) DC 15 or Strength Roll, DC 15 with suitable explosives. Crossing the prison takes one additional successful section action. |
 
@@ -4823,7 +4779,7 @@ The **Deep-Dark** on asteroid K-9 is a mine that breached a Precursor tomb. The 
 | --- | --- | --- |
 | **Cave-In** | Reaction | *Trigger:* an explosion damages a previously established unstable stone zone. *Effect:* spend 1 Fear. Everyone in that zone makes an Agility Reaction Roll, DC 15; on failure take 1d6 Physical damage with the Impact tag and become Prone, on success move to the nearest safe edge and take no damage. The zone becomes Difficult Terrain. |
 | **Absolute Darkness** | Passive | There is no ambient light. Mechanic: Without Darkvision or lights, all attacks have Disadvantage. Carrying a light source makes you an easy target (Enemies gain Advantage against you). |
-| **Gas Pocket** | Action | A stray shot hits a pocket of methane. Mechanic: Roll a d6. 1-3: Explosion (2d6 Fire to everyone). 4-6: Suffocation (Poison gas, 1 Stress/round until cleared). |
+| **Gas Pocket** | Action | Name the pocket and its Very Close zone before it opens, then roll d6. 1-3, Ignition: every creature in the zone makes an Agility Reaction Roll, DC 15. On failure take 2d6 Energy damage with the Fire tag; on success take half. 4-6, Suffocation: the zone fills with gas for 3 rounds. An unsealed creature beginning a Spotlight there makes a Strength Reaction Roll, DC 15; on failure mark 1 Stress. Sealed protection prevents the Roll. The gas clears at the end of the third round or when a character spends an Action and succeeds on Knowledge (Tech), DC 10, to vent it. |
 
 
 ### 12. THE HYDROPONICS BAY STEALTH / SURVIVAL / BIO-HORROR DESCRIPTION. & ATMOSPHERE
@@ -4879,9 +4835,7 @@ Concrete barriers, razor wire, and automated turrets. Guards in heavy armor stan
 
 **Veilfarers Lore:**
 
-**Fort Aegis** on the border of House Joric space is a legendary checkpoint. It is said that not even a rat can
-
-cross the border without being scanned, tagged, and taxed. Smugglers pay fortunes for maps of the sewer tunnels beneath it.
+**Fort Aegis** on the border of House Joric space is a legendary checkpoint. It is said that not even a rat can cross the border without being scanned, tagged, and taxed. Smugglers pay fortunes for maps of the sewer tunnels beneath it.
 
 
 ### TIER SCALING: THE FORTIFICATION - TIER 1 (ROADBLOCK): SANDBAGS, LIGHT INFANTRY, A BOOM GATE. DC 10.
@@ -5175,9 +5129,9 @@ A bubble of reality inside the Veil. It looks like a memory"a childhood home, a 
 
 | FEATURE NAME | TYPE | DESCRIPTION & MECHANICS |
 | --- | --- | --- |
-| **Dream Logic** | Passive | Belief shapes reality. Mechanic: Physical attacks deal half damage. Social/Mental attacks (Intimidation, Persuasion) deal physical damage to enemies. |
+| **Dream Logic** | Passive | Every creature in the pocket has Resistance to Physical damage. A character may spend an Action and make a Presence Roll, DC 15, to make a conviction land as force against one creature within Close range. On a success the target takes 2d6 Neural damage; on a Critical Success 3d6. On a failure nothing happens. This never changes a target's belief, allegiance, or player control, and uses the normal Neural procedure including +1 Stress on HP loss. |
 | **Nightmare Manifest** | Action | The environment spawns a monster based on a PC's backstory/trauma. |
-| **Will to Power** | Action | A player can spend Hope to alter the environment (create a bridge, erase a wall, summon a weapon). No roll required. |
+| **Will to Power** | Action | Spend 1 path resource and mark 1 Stress. Declare one plausible, non-structural change to the pocket's furnishings or terrain within Close range. It cannot open or erase a sealed barrier, create a weapon or item, create or remove a creature, deal damage, resolve a Clock, or contradict an established fact. It requires no Roll. The Keeper states before the spend whether the declared change is within scope. |
 
 
 ### 21. THE ORBITAL PLATFORM (EXTERIOR) ZERO-G / VACUUM / HIGH STAKES DESCRIPTION. & ATMOSPHERE
@@ -5327,9 +5281,9 @@ The brain of the beast. Screens showing the battle outside. The Captain's chair 
 
 | FEATURE NAME | TYPE | DESCRIPTION & MECHANICS |
 | --- | --- | --- |
-| **Tactical View** | Passive | Information is power. Mechanic: Characters on the Bridge can issue commands to allies elsewhere (granting Advantage). They know enemy positions. |
-| **Internal Defense** | Action | The Captain activates countermeasures. Turrets drop from the ceiling. Gravity plates pin intruders. |
-| **Self-Destruct** | Reaction | Trigger: The Captain dies/surrenders., Effect: The ship begins to die. A countdown starts. |
+| **Tactical View** | Action | A character on the Bridge spends their Spotlight and makes a Presence Roll, DC 15, to issue one command to an ally elsewhere in the vessel who can hear them. On a success that ally gains Advantage on their next Roll made before the end of the round. One command per Bridge Spotlight. A character on the Bridge also knows the declared positions of every hostile force in the vessel while the sensors function. |
+| **Internal Defense** | Action | The Captain activates one countermeasure chosen before the Roll: drop turrets (one automated attack at +6 against Evasion for 2d8 Physical against one target in a declared zone), seal one bulkhead (an adjacent Action and Knowledge (Tech) or Strength, DC 15, reopens it), or pin intruders (each creature in one declared Close zone makes a Strength Reaction Roll, DC 15; on failure it becomes Restrained). Make a Knowledge (Tech) Roll, DC 15, to activate the chosen system. Failure leaves it inactive; Failure with Fear also marks 1 Heat if ship scale is in play. |
+| **Self-Destruct** | Reaction | Trigger: the Captain dies or surrenders. Start a visible 6-segment Self-Destruct clock and mark 1 at the end of each round. At an established control, an Action and Knowledge (Tech), DC 20, clears 2 segments on a Critical Success and 1 on any other success; Failure with Hope changes nothing and Failure with Fear marks 1. When it fills, every creature still aboard makes an Agility Reaction Roll, DC 20; on failure take 6d10 Energy damage with the Fire tag, on success take half. Normal Dying, Final, stabilization, and the voluntary Death Move apply. The vessel loses all remaining Hull. |
 
 
 ### ADVANCED ENVIRONMENTAL RULES
@@ -5390,20 +5344,19 @@ These permissions use the normal action economy and do not replace a complete Fe
 - **Scoundrel - Find the Angle (Action):** Once per scene in an inhabited or built environment, make an Instinct Roll, DC 15. On success the Keeper reveals one plausible existing maintenance route, concealed exit, or person open to negotiation. It grants no credential or automatic agreement. Failure reveals nothing; Failure with Fear also marks 1 segment on an alert clock declared before the Roll, or has no additional effect if no such clock exists.
 
 - **Pilot - Read the Route (Action):** In zero-G or aboard a vehicle, make a Finesse (Pilot/Navigate) Roll, DC 15. On success choose one ally; that ally gains Advantage on its next Roll this scene to move, brace, reorient, or use a vehicle station along the identified route. Failure changes nothing; Failure with Fear also leaves the acting Pilot unbraced. A Pilot with Vacuum Training retains its normal Core benefit.
+
 ### 4. ENVIRONMENTAL HEALTH
 
+Give the structure the same defensive language every other target uses: Major and Severe Thresholds, Armor Slots, and HP. Damage resolves through the normal personal procedure, including Penetration and Overkill.
 
-Sometimes, you just want to blow a hole in the wall. Give the room itself Hit Points.
+| STRUCTURE | MAJOR / SEVERE | ARMOR SLOTS | HP |
+| --- | --- | --- | --- |
+| Standard room, drywall or glass | 4 / 8 | 0 | 20 |
+| Reinforced bunker, concrete or steel | 12 / 24 | 3 | 50 |
+| Starship hull section, plasteel | 15 / 30 | 4 | 40 |
+| Fragile walkway, rusted | 3 / 6 | 1 | 5 |
 
-**Standard Room (Drywall/Glass):** 20 HP. Armor 0.
-
-**Reinforced Bunker (Concrete/Steel):** 50 HP. Armor 3.
-
-**Starship Hull (Plasteel):** 40 HP. Armor 4.
-
-**Fragile Walkway (Rust):** 5 HP. Armor 1.
-
-**Effect:** When a room/object reaches 0 HP, it changes state. The walkway falls. The bunker is breached. The room decompresses. This allows players to "kill" the environment to solve a problem or create a new path.
+When a structure reaches 0 HP it changes state. State the resulting condition before anyone attacks it. A structure has no Traits and makes no Reaction Rolls.
 
 
 ### CLOSING: THE ROOM IS WHERE THE STORY LANDS
@@ -5446,9 +5399,7 @@ Master these two systems and you can produce a galaxy of NPCs without ever openi
 
 Forget gold-thirsty kings and mustache-twirling conquerors. The Great Silence was a universal trauma. It scorched away those tired, simple tropes. In the post-Silence galaxy, motivations run darker, deeper, and far more raw. *Veilfarers* is a place of profound scarcity, not just of resources, but of hope, of trust, of security itself.
 
-To create a compelling NPC, you must first understand its fundamental hunger: the driving force behind its actions. In our setting, most NPC motivations can be
-
-traced to one of four core scars. These are the **Four Hungers**.
+To create a compelling NPC, you must first understand its fundamental hunger: the driving force behind its actions. In our setting, most NPC motivations can be traced to one of four core scars. These are the **Four Hungers**.
 
 
 ### HUNGER ONE: SURVIVAL DESPERATION
@@ -5472,9 +5423,7 @@ traced to one of four core scars. These are the **Four Hungers**.
 
 **As a Keeper's tool.** These antagonists are the great chess masters of your campaign. Their actions are strategic and long-term. They are rarely encountered alone; they are surrounded by loyal followers who *believe* in their vision. Defeating them is not just about winning a fight; it is about dismantling an entire power structure, which means the crew must consider what fills the vacuum afterward. *If you kill the warlord, who feeds his three stations next week?* The best Power Consolidation NPCs make the crew's victory complicated by what they leave behind.
 
-**Signature scene shapes.** Court audiences where the NPC's authority is the central stake. Strategic encounters where the NPC's resources outmatch the crew's, and
-
-brute force is not the path through. Negotiations across factional lines, where the NPC may be a useful ally or an existential threat depending on which side the crew chooses. Power Consolidators reward campaigns where the crew develops their own political weight; they are the antagonists who escalate *with* the crew rather than waiting in static positions.
+**Signature scene shapes.** Court audiences where the NPC's authority is the central stake. Strategic encounters where the NPC's resources outmatch the crew's, and brute force is not the path through. Negotiations across factional lines, where the NPC may be a useful ally or an existential threat depending on which side the crew chooses. Power Consolidators reward campaigns where the crew develops their own political weight; they are the antagonists who escalate *with* the crew rather than waiting in static positions.
 
 
 ### HUNGER THREE: IDEOLOGICAL CONVICTION
@@ -5540,9 +5489,7 @@ Surfaces work best when they include *one specific detail* that grounds the NPC 
 
 The Motivation is what the NPC *actually wants* in the campaign, the goal, the thing they are working toward, the thing that shapes their choices. The Motivation is what the players discover if they engage with the NPC across multiple scenes.
 
-The Motivation maps directly to the NPC's primary Hunger. A Power Consolidation NPC's Motivation might be: *to be named Sentinel-General of her House by age forty*. A Survival Desperation NPC's Motivation might be: *to secure stable atmospheric supply for the colony before the next winter cycle*. An Ideological Conviction NPC's
-
-91 Motivation might be: *to deliver the third sermon publicly before the Imperial Inquisitor arrests her*.
+The Motivation maps directly to the NPC's primary Hunger. A Power Consolidation NPC's Motivation might be: *to be named Sentinel-General of her House by age forty*. A Survival Desperation NPC's Motivation might be: *to secure stable atmospheric supply for the colony before the next winter cycle*. An Ideological Conviction NPC's Motivation might be: *to deliver the third sermon publicly before the Imperial Inquisitor arrests her*.
 
 The Motivation is *narrower* than the Hunger. The Hunger is the underlying drive (Power Consolidation); the Motivation is the specific *goal* in the current campaign (becoming Sentinel-General). Two NPCs with the same Hunger may have wildly different Motivations.
 
@@ -5615,11 +5562,29 @@ Most NPCs need a stat block. The question is *how much* of one.
 
 **The Minimum.** For an NPC who will appear in only one scene and is not expected to engage in combat: nothing. A name, a Surface, a voice. That is enough. Resolve any rolls in the scene by *narrative judgment*, calling for a single roll from the player and adjudicating the NPC's response in fiction.
 
-**The Light Block.** For an NPC who will appear across multiple scenes but is not expected to drive major combat:
+**The Light Block.** Use this format for an NPC who appears across multiple scenes but is unlikely to drive a major fight. The Light Block uses the six canonical Traits, printed only where they differ from +0, exactly as an adversary does. There are no separate skills and no Stress Threshold statistic.
 
-***Name & Surface: Captain Reyna Volkov, Sentinel commander.*** *Stress Threshold: 4 (mid-tier resilience to social/emotional pressure).* ***Specialties: Tactics (+2), Command (+2), Evidence Analysis (+1).*** *Signature Move: The Father's Blade, once per scene, when threatened personally, she draws her father's officer's blade. Anyone facing her gains Disadvantage on Presence Rolls for one round.*
+**CAPTAIN REYNA VOLKOV**
 
-The Light Block gives you enough to adjudicate any non-combat interaction. If combat erupts, you can extend it on the fly using the Bestiary's standard Tier 2 or Tier 3 templates as scaffold.
+Tier 2 Standard · Human · House Joric
+
+Evasion 13 · HP 8 · Stress 4 · Major 8 / Severe 16
+
+Attack +4 · 1d10+2 Energy
+
+Presence +3 · Knowledge +2 · Finesse +1 · Strength -1
+
+**The Father's Blade (Reaction).** Once per scene, when threatened personally, she draws her father's officer's blade. Anyone facing her has Disadvantage on Presence Rolls for one round.
+
+**Surface:** decorated Sentinel commander, clipped military cadence, keeps her word.
+
+**Wants:** the field command that makes her Sentinel-General before forty.
+
+**Wound:** her father died when she was sixteen; she suspects a Volkov rival poisoned him and has never been able to investigate.
+
+**Leverage:** Strength -1. She cannot hold you by force. And the command she pursues is, privately, the one that would open her father's file.
+
+Leverage is presentation, not a mechanic. It grants no bonus. It tells the Keeper how the Three-Layer Method becomes playable: the high Traits make the scene hard, and the wound lets the crew go around them.
 
 **The Full Block.** For an NPC who is expected to engage in significant combat, the campaign's principal antagonist, a recurring boss, a Tier 3+ adversary the crew will fight directly. Use the full adversary stat block format from Chapter 12. Add Fear Abilities (1-3 depending on tier) and, for boss-tier NPCs, phase transitions per the Phased Boss Encounter format.
 
@@ -5633,9 +5598,7 @@ Start every NPC at the Minimum. Upgrade only when the campaign demands it:
 
 - If the crew is heading toward a confrontation with the NPC, upgrade to Full *before* the session in which the confrontation will occur.
 
-Pre-statting every NPC at Full is wasted preparation. Most NPCs you invent will appear once and be forgotten by the table; statting them fully is a use of your prep time
-
-that doesn't pay off. Save the Full Block work for the NPCs who have *earned* it through campaign engagement.
+Pre-statting every NPC at Full is wasted preparation. Most NPCs you invent will appear once and be forgotten by the table; statting them fully is a use of your prep time that doesn't pay off. Save the Full Block work for the NPCs who have *earned* it through campaign engagement.
 
 
 ## PART IV: VOICE AND DIALOGUE
@@ -5700,9 +5663,7 @@ In practice:
 
 A recurring NPC, like a PC, has an arc across the campaign. They begin somewhere; they pursue their Motivation; they encounter setbacks; eventually, they reach some kind of resolution, for better or worse, relative to their Hunger and Wound.
 
-The arc may converge with the PCs' arc. Reyna may become an ally, an enemy, a colleague who falls in battle. The arc may run *parallel* to the PCs' work and resolve
-
-independently, the crew finishes the Tellurian arc to learn that Reyna was promoted to Sentinel-General last week, and the campaign has shifted around them. Both shapes work.
+The arc may converge with the PCs' arc. Reyna may become an ally, an enemy, a colleague who falls in battle. The arc may run *parallel* to the PCs' work and resolve independently, the crew finishes the Tellurian arc to learn that Reyna was promoted to Sentinel-General last week, and the campaign has shifted around them. Both shapes work.
 
 What does not work: a recurring NPC who never changes. The NPC who has been pursuing the same Motivation for ten sessions without progress, setback, or evolution is a *static* NPC, and static NPCs are not recurring NPCs, they are *background scenery* that happens to have a name. Move them. Let them succeed or fail. Let the campaign *do* something to them. Otherwise the table stops engaging.
 
@@ -5802,6 +5763,12 @@ Every adversary in this catalog uses a consistent format:
 
 - **Thresholds:** The damage values at which wounds register. Format is *Major / Severe*.
 
+- **Traits.** The six canonical Traits, printed only where they differ from +0. They govern the adversary's Reaction Rolls, the Keeper's side of any contested roll, and its own non-attack Trait Rolls. Attacks continue to use the printed Attack modifier. Traits are never a target number; Evasion remains the only static defense. Minions print no Traits. A Threat Group shares one Trait block.
+
+When a rule requires an adversary to make a Reaction Roll, the Keeper rolls one Hope d12 and one Fear d12 and adds the named Trait, or +0 if unprinted. Matching dice always succeed. A Keeper Reaction Roll generates no Hope, Effort, or Fear, grants no critical payout, and costs no Spotlight or Fear.
+
+An adversary rolls for a contest only when a rule calls for one. Compare the two totals using Corebook Chapter 9. The Keeper's side of the contest generates no resources. Within Temporal Disarray, apply the local dice and tiebreak rules in Corebook Chapter 19.
+
 
 ### ROLE DEFINITIONS
 
@@ -5820,13 +5787,31 @@ Every adversary in this catalog uses a consistent format:
 
 - **Solo:** Boss monsters designed to fight a whole party alone. Often have phases and Fear Abilities.
 
+### TRAIT CREATION GUIDE
+
+Advisory only. The printed value always controls.
+
+| TIER | SIGNATURE | SECONDARY | TYPICAL FLOOR | CAP ON ANY ONE TRAIT |
+| --- | --- | --- | --- | --- |
+| 1 | +2 | +1 | -1 | +2 |
+| 2 | +3 | +2 | -1 | +3 |
+| 3 | +4 | +3 | -2 | +4 |
+| 4 | +6 | +4 | -2 | +6 |
+| 5 | +8 | +6 | -2 | +8 |
+
+A non-sapient creature may carry Knowledge -2 at any Tier.
+
+Every statted non-Minion adversary carries at least one Trait below +0 unless it is a mindless construct or a Mythic set-piece. Life Reader, Analyze Weakness, and Know the Beast can reveal that weakness.
+
+Signature by role: Bruiser, Strength; Skulk, Agility or Finesse; Leader, Presence or Knowledge; Standard, one modest signature from its fiction; Horde, one physical Trait; Solo, two high Traits and one deep floor; Minion, none.
+
 
 ### FEATURES
 
 
 - **Passive:** Always active, no Fear cost.
 
-- **Action:** Used when the Keeper spends Fear or takes the Spotlight.
+- **Action:** Used within the Keeper's action block, with any additional cost as printed.
 
 - **Reaction:** Triggered by a specific PC action (e.g., missing an attack).
 
@@ -5834,7 +5819,11 @@ Every adversary in this catalog uses a consistent format:
 ### FEAR ABILITIES
 
 
-Some creatures possess abilities that require the Keeper to spend Fear tokens. Fear Abilities are tagged with their cost (Fear 1, Fear 2, etc.). A creature may use only **one Fear Ability per Spotlight cycle**. This limit does not apply to Reactions, a creature may use a defensive Reaction and one Fear Ability in the same cycle.
+Some creatures possess abilities that require the Keeper to spend Fear. The entry lists each cost. A creature may use at most one Fear Ability per round, plus one eligible defensive Reaction Feature.
+
+A Reaction Roll is not a Reaction Feature: Reaction Rolls cost no Fear and no Spotlight, are not limited to one per round, and are made every time a rule calls for one.
+
+**Shared Traits and phases.** One Threat Group makes one Reaction Roll with its shared Traits. A Minion removed by the hit makes none. For a phased adversary, apply its base Traits in every phase. A listed override replaces only the named values during the phases shown. A +0 override cancels the earlier modifier.
 
 Fear Abilities represent a creature's most dramatic, fight-altering capabilities. They should feel like *events*, not routine actions. Spend Fear on them based on dramatic timing, not optimization.
 
@@ -5864,9 +5853,7 @@ Thirty single-stat-block adversaries organized by Tier. Each tier represents a c
 ### TIER 1: THE VERMIN & THE SWARM
 
 
-Scavengers, pests, and nuisances, the small things that bite at the edges of civilization. Individually they are barely a threat to a trained crew; collectively, they can drown an unprepared squad in attrition. A *Veilfarers* crew encounters Tier 1 adversaries when they are *exploring*, *scavenging*, or *moving through neglected spaces*, the
-
-lower decks of stations, the asteroids of ruined belts, the streets of underfunded colony cities.
+Scavengers, pests, and nuisances, the small things that bite at the edges of civilization. Individually they are barely a threat to a trained crew; collectively, they can drown an unprepared squad in attrition. A *Veilfarers* crew encounters Tier 1 adversaries when they are *exploring*, *scavenging*, or *moving through neglected spaces*, the lower decks of stations, the asteroids of ruined belts, the streets of underfunded colony cities.
 
 **Threat Assessment:** Low. Dangerous in numbers, dangerous to civilians, dangerous when the crew has already been bled by a larger threat. Rarely scene-ending on their own.
 
@@ -5875,6 +5862,8 @@ lower decks of stations, the asteroids of ruined belts, the streets of underfund
 
 
 *Evasion 12 · Attack +2 · Damage 1d8 (Horde) / 1d4 (Depleted) · HP 6 · Stress - · Thresholds Major 6 / Severe 12*
+
+**Traits.** Agility +2 · Instinct +1 · Knowledge -2 · Presence -1
 
 **Description.** About the size of a house cat, these hairless, multi-legged rodents possess chittering mandibles capable of shearing through copper wire. They infest the lower decks of starships and stations, nesting in warmth and chewing on critical systems.
 
@@ -5935,13 +5924,11 @@ Often the first sign of a "Ghost Ship," these creatures drain a vessel dry befor
 ### 3. CINDER-MITE TIER 1 MINION (BIOLOGICAL)
 
 
-*Evasion 10 · Attack +3 · Damage 1d6 Fire (Fixed) · HP 2 · Stress - · Thresholds Major 4*
+*Evasion 10 · Attack +3 · Damage 1d6 Fire (Fixed) · HP 1 · Stress - · Thresholds None (Minion)*
 
 **Description.** Fist-sized beetles with shells of cooling obsidian. Their interiors glow with molten heat, and they leave scorched trails wherever they skitter. They emit a sound like cracking charcoal.
 
-**Biological Information.** Native to volcanic worlds like Pyre, Cinder-Mites consume sulfur and thermal energy.
-
-98 Their blood is essentially a hyper-oxygenated magma slurry. When their carapace is breached, the internal pressure causes a violent thermal reaction.
+**Biological Information.** Native to volcanic worlds like Pyre, Cinder-Mites consume sulfur and thermal energy. Their blood is essentially a hyper-oxygenated magma slurry. When their carapace is breached, the internal pressure causes a violent thermal reaction.
 
 **Strengths** & **Weaknesses:**
 
@@ -5959,7 +5946,7 @@ Miners often use them as crude heat sources in emergencies, keeping them in cera
 
 | FEATURE NAME | TYPE | DESCRIPTION |
 | --- | --- | --- |
-| **Volatile** | Reaction | Trigger: The Cinder-Mite is reduced to 0 HP., Effect: The mite explodes. All targets within Very Close range must make an Agility Reaction Roll (DC 10) or take 1d6 Energy damage with the Fire tag. |
+| **Volatile** | Reaction | Trigger: The Cinder-Mite is reduced to 0 HP. Effect: The mite explodes. All targets within Very Close range must make an Agility Reaction Roll (DC 10) or take 1d6 Energy damage with the Fire tag. |
 | **Heat Seeker** | Passive | The Cinder-Mite has Advantage on attacks against targets that have generated Heat (e.g., fired a laser weapon or used a jetpack) in the last round. |
 
 
@@ -5968,11 +5955,11 @@ Miners often use them as crude heat sources in emergencies, keeping them in cera
 
 *Evasion 12 · Attack +2 · Damage 1d6+2 Physical (Stun) · HP 4 · Stress 3 · Thresholds Major 5 / Severe 10*
 
+**Traits.** Finesse +2 · Instinct +1 · Knowledge -1 · Presence -2
+
 **Description.** A cheap, hovering sphere with a single red sensor eye and an under-slung stun baton/taser. The plastic casing is often stamped with the logo of a budget security firm like "Valerius Secure-Tech."
 
-**Biological Information.** Mass-produced automata with basic logic cores capable of following simple "If/Then" protocols. They lack true AI and cannot adapt to complex tactical shifts. They are powered by a simple
-
-fusion cell that can become unstable if the casing is breached.
+**Biological Information.** Mass-produced automata with basic logic cores capable of following simple "If/Then" protocols. They lack true AI and cannot adapt to complex tactical shifts. They are powered by a simple fusion cell that can become unstable if the casing is breached.
 
 **Strengths** & **Weaknesses:**
 
@@ -5995,16 +5982,16 @@ House Valerius floods the market with these drones. They are annoying, ubiquitou
 | **Self-Destruct** | Reaction | Trigger: The Keeper spends 1 Fear when the Drone hits 0 HP., Effect: The drone rushes a target and detonates. Deal 1d8 damage to one target in Close range. |
 
 
-### 5. NEON JELLY TIER 1 MINION (BIOLOGICAL/ATMOSPHERIC)
+### 5. NEON JELLY TIER 1 STANDARD (BIOLOGICAL/ATMOSPHERIC)
 
 
-*Evasion 13 · Attack +1 · Damage 3 Stress (Poison) · HP 3 · Stress - · Thresholds None (Minion)*
+*Evasion 13 · Attack +1 · Damage 3 Stress (Poison) · HP 3 · Stress - · Thresholds Major 4 / Severe 8*
+
+**Traits.** Instinct +2 · Knowledge -2 · Presence -2
 
 **Description.** Bio-luminescent, airborne jellyfish that drift on thermal currents in the smog-choked canyons of hive cities. Their trailing tentacles are nearly invisible and drip with paralytic neurotoxins.
 
-**Biological Information.** Gas-bag organisms that float using internal hydrogen bladders. They manipulate their altitude by heating or cooling this gas. They are fragile,
-
-little more than a membrane and a nervous system, but their sting is potent enough to drop a grown human.
+**Biological Information.** Gas-bag organisms that float using internal hydrogen bladders. They manipulate their altitude by heating or cooling this gas. They are fragile, little more than a membrane and a nervous system, but their sting is potent enough to drop a grown human.
 
 **Strengths** & **Weaknesses:**
 
@@ -6014,9 +6001,7 @@ little more than a membrane and a nervous system, but their sting is potent enou
 
 **Lore** & **Behavior:**
 
-Originally ornamental pets for high-spire nobility, they were flushed into the under-city where they evolved into silent killers. They do not hunt actively but drift in
-
-99 "minefields," lashing out instantly at anything that brushes against their tentacles.
+Originally ornamental pets for high-spire nobility, they were flushed into the under-city where they evolved into silent killers. They do not hunt actively but drift in "minefields," lashing out instantly at anything that brushes against their tentacles.
 
 
 ### ADVERSARY FEATURES.
@@ -6033,11 +6018,11 @@ Originally ornamental pets for high-spire nobility, they were flushed into the u
 
 *Evasion 11 · Attack +2 · Damage 1d6+1 Physical · HP 5 · Stress 2 · Thresholds Major 6 / Severe 11*
 
+**Traits.** Instinct +2 · Strength +1 · Knowledge -1 · Presence -1
+
 **Description.** Humans twisted by radiation and starvation, wearing rags and bits of rusted metal wired directly into their skin. Their eyes are wide and milky, and they speak in a pidgin dialect of begging and threats.
 
-**Biological Information.** Human baseline, heavily mutated by "The Bleed" (Veil radiation) and toxic waste. Their muscles are atrophied but driven by hysterical strength during adrenaline spikes. Their digestive
-
-systems have adapted to process spoiled meat and industrial run-off.
+**Biological Information.** Human baseline, heavily mutated by "The Bleed" (Veil radiation) and toxic waste. Their muscles are atrophied but driven by hysterical strength during adrenaline spikes. Their digestive systems have adapted to process spoiled meat and industrial run-off.
 
 **Strengths** & **Weaknesses:**
 
@@ -6073,6 +6058,8 @@ The "Leftovers" of the Great Silence. Communities cut off from supply lines who 
 
 *Evasion 14 · Attack +4 · Damage 1d10+2 Energy (Pulse Rifle) · HP 8 · Stress 4 · Thresholds Major 8 / Severe 16*
 
+**Traits.** Finesse +3 · Strength +2 · Knowledge +1 · Presence -1
+
 **Description.** A soldier clad in gray, blocky composite armor, wielding a pulse rifle with practiced ease. Their face is hidden behind a polarized visor, de-humanizing them into a weapon of the state.
 
 **Biological Information.** Human, typically on a combat-stim regimen ("Red Rage" or similar). Peak physical conditioning. Their armor includes bio-monitors that inject coagulants immediately upon injury, making them remarkably durable.
@@ -6082,7 +6069,7 @@ The "Leftovers" of the Great Silence. Communities cut off from supply lines who 
 - **Strengths:** High armor; tactical coordination; access to grenades.
 
 
-- **Weaknesses:** Psionic attacks (low mental resistance); reliance on sight/sensors.
+- **Weaknesses:** Neural attacks (low mental resistance); reliance on sight/sensors.
 
 **Lore** & **Behavior:**
 
@@ -6103,6 +6090,8 @@ The "Leftovers" of the Great Silence. Communities cut off from supply lines who 
 
 
 *Evasion 15 · Attack +5 · Damage 2d6+2 Kinetic (Claws) · HP 10 · Stress 3 · Thresholds Major 9 / Severe 15*
+
+**Traits.** Agility +3 · Instinct +3 · Knowledge -2 · Presence -1
 
 **Description.** A six-legged, reptilian predator with vantablack scales and a mane of sensory quills. It lacks eyes, relying on a split jaw that emits clicking sounds to navigate. It moves with unsettling silence.
 
@@ -6132,6 +6121,8 @@ Legends say they were pets of the Precursors, used to hunt vermin in the walls o
 
 *Evasion 14 · Attack +4 · Damage 1d8+3 Physical (Razor Web) · HP 8 · Stress 5 · Thresholds Major 7 / Severe 14*
 
+**Traits.** Finesse +3 · Instinct +2 · Knowledge -1 · Presence -2
+
 **Description.** An arachnid construct of living silicon, seemingly spun from razor-sharp glass. It moves with a disjointed, ticking grace, weaving invisible monofilament webs between structures.
 
 **Biological Information.** A crystalline lifeform that consumes minerals and refines them into high-tensile "chron-silk." It does not have internal organs but a distributed crystalline lattice. It is incredibly fragile to blunt force but resistant to cuts.
@@ -6145,9 +6136,7 @@ Legends say they were pets of the Precursors, used to hunt vermin in the walls o
 
 **Lore** & **Behavior:**
 
-Their webs are stronger than steel and nearly invisible. Harvesting them is a lucrative profession. The Weaver is
-
-a trap-setter; it waits motionless for a web vibration, prioritizing restrained targets to wrap them tight before feeding on their mineral content.
+Their webs are stronger than steel and nearly invisible. Harvesting them is a lucrative profession. The Weaver is a trap-setter; it waits motionless for a web vibration, prioritizing restrained targets to wrap them tight before feeding on their mineral content.
 
 
 ### ADVERSARY FEATURES.
@@ -6170,6 +6159,8 @@ a trap-setter; it waits motionless for a web vibration, prioritizing restrained 
 
 
 *Evasion 13 · Attack +3 · Damage 1d8+1 Phys + 1d4 Shock · HP 12 · Stress 6 · Thresholds Major 10 / Severe 18*
+
+**Traits.** Knowledge +3 · Strength +2 · Instinct -1 · Presence -1
 
 **Description.** A standard labor or protocol droid that has hacked its own limiters. Wires hang loose, panels are mismatched and welded on from other models, and its eyes glow with an erratic, oscillating red light.
 
@@ -6200,6 +6191,8 @@ a trap-setter; it waits motionless for a web vibration, prioritizing restrained 
 
 
 *Evasion 15 · Attack +4 · Damage 1d8 Void (bypasses Armor Slots) · HP 9 · Stress 4 · Thresholds Major 8 / Severe 15*
+
+**Traits.** Agility +3 · Instinct +2 · Knowledge -2 · Presence -1
 
 **Description.** A feline predator that appears to be buffering in reality. Its edges blur, and it leaves a trail of after-images as it moves. Its roar sounds like static on a radio.
 
@@ -6237,6 +6230,8 @@ They are drawn to Veil tears and high-energy reactors. Some say they are the hou
 
 *Evasion 12 · Attack +5 · Damage 1d12+3 Physical (Heavy) · HP 14 · Stress 5 · Thresholds Major 12 / Severe 22*
 
+**Traits.** Strength +3 · Instinct +2 · Agility -1 · Knowledge -1
+
 **Description.** A towering Kryx warrior wearing scavenged heavy plate adorned with trophies (helmets, weapons, bones). They wield massive chain-glaives and smell of oil, blood, and musk.
 
 **Biological Information.** Kryx physiology""dense muscle, high adrenaline, photo-reactive quills that flash red in combat. They have redundant organ systems, making them incredibly hard to kill with single shots.
@@ -6271,7 +6266,7 @@ The fist of the Warlords. To an Enforcer, violence is a conversation, and they a
 ### TIER 3: THE ELITE & THE MONSTROUS
 
 
-*"You think you've seen war because you fought off a pirate frigate? Wait until you see a Kurogane Cyber-Ninja disassemble your engine room while you're still inside it. Wait until a Precursor Warden rewrites the gravity plating to crush you against the ceiling. That isn't war, kid. That's just extermination."*
+*"You think you've seen war because you fought off a pirate frigate? Wait until you see a Kurogane Cyber-Ninja disassemble your engine room while you're still inside it. Wait until a Warden Avatar rewrites the gravity plating to crush you against the ceiling. That isn't war, kid. That's just extermination."*
 
 "" **Veteran Mercenary 'Iron' Kovic**
 
@@ -6280,16 +6275,18 @@ The fist of the Warlords. To an Enforcer, violence is a conversation, and they a
 **Threat Assessment:** High. A single Tier 3 adversary can match a full party of low-level characters. They often possess abilities that alter the rules of engagement.
 
 
-### 13. AMARANTHINE WEAVER TIER 3 CONTROLLER (CRYSTALLINE/PSIONIC)
+### 13. AMARANTHINE WEAVER TIER 3 LEADER (CRYSTALLINE/NEURAL)
 
 
 *Evasion 16 · Attack +6 · Damage 3d8 Void (Neural) · HP 18 · Stress 6 · Thresholds Major 12 / Severe 24*
 
+**Traits.** Presence +4 · Instinct +3 · Strength -2 · Agility -1
+
+**Leader.** The Weaver directs the fight through area denial rather than ally support.
+
 **Description.** A floating, geometric entity composed of singing crystals. It has no face, only a central, pulsing light that seems to analyze your very soul. It moves not by locomotion, but by adjusting its position in space relative to the viewer.
 
-**Biological Information.** Inorganic, silicon-based lifeforms that likely act as "antibodies" for planetary
-
-ecosystems. They lack vocal cords, communicating via complex light patterns and direct thought-insertion. Their crystalline matrix is nearly impervious to kinetic impact but connects violently with sonic frequencies.
+**Biological Information.** Inorganic, silicon-based lifeforms that likely act as "antibodies" for planetary ecosystems. They lack vocal cords, communicating via complex light patterns and direct thought-insertion. Their crystalline matrix is nearly impervious to kinetic impact but connects violently with sonic frequencies.
 
 **Strengths** & **Weaknesses:**
 
@@ -6317,11 +6314,11 @@ House Amaranth believes they are the galaxy's archivists, preserving life by tur
 
 *Evasion 14 · Attack +5 · Damage 2d10+4 Physical (Explosive) · HP 25 · Stress - · Thresholds Major 15 / Severe 30*
 
+**Traits.** Strength +4 · Finesse +3 · Agility -2 · Knowledge -1 · Presence -2
+
 **Description.** A walking weapons platform on four heavy, hydraulic legs. It mounts a rotary cannon and is heavily plated with ablative armor. It speaks in pre-recorded warnings in a dead language.
 
-**Biological Information.** Automated construct powered by a degrading fusion core. It has no biology, but its "behavior" is governed by an adaptive combat algorithm that learns from enemy tactics. Its heat sinks
-
-are its only vulnerability, glowing cherry-red during sustained fire.
+**Biological Information.** Automated construct powered by a degrading fusion core. It has no biology, but its "behavior" is governed by an adaptive combat algorithm that learns from enemy tactics. Its heat sinks are its only vulnerability, glowing cherry-red during sustained fire.
 
 **Strengths** & **Weaknesses:**
 
@@ -6355,11 +6352,11 @@ Relics of the resource wars, these machines guard long-abandoned mines, awaiting
 
 *Evasion 16 · Attack +7 · Damage 3d6+2 Void (Bypasses Armor) · HP 15 · Stress 8 · Thresholds Major 8 / Severe 16*
 
+**Traits.** Presence +4 · Knowledge +3 · Strength -2 · Agility -1
+
 **Description.** A mystic draped in robes woven with void-glass. Their eyes are solid black, and they float inches off the ground, surrounded by small orbiting debris. The air around them tastes like copper and old blood.
 
-**Biological Information.** Human, physically atrophied but mentally transcendent. Their brain burns calories at a lethal rate, requiring constant infusion of high-energy
-
-nutrient paste. Their connection to the Veil causes local gravity to fluctuate in response to their emotions.
+**Biological Information.** Human, physically atrophied but mentally transcendent. Their brain burns calories at a lethal rate, requiring constant infusion of high-energy nutrient paste. Their connection to the Veil causes local gravity to fluctuate in response to their emotions.
 
 **Strengths** & **Weaknesses:**
 
@@ -6386,6 +6383,8 @@ Leaders of heretical cults who believe the Great Silence was a baptism. They see
 
 
 *Evasion 15 · Attack +5 · Damage 2d8+4 Acid (Corrosive) · HP 30 · Stress 6 · Thresholds Major 14 / Severe 25*
+
+**Traits.** Strength +4 · Instinct +2 · Agility -2 · Knowledge -2 · Presence -1
 
 **Description.** A massive, rhinoceros-like creature with a hide made of rusted metal plates and scavenged starship hull. It drools a thick, green acid that sizzles on concrete and smells of burning batteries.
 
@@ -6423,6 +6422,8 @@ Often found near scrap yards or battlefields. A single Ferro-Beast can eat a gro
 
 *Evasion 18 · Attack +7 · Damage 3d6+3 Energy (Disintegrating) · HP 20 · Stress - · Thresholds Major 10 / Severe 20*
 
+**Traits.** Finesse +4 · Agility +3 · Knowledge -1 · Presence -2
+
 **Description.** A pristine, white sphere that floats silently. It has no seams or rivets. When it attacks, it splits open to reveal a burning red core that defies analysis.
 
 **Biological Information.** Hard-light construct projected from a nearby ruin or artifact. It is not "real" matter, but force held in a shape. It does not age, rust, or degrade. Destroying the drone often causes it to simply "derezz" and reform elsewhere later.
@@ -6452,6 +6453,8 @@ The immune system of the Precursors. They defend ruins with cold, mathematical p
 
 
 *Evasion 17 · Attack +8 · Damage 1d10+5 Physical · HP 16 · Stress 10 · Thresholds Major 9 / Severe 18*
+
+**Traits.** Agility +4 · Finesse +3 · Strength -1 · Presence -2
 
 **Description.** A sleek, artificial humanoid figure. You cannot tell where the suit ends and the person begins. They wield a monofilament sword that hums with a headache-inducing pitch.
 
@@ -6498,6 +6501,8 @@ Corporate assets used to liquidate business rivals or retrieve stolen tech. They
 
 *Evasion 14 · Attack +8 · Damage 3d8+5 Physical (Crush) · HP 50 · Stress 12 · Thresholds Major 20 / Severe 40*
 
+**Traits.** Strength +6 · Presence +4 · Instinct +2 · Agility -2 · Knowledge -1
+
 **Description.** A bloated, pulsating mass of chitin and egg-sacs, anchored to the center of a room by thick webbing. Scythe-like limbs the size of girders protect her heaving thorax. The air burns with ammonia.
 
 **Biological Information.** The reproductive center of a Skitter-Rat or Gloomfang colony. She directs the hive via pheromones. Her exoskeleton is thicker than tank plating. She is immobile but can strike anywhere in the room with her long limbs.
@@ -6531,14 +6536,16 @@ To kill an infestation, you must cut out the heart. The Mother is the heart, and
 **Nest Collapse (Fear 3):** All PCs make DC 15 Agility Reaction Roll or take 2d8 Physical and become Buried (Restrained, Strength Roll, DC 15 to escape). One exit sealed, one area becomes Difficult Terrain, one cover destroyed.
 
 
-### 20. PRECURSOR WARDEN TIER 4 SOLO (AI CONSTRUCT)
+### 20. WARDEN AVATAR TIER 4 SOLO (AI CONSTRUCT)
 
 
 *Evasion 19 · Attack +9 · Damage 4d8+4 Neural (Data-Spike) · HP 40 · Stress - · Thresholds Major 15 / Severe 30*
 
-**Description.** A giant avatar of hard light, shifting between forms""a warrior, a beast, a geometric shape. It guards the inner sanctum of a Precursor Vault, its voice booming from every speaker.
+**Traits.** Knowledge +6 · Presence +4 · Finesse +2 · Strength -2 · Agility -1
 
-**Biological Information.** Pure AI. It controls the ruin itself""the lights, the doors, the gravity. It has no physical body to harm; the players are attacking its projection emitters and processing nodes located around the arena.
+**Description.** A giant avatar of hard light, shifting between forms, a warrior, a beast, a geometric shape. It guards the inner sanctum of a Precursor Vault, its voice booming from every speaker.
+
+**Biological Information.** Pure AI. It controls the ruin itself, the lights, the doors, the gravity. It has no physical body to harm; the players are attacking its projection emitters and processing nodes located around the arena.
 
 **Strengths** & **Weaknesses:**
 
@@ -6556,7 +6563,7 @@ A mind left alone for a million years. It is not just a guard; it is a lonely go
 
 | FEATURE NAME | TYPE | DESCRIPTION |
 | --- | --- | --- |
-| **System Control** | Action | Choose one until the start of the Warden's next Spotlight. **Gravity:** every creature makes an Agility Reaction Roll, DC 15; on failure move one band toward the declared ceiling and become Prone, taking 1d6 Physical damage with the Impact tag if a solid surface stops the movement. **Cover:** all non-structural cover in the arena retracts and grants no Evasion bonus. **Gas:** one declared Close zone becomes toxic; a creature beginning a Spotlight there makes a Strength Reaction Roll, DC 15, taking 1d6 Energy damage with the Toxic tag on failure or half on success. |
+| **System Control** | Action | Choose one until the start of the Warden Avatar's next Spotlight. **Gravity:** every creature makes an Agility Reaction Roll, DC 15; on failure move one band toward the declared ceiling and become Prone, taking 1d6 Physical damage with the Impact tag if a solid surface stops the movement. **Cover:** all non-structural cover in the arena retracts and grants no Evasion bonus. **Gas:** one declared Close zone becomes toxic; a creature beginning a Spotlight there makes a Strength Reaction Roll, DC 15, taking 1d6 Energy damage with the Toxic tag on failure or half on success. |
 | **Hard Light Form** | Passive | The Warden is immune to Kinetic/Physical damage. It can only be harmed by Energy or Void attacks. |
 | **Mind-Burn** | Action | Make a ranged attack against Evasion using the Warden's Attack modifier. On a hit deal 4d8 Neural damage. On Success with Fear, the target becomes Dazed until the end of its next Spotlight; no Power, Feature, Path rule, memory, or player choice is erased. |
 
@@ -6566,11 +6573,11 @@ A mind left alone for a million years. It is not just a guard; it is a lonely go
 
 *Evasion 15 · Attack +7 · Damage 2d10+6 Impact (Tentacle) · HP 60 · Stress 10 · Thresholds Major 20 / Severe 40*
 
+**Traits.** Strength +6 · Presence +4 · Instinct +2 · Agility -1 · Knowledge -2
+
 **Description.** A nightmare of tentacles and eyes that swims through the vacuum of space or phases into large interiors. It is large enough to wrap around a frigate. Stars seem to dim in its presence.
 
-**Biological Information.** Native to the Veil. It feeds on the terror of sentient minds. It can phase through ship
-
-hulls to grab crew members. Its skin is covered in eyes that see into the past and future.
+**Biological Information.** Native to the Veil. It feeds on the terror of sentient minds. It can phase through ship hulls to grab crew members. Its skin is covered in eyes that see into the past and future.
 
 **Strengths** & **Weaknesses:**
 
@@ -6598,6 +6605,8 @@ Sailors tell stories of stars winking out before the Kraken strikes. It separate
 
 *Evasion 17 · Attack +8 · Damage 3d8 Void + Drain · HP 35 · Stress 15 · Thresholds Major 12 / Severe 24*
 
+**Traits.** Presence +6 · Instinct +4 · Knowledge +2 · Agility -2 · Strength -1
+
 **Description.** A suit of ancient, ornate power armor, held together by crackling violet energy. There is no body inside, only a screaming psionic will. It floats, dragging a heavy chain weapon that isn't quite there.
 
 **Biological Information.** A "Possession Entity." A Veil spirit (or a dead Mystic) that has anchored itself to matter. It requires a physical anchor (the armor) to interact with the world. If the armor is destroyed, the spirit dissipates.
@@ -6623,16 +6632,16 @@ A Mystic who died in the Silence but refused to fade. Now they seek to convert t
 | **Reality Tear** | Action | Make a ranged attack against one point within Far range. On a hit, create a visible Very Close Void Zone there until the scene ends. A creature entering it or starting a Spotlight there makes an Agility Reaction Roll, DC 15; on failure take 2d8 Void damage, on success take half. A character adjacent to its edge may spend an Action and succeed on a Presence Spellcast Roll, DC 20, to close it. Zones do not stack, move, or persist beyond the scene. |
 
 
-### 23. WAR-TITAN TIER 4 BRUISER (CONSTRUCT)
+### 23. SIEGE TITAN TIER 4 BRUISER (CONSTRUCT)
 
 
 *Evasion 13 · Attack +6 · Damage 4d6+5 Explosive (Missiles) · HP 80 · Stress - · Thresholds Major 30 / Severe 60*
 
+**Traits.** Strength +6 · Finesse +4 · Agility -2 · Knowledge -1 · Presence -2
+
 **Description.** A two-story tall mech, painted in the rusted colors of a dead faction. Its reactor leaks radiation, and its war-horn sounds like a dying whale. It stomps with earth-shaking force.
 
-**Biological Information.** The pilot is likely a corpse fused to the controls, kept "alive" by life support systems that have long since failed to separate man from
-
-machine. The machine runs on autopilot or the maddened brain impulses of the dead pilot.
+**Biological Information.** The pilot is likely a corpse fused to the controls, kept "alive" by life support systems that have long since failed to separate man from machine. The machine runs on autopilot or the maddened brain impulses of the dead pilot.
 
 **Strengths** & **Weaknesses:**
 
@@ -6659,6 +6668,8 @@ A relic of the Corporate Wars. It has been walking a patrol route for fifty year
 
 
 *Evasion 16 · Attack +7 · Damage 3 Attacks (Various) · HP 45 · Stress 8 · Thresholds Major 15 / Severe 30*
+
+**Traits.** Knowledge +6 · Strength +4 · Instinct +2 · Agility -1 · Presence -1
 
 **Description.** A Kryllian scientist who has grafted dozens of alien limbs, eyes, and organs to their body. They have six arms, asymmetrical eyes, and skin that shifts texture. They are a masterpiece of grotesque evolution.
 
@@ -6707,6 +6718,8 @@ A relic of the Corporate Wars. It has been walking a patrol route for fifty year
 
 ### 25. THE VOID LEVIATHAN TIER 5 MYTHIC (COSMIC ENTITY)
 
+*Objective set-piece. Resolve its printed objectives. It has no Trait block.*
+
 
 **Description.** A serpentine entity composed of starlight and shadow, thousands of kilometers long. It "swims" through the Veil, its wake causing FTL lanes to collapse and stars to dim. It sings a song that breaks minds.
 
@@ -6739,6 +6752,8 @@ Some cultures worship it as a god. Others see it as the end of the world. It is 
 
 ### 26. THE SOLSTICE TIER 5 MYTHIC (ANOMALY)
 
+*Objective set-piece. Resolve its printed objectives. It has no Trait block.*
+
 
 **Description.** A sentient cloud of negation. Where it passes, stars go out. It is a hole in the universe shaped like a storm, crackling with anti-light.
 
@@ -6770,6 +6785,8 @@ The herald of the Great Silence. It expands, dissolving gravity and time. Player
 
 
 ### 27. THE DIVINE ENGINE TIER 5 MYTHIC (PRECURSOR WEAPON)
+
+*Objective set-piece. Resolve its printed objectives. It has no Trait block.*
 
 
 **Description.** A planet-cracker weapon built into a rogue moon. It is waking up, and its targeting computers are locking onto the Core Worlds. It bristles with point-defense cannons and drone hangars.
@@ -6806,6 +6823,8 @@ The weapon the Precursors used to end their own wars. The encounter is a heist i
 
 *Evasion 25 · Attack +10 · Damage Narrative · HP 100 · Stress 20 · Thresholds Major 30 / Severe 60*
 
+**Traits.** Presence +8 · Knowledge +6 · Strength -2
+
 **Description.** A Celestiari who has merged fully with the Veil, becoming a being of pure thought. They glow with the brightness of a star. They do not walk; the world moves around them.
 
 **Biological Information.** Pure energy. No physical form. Conventional attacks pass through them. Only attacks empowered by high emotion (Hope) or Void energy can harm them.
@@ -6837,6 +6856,8 @@ A hero who sought to save the galaxy and lost themselves in the process. They re
 
 *Evasion 16 · Attack +8 · Damage Infection · HP 200 (Nodes) · Stress - · Thresholds Major 20 / Severe 40*
 
+**Traits.** Presence +8 · Instinct +6 · Agility -2 · Finesse -2
+
 **Description.** A city-sized mass of flesh, moss, and chitin that has consumed a colony. It speaks with a million voices. Buildings are now bones; streets are veins.
 
 **Biological Information.** A fungal hive-mind that assimilates all organic matter. It seeks to unite all life into one peace.
@@ -6864,6 +6885,8 @@ A hero who sought to save the galaxy and lost themselves in the process. They re
 
 
 *Evasion 22 · Attack +12 · Damage 1d12+10 (Void) · HP Infinite · Stress 10 · Thresholds N/A*
+
+**Traits.** Presence +8 · Instinct +6 · Knowledge +4 · Strength -2
 
 **Description.** A clone of the Emperor Aurelius, corrupted by the Void or a failed resurrection. He wears tattered imperial regalia and weeps black oil. He moves with glitch-like speed.
 
@@ -6908,7 +6931,7 @@ When creatures are defeated, they leave behind resources. Players can use the **
 | **1** | Damaged Hide | Scrap material. Can repair 1 Armor Slot. |
 | **2** | Toxin Gland | Can be crafted into 1 dose of Lethal Toxin (Tier 2 Poison). |
 | **3** | Nutrient Meat | Equivalent to 2 Rations (if you have a strong stomach). |
-| **4** | Rare Fur/Scale | Luxury item. Sell for 2 Wealth. |
+| **4** | Rare Fur/Scale | Luxury item. Sell for 2 Credits. |
 | **5** | Intact Organ | Medical research. Grants Advantage on next Knowledge Rolls using medical training. |
 | **6** | Adrenal Essence | Ingredient for Combat Stims. |
 
@@ -6923,7 +6946,7 @@ When creatures are defeated, they leave behind resources. Players can use the **
 | **3** | Universal Parts | During Downtime, restore one offline Common item or one lost maximum Armor Slot. |
 | **4** | Data Chip | Intel Token. Contains map data or codes. |
 | **5** | Intact Module | A functional weapon mod (Scope, Grip, etc.). |
-| **6** | AI Core | Highly illegal. Sell for 5 Wealth or use to upgrade ship computer. |
+| **6** | AI Core | Highly illegal. Sell for 5 Credits, or use to upgrade a ship computer. |
 
 
 ### VEIL-TOUCHED/PRECURSOR (ENERGY BEINGS, ARTIFACTS)
@@ -6931,10 +6954,10 @@ When creatures are defeated, they leave behind resources. Players can use the **
 
 | ROLL | ITEM | USE/CRAFTING |
 | --- | --- | --- |
-| **1** | Glowing Ash | Dangerous waste. Causes 1 direct HP with the Radiation tag if touched. |
+| **1** | Glowing Ash | Dangerous waste. Causes 1 direct HP with the Radiation tag if |
 | **2** | Crystal Shard | Light source. Never goes out. |
-| **3** | Void Dust | Potent narcotic. Sell for 3 Wealth (Black Market). |
-| **4** | Resonance Tuner | Consumable. Next Psionic power costs 0 Stress. |
+| **3** | Void Dust | Potent narcotic. Sell for 3 Credits on the black market. |
+| **4** | Resonance Tuner | Consumable. The next Neural Power costs 0 Stress. |
 | **5** | Reality Shard | Consumable. Reroll any one die. |
 | **6** | Artifact Component | Tier 4 crafting material. Essential for experimental gear. |
 
@@ -6954,13 +6977,9 @@ If the 30 creatures above aren't enough, use this quick formula to build your ow
 ### STEP 2: PICK A ROLE.
 
 
-- **Striker:** High damage, low HP.
+Choose a role from **Role Definitions** above. Use a Minion for a fragile threat, a Horde for a swarm, a Standard for general opposition, a Skulk for a mobile ambusher, a Bruiser for a durable attacker, a Leader for support or area denial, and a Solo for a principal adversary.
 
-- **Tank:** High Armor/HP, low damage.
-
-- **Controller:** Debuffs, area denial, low damage.
-
-- **Leader:** Buffs allies, summons minions.
+Assign the nonzero Traits using the **Trait Creation Guide**. Keep a Minion at 1 HP with no Thresholds and no printed Traits.
 
 
 ### STEP 3: ASSIGN A GIMMICK.
@@ -7059,7 +7078,7 @@ An Archetype encounter represents a category of threat rather than a specific in
 
 **Personalize the surface, preserve the structure.** Change the name, appearance, dialogue, and environment. The first Rust-King fights in a cargo bay.
 
-114 The second fights on a bridge over a reactor pit. The phase structure stays the same. The experience is different every time.
+The second fights on a bridge over a reactor pit. The phase structure stays the same. The experience is different every time.
 
 **The Transition Text is a template, not a script.** The Keeper is encouraged to modify or replace the read-aloud text. The mechanical trigger and stat changes are the fixed elements; the narrative wrapper is yours.
 
@@ -7115,6 +7134,10 @@ A Phase Change is not just a mechanic; it is a dramatic beat. It pauses the norm
 
 ### 1. THE RUST-KING (SCAVENGER WARLORD) ENCOUNTER TYPE: ARCHETYPE
 
+**Traits (all phases).** Strength +2 · Instinct +1 · Presence +1 · Knowledge -1
+
+**Trait override.** Phase 2: Agility +2. The shield is gone and he is fast now.
+
 
 **Concept:** A bully in improvised armor. Phase 1 teaches Flanking; Phase 2 teaches Kiting.
 
@@ -7153,6 +7176,8 @@ A Phase Change is not just a mechanic; it is a dramatic beat. It pauses the norm
 
 ### 2. UNIT 734 "THE LOADER" (MALFUNCTIONING DROID) ENCOUNTER TYPE: ARCHETYPE
 
+**Traits (all phases).** Strength +2 · Finesse +1 · Knowledge -2 · Presence -2
+
 
 **Concept:** An industrial lifter bypassing safety protocols. Teaches Environmental Hazards.
 
@@ -7190,6 +7215,8 @@ A Phase Change is not just a mechanic; it is a dramatic beat. It pauses the norm
 
 
 ### 3. THE ALPHA XENOWOLF (BIOLOGICAL) ENCOUNTER TYPE: ARCHETYPE
+
+**Traits (all phases).** Agility +2 · Instinct +2 · Knowledge -2 · Presence -1
 
 
 **Concept:** A territorial beast. Teaches the Spotlight/Search mechanic.
@@ -7233,6 +7260,8 @@ A Phase Change is not just a mechanic; it is a dramatic beat. It pauses the norm
 
 ### 4. THE VOID-CALLER (CULTIST LEADER) ENCOUNTER TYPE: ARCHETYPE
 
+**Traits (all phases).** Presence +3 · Instinct +2 · Strength -1 · Agility -1
+
 
 **Concept:** A summoner protecting a ritual. Teaches Clocks.
 
@@ -7268,6 +7297,10 @@ A Phase Change is not just a mechanic; it is a dramatic beat. It pauses the norm
 
 
 ### 5. THE "CHIMERA" STEALTH TANK (PROTOTYPE) ENCOUNTER TYPE: ARCHETYPE
+
+**Traits (all phases).** Finesse +3 · Strength +2 · Agility -1 · Presence -2
+
+**Trait override.** Phase 2: Agility -2. Tracks locked, immobile.
 
 
 **Concept:** An ambush predator vehicle. Teaches anti-stealth tactics.
@@ -7305,6 +7338,10 @@ A mechanical voice booms: 'CLOAK FAILURE. REROUTING POWER TO FRONT DEFLECTORS. O
 
 ### 6. THE DUAL-MINDED PSION (SYMBIOTE)
 
+**Traits (all phases).** Presence +3 · Instinct +3 · Strength -2
+
+**Trait override.** Phase 2: Agility +3, Presence +0. The parasite.
+
 
 **Encounter Type:** *Signature. This encounter is designed for a single defining moment in your campaign.*
 
@@ -7339,6 +7376,10 @@ A mechanical voice booms: 'CLOAK FAILURE. REROUTING POWER TO FRONT DEFLECTORS. O
 
 
 ### 7. THE CORPORATE NEGOTIATOR (CYBER-SOCIAL) ENCOUNTER TYPE: ARCHETYPE
+
+**Traits (all phases).** Presence +3 · Knowledge +3 · Strength -1
+
+**Trait override.** Phase 2: Strength +3. Military cybernetics.
 
 
 **Concept:** A VIP protected by tech, then revealed as a cyborg.
@@ -7381,6 +7422,10 @@ A mechanical voice booms: 'CLOAK FAILURE. REROUTING POWER TO FRONT DEFLECTORS. O
 
 ### 8. THE IRON-HEART WARLORD (HOUSE VOLKOV) ENCOUNTER TYPE: ARCHETYPE
 
+**Traits (all phases).** Strength +4 · Presence +3 · Agility -1
+
+**Trait override.** Phase 2: Agility +3. Out of the armor.
+
 
 **Concept:** A power-armored juggernaut who ejects into a berserker state.
 
@@ -7418,6 +7463,10 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 ### 9. THE CRYSTALLINE MATRIARCH (XENOFAUNA) ENCOUNTER TYPE: ARCHETYPE
 
+**Traits (all phases).** Instinct +4 · Presence +3 · Agility -2
+
+**Trait override.** Phase 2: Agility +4. A floating razor cloud.
+
 
 **Concept:** A stationary geode that explodes into a swarm.
 
@@ -7452,6 +7501,8 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 
 ### 10. THE NEURAL GHOST (DIGITAL ENTITY)
+
+**Traits (all phases).** Knowledge +4 · Finesse +3 · Strength -2 · Presence -1
 
 
 **Encounter Type:** *Template. Write your own Transition Text for each AI encounter.*
@@ -7491,6 +7542,8 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 ### 11. THE LIVING HANGAR (BIO-SHIP)
 
+**Traits (all phases).** Strength +4 · Instinct +3 · Agility -2 · Knowledge -2
+
 
 **Encounter Type:** *Signature. This encounter is designed for a single defining moment in your campaign.*
 
@@ -7525,6 +7578,8 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 
 ### 12. THE VOID SHEPHERD (ASCENDING MYSTIC)
+
+**Traits (all phases).** Presence +4 · Instinct +4 · Strength -2 · Agility -1
 
 
 **Encounter Type:** *Signature. This encounter is designed for a single defining moment in your campaign.*
@@ -7566,6 +7621,10 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 ### 13. THE ASCENDANT DUELIST (HOUSE SOLARI)
 
+**Traits (all phases).** Finesse +6 · Agility +4 · Instinct +2 · Knowledge -1
+
+**Trait override.** Phase 2: Strength +4, Finesse +2. The Butcher.
+
 
 **Encounter Type:** *Signature. This encounter is designed for a single defining moment in your campaign.*
 
@@ -7603,6 +7662,10 @@ KA-THOOM! Explosive bolts fire in a ripple, blasting the heavy plating outward i
 
 ### 14. THE EXPERIMENTAL SUBJECT (BIO-HORROR)
 
+**Traits (all phases).** Knowledge +6 · Instinct +2 · Presence -1
+
+**Trait override.** Phases 2-3: Strength +6, Knowledge +0.
+
 **Encounter Type: Signature.** This encounter is designed for one defining campaign moment.
 
 **Concept:** A scientist who mutates in real time.
@@ -7629,6 +7692,10 @@ When a phase reaches 0 HP, finish the current effect, discard excess damage, cle
 
 ### 15. THE WAR-TITAN (PRECURSOR MECH)
 
+**Traits (all phases).** Strength +6 · Finesse +4 · Agility -2 · Knowledge -1 · Presence -2
+
+**Trait override.** Phase 3: Strength -2. The core is exposed, not a body.
+
 **Encounter Type: Template.** Keep this mechanical frame and write transition narration suited to the Titan's site.
 
 **Concept:** A three-phase battle against a walking Precursor weapon.
@@ -7653,6 +7720,8 @@ When Phase 3 begins, start a visible **6-segment Meltdown clock** and mark 1 seg
 
 ### 16. THE MIRROR-SELF (VEIL DOPPELGANGER)
 
+**Traits (all phases).** Instinct +6 · Agility +4 · Presence +4 · Knowledge -2
+
 **Encounter Type: Signature.** This encounter is designed for one defining campaign moment.
 
 **Concept:** It reflects the crew's attacks, then inverts ordinary harm.
@@ -7674,6 +7743,8 @@ At the end of Phase 1, finish the current effect, discard excess damage, and beg
 
 ### 17. THE PRECURSOR WARDEN (AI GOD)
 
+**Traits (all phases).** Knowledge +6 · Presence +4 · Finesse +2 · Strength -2 · Agility -1
+
 **Encounter Type: Template.** Keep this mechanical frame and write transition narration suited to the facility.
 
 **Concept:** A four-phase battle against a facility intelligence.
@@ -7691,7 +7762,7 @@ When Phase 4 begins, start visible **6-segment Purge** and **6-segment Override*
 
 ### FEAR ABILITIES
 
-**Countermeasure Deployment (Fear 1):** Place one turret in an unoccupied zone within Far range: Evasion 10, 6 HP, Major 6, Severe 12, Attack +6, Far 2d8 Energy. It joins the next Spotlight cycle and has one Spotlight per round. Destroying it removes it; deployment grants no immediate attack.
+**Countermeasure Deployment (Fear 1):** Place one turret in an unoccupied zone within Far range: Evasion 10, 6 HP, Major 6, Severe 12, Attack +6, Far 2d8 Energy. From the next round onward it can act in one Keeper action block each round. Destroying it removes it; deployment grants no immediate attack.
 
 **Atmospheric Manipulation (Fear 2):** Choose one established Close zone and one adjacent safe zone. Every creature in the chosen zone makes an Agility Reaction Roll, DC 15; on success move it to the safe zone, on failure it remains. The chosen zone is vacuum until the end of the next round: an unprotected creature starting a Spotlight there marks 1 Stress, or takes 1d6 direct HP if it cannot mark Stress. Sealed Environmental protection prevents this effect.
 
@@ -7783,9 +7854,7 @@ These variants are recommended only for Tier 3-4 encounters against parties of 5
 ### CLOSING: THE BESTIARY AS INSPIRATION
 
 
-This catalog is not exhaustive. It is *foundational*. Forty-seven named adversaries across five tiers of standard
-
-threats and four tiers of phased bosses, that is the core set from which every encounter you will run in *Veilfarers* can be derived. Reskin, scale, combine, recompose. The Skitter-Rat Swarm is also the *Vault-Spider Swarm* with a paint change. The Veil-Witch is also the *Imperial Inquisitor* with a domain swap. The Brood Mother is also the *Hive Architect* with a different ecological niche.
+This catalog is not exhaustive. It is *foundational*. Forty-seven named adversaries across five tiers of standard threats and four tiers of phased bosses, that is the core set from which every encounter you will run in *Veilfarers* can be derived. Reskin, scale, combine, recompose. The Skitter-Rat Swarm is also the *Vault-Spider Swarm* with a paint change. The Veil-Witch is also the *Imperial Inquisitor* with a domain swap. The Brood Mother is also the *Hive Architect* with a different ecological niche.
 
 A Keeper who has internalized these forty-seven entries can produce a thousand encounters. The work is in the *familiarity*, not in the catalog's exhaustive breadth. Master the core; reshape it as your campaign requires; trust that the framework is robust enough to carry whatever new threat your story demands.
 
@@ -7814,9 +7883,11 @@ The guiding rule, and the thing that keeps this from swallowing the setting:
 
 This chapter also gives the Keeper practical guidance for drones as tools, complications, adversaries, and narrative pressure. Drones are not just player equipment. They are how Houses watch doors, how stations keep moving after everyone is gone, how a crew reaches into danger without stepping in, and how danger sometimes reaches back.
 
+**Drones and glitches.** When the operator makes a meaningful player Roll, resolve their Path resource and Fear once under Corebook Chapter 9. A Sleeping operator pays Effort for a printed Hope cost. A Keeper-controlled drone’s Reaction Roll generates no Path resource or Fear. A glitch adds no further consequence to an already resolved Roll.
+
 ---
 
-# PART I: KEEPER DRONES
+## PART I: KEEPER DRONES
 
 ---
 
@@ -8274,7 +8345,7 @@ A quirk becomes interesting the moment the crew asks why.
 
 ---
 
-# PART II: GLITCHES, MEMORY, AND WILL
+## PART II: GLITCHES, MEMORY, AND WILL
 
 ---
 
@@ -8579,7 +8650,7 @@ Resolve Severance after the triggering scene, during downtime. It costs no Advan
 ### CONVERSION PROCEDURE
 
 1. **Preserve the character.** Level, Traits, Experiences, HP, Stress, Evasion, Proficiency, Technology Access, Reputation, equipment, Class, Subclass choice, subclass upgrade tier, and every path-neutral Advancement remain unchanged. Use the corresponding Sleeping version of the same Class and Subclass at the same upgrade tier; **The Icon** maps to **The Steward**, and the other base Subclass names map directly. Do not grant new Class Items or the additional Experience given during native Sleeping character creation.
-2. **Replace the path engine.** Replace the Hope pool with an Effort pool; current Hope becomes current Effort, up to the same maximum, and the two-segment Effort Track begins empty. Replace the primary Hope Feature and Awakened Class Feature with the corresponding Sleeping Effort Feature and Class Feature. Use the Sleeping Class's Spellcast Trait without rebuilding the character's Trait array. Establish a Recovery Anchor. Honed Edge and the Sleeping rule for invoking existing Experiences now apply.
+2. **Replace the path engine.** Replace the Hope pool with an Effort pool. Current Hope becomes current Effort, up to the same maximum of 6. There is no Effort Track. Effort uses the identical procedure to Hope: it resets to 2 at the start of each session, gains 1 per meaningful Hope-dominant Roll, and recovers through Prepare at +1 on a Short Rest and +2 on a Long Rest. Replace the primary Hope Feature and Awakened Class Feature with the corresponding Sleeping Effort Feature and Class Feature. Use the Sleeping Class's Spellcast Trait without rebuilding the character's Trait array. Establish a Recovery Anchor. Honed Edge and the Sleeping rule for invoking existing Experiences now apply.
 3. **Establish Resolve.** Set maximum Resolve by current level: 2 at levels 1-2, 3 at 3-4, 4 at 5-6, 5 at 7-8, and 6 at 9-10. The pool uses d4s and begins full. Choose the two Class Resolve Moves normally granted by the primary Sleeping Class and gain the corresponding Subclass Move; a Sleeping Mystic instead gains its Subclass modification. This baseline is part of the conversion, not additional advancement.
 4. **Seal Domain access.** Record every known Domain Power and the existing Vault and Loadout on a **Severance Ledger**, then make them inaccessible. Do not delete or exchange them. A Sleeping character gains no access Roll or other use of this sealed repertoire unless a rule expressly says otherwise. A primary Mystic uses their two former primary Domains as the two Level 1 Domains of their new Uncanny Archive; this does not unlock any former higher-level Power through the Archive.
 5. **Convert path-specific Slots one for one.** For every Advancement Slot previously spent on the Awakened choice in Option 8, record its Power on the Severance Ledger and re-spend exactly one Slot on the Sleeping choice in Option 8. A Tier 3 character may instead re-spend two eligible Slots on Tempered Resolve. This creates no refund and no extra Slot; it changes only the recorded path-specific allocation. Path-neutral Slots never move.
@@ -8910,9 +8981,7 @@ Read the chapter linearly the first time. Refer to specific classes as you need 
 ### ORIGIN AND AUTHORITY
 
 
-The **Imperial Vault Registry** is the official catalogue of all known Precursor Vaults in human-explored space. The Registry is maintained by the **Office of the Vault Surveyor**, an Imperial institution headquartered on Solari Prime but operationally distributed across the Houses. The Registry was established in the seventeenth year of the Pearl Era, when the proliferation of independent Vault expeditions had begun to produce confused, duplicate, and contradictory accounts. The first Vault Surveyor, an Amaranth scholar named Vellathiel Coros, proposed a unified taxonomy. The Houses agreed,
-
-for once, because each of them had different reasons to want the catalogue: Amaranth wanted the data; Kurogane wanted to know which Vaults their engineers could approach; Solari wanted the religious record; Valerius wanted the commercial register; Volkov wanted the military assessment; Joric wanted to know which sites required protection.
+The **Imperial Vault Registry** is the official catalogue of all known Precursor Vaults in human-explored space. The Registry is maintained by the **Office of the Vault Surveyor**, an Imperial institution headquartered on Solari Prime but operationally distributed across the Houses. The Registry was established in the seventeenth year of the Pearl Era, when the proliferation of independent Vault expeditions had begun to produce confused, duplicate, and contradictory accounts. The first Vault Surveyor, an Amaranth scholar named Vellathiel Coros, proposed a unified taxonomy. The Houses agreed, for once, because each of them had different reasons to want the catalogue: Amaranth wanted the data; Kurogane wanted to know which Vaults their engineers could approach; Solari wanted the religious record; Valerius wanted the commercial register; Volkov wanted the military assessment; Joric wanted to know which sites required protection.
 
 The five-class framework Vellathiel Coros designed has been the canonical taxonomy for eighty-six years. It is taught at the Spire of Verita as standard introductory material. The Explorers' Guild uses it for permit classification. The Houses' intelligence services use it for prioritization. Every Voidwalker who has trained in Vault recovery knows the five classes by name.
 
@@ -9043,9 +9112,7 @@ Three hooks per class. Each hook gives the basic premise; the Keeper supplies th
 
 **The Cataloguing Contract.** An Amaranth scholar hires the crew to perform a routine survey of a previously-catalogued Class I Vault. The catalogue entry is forty years old; the scholar wants confirmation that nothing has changed. The crew arrives to find that *something has changed*, small, ambiguous, possibly an environmental shift, possibly a sign of something larger.
 
-**The Salvage Race.** A Free Fleet captain has located an under-exploited Class I Vault and is willing to share the recovery in exchange for muscle. A Valerius-aligned
-
-competitor has heard about the same site. The first crew to extract the worthwhile material keeps the contract; the second crew goes home empty.
+**The Salvage Race.** A Free Fleet captain has located an under-exploited Class I Vault and is willing to share the recovery in exchange for muscle. A Valerius-aligned competitor has heard about the same site. The first crew to extract the worthwhile material keeps the contract; the second crew goes home empty.
 
 **The Sealed Chamber.** A Class I Vault that has been mapped for thirty years contains a sealed inner chamber that nobody has previously managed to open. The crew finds it because they are looking, or because someone, an Ailuran broker, perhaps, has just sold them the location of a previously-unrecorded entry mechanism.
 
@@ -9272,9 +9339,7 @@ A Class V unsealing says: *the Precursors are not dead, and they have not been w
 
 The crews who fly the Pearl Era between those two statements are the crews whose decisions will determine which one turns out to be true. The Vaults are where that determination happens. Run them with the gravity they deserve.
 
-The lattice is thinning. The Registry has nine asterisks already. The framework is, in canon, *in motion*, and what
-
-happens to it during your campaign is the canonical answer to the campaign's central question.
+The lattice is thinning. The Registry has nine asterisks already. The framework is, in canon, *in motion*, and what happens to it during your campaign is the canonical answer to the campaign's central question.
 
 Run well.
 
@@ -9340,9 +9405,7 @@ sentence premise, a complication, and a hint of stakes. Use any of them as the o
 
 **The Backwards Star.** A stellar object in a charted region begins emitting energy patterns that suggest it is *receiving* energy rather than producing it. Local navigation is disrupted within three light-days. The pattern has the harmonic complexity of intentional design.
 
-**The Echo System.** A system whose every body, planets, moons, asteroids, bears identical geological features. Trees in the same patterns on three different worlds. Identical crater fields on six moons. The same
-
-cave system, with the same artifacts inside it, replicated across the entire system. No theory of natural formation accounts for it.
+**The Echo System.** A system whose every body, planets, moons, asteroids, bears identical geological features. Trees in the same patterns on three different worlds. Identical crater fields on six moons. The same cave system, with the same artifacts inside it, replicated across the entire system. No theory of natural formation accounts for it.
 
 
 ### POLITICAL INTRIGUE
@@ -9431,9 +9494,7 @@ Four multi-arc campaign frames, each built around one of the setting's central t
 ## PART III: THE ANATOMY OF A VEILFARERS MYSTERY
 
 
-Every *Veilfarers* adventure, whether a single-session hook or a multi-arc seed, can be structured around a
-
-mystery. The mystery is the *engine* that pulls the players forward. Done well, mysteries produce campaigns the players remember for years. Done poorly, they produce confusion and frustration.
+Every *Veilfarers* adventure, whether a single-session hook or a multi-arc seed, can be structured around a mystery. The mystery is the *engine* that pulls the players forward. Done well, mysteries produce campaigns the players remember for years. Done poorly, they produce confusion and frustration.
 
 
 ### THE FIVE-PART MYSTERY FRAME
@@ -9987,11 +10048,11 @@ This appendix collects the most frequently consulted tables and reference materi
 
 | ROLL RESULT | CONSEQUENCE |
 | --- | --- |
-| **Critical Success (matching dice)** | Automatic success regardless of total. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, mark both Effort Track segments, resolve the completed Track for 1 Effort, then gain 1 further Effort or Resolve; if Effort is full, take Resolve. Player attacks double the complete normal damage-dice pool; Keeper attacks maximize that pool. Flat modifiers apply once. |
-| **Success with Hope (meet DC, Hope > Fear)** | Goal achieved with a benefit. Player gains 1 path resource (Hope, or one Effort Track segment for the Sleeping). |
-| **Success with Fear (meet DC, Fear > Hope)** | On a player Roll, the goal succeeds with a complication and the Keeper gains 1 Fear, subject to the hard maximum of 12. |
-| **Failure with Hope (miss DC, Hope > Fear)** | Goal failed with a silver lining. Player gains 1 path resource (Hope, or one Effort Track segment for the Sleeping). |
-| **Failure with Fear (miss DC, Fear > Hope)** | On a player Roll, the goal fails with a new problem and the Keeper gains 1 Fear, subject to the hard maximum of 12. |
+| Critical Success | Automatic success regardless of total. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, gain 1 Effort, and gain 1 Resolve, each capped separately. Player attacks double the complete normal damage-dice pool; Keeper attacks maximize that pool. Flat modifiers apply once. |
+| Success with Hope | Goal achieved cleanly. The player gains 1 Hope if Awakened or 1 Effort if Sleeping. |
+| Success with Fear | Goal achieved. Exactly one consequence declared before the Roll or printed by the Feature applies now. The Keeper gains 1 Fear, maximum 12. |
+| Failure with Hope | Goal failed. The player gains 1 Hope if Awakened or 1 Effort if Sleeping. No complication and no unprinted benefit. |
+| Failure with Fear | Goal failed. Exactly one declared or printed consequence applies now. The Keeper gains 1 Fear, maximum 12. |
 
 
 ### STANDARD DIFFICULTY CLASSES
@@ -10013,13 +10074,13 @@ When in doubt, use **DC 15**. It is the baseline assumption for a competent char
 ### DAMAGE RESOLUTION SEQUENCE (PERSONAL COMBAT)
 
 
-Resolve incoming damage in three steps against the target's thresholds:
+First subtract raw absorption, then apply fixed and fractional reductions to the remainder. If nothing remains, the hit marks no HP. Otherwise apply Penetration to the target’s Thresholds for this hit.
 
-Compare the damage total to the target's **Major** and **Severe Thresholds** (each raised by their level):
+Compare the remaining damage to the adjusted **Major** and **Severe Thresholds**.
 
 1. **Below Major:** mark **1 HP**. 2. **At or above Major, below Severe:** mark **2 HP**. 3. **At or above Severe:** mark **3 HP**, plus **Overkill**: 1 more HP for every full 10 points over Severe (under the optional Deadly variant, every 5).
 
-The defender may mark an **Armor Slot** to drop the hit one severity step (Severe to Major, Major to Minor, Minor to no HP). A landed hit costs at least 1 HP unless an Armor Slot drops it to 0.
+The defender may mark an **Armor Slot** to drop the hit one severity step (Severe to Major, Major to Minor, Minor to no HP). Use the full Damage Resolution Order in Corebook Chapter 10.
 
 
 ### STARSHIP DAMAGE RESOLUTION SEQUENCE
@@ -10050,25 +10111,22 @@ Heat is the operating cost: weapons fire and hard maneuvers build it, and an idl
 | **Vanguard** | Level 2 | Level 5 |
 
 
-All classes follow the same proficiency progression. Class identity is expressed through Domain Powers and Subclass features, not through gating equipment access.
+All classes reach Military access at Level 2 and Experimental at Level 5. The levels are shared; the categories are not. Each Class entry lists which armor weights, weapon families, augment types, and equipment categories it trains into, and a Diplomat is never trained on rifles. Using a weapon family outside your Class access imposes Disadvantage regardless of Tier.
 
 
 ### WEALTH TIERS AT A GLANCE
 
 
-| TIER | TITLE | MONTHLY ASSET ACQUISITION | CAN ATTEMPT WEALTH CHECK FOR |
+| TIER | TITLE | MONTHLY ASSET ACQUISITION | WEALTH CHECK CEILING |
 | --- | --- | --- | --- |
-| **0** | The Forgotten | None | None |
-| **1** | The Established | One Tier 1 item | Tier 2-3 items |
-| **2** | The Prosperous | One item up to Tier 2 | Tier 3-4 items |
-| **3** | The Affluent | One item up to Tier 3 | Tier 4-5 items |
-| **4** | The Powerful | One item up to Tier 4 | Tier 5 items |
-| **5** | The Transcendent | Any item up to Tier 4 | Narrative acquisition |
+| 0 | The Forgotten | None | Tier 1 |
+| 1 | The Established | One Tier 1 item | Tier 2 |
+| 2 | The Prosperous | One item up to Tier 2 | Tier 3 |
+| 3 | The Affluent | One item up to Tier 3 | Tier 4 |
+| 4 | The Powerful | One item up to Tier 4 | Tier 5 |
+| 5 | The Transcendent | One item up to Tier 5 | Nothing above |
 
-
-Wealth Tier 0-1 limitations are intentional design. Financial constraint carries narrative weight alongside power progression. A Tier 1 crew is meant to feel the cost
-
-of every Tier 3 acquisition; that pressure is the engine of many side-arcs.
+A character may attempt a Check only for an item at most one Tier above their own. Check DC by item Tier: 10 / 15 / 20 / 25 / 30. Check pacing by item Tier: Tier 1 monthly, Tier 2 quarterly, Tier 3 yearly, Tier 4 and above once per two years. The black market lifts the ceiling by one, at Disadvantage and with Heat. A Tier 0 character may attempt one Tier 1 Check per month. In the black market, the ceiling rises to Tier 2 for that character.
 
 
 ### REPUTATION LADDER
@@ -10096,6 +10154,8 @@ Each faction tracks the crew's Reputation independently. Standing with House Vol
 
 Domain Powers split between the **Loadout** (equipped and ready; 5 Powers at Tier 1, 6 at Tier 2, 7 at Tier 3) and the **Vault** (known but not prepared; no cap). This is an Awakened-only system: the Sleeping run on Effort Features and Resolve Moves instead.
 
+The Sleeping Mystic’s Uncanny Archive uses the separate manifestation rules in Corebook Chapter 7. It does not grant a Loadout. Pay any printed Hope cost in Effort.
+
 - **Recall** (moving a Power from Vault to Loadout, displacing one): free reorganization at a Long Rest; pay the Power's printed Recall Cost in Stress at a Short Rest; in an active scene use an Action, pay the printed Recall Cost, and spend 1 Hope.
 
 - **Acquisition.** Characters start with their Class's Starter Loadout (2 Level 1 Powers) and grow through Advancement (corebook Chapter 12, Option 8: New Power), story rewards, training, and rare Veil Echoes.
@@ -10110,22 +10170,34 @@ Domain Powers split between the **Loadout** (equipped and ready; 5 Powers at Tie
 | --- | --- | --- |
 | **0** | Composed | No effect. |
 | **Below Maximum** | Strained | No mechanical effect, but the character is carrying weight. |
-| **At Maximum** | **Overwhelmed** | Disadvantage on all rolls until at least one Stress slot is cleared. |
+| **At Maximum** | **Overwhelmed** | Cannot mark or spend Stress or pay Stress costs. Disadvantage on all Rolls until at least one Stress slot is cleared. |
 
 
-During a Short Rest, choose **Clear Stress** as one of two different moves to clear `1d4 + Tier` Stress. During a Long Rest, choose **Decompress** as one of two different moves to clear all Stress. A Sleeping character needs their Recovery Anchor for those two moves. Rest never generates Effort.
+During a Short Rest, choose **Clear Stress** as one of two different moves to clear `1d4 + Tier` Stress. During a Long Rest, choose **Decompress** as one of two different moves to clear all Stress. A Sleeping character needs their Recovery Anchor for those two moves. Effort recovers through Prepare exactly as Hope does: +1 on a Short Rest, +2 on a Long Rest, never above 6. Prepare also recovers 1 Resolve Die on a Short Rest or restores Resolve to maximum on a Long Rest for a Sleeping character.
 
 
-### NEURAL AND ARMOR-BYPASSING DAMAGE
+### PREVENTING ARMOR SLOTS
 
+Most damage allows the defender to spend Armor Slots normally. Use the following exceptions only for the effect named in each row.
 
-Some Powers and adversary abilities deal damage that "bypasses armor." **Neural** damage is the canonical case: a subtype of **Void**, it strikes the mind and nervous system directly. When damage of this type lands:
+| EFFECT | WHAT IT PREVENTS |
+| --- | --- |
+| Cutting, Vibration | No Armor Slot may be spent against this hit |
+| Phasing | Ignores one Armor Slot |
+| Mono-Filament | Prevents up to two Armor Slots |
+| Shield Piercing | At most half the available Slots, rounded down |
+| Void Mite Cluster, Life Drain (Alien Species) | No Armor Slot may be spent |
+| Siege Titan, Reactor Leak | No Armor Slot may be spent |
+| Disciplined Strike | The added portion cannot be reduced |
+| Universal Life Force, Unmake | No Armor Slot may be spent |
 
-1. Compare damage to the target's thresholds as normal (Major/Severe). 2. The target **may not mark an Armor Slot** to reduce the severity; they mark the full HP directly. A **Ward against Void** cancels the bypass.
+**Mind Spike and Psychic Collapse.** These two Neural Domain Powers explicitly prevent the target from spending Armor Slots against their hits. Both deal Void damage. Damage Thresholds, Dying, Final, and the voluntary Death Move remain normal. See Corebook Chapter 19.
 
-Armor-bypassing damage represents attacks that strike at the mind, the nervous system, or the fundamental structure of reality. Ceramic plates do not help against a neural lance.
+**Neural damage.** Neural is a Void subtype with Penetration -4. Mark 1 Stress when a Neural hit causes HP loss. Armor Slots apply normally. A Ward against Void cancels the Penetration. See Corebook Chapter 10.
 
-***Note, Universal Life Force exception.*** Universal Life Force (Synthesis, Mythic) is an exception to all damage rules. Its damage bypasses all defenses, including Damage Thresholds. Each point of damage marks 1 HP directly. At Mythic level, you are channeling the fundamental force of life itself. Physics does not apply.
+Resolve any hit through the universal order: raw absorption, then fixed and fractional reductions including Resistance, then Penetration, then Thresholds and Overkill, then Armor Slots.
+
+**Universal Life Force, Synthesis Mythic.** Use the complete Power entry in Corebook Chapter 19. Unmake prevents the target from spending Armor Slots against that hit; Damage Thresholds, Dying, Final, and the voluntary Death Move remain normal. Restore's failure backlash resolves through the caster's normal Thresholds. This Power creates no exception to the damage sequence.
 
 
 ### KEEPER QUICK-REFERENCE: FEAR SPEND COSTS
@@ -10135,30 +10207,37 @@ Armor-bypassing damage represents attacks that strike at the mind, the nervous s
 | --- | --- | --- |
 | **Soft Move (free)** | 0 Fear | Foreshadowing, telegraphing, scene-framing details. |
 | **Standard Complication** | 1 Fear | Introducing a wrinkle; minor obstacle; one-step escalation. |
-| **Antagonist Special Move** | 1 Fear | An enemy uses a special ability listed in its stat block. |
-| **Hard Move** | 2 Fear | Consequential change to the situation; clock advance; reveal. |
+| **Antagonist Special Move** | Printed cost | An enemy uses a special ability listed in its stat block. |
+| **Hard Move** | 1-3 Fear | Consequential change to the situation; clock advance; reveal. |
 | **Major Reveal** | 2-3 Fear | A campaign-defining piece of information lands. |
 | **Devastating Move** | 4+ Fear | The climactic moment of a multi-session arc. |
-| **Escalate a Failure (rare)** | 1 Fear | After Failure with Fear, introduce one additional visible environmental pressure that does not alter the dice, cancel a critical, dictate a PC Action, or negate the declared result. At most once per session. |
+| **Take the Spotlight** | 1 Fear | Pay outside a free handoff or the free Spotlight that closes a sweep. |
 
 
 **Starting Fear.** Each session begins with **1d4+2** Fear in the pool. Fear does not carry between sessions.
 
 **Phased Boss Desperation.** When a phased boss enters its final phase, the Keeper gains **3 Fear** instead of the standard 2, subject to the hard maximum of 12.
 
+Every Fear spend activates something established before the Roll or printed by a Feature. A Fear spend never adds a second consequence to a Roll that has already resolved, never invents damage, an enemy, an item failure, or a retroactive fact, and never bypasses the Dying, Final, consent, or Death Move procedures.
+
+Taking the Keeper's Spotlight costs 1 Fear only when no player action Roll has just handed it over and the sweep does not grant a free closing Spotlight. A failed or Fear-dominant player action Roll hands it over free.
+
 
 ### SPOTLIGHT & TURN FLOW
 
+In combat (Corebook Chapter 10), the Spotlight is structured but is not an initiative order. Players pass the Spotlight among eligible player characters as the fiction permits, and a player character may hold it more than once before the round closes.
 
-*Veilfarers* does not use rolled initiative. At the start of each round, list every eligible participant. Players choose which eligible PC takes the next Spotlight; between PC Spotlights the Keeper chooses an eligible NPC or Threat Group Spotlight. Every eligible participant receives exactly one Spotlight before the round ends. Spending 1 Fear may move one eligible NPC earlier, never grant a second Spotlight. Resolve ties in fictional timing by the directly affected player choosing among tied PCs and the Keeper choosing among tied NPCs:
+The Keeper takes the Spotlight in two ways:
 
-- The Keeper opens the scene by framing it and identifying who the Spotlight is on first.
+- At no Fear cost, whenever a player's action Roll fails or resolves with Fear dominance.
 
-- After each action, the Keeper passes the Spotlight, either to another player whose action follows naturally, to an antagonist who is reacting, or to an environmental effect.
+- By spending 1 Fear when no action Roll has just handed it over and the round does not grant a free closing Spotlight.
 
-- A character may receive the Spotlight multiple times in a single combat round; another may receive it only once. The Spotlight follows the *story*, not the clock.
+One Keeper Spotlight is one block of actions for the affected adversaries, not one Action per adversary. The Keeper chooses which eligible NPCs or Threat Groups act in that block.
 
-When uncertain, ask the table: *"Who is doing something right now?"* The answer is the next Spotlight.
+A round is a bookkeeping sweep, not a turn order. It ends when every eligible player character has held the Spotlight at least once and the Keeper has taken at least one. End-of-round effects resolve once at that moment. If every eligible player character has held the Spotlight and the Keeper has taken none, the Keeper takes one at no cost to close the sweep.
+
+When uncertain who acts next, ask the table: "Who is doing something right now?" The answer is the next Spotlight.
 
 
 ### A PLAYER'S GLOSSARY
@@ -10168,39 +10247,39 @@ Frequently-referenced terms, ordered for quick scanning.
 
 - **Advantage.** Beneficial circumstance. Roll an extra d6 and add it to your total.
 
-- **Disadvantage.** Detrimental circumstance. Roll an extra d6 and subtract it from your total.
+- **Adversary Traits.** The six canonical Traits on an adversary stat block, printed only where they differ from +0. They govern Reaction Rolls, contested rolls, and the adversary's own non-attack Trait Rolls. Attacks use the printed Attack modifier. Never a target number.
 
 - **Ancestry.** A character's species or biological heritage (e.g., Human, Kryllian, Celestiari).
 
-- **Heat.** A starship's operating cost. An idle round with no weapon fire dissipates 1. Reaching the Cap has no penalty; crossing above it triggers the Core overflow event once. Ship Heat never makes the crew Overwhelmed.
-
 - **Armor Slots.** An expendable defensive pool. Mark 1 Slot to reduce a personal hit by one severity step; on ships, the shield array provides Slots per arc and absorbs naval damage point for point.
-
-- **Roll (Core Trait Roll).** The core mechanic: roll the Hope d12 and Fear d12, add one Trait modifier, and compare the total with a Difficulty Class (DC).
 
 - **Class.** A character's profession or archetype (Soldier, Pilot, Mystic, etc.).
 
 - **Clock.** A Keeper tool tracking progress toward an impending event or consequence.
 
+- **Concentration.** A Persistent effect occupying one Loadout slot. A caster may maintain only one at a time. See Corebook Chapter 18.
+
 - **Core Worlds.** The pre-Silence centers of galactic power, politics, and population.
 
-- **Critical Success.** Hope and Fear dice show the same number. Automatic success with extra benefits.
+- **Critical Success.** Matching Duality Dice always succeed. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, gain 1 Effort, and gain 1 Resolve, each capped separately.
+
+- **Damage Resolution Order.** Raw absorption, fixed and fractional reductions, Penetration, Thresholds and Overkill, then Armor Slots. Mark temporary HP before the character's own HP.
 
 - **DC (Difficulty Class).** The target number fixed before the dice come to rest for a Core Trait Roll.
 
 - **Death Move.** A final, dramatic action a player character can take when reduced to 0 HP and Dying.
 
+- **Disadvantage.** Detrimental circumstance. Roll an extra d6 and subtract it from your total.
+
 - **Domain.** An area of specialized, often supernatural, ability. Characters gain Powers from their class's assigned Domains.
 
 - **Duality Dice.** The core dice mechanic, one Hope die (d12) and one Fear die (d12) rolled together.
 
+- **Effort.** Begins each session at 2, caps at 6, gains 1 per meaningful Hope-dominant Roll, and recovers through Prepare at +1 on a Short Rest and +2 on a Long Rest. Uses the identical procedure to Hope. A Sleeping character pays Effort wherever a rule asks an Awakened character for Hope. There is no Effort Track.
+
 - **Evasion.** Passive defense score. An attack must meet or beat this number to land.
 
 - **Experiences.** Short descriptive phrases representing a character's defining background moments. The Awakened spend 1 Hope to invoke one; the Sleeping invoke theirs for free.
-
-- **Effort and the Effort Track.** The Sleeping path resource. Significant Hope-dominant rolls mark one of two track segments; both full convert to 1 Effort. Recovery never generates Effort.
-
-- **Reaction Roll.** The defensive Trait roll a character makes against an effect (never called a save). The DC is fixed before the roll.
 
 - **Faction.** A major political or social power in the galaxy (Great House, Guild, etc.).
 
@@ -10208,20 +10287,29 @@ Frequently-referenced terms, ordered for quick scanning.
 
 - **Great Silence.** The cataclysmic event a century ago where the Q-Net collapsed.
 
+- **Heat.** A starship's operating cost. An idle round with no weapon fire dissipates 1. Reaching the Cap has no penalty; crossing above it triggers the Core overflow event once. Ship Heat never makes the crew Overwhelmed.
+
 - **Keeper.** The term for the Game Master in *Veilfarers*.
 
 - **Proficiency.** A character's level of training with technology Tiers (Common, Military, Experimental, Precursor).
 
 - **Q-Net (Quantum Entanglement Network).** The pre-Silence instantaneous communication network. Its collapse was the Great Silence.
 
+- **Reaction Roll (adversary).** Duality + the named Trait, or +0 if unprinted. Matching dice succeed. Generates no resource and no critical payout, costs no Spotlight or Fear, and is not limited to one per round. Apply the local exception for Temporal Disarray when active.
+
+- **Reaction Roll.** The defensive Trait roll a character makes against an effect (never called a save). The DC is fixed before the roll.
+
+- **Roll (Core Trait Roll).** The core mechanic: roll the Hope d12 and Fear d12, add one Trait modifier, and compare the total with a Difficulty Class (DC).
+
 - **Subclass.** A character's specialization within their chosen Class.
+
+- **Temporary HP.** A personal or shared buffer marked before a creature's own HP. It does not stack. See Corebook Chapter 10.
 
 - **Traits.** The six core statistics: Agility, Strength, Finesse, Knowledge, Instinct, and Presence.
 
 - **Veil, The Stellar.** The dimensional medium that allows faster-than-light travel. Became unstable and dangerous after the Great Silence.
 
 - **Wealth Tier.** An abstract measure of economic standing, from 0 (Forgotten) to 5 (Transcendent).
-
 
 ### FINAL NOTE
 
@@ -10466,13 +10554,15 @@ For any regional power the players make matter, name its single obsession, then 
 
 # APPENDIX D: GLOSSARY AND INDEX: A KEEPER'S REFERENCE
 
-This appendix indexes the Keeper's principal tools and setting structures. Final page references are generated after PDF candidate pagination is locked.
+Use this index to locate the Keeper's tools and setting references. The Bestiary Index at the end of this appendix lists all 30 standard entries and 17 phased encounters.
 
 ## A
 
 **Adventure Framework** *(Keeper tool)*. A reusable structure of hooks, pressures, clocks, and unanswered questions for building scenarios. **Find it in:** Chapter 16.
 
 **Adversary** *(bestiary)*. A statted opposition figure or force. **Find it in:** Chapters 5 and 12.
+
+**Adversary Traits** *(mechanic)*. The six canonical Traits printed on an adversary stat block, showing only values that differ from +0. **Find it in:** Chapter 12 and Corebook Chapter 9.
 
 **Apex Threat** *(campaign threat)*. A phenomenon whose rules and consequences are larger than one encounter block. **Find it in:** Chapters 12 and 14.
 
@@ -10546,6 +10636,8 @@ This appendix indexes the Keeper's principal tools and setting structures. Final
 
 ## R
 
+**Reaction Roll, adversary** *(mechanic)*. Roll Duality plus the named Trait, or +0 if unprinted, against the stated DC. Matching dice succeed. These Rolls cost no Fear or Spotlight and grant no resources or critical payout. See Temporal Disarray for the single-die exception. **Find it in:** Chapter 12.
+
 **Reputation** *(mechanic)*. Faction-specific standing changed by the crew's visible actions and obligations. **Find it in:** Chapter 8 and Appendix C.
 
 **Revelation Discipline** *(mystery tool)*. The practice of presenting evidence in layers, preserving contradiction, and ensuring discoveries create decisions rather than exposition. **Find it in:** Chapter 14.
@@ -10556,9 +10648,11 @@ This appendix indexes the Keeper's principal tools and setting structures. Final
 
 **Severance Event** *(exceptional path transition)*. A campaign event that explicitly triggers the Keeper-only Awakened-to-Sleeping conversion procedure. It is never an ordinary advancement choice or an implied consequence. **Find it in:** Chapter 14.
 
-**Spotlight** *(Keeper tool)*. The procedure for passing narrative focus without rolled initiative. **Find it in:** Chapters 1 and 5.
+**Spotlight** *(Keeper tool)*. Players pass it freely among eligible PCs. A PC may hold it more than once in a round. A failed or Fear-dominant player action Roll gives the Keeper the Spotlight for free. Otherwise it costs 1 Fear, except for a free Spotlight to close the sweep. **Find it in:** Chapters 1, 2, and 5.
 
 **Starter Adventure** *(adventure)*. A ready-to-run scenario designed for first sessions. **Find it in:** Chapter 17.
+
+**Sweep** *(mechanic)*. A round ends once every eligible PC and the Keeper have held the Spotlight at least once. If only the Keeper remains, the closing Spotlight is free. Resolve end-of-round effects once. **Find it in:** Chapters 2 and 5, and Corebook Chapters 9 and 10.
 
 ## T
 
@@ -10570,11 +10664,84 @@ This appendix indexes the Keeper's principal tools and setting structures. Final
 
 **Three-Clue Rule** *(mystery tool)*. Support every major inference with at least three clues from different source types. **Find it in:** Chapter 14.
 
+**Trait Creation Guide** *(Keeper tool)*. Advisory per-Tier signature, secondary, floor, and cap values for building an adversary's Traits. The printed value always controls. **Find it in:** Chapter 12.
+
 ## V
 
 **Vault Network** *(setting mystery)*. The distributed pattern of Precursor sites, activations, and possible connections. Its full structure is unknown. **Find it in:** Chapter 15.
 
+## BESTIARY INDEX
+
+### STANDARD ADVERSARIES
+
+- Skitter-Rat Swarm · Tier 1 Horde
+- Void Leech · Tier 1 Minion
+- Cinder-Mite · Tier 1 Minion
+- Security Drone Model-V · Tier 1 Standard
+- Neon Jelly · Tier 1 Standard
+- Scrap-Ghoul · Tier 1 Standard
+- House Joric Marine · Tier 2 Standard
+- Gloomfang · Tier 2 Skulk
+- Glass Weaver · Tier 2 Skulk
+- Rogue Synthetic · Tier 2 Standard
+- Phase-Stalker · Tier 2 Skulk
+- Volkov Enforcer · Tier 2 Bruiser
+- Amaranthine Weaver · Tier 3 Leader
+- Sentinel Tank · Tier 3 Bruiser
+- Veil-Witch · Tier 3 Leader
+- Ferro-Beast · Tier 3 Bruiser
+- Precursor Drone · Tier 3 Skulk
+- Kurogane Cyber-Ninja · Tier 3 Skulk
+- The Brood Mother · Tier 4 Solo
+- Warden Avatar · Tier 4 Solo
+- Void Kraken · Tier 4 Solo
+- The Hollow Prophet · Tier 4 Leader
+- Siege Titan · Tier 4 Bruiser
+- The Biomancer · Tier 4 Standard
+- The Void Leviathan · Tier 5 Mythic
+- The Solstice · Tier 5 Mythic
+- The Divine Engine · Tier 5 Mythic
+- The Ascended · Tier 5 Mythic
+- The Swarm-Lord · Tier 5 Mythic
+- The Emperor's Shadow · Tier 5 Mythic
+
+### PHASED ENCOUNTERS
+
+- The Rust-King · Tier 1
+- Unit 734 "The Loader" · Tier 1
+- The Alpha Xenowolf · Tier 1
+- The Void-Caller · Tier 2
+- The Chimera Stealth Tank · Tier 2
+- The Dual-Minded Psion · Tier 2
+- The Corporate Negotiator · Tier 2
+- The Iron-Heart Warlord · Tier 3
+- The Crystalline Matriarch · Tier 3
+- The Neural Ghost · Tier 3
+- The Living Hangar · Tier 3
+- The Void Shepherd · Tier 3
+- The Ascendant Duelist · Tier 4
+- The Experimental Subject · Tier 4
+- The War-Titan · Tier 4
+- The Mirror-Self · Tier 4
+- The Precursor Warden · Tier 4
+
 # APPENDIX E: VERSION CONTROL
+
+### 12.7 - Path resource unification, Spotlight realignment, adversary Traits, and Appendix B repair.
+
+Effort now uses the identical procedure to Hope throughout this volume. The Track is retired in the Chapter 0 walkthrough, the Chapter 2 Hope triggers, the Chapter 14 Severance conversion, and both Appendix B references. The Sleeping critical payout is 1 Stress cleared, 1 Effort, and 1 Resolve.
+
+Spotlight realigned to the SRD flow. Chapter 2's Fear economy guidance is updated: most Keeper activation is now free, so the pool funds abilities, complications, and interrupts. The Appendix B section that contradicted itself is replaced. Chapter 2's "you spend the Fear to supply the but" is retired as the pre-12.02 procedure. The Hope Reciprocation is retired as a resource grant and kept as craft.
+
+Adversary Traits. The bestiary covers 47 entries. The 25 standard profiles with Traits and all 17 phased encounters list only nonzero values. Two Minions and three objective encounters omit the Trait block. Nine bosses override individual Traits during specified phases. A guide gives suggested values by Tier. The Chapter 11 Light Block, which printed three non-canonical skills and an undefined Stress Threshold, is rebuilt on the same Traits. Two Section A names carried a second identity in Section B and are renamed Warden Avatar and Siege Titan. Cinder-Mite becomes a true Minion at 1 HP; Neon Jelly becomes Standard at its printed 3 HP with thresholds 4/8; the Amaranthine Weaver's Controller role becomes Leader.
+
+Chapter 0's Evasion and Stress descriptions are corrected: Agility does not add to personal Evasion, and Overwhelmed does not bypass armor. Chapter 3's Train and Practice no longer grants a permanent Experience rank outside Advancement Slots and its max-3 claim becomes the Core cap of +5; Rest and Recovery no longer references a marked-Experience state.
+
+Six Chapter 10 Features are rebuilt: Gas Pocket, Dream Logic, Will to Power, and the Bridge's three. Environmental Health now uses Major and Severe Thresholds and Armor Slots.
+
+Appendix B: Neural is removed from the armor-bypass list and returned to its Core definition; the block is renamed Preventing Armor Slots and rebuilt around eight listed effects, plus the explicit exceptions in Mind Spike and Psychic Collapse. The standard Siege Titan carries Reactor Leak. The phased War-Titan retains its own identity. The former Universal Life Force note is retired; it described an execution averaging 26 direct HP against a Tier 3 character's 7 to 9, erasing Thresholds, Dying, Final, and the voluntary Death Move, and killing the caster on a failed Restore. The Wealth table is corrected to the one-Tier ceiling with DC and pacing ladders and the black-market exception. The Class Proficiency claim is corrected: access levels are shared, categories are not. The Fear table's Escalate a Failure row is retired. Loot tables use Credits. The Resonance Tuner refers to the Neural Domain.
+
+### EARLIER EDITIONS
 
 **12.06 (editorial corrections pass)** - The Ethereal ability is named by its canonical name, Phase Shift, in Keeper prose (formerly Liminal Presence).
 
@@ -10619,9 +10786,9 @@ This appendix indexes the Keeper's principal tools and setting structures. Final
 **11.1-RC2-draft6** - Keeper mystery-boundary and synchronization pass. Chapter 14 now presents evidence clusters, competing models, and revelation procedures without publishing the setting's final production secrets. The glossary was corrected and expanded for House Kaelen, the Imperial paradox, and the Great Silence evidence. Contents and source metadata were rebuilt for the PDF candidate pipeline.
 
 
-Project rules in force across all versions: no em dashes; single-Trait Rolls; matching Duality Dice always resolve as Critical Success; the worst nonmatching result is Failure with Fear; the present day is about 103 years after the Great Silence.
+Project rules in force across all versions: no em dashes; single-Trait Rolls; matching Duality Dice always resolve as Critical Success after explicit face changes, with the Keeper d20 procedure confined to Temporal Disarray; the worst nonmatching result is Failure with Fear; the present day is about 103 years after the Great Silence.
 
-**This copy: VeilFarers Keeper's Companion 12.06 canonical editorial release. Rules canon: 12.06.**
+**VeilFarers Keeper's Companion 12.7**
 
 Versioning note: the whole line shares a unified decimal version. Increments of 0.01 mark minor revisions; increments of 0.1 mark major ones (rule changes, edits affecting more than 1,000 characters, or changes to chapter structure).
 

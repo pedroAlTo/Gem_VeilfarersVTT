@@ -401,9 +401,23 @@ export class NetworkManager {
     );
     // A secret light switch is the Keeper's: players never receive it.
     if (Array.isArray(map.switches)) map.switches = map.switches.filter(sw => !sw.secret);
+    // Nor the Keeper's notes on the scene (v2.65.6, «una capa adicional con información solo para el Keeper»).
+    if (Array.isArray(map.drawings)) map.drawings = map.drawings.filter(d => !d.keeperOnly);
     const memberId = this.members.get(peerId)?.id || peerId;
     return {
       ...this.store.serializeCampaign(),
+      // La parte «Solo para Keeper» del combate espacial no debe llegar a los jugadores (PROJECT ARES):
+      // casco, Evasion, Armor Slots y armas enemigas se resuelven en la mesa.
+      starship: (() => {
+        const ship = structuredClone(this.store.state.starship);
+        if (ship?.combat) {
+          ship.combat.contacts = (ship.combat.contacts || []).map((c) => ({
+            id: c.id, name: c.name, band: c.band, heading: c.heading ?? 0,
+            sensorLock: !!c.sensorLock, visibleDamage: !!c.visibleDamage, burning: !!c.burning,
+          }));
+        }
+        return ship;
+      })(),
       logs: (s.logs || []).filter(entry => entry.visibility !== 'keeper').map(entry => structuredClone(entry)),
       keeperPortrait: s.keeperPortrait || '',
       chatMessages: chatHistoryFor(s.chatMessages, memberId),
@@ -637,12 +651,26 @@ export class NetworkManager {
     const map = this.store.getActiveMap(), previous = map.drawings || []; let drawings, result;
     if (data.operation === 'add') {
       if (previous.length >= 500) throw new Error('Esta escena ya tiene 500 trazos. Borra algunos antes de añadir más.');
-      const source = data.drawing || {}, drawing = validateDrawing({ id: id(), authorId: memberId, color: source.color, width: source.width, points: source.points?.map(p => ({ x: p.x, y: p.y })) });
+      const source = data.drawing || {};
+      // Only the Keeper writes on the Keeper's own layer (v2.65.6); a player's request cannot.
+      if (source.keeperOnly && memberId !== 'keeper') throw new Error('Solo el Keeper puede escribir en sus notas.');
+      const drawing = validateDrawing({ id: id(), authorId: memberId, color: source.color, width: source.width, points: source.points?.map(p => ({ x: p.x, y: p.y })),
+        ...(source.kind === 'text' ? { kind: 'text', text: String(source.text ?? '').trim() } : {}), ...(source.keeperOnly ? { keeperOnly: true } : {}) });
       drawings = [...previous, drawing]; result = { id: drawing.id };
     } else if (data.operation === 'erase') {
       if (!Array.isArray(data.ids) || data.ids.length > 500 || data.ids.some(x => typeof x !== 'string')) throw new Error('Selección de trazos no válida.');
       if (memberId !== 'keeper' && previous.some(d => data.ids.includes(d.id) && d.authorId !== memberId)) throw new Error('Solo puedes borrar tus propios dibujos.');
       drawings = previous.filter(d => !data.ids.includes(d.id)); result = { removed: previous.length - drawings.length };
+    } else if (data.operation === 'update') {
+      // Moving a drawing or rewriting a text (v2.65.7): only its author or the Keeper.
+      const old = previous.find(d => d.id === data.id);
+      if (!old) throw new Error('Ese dibujo ya no está en la escena.');
+      if (memberId !== 'keeper' && old.authorId !== memberId) throw new Error('Solo puedes cambiar tus propios dibujos.');
+      if (data.text !== undefined && old.kind !== 'text') throw new Error('Solo se puede reescribir un texto.');
+      const changed = validateDrawing({ ...old,
+        ...(data.text !== undefined ? { text: String(data.text ?? '').trim() } : {}),
+        ...(data.points !== undefined ? { points: Array.isArray(data.points) && data.points.length === old.points.length ? data.points.map(p => ({ x: p?.x, y: p?.y })) : null } : {}) });
+      drawings = previous.map(d => d.id === old.id ? changed : d); result = { id: old.id };
     } else throw new Error('Acción de dibujo desconocida.');
     this.store.updateActiveMap({ drawings }); this.syncAll(); return result;
   }
@@ -948,6 +976,8 @@ export class NetworkManager {
         }
       } else if (data.type === 'DAMAGE_DECIDED') {
         notify(String(data.text || (data.applied ? 'El Keeper ha aplicado el daño.' : 'El Keeper ha cancelado el daño.')).slice(0, 300), data.applied ? 'info' : 'error');
+        // The damage is closed: Bear Down and the effects no longer add to it (v2.68.0).
+        if (typeof data.key === 'string' && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('veil:damage-decided', { detail: { key: data.key, applied: data.applied === true } }));
       } else if (data.type === 'KICKED') {
         const reason = data.reason || 'Has sido expulsado de la sesión por el Director de Juego.';
         clearActiveSession();
@@ -996,30 +1026,38 @@ export class NetworkManager {
       const reactions = (Array.isArray(req.reactions) ? req.reactions.slice(0, 8) : []).map(r => ({ ...r, options: Array.isArray(r?.options) ? r.options.slice(0, 11) : [] }));
       const fair = o => o && o.type === 'APPLY_DAMAGE' && o.targetId === target.id && owns(o.attackerId);
       const valid = target && options.length && options.every(fair) && reactions.every(r => r.options.length && r.options.every(fair) && typeof r.name === 'string' && typeof r.actorId === 'string');
-      if (!valid) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: 'El daño no se pudo aplicar: el objetivo o el atacante ya no son válidos.' })); return; }
-      import('./diceRoller.js').then(({ keeperDamageDialog }) => keeperDamageDialog(target, { ...req, options, reactions }, async (n, ri = -1, adjust = 0) => {
+      // The window's key (v2.68.0): the same hit sent again (Bear Down) replaces the open window.
+      const key = typeof req.key === 'string' ? req.key.slice(0, 80) : undefined;
+      const decided = (applied, text) => conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied, text, ...(key ? { key } : {}) }));
+      if (!valid) { decided(false, 'El daño no se pudo aplicar: el objetivo o el atacante ya no son válidos.'); return; }
+      import('./diceRoller.js').then(({ keeperDamageDialog, logDamageRoll }) => { logDamageRoll({ ...req, raw: Number(req.raw) || 0, secret: req.secret === true, update: req.update === true, roll: typeof req.roll === 'string' ? req.roll : '', targetName: target.name }, typeof req.attackerName === 'string' ? req.attackerName : '', this.store); keeperDamageDialog(target, { ...req, key, options, reactions }, async (n, ri = -1, adjust = 0) => {
         const reaction = ri >= 0 ? reactions[ri] : null;
         let chosen = (reaction ? reaction.options : options)[n];
         // The Keeper's adjustment of the HP lost (v2.51.0).
-        if (Number.isInteger(adjust) && adjust) {
+        if (Number.isInteger(adjust) && adjust && chosen.stressHit) {
+          // A Stress weapon (v2.68.6): the adjustment moves the Stress marked, up to the free track.
+          const free = Math.max(0, (target.stress?.max ?? 0) - (target.stress?.current || 0)), mark = Math.max(0, Math.min(free, (Number(chosen.stressMark) || 0) + adjust));
+          chosen = { ...chosen, stressMark: mark, logDetails: `${chosen.logDetails || ''} Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} Stress.`.trim(),
+            ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} Stress → marca ${mark}`].slice(0, 40) } : {}) };
+        } else if (Number.isInteger(adjust) && adjust) {
           const hp = (Number(chosen.newHp) || 0) + (Number(chosen.hpLoss) || 0), loss = Math.max(0, Math.min(hp, (Number(chosen.hpLoss) || 0) + adjust));
           chosen = { ...chosen, hpLoss: loss, newHp: hp - loss, logDetails: `${chosen.logDetails || ''} Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP.`.trim(),
             ...(validCalc(chosen.calc) ? { calc: [...chosen.calc, `Ajuste del Keeper: ${adjust > 0 ? '+' : '−'}${Math.abs(adjust)} HP → pierde ${loss}`].slice(0, 40) } : {}) };
         }
         // The reaction's price is paid by its owner (the table checks it holds and can pay it).
-        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount }); } catch (error) { conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: error.message })); return; } }
+        if (reaction) { try { await this.requestAction({ type: 'REACTION_PAY', actorId: reaction.actorId, name: reaction.name, amount: reaction.amount, ones: reaction.ones }); } catch (error) { decided(false, error.message); return; } }
         // A one-use approval: the table applies a player's damage only after this window.
         const approval = `dmg_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
         (this.approvedDamage ||= new Set()).add(approval);
         const applied = await this.handleIncomingMessage(this.envelope({ ...chosen, type: 'APPLY_DAMAGE', approval }), senderId);
         this.approvedDamage.delete(approval);
         if (!applied) {
-          conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: 'El impacto ha cambiado. Vuelve a calcular el daño.' }));
+          decided(false, 'El impacto ha cambiado. Vuelve a calcular el daño.');
           return;
         }
         if (chosen.hpLoss > 0) import('./reactionOffers.js').then(m => m.offerAfterDamage(target.id, chosen.attackerId)).catch(() => {});
-        conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: true, text: `Keeper: ${target.name} pierde ${chosen.hpLoss} HP${chosen.spentShields ? ` (${chosen.spentShields} escudo${chosen.spentShields > 1 ? 's' : ''})` : ''}.` }));
-      }, { onCancel: () => conn?.send(this.envelope({ type: 'DAMAGE_DECIDED', applied: false, text: `El Keeper ha cancelado el daño a ${target.name}.` })) }));
+        decided(true, `Keeper: ${target.name} pierde ${chosen.hpLoss} HP${chosen.spentShields ? ` (${chosen.spentShields} escudo${chosen.spentShields > 1 ? 's' : ''})` : ''}.`);
+      }, { onCancel: () => decided(false, `El Keeper ha cancelado el daño a ${target.name}.`) }); });
       return;
     }
     // A player opens a door or uses a light switch: the table checks it (not secret, not locked,
@@ -1114,8 +1152,9 @@ export class NetworkManager {
                 ...t,
                 hp: { ...t.hp, current: newHp },
                 armor: cut ? applyArmorCut({ ...t.armor, current: newArmor }, cut) : { ...t.armor, current: newArmor },
-                // A hit may mark 1–3 Stress (Neural, Energy Surge, Poison); nothing else of the target can change.
-                ...(Number.isInteger(data.stressMark) && data.stressMark >= 1 && data.stressMark <= 3 && t.stress ? { stress: { ...t.stress, current: Math.min(t.stress.max ?? (t.stress.current || 0) + data.stressMark, (t.stress.current || 0) + data.stressMark) } } : {}),
+                // A hit may mark 1–3 Stress (Neural, Energy Surge, Poison), or its whole roll with a Stress weapon
+                // (Taser Pistol, v2.68.6), never past the track; nothing else of the target can change.
+                ...(Number.isInteger(data.stressMark) && data.stressMark >= 1 && data.stressMark <= (data.stressHit === true ? 100 : 3) && t.stress ? { stress: { ...t.stress, current: Math.min(t.stress.max ?? (t.stress.current || 0) + data.stressMark, (t.stress.current || 0) + data.stressMark) } } : {}),
                 // A weapon may add Bleeding (to a target that can bleed) and On Fire (Ignite), and nothing else.
                 ...hitConditionsPatch(t, data),
                 pendingBrace: data.isDirect ? t.pendingBrace : false

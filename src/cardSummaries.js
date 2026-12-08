@@ -40,9 +40,10 @@ export const SUMMARIES = {
   // Kinetic
   'Force Shield': 'Reacción · tú o aliado Very Close impactado · +3 Evasión · si falla, {P}d4 al atacante',
   'Kinetic Blast': 'Ataque cuerpo a cuerpo · +Strength +1d8 · Empower +{P}d6 por Hope (máx. 2)',
-  'Tactical Overwatch': 'Reacción · aliado Close atacado · el ataque con Desventaja · +2 Armor Slots',
+  'Tactical Overwatch': 'Reacción · aliado Close atacado · +2 Evasión · +2 Armor Slots',
   'Impact Absorption': 'Reacción · daño Physical −{P}d6 −2 · lo absorbido, a tu próximo ataque',
-  'Kinetic Barrier': 'Mejora · una escena · +1 Evasión · resistencia Physical · absorbe 10',
+  'Precision Strike': 'Ataque a distancia · Finesse DC 10 · Close (Far desde Tier 2) · {P}d8 Physical (Kinetic)',
+  'Kinetic Barrier': 'Mejora · una escena · +1 Evasión · cargas = Proficiency · Field Dice restan daño; cada 1 gasta una carga',
   'Protective Dome': 'Hechizo · Strength DC 15 · zona Very Close 10 min · +2 Evasión dentro',
   'Velocity Surge': 'Hechizo · Agility DC 15 · una escena · +2 Agility · +1 banda de movimiento',
   // Void
@@ -50,7 +51,7 @@ export const SUMMARIES = {
   'Temporal Cloak': 'Mejora · 10 min · Oculto · Ventaja en Agility para no ser visto',
   // Vanish (v2.50.0, user decision): it resolves by itself.
   'Vanish': 'Resolve 1 · sin tirada · obtienes el estado Oculto (Hidden): Ventaja en tu próximo ataque; se va al atacar o lanzar un Poder',
-  'Vector Calculus': 'Próxima tirada · Agility o Finesse +nivel · Hope 10 o menos = 11',
+  'Vector Calculus': 'Próxima tirada · Agility o Finesse +{T} · un 1 en Hope cuenta como 2',
   'Lucky Break': 'Reacción · relanza el Hope o el Fear de tu última tirada',
   'Spatial Shift': 'Movimiento · teletransporte a Close (la nave, a Far) · sin tirada',
   'Flux Field': 'Hechizo · Instinct DC 15 · 10 min · 1/ronda: Ventaja a un aliado o Desventaja a un enemigo',
@@ -59,8 +60,8 @@ export const SUMMARIES = {
   'Blinding Flash': 'Reacción · área Close · enemigos Instinct DC 10 · fallo: Desventaja · con Fear, Dazed',
   'Spark of Hope': 'Apoyo · aliado Melee · −1 Stress',
   "Wayfinder's Pulse": 'Detección · Far · amenaza, salida y objetos ocultos más cercanos',
-  'Eyes of Truth': 'Mejora · una escena · ves ilusiones e invisibles · Ventaja en Instinct para percibir',
-  'Photon Shield': 'Reacción · aliado Close dañado · −{T2} al daño (doble contra Veil-Touched)',
+  'Eyes of Truth': 'Sight: escena, ves lo oculto, Ventaja en Instinct · Reveal: quita Hidden e ilusiones a uno o zona',
+  'Photon Shield': 'Reacción · aliado Close dañado · −{T5} al daño (doble si el atacante es Veil-Touched)',
   'Aura of Clarity': 'Hechizo · Presence DC 15 · área Close · inmunes a Frightened y Dazed · umbrales +1',
   'Stellar Lance': 'Ataque a distancia · Presence DC 15 · Far · {P}d8 Energy (Radiant) · Devastating contra Heavy',
   // Sleeping: Common Efforts, Bear Down and Uncanny Power
@@ -89,7 +90,7 @@ export const SUMMARIES = {
 const tierOf = level => { const l = Number(level) || 1; return l <= 4 ? 1 : l <= 7 ? 2 : 3; };
 const fill = (line, token) => {
   const p = Math.max(1, Number(token?.proficiency) || 1), t = tierOf(token?.level);
-  return line.replaceAll('{P}', String(p)).replaceAll('{T2}', String(t + 2)).replaceAll('{T}', String(t));
+  return line.replaceAll('{P}', String(p)).replaceAll('{T5}', String(t * 5)).replaceAll('{T}', String(t));
 };
 const TRAITS = 'Agility|Finesse|Strength|Instinct|Knowledge|Presence';
 

@@ -33,7 +33,7 @@ test('catalog preserves printed combat values, full abilities and book provenanc
   assert.equal(catalog.filter(x => x.placement !== 'narrative').length, 48);
   const swarm = profile('CHARON SKITTER-RAT SWARM');
   assert.deepEqual([swarm.hp, swarm.evasion, swarm.attack, swarm.major, swarm.severe, swarm.stress], [6, 11, 2, 6, 12, 0]);
-  assert.equal(swarm.damage, '1d8 (Horde) / 1d4 (Depleted)');
+  assert.equal(swarm.damage, '1d8 Physical (Horde) / 1d4 Physical (Depleted)');
   const synthetic = profile('ROGUE SYNTHETIC');
   assert.deepEqual([synthetic.hp, synthetic.stress, synthetic.evasion, synthetic.attack, synthetic.major, synthetic.severe], [12, 6, 13, 3, 10, 18]);
   assert.equal(synthetic.damage, '1d8+1 Phys + 1d4 Shock');
@@ -63,9 +63,15 @@ test('all 57 profiles can be placed and retained in a saved campaign', async () 
   assert.equal(saved.tokens.filter(t => t.bestiaryMode === 'narrative').length, 9);
   assert.equal(catalog.filter(e => e.proposalReason).length, 44);
   const mites = profile('VOID MITE CLUSTER');
-  assert.deepEqual(mites.provisional, { major: 5, severe: 10, armor: 0, stress: 2 });
+  // Alien Species 12.7 prints the thresholds (6/12) and the Traits; Armor and Stress stay provisional.
+  assert.deepEqual(mites.provisional, { armor: 0, stress: 2 });
+  assert.deepEqual([mites.major, mites.severe], [6, 12]);
+  assert.deepEqual(mites.traits, { agility: 1, strength: 0, finesse: 0, instinct: 2, presence: 0, knowledge: -2 });
   assert.deepEqual([mites.hp, mites.evasion, mites.attack, mites.damage], [8, 13, 3, '1d6 Void']);
-  assert.deepEqual(profile('CINDER-MITE').provisional, { severe: 9, armor: 1 });
+  // Keeper's Companion 12.7: the Cinder-Mite is a true Minion (1 HP, no thresholds); the Traits are printed.
+  assert.deepEqual(profile('CINDER-MITE').provisional, { armor: 0 });
+  assert.equal(profile('CINDER-MITE').hp, 1);
+  assert.deepEqual(profile('WARDEN AVATAR').traits, { agility: -1, strength: -2, finesse: 2, instinct: 0, presence: 4, knowledge: 6 });
   assert.equal(profile('NEON JELLY').armor, 0);
   assert.equal(profile('FERRO-BEAST').armor, 4);
   assert.equal(profile('VANKO THE VILE (AUGMENTATION SPECIALIST)').provisional, undefined);
@@ -131,11 +137,11 @@ test('the illustrated Void Mite can be placed with identified, editable provisio
   const refArt = modal.querySelector('[data-detail] img').getAttribute('src');
   assert.equal(modal.querySelector('[data-detail] a').getAttribute('href'), refArt);
   assert.equal(modal.querySelector('[data-deploy]').disabled, false);
-  assert.match(modal.querySelector('[data-detail] details').textContent, /Major 5 · Severe 10/);
+  assert.match(modal.querySelector('[data-detail] details').textContent, /Stress 2/);
   modal.querySelector('[data-deploy]').click();
   const deployed = store.getSelectedToken();
   assert.equal(deployed.avatarUrl, refArt);
-  assert.equal(deployed.hp.majorThreshold, 5);
+  assert.equal(deployed.hp.majorThreshold, 6);
   assert.match(deployed.featureNotes, /Propuesta del VTT/);
   const other = await openAdversaryLibrary(catalog);
   other.querySelector('[data-search]').value = 'Security Drone Model-V';
@@ -341,4 +347,19 @@ test('the token controls live in the portrait selection: one window, applied at 
   assert.equal(store.state.tokens.find(t => t.id === token.id).frame, 'frame-15');
   picker.querySelector('[data-done]').click();
   assert.equal(picker.isConnected, false);
+});
+
+test('the Keeper renames a scene from the Scenes panel (v2.65.5)', async () => {
+  const { openSceneEditor } = await import('../src/sceneCreator.js');
+  store.update({ userRole: 'keeper' });
+  const map = store.getActiveMap(), before = map.imageUrl;
+  const modal = openSceneEditor(map.id);
+  assert.ok(modal, 'the editor opens');
+  modal.querySelector('#scene_edit_name').value = 'Hangar 04 · renombrado';
+  modal.querySelector('form').dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise(r => setTimeout(r, 20));
+  const after = store.state.maps.find(m => m.id === map.id);
+  assert.equal(after.name, 'Hangar 04 · renombrado');
+  assert.equal(after.imageUrl, before, 'without a new image, the map keeps its image');
+  assert.equal(document.querySelector('#scene_edit_form'), null, 'the editor closes');
 });

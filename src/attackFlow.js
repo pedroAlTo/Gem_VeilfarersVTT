@@ -79,6 +79,23 @@ const bandFromText = value => {
 // the catalog weapon with the same name. '' means it is not known (the sheet should say it:
 // the attack then warns that no distance limit applies).
 // A melee attack: a Melee weapon, a weapon without a range used at Melee, or a blow at Melee.
+// An unarmed strike (Corebook 12.7, «Unarmed strikes»): a Melee Strength attack for d4 Physical,
+// with Proficiency. What changes it (user report, 7 Dec 2026: «el Kryx no está haciendo 1d6
+// desarmado»): the Kryx Gift Biolume Howl and the Celestiari Gift Celestial Grace make it d6 Void;
+// the Sleeping Vanguard's Trained Body makes it d6 Physical (d8 from level 5, d10 from level 8)
+// with Strength or Agility (the higher of the two here). Trained Body with one of those Gifts keeps
+// its die and takes the Gift's damage type.
+export function unarmedStrike(token = {}) {
+  const level = Number(token.level) || 1, species = String(token.species || '');
+  const trained = token.path === 'Sleeping' && /vanguard|vanguardia/i.test(String(token.characterClass || ''));
+  const gift = /\bkryx\b/i.test(species) ? 'Biolume Howl' : /celestiari/i.test(species) ? 'Celestial Grace' : '';
+  const die = trained ? (level >= 8 ? 'd10' : level >= 5 ? 'd8' : 'd6') : gift ? 'd6' : 'd4';
+  const type = gift ? 'Void' : 'Physical';
+  const traits = token.traits || {};
+  const trait = trained && (Number(traits.agility) || 0) > (Number(traits.strength) || 0) ? 'agility' : 'strength';
+  const sources = [trained && 'Trained Body', gift].filter(Boolean);
+  return { die, type, trait, formula: `1${die} ${type}`, source: sources.join(' + ') || 'Corebook', label: `Desarmado · ${die} ${type}${sources.length ? ` (${sources.join(' + ')})` : ''}` };
+}
 export const isMeleeAttack = (weapon, band) => weapon ? weaponRangeBand(weapon) === 'Melee' || (!weaponRangeBand(weapon) && band === 'Melee') : band === 'Melee';
 export function weaponRangeBand(weapon) {
   // Some imported sheets write the range with the Trait ("Agility · Melee").
@@ -158,15 +175,20 @@ export function rollAdversaryAttack({ attackModifier = 0, evasion = 10, hasAdvan
   return { d20, d6, edge: edge.advantage ? 'Advantage' : edge.disadvantage ? 'Disadvantage' : '', attackModifier, total, evasion, isCritical, hit: isCritical || total >= evasion };
 }
 
+// What an adversary adds to a Reaction Roll or a contested roll (canon 12.7, user decision: the
+// d20 of decision 6 with the printed Trait): its Trait, +0 when unprinted. Its attacks keep the
+// Attack modifier.
+export const adversaryTrait = (actor, traitId) => Number(actor?.traits?.[traitId]) || 0;
+
 // Any other roll a Keeper makes for an adversary (decision 6 of HANDOVER_V2: the Corebook text
 // that has the Keeper roll Duality dice is an erratum): 1d20 + modifier against a DC, the same
 // dice as its attack. A natural 20 is a critical success. Shaped like a Duality result so the
 // dice panel, the log and the chat can show it.
-export function rollAdversaryCheck({ actorName = '', modifier = 0, traitMod = modifier, dc = 15, hasAdvantage = false, hasDisadvantage = false, forcedD20 = null, forcedD6 = null, random = Math.random } = {}) {
+export function rollAdversaryCheck({ actorName = '', traitName = 'Attack', modifier = 0, traitMod = modifier, dc = 15, hasAdvantage = false, hasDisadvantage = false, forcedD20 = null, forcedD6 = null, random = Math.random } = {}) {
   const roll = rollAdversaryAttack({ attackModifier: modifier, evasion: dc, hasAdvantage, hasDisadvantage, forcedD20, forcedD6, random });
   const success = roll.hit;
   return {
-    actorName, traitName: 'Attack', traitMod, keeperD20: true, d20: roll.d20, hopeVal: roll.d20, fearVal: null,
+    actorName, traitName, traitMod, keeperD20: true, d20: roll.d20, hopeVal: roll.d20, fearVal: null,
     advVal: roll.edge === 'Advantage' ? roll.d6 : 0, disadvVal: roll.edge === 'Disadvantage' ? roll.d6 : 0,
     totalMod: roll.total - roll.d20, total: roll.total, dc, isCritical: roll.isCritical, dominance: 'Keeper', fearGain: 0,
     resultType: roll.isCritical ? 'CRITICAL_SUCCESS' : success ? 'SUCCESS_WITH_HOPE' : 'FAILURE_WITH_FEAR',

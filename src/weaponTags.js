@@ -20,15 +20,15 @@ export const WEAPON_TAGS = {
   silent: 'Silent', singularity: 'Singularity', 'smart-scope': 'Smart Scope', stable: 'Stable', stagger: 'Stagger', stunning: 'Stunning',
   'stunning-on-crit': 'Stunning on crit', suppressive: 'Suppressive', 'system-shock': 'System Shock', 'taser-charge': 'Taser Charge',
   unraveling: 'Unraveling', vibration: 'Vibration', waveform: 'Waveform',
-  // Rust & Steel 12.06: the new properties and the compatibility spellings it gives a Core meaning.
+  // Rust & Steel 12.7: the new properties and the compatibility spellings it gives a Core meaning.
   anchoring: 'Anchoring', arc: 'Arc', biometric: 'Biometric', 'charge-up': 'Charge-Up', collapsible: 'Collapsible', defensive: 'Defensive',
   disruptor: 'Disruptor', fragile: 'Fragile', 'high-recoil': 'High-Recoil', indirect: 'Indirect', intimidating: 'Intimidating',
   knockdown: 'Knockdown', loud: 'Loud', melting: 'Melting', 'non-lethal': 'Non-Lethal', overcharge: 'Overcharge', returning: 'Returning',
   scatter: 'Scatter', 'self-repairing': 'Self-Repairing', spray: 'Spray', sundering: 'Sundering', 'sustained-fire': 'Sustained Fire',
   thermal: 'Thermal', unstable: 'Unstable', unwieldy: 'Unwieldy', shield: 'Shield', set: 'Set', garrote: 'Garrote', emp: 'EMP',
-  'anti-psionic': 'Anti-Psionic', temporal: 'Temporal', scope: 'Scope', 'two-handed': 'Two-Handed', heavy: 'Heavy', finesse: 'Finesse',
+  'anti-neural': 'Anti-Neural', temporal: 'Temporal', scope: 'Scope', 'two-handed': 'Two-Handed', heavy: 'Heavy', finesse: 'Finesse',
   range: 'Range', thrown: 'Thrown', curse: 'Curse',
-  // Rust & Steel 12.06, Forbidden weapons (ch. 17).
+  // Rust & Steel 12.7, Forbidden weapons (ch. 17).
   'lethal-toxin': 'Lethal Toxin', irradiating: 'Irradiating', shred: 'Shred', untraceable: 'Untraceable', volatile: 'Volatile',
   agony: 'Agony', torture: 'Torture', disintegrate: 'Disintegrate', 'black-hole': 'Black Hole', catastrophic: 'Catastrophic',
   cursed: 'Cursed', assassination: 'Assassination', plague: 'Plague', genocide: 'Genocide', horrifying: 'Horrifying',
@@ -40,14 +40,14 @@ export const WEAPON_TAGS = {
   'resonancia-sismica': 'Resonancia sísmica', shrewd: 'Shrewd', 'despliegue-rapido': 'Despliegue en fracción de segundo',
 };
 
-// Other spellings of the same tag. Rust & Steel 12.06 («Core Rules properties»): Brutal means
+// Other spellings of the same tag. Rust & Steel 12.7 («Core Rules properties»): Brutal means
 // Devastating, Stun means Stunning, Blast (band) and Area (band) are the Explosive procedure in
 // that band, Cone uses the Spray procedure, AP (N) is Armor Piercing N; Persistent is Lingering 3.
 // The table's Spanish weapons: «Piercing» is Armor Piercing, «Oculta en extremidad» and «Implante
 // subdérmico» are Concealable, «Corte de fase» (a Void blade that ignores an Armor Slot) is
 // Phasing and «Veneno paralizante en crítico» is Stunning on crit.
 const ALIASES = {
-  'energy-tag': 'energy', bleeding: 'bleed', 'poison-special': 'poison', 'reach-2m': 'reach', brutal: 'devastating', stun: 'stunning',
+  'anti-psionic': 'anti-neural', 'energy-tag': 'energy', bleeding: 'bleed', 'poison-special': 'poison', 'reach-2m': 'reach', brutal: 'devastating', stun: 'stunning',
   blast: 'area', cone: 'spray', ap: 'armor-piercing', piercing: 'armor-piercing', 'one-shot': 'one-use', persistent: 'lingering:3',
   'stunning-en-critico': 'stunning-on-crit', 'oculta-en-extremidad': 'concealable', 'implante-subdermico': 'concealable',
   'corte-de-fase': 'phasing', 'veneno-paralizante-en-critico': 'stunning-on-crit', 'despliegue-en-fraccion-de-segundo': 'despliegue-rapido',

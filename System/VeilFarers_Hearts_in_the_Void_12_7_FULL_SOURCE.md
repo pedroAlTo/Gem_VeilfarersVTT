@@ -1,14 +1,14 @@
 # VEILFARERS: HEARTS IN THE VOID
 
 
-**Adventure edition: 1.0. Rules synchronization: 12.06.**
+**Adventure edition: 1.0. Rules synchronization: 12.7.**
 
-Corebook 12.06 controls every repeated procedure; this adventure's fiction, encounters, images, and maps remain edition 1.0.
+Corebook 12.7 controls every repeated procedure; this adventure's fiction, encounters, images, and maps remain edition 1.0.
 
 # CONTENTS
 
-**Rules canon: 12.06**  
-**This copy:** Hearts in the Void 1.0 canonical editorial release, synchronized to VeilFarers rules canon 12.06.  
+**Rules canon: 12.7**  
+**This copy:** Hearts in the Void 1.0 canonical editorial release, synchronized to VeilFarers rules canon 12.7.  
 **Rules authority:** The Corebook controls every repeated procedure. Fear has a hard maximum of 12; every match of the Duality Dice, including 1+1, is a Critical Success; the worst nonmatching result is Failure with Fear.
 
 
@@ -1578,7 +1578,7 @@ A clean, discreet resolution is therefore worth **30 Credits**, or **35 Credits*
 
 Credits are liquid assets, not a substitute for the Wealth Tier rules. Receiving this payout does not automatically raise personal Wealth Tier or Crew Wealth; any lasting change follows the fiction and the current advancement guidance.
 
-**Rules reference:** *VeilFarers Corebook 12.06*, Chapter 15, **The Pearl Standard**, including Wealth Tiers, Credits, and Crew Wealth.
+**Rules reference:** *VeilFarers Corebook 12.7*, Chapter 15, **The Pearl Standard**, including Wealth Tiers, Credits, and Crew Wealth.
 
 The Resolution section later in the adventure explains when Maya pays the full bonus, reduces it, or refuses it.
 
@@ -1607,7 +1607,7 @@ Suggested approaches:
 
 Use **DC 15 (Challenging)** when a roll is genuinely needed. Established leverage can remove the roll or change what success and failure mean.
 
-**Rules reference:** *VeilFarers Corebook 12.06*, Chapter 9, **Difficulty Classes**.
+**Rules reference:** *VeilFarers Corebook 12.7*, Chapter 9, **Difficulty Classes**.
 
 #### On a Success with Hope
 
@@ -2184,7 +2184,7 @@ That distinction matters.
 
 ### The Ship Profile
 
-Use the **Tier 2 Cargo Hauler profile** from *VeilFarers Corebook 12.06*, Chapter 17. It is a light freighter in the fiction.
+Use the **Tier 2 Cargo Hauler profile** from *VeilFarers Corebook 12.7*, Chapter 17. It is a light freighter in the fiction.
 
 Do not reproduce an older vehicle profile here if it conflicts with current rules.
 
@@ -2656,7 +2656,7 @@ Jo Tann works from Harrow Dock’s repair side. Blue Casta uses its traffic, ber
 
 Use the color plate for screen play. The printer-friendly plate uses different broken lines, hatching, and textures for its routes and structural elements.
 
-[Map Plate A - Color](../art/hearts_in_the_void/maps/Map_Plate_A_Harrow_Dock_Acquisition_Yard_Color_4000x6000.png) · [Map Plate A - Printer-Friendly](../art/hearts_in_the_void/maps/Map_Plate_A_Harrow_Dock_Acquisition_Yard_Print_4000x6000.png)
+Map Plate A - Color (see Map Plates) · Map Plate A - Printer-Friendly (see Map Plates)
 
 #### Map Plate B - Dock K-17: The Collector Hangar
 
@@ -2666,7 +2666,7 @@ This is the active heist map. It shows *The Collector*, its docking clamps, carg
 
 The printer-friendly version communicates routes and systems through line patterns rather than color.
 
-[Map Plate B - Color](../art/hearts_in_the_void/maps/Map_Plate_B_Dock_K17_The_Collector_Hangar_Color_4000x6000.png) · [Map Plate B - Printer-Friendly](../art/hearts_in_the_void/maps/Map_Plate_B_Dock_K17_The_Collector_Hangar_Print_4000x6000.png)
+Map Plate B - Color (see Map Plates) · Map Plate B - Printer-Friendly (see Map Plates)
 
 ---
 
@@ -2780,7 +2780,7 @@ The main entrance is built for vessels and freight, not secrecy. A staged delive
 >
 > A loader operator lowers their eyes and keeps moving.
 
-*The Collector* uses the **Tier 2 Cargo Hauler profile** from *VeilFarers Corebook 12.06*, Chapter 17. Its history, legal status, appearance, and contents distinguish it from a purchased vessel.
+*The Collector* uses the **Tier 2 Cargo Hauler profile** from *VeilFarers Corebook 12.7*, Chapter 17. Its history, legal status, appearance, and contents distinguish it from a purchased vessel.
 
 ---
 
@@ -2800,6 +2800,18 @@ At the beginning of the heist, place the main figures where the crew’s prepara
 - **Merchants** may arrive carrying “late” payments.
 
 Preparation changes who is present, what is powered, and which route is open. It does not merely modify an abstract difficulty.
+
+### Dock K-17 Combat Profiles
+
+Use these Tier 1 profiles if negotiation or stealth leads to combat. They are local variants. Each attack uses the printed Attack against Evasion.
+
+| Adversary | Role | Evasion | HP | Attack | Melee or Close damage | Major / Severe | Slots | Traits |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: | --- |
+| Grond | Bruiser | 10 | 9 | +3 | Melee 1d8+2 Physical | 7 / 14 | 1 | Strength +2, Instinct +1, Knowledge -1 |
+| Vek | Skulk | 13 | 6 | +2 | Close 1d6+1 Void | 5 / 10 | 0 | Agility +2, Instinct +1, Strength -1 |
+| Bone Dog lookout | Standard | 11 | 5 | +2 | Close 1d6 Physical | 5 / 10 | 0 | Finesse +1, Instinct +1, Presence -1 |
+
+If Ratko participates, use the Keeper's Companion Chapter 11 Light Block guidance with Presence +2, Knowledge +1 and Strength -1. Establish any guard or security response before the players commit.
 
 ---
 
@@ -3114,7 +3126,7 @@ For example, the crew might route the power junction through the docking clamps 
 
 Use the protocol sparingly - normally once or twice in a campaign, and only in a genuine crisis. If it does not trigger naturally on Crossroads, leave it available for a later Set-Piece rather than forcing its demonstration.
 
-**Rules reference:** *VeilFarers Corebook 12.06*, Chapter 17, **The “I Need an Idea!” Protocol**.
+**Rules reference:** *VeilFarers Corebook 12.7*, Chapter 17, **The “I Need an Idea!” Protocol**.
 
 ---
 
@@ -3210,10 +3222,10 @@ And beyond it, Charon’s Refuge.
 
 The following files accompany this chapter:
 
-- `../art/hearts_in_the_void/maps/Map_Plate_A_Harrow_Dock_Acquisition_Yard_Color_4000x6000.png`
-- `../art/hearts_in_the_void/maps/Map_Plate_A_Harrow_Dock_Acquisition_Yard_Print_4000x6000.png`
-- `../art/hearts_in_the_void/maps/Map_Plate_B_Dock_K17_The_Collector_Hangar_Color_4000x6000.png`
-- `../art/hearts_in_the_void/maps/Map_Plate_B_Dock_K17_The_Collector_Hangar_Print_4000x6000.png`
+- Map Plates appendix
+- Map Plates appendix
+- Map Plates appendix
+- Map Plates appendix
 
 The printer-friendly plates do not rely on color. Access routes, concealed paths, overhead structures, systems, and boundaries are differentiated through broken line patterns, hatching, stippling, and textures.
 
@@ -4161,7 +4173,7 @@ Then they turn toward the crew.
 >
 > A second shape lowers itself from the wall.
 
-Use the **Hunger Weaver** adversary profile below. In **Hypnotic Illusions**, the target uses the canonical **Stunned** Condition (*VeilFarers Corebook 12.06*, Chapter 10).
+Use the **Hunger Weaver** adversary profile below. In **Hypnotic Illusions**, the target uses the canonical **Stunned** Condition (*VeilFarers Corebook 12.7*, Chapter 10).
 
 For a standard crew, two Hunger Weavers establish the threat without turning the first contact into the station’s largest battle. Adjust numbers and pressure using the current adversary guidance for the actual party.
 
@@ -4170,6 +4182,8 @@ For a standard crew, two Hunger Weavers establish the threat without turning the
 > A lean, four-limbed predator grown out of the station’s infested power grid. It is hungry before it is tactical, and it moves through conduits and crawlways that a human crew cannot follow.
 
 *Evasion 10 · Attack +2 · Damage 1d8 Physical · HP 6 · Stress 2 · Thresholds Major 6 / Severe 12 · Armor Slots 1*
+
+**Traits.** Agility +2 · Instinct +1 · Knowledge -1.
 
 **Feed-Line Lash - Action:** Make a Melee or Very Close attack with +2. On a hit, deal **1d8 Physical** damage.
 
@@ -4343,13 +4357,13 @@ Core Trait Rolls are included only where uncertainty materially affects the chap
 
 The maps are part of the chapter rather than decorative inserts.
 
-- **Map Plate 1 - Master Station Overview:** [colour](../art/hearts_in_the_void/maps/Map_Plate_1_Charons_Refuge_Master_Station_Overview_Color_4000x6000.png) · [print](../art/hearts_in_the_void/maps/Map_Plate_1_Charons_Refuge_Master_Station_Overview_Print_4000x6000.png). Use when the crew gains a general schematic or needs to understand how the station connects.
-- **Map Plate 2 - Docking Ring & Outer Berths:** [colour](../art/hearts_in_the_void/maps/Map_Plate_2_Charons_Refuge_Docking_Ring_Outer_Berths_Color_4000x6000.png) · [print](../art/hearts_in_the_void/maps/Map_Plate_2_Charons_Refuge_Docking_Ring_Outer_Berths_Print_4000x6000.png). Use for the arrival zone, cargo floor, traffic control, occupied berths, and maintenance access.
-- **Map Plate 3 - Commercial & Residential Sectors:** [colour](../art/hearts_in_the_void/maps/Map_Plate_3_Charons_Refuge_Commercial_Residential_Sectors_Color_4000x6000.png) · [print](../art/hearts_in_the_void/maps/Map_Plate_3_Charons_Refuge_Commercial_Residential_Sectors_Print_4000x6000.png). Use while the crew explores civilian spaces, ARIA-7’s patrol route, medical facilities, and evacuation paths.
-- **Map Plate 4 - Engineering & Emergency Holdouts:** [colour](../art/hearts_in_the_void/maps/Map_Plate_4_Charons_Refuge_Engineering_Emergency_Holdouts_Color_4000x6000.png) · [print](../art/hearts_in_the_void/maps/Map_Plate_4_Charons_Refuge_Engineering_Emergency_Holdouts_Print_4000x6000.png). Use when the crew reaches the Iron Hearts, investigates the power crisis, or moves through Engineering.
-- **Map Plate 5 - Research Access & Hidden Kurogane Labs:** [colour](../art/hearts_in_the_void/maps/Map_Plate_5_Charons_Refuge_Research_Access_Hidden_Kurogane_Labs_Color_4000x6000.png) · [print](../art/hearts_in_the_void/maps/Map_Plate_5_Charons_Refuge_Research_Access_Hidden_Kurogane_Labs_Print_4000x6000.png). Use once the crew uncovers the concealed research level.
+- **Map Plate 1 - Master Station Overview:** colour (see Map Plates) · print (see Map Plates). Use when the crew gains a general schematic or needs to understand how the station connects.
+- **Map Plate 2 - Docking Ring & Outer Berths:** colour (see Map Plates) · print (see Map Plates). Use for the arrival zone, cargo floor, traffic control, occupied berths, and maintenance access.
+- **Map Plate 3 - Commercial & Residential Sectors:** colour (see Map Plates) · print (see Map Plates). Use while the crew explores civilian spaces, ARIA-7’s patrol route, medical facilities, and evacuation paths.
+- **Map Plate 4 - Engineering & Emergency Holdouts:** colour (see Map Plates) · print (see Map Plates). Use when the crew reaches the Iron Hearts, investigates the power crisis, or moves through Engineering.
+- **Map Plate 5 - Research Access & Hidden Kurogane Labs:** colour (see Map Plates) · print (see Map Plates). Use once the crew uncovers the concealed research level.
 
-The complete player- and Keeper-facing index is available at [`../art/hearts_in_the_void/maps/README.md`](../art/hearts_in_the_void/maps/README.md).
+The complete player- and Keeper-facing index is available at Map Plates appendix (see Map Plates).
 
 The black-and-white plates may be handed to the players as recovered station schematics. Keep concealed routes and the hidden Kurogane level Keeper-facing until the crew discovers them.
 
@@ -5198,9 +5212,9 @@ This buys distance rather than goodwill. Advance Hunger by two only when the def
 
 A crew may drive the colony back and take the packs. This is a genuine two-phase Tier 1 Solo encounter, not a failure state and not a punishment for refusing the humane routes.
 
-The Queen below is an **adventure-specific reskin** of the **Rust-King phased archetype** in *VeilFarers Keeper’s Companion 12.06*, Chapter 12, “The Galactic Bestiary.” The HP, Evasion, Armor, action damage, Continuous rider, Mook, and escape DC are inherited from that printed chassis. The fiction and names change; the numerical structure does not.
+The Queen is a Tier 1 Solo variant calibrated from the Rust-King in Keeper's Companion 12.7, Chapter 12. Use the complete phase profiles below. Add her Traits to relevant non-attack Rolls and use Attack for attack Rolls against Evasion.
 
-Run the fight through normal Spotlight play. The Queen uses an Action when the Keeper spends Fear or takes the Spotlight, and may use no more than one Fear Ability in a Spotlight cycle.
+Use the shared Spotlight procedure in Section 17. The Queen acts during the Keeper's block and can use at most one Fear Ability per round, plus one eligible defensive Reaction where a Feature supplies one. A Fear Ability pays for its printed effect. If it has an after-hit trigger, resolve it within the triggering activation.
 
 #### Phase One - The Defending Mother
 
@@ -5208,11 +5222,15 @@ Run the fight through normal Spotlight play. The Queen uses an Action when the K
 |---|---:|
 | HP | 10 |
 | Evasion | 8 |
-| Armor | 3 |
+| Armor Slots | 3 |
+| Attack | +2 |
+| Major / Severe | 6 / 12 |
 
-**Feed-Line Sweep - Action:** Ranged, Close. Deal **1d10 Physical** and push the target one range band. The blow travels through a conduit or resin limb that the established chamber geometry can support.
+**Traits.** Strength +2 · Instinct +1 · Presence +1 · Knowledge -1.
 
-**Call the Workers - Fear 1:** One worker drops from a crawlway behind or beside the crew. It is a Mook with **1 HP** and **1d6 damage**. Do not add it from a sealed route or summon it without a fictional entrance.
+**Feed-Line Sweep - Action.** Attack one target within Close with +2. On a hit deal 1d10 Physical and push it one band. The conduit or resin limb must have an established route to the target.
+
+**Call the Workers - Fear 1.** During the Queen's block, summon one worker from a declared, unsealed entrance. **Hunger Worker (Tier 1 Minion):** Evasion 10, HP 1, Attack +2, 1d6 Physical at Melee, no Armor Slots or Thresholds. Make a normal Keeper attack. The worker acts in the Keeper's block.
 
 Phase One ends when this HP pool reaches zero. Pause the Spotlight. Clear the Queen’s negative Conditions, reveal the transition, and apply the Companion’s final-phase **Desperation** rule: the Keeper gains **3 Fear**, subject to the hard maximum of 12.
 
@@ -5230,13 +5248,17 @@ Phase One ends when this HP pool reaches zero. Pause the Spotlight. Clear the Qu
 |---|---:|
 | HP | 8 |
 | Evasion | 12 |
-| Armor | 0 |
+| Armor Slots | 0 |
+| Attack | +3 |
+| Major / Severe | 5 / 10 |
 
-**Desperation - Passive:** The Queen deals **+2 damage** on her attacks, as printed for the Rust-King chassis.
+**Traits.** Strength +2 · Agility +2 · Instinct +1 · Presence +1 · Knowledge -1.
 
-**Ravenous Grasp - Action:** Melee. Deal **1d8+2 Physical**. The attack is **Continuous**: if the Queen remains engaged with that target, it hits again on her next Spotlight as the printed chassis describes.
+**Desperation - Passive.** Add +2 to the Queen's base attack damage in this phase. Ravenous Grasp already includes this bonus.
 
-**Feed-Line Grip - Fear 1:** After Ravenous Grasp causes HP loss, apply Restrained. The target may clear it with the normal Core Strength Roll, DC 15, or an ally's Action. Ravenous Grasp deals its Continuous damage at the start of each Spotlight while the target remains Restrained.
+**Ravenous Grasp - Action.** Attack one target at Melee with +3. On a hit deal 1d8+2 Physical, including Desperation. If the Queen remains engaged with that target on her next Spotlight, deal the printed damage there once without another attack Roll. The repeat grants no new resources and cannot trigger itself.
+
+**Feed-Line Grip - Fear 1.** After the rolled Ravenous Grasp hit causes HP loss, the target makes a Strength Reaction Roll, DC 15. On a failure it is Restrained until freed by the normal Core Strength Roll or an ally's Action. While it remains Restrained by this grip, apply one 1d8+2 Physical repeat at the start of its next Spotlight, then the damage repeat ends. This replaces the scheduled repeat on the Queen's next Spotlight. If the target frees itself before the repeat, it takes no repeat damage.
 
 **Containment Override - Fear 1:** Recombine the printed Loader archetype’s Emergency Override as permitted by the Chapter 12 workshop. Choose one chamber element the fiction supports: a powered shutter seals one exit for two rounds, or an overhead crystal frame swings and forces an **Agility Reaction Roll DC 10**; on a failure, it deals **1d8 Physical**. This is an environmental change, not an extra Queen attack.
 
@@ -5328,7 +5350,7 @@ Use the first signs sparingly:
 - the ship seals a door to protect someone without receiving an order;
 - or the same warmth-and-cold language from the Queen’s chamber answers a crew member from inside the walls.
 
-The fusion itself is the reward and the hook. It grants no automatic numerical benefit during this adventure: every Veil jump consumes one Quantum Pearl (*VeilFarers Corebook 12.06*, Chapters 1 and 17). If the bonded ship later gains a mechanical feature, design and audit it as a formal Ship Feature with a cost, limit, and campaign consequence.
+The fusion itself is the reward and the hook. It grants no automatic numerical benefit during this adventure: every Veil jump consumes one Quantum Pearl (*VeilFarers Corebook 12.7*, Chapters 1 and 17). If the bonded ship later gains a mechanical feature, design and audit it as a formal Ship Feature with a cost, limit, and campaign consequence.
 
 This ending is optional for the Keeper and preventable through play, but when chosen and achieved it should be treated as a full ending - not reduced to a disposable contamination note.
 
@@ -7434,7 +7456,7 @@ Do not rebuild the entire character.
 
 The character no longer uses:
 
-- the Effort engine;
+- Effort as a Sleeping resource, after converting the current total to Hope;
 - Burnout and Common Efforts;
 - the Resolve pool and Resolve Moves;
 - Honed Edge;
@@ -7451,7 +7473,7 @@ The character does not keep both Path engines.
 
 The character gains:
 
-- **Hope**, with their current Effort total converted to Hope at the same maximum;
+- **Hope**, with their current Effort total converted to Hope to a maximum of 6;
 - a starter Loadout of two Level 1 Domain Powers from the Domains granted by their Awakened Class entry;
 - their Class’s Hope Feature;
 - and the corresponding Awakened Class Feature.
@@ -7492,7 +7514,7 @@ It does not erase what the scene has already done to them.
 
 The starting pregenerated characters should not require advancement conversion during this scene.
 
-If a custom or previously advanced character has spent Advancement Slots on Sleeping-only Option 8 choices or on **Tempered Resolve**, note those choices and continue play. Refund and re-spend those Slots after the immediate crisis under Corebook 12.06, Chapters 7 and 12.
+If a custom or previously advanced character has spent Advancement Slots on Sleeping-only Option 8 choices or on **Tempered Resolve**, note those choices and continue play. Refund and re-spend those Slots after the immediate crisis under Corebook 12.7, Chapters 7 and 12.
 
 Do not interrupt the escape to perform a full advancement rebuild.
 
@@ -7500,7 +7522,7 @@ Path-neutral advancement remains exactly as it is.
 
 ### If the Character Multiclassed While Sleeping
 
-The starting pregenerated crew is Level 1 and does not use multiclassing. If an advanced custom character entered the adventure with a Sleeping multiclass, apply the Corebook 12.06 conversion after the immediate action:
+The starting pregenerated crew is Level 1 and does not use multiclassing. If an advanced custom character entered the adventure with a Sleeping multiclass, apply the Corebook 12.7 conversion after the immediate action:
 
 - the secondary Effort Feature becomes the corresponding Hope Feature;
 - the one secondary Class Resolve Move is retired with Resolve;
@@ -7741,13 +7763,13 @@ Proceed to **Scene 7: Desperate Decisions**.
 
 Use these references when the Path treatment needs clarification during play:
 
-- **VeilFarers Corebook 12.06, Chapter 2, “Two Paths”:** both Paths are valid and use distinct engines.
-- **VeilFarers Corebook 12.06, Chapter 7, “Awakening in Play”:** the event-only transition, resource conversion, Feature exchange, retired Recovery Anchor, starter Powers, and advancement refund.
-- **VeilFarers Corebook 12.06, Chapter 11, “The Second Calling”:** conversion of a Sleeping multiclass, its secondary Resolve Move, and its Dormant Domain.
-- **VeilFarers Corebook 12.06, Chapters 6-7, the corresponding Awakened and Sleeping Class entries:** current Domain access, Spellcast Trait, Hope/Effort Feature, Class Feature, Foundation, and Moves.
-- **VeilFarers Corebook 12.06, Chapter 12, “The Long Climb”:** path-specific Slot refunds after Awakening.
-- **VeilFarers Corebook 12.06, Chapter 9, “How to Play”:** current path-resource terminology and Experience use.
-- **VeilFarers Corebook 12.06, Chapters 18-19, “Domain Mechanics” and “The Catalog of Powers”:** Loadout procedure and current Power text.
+- **VeilFarers Corebook 12.7, Chapter 2, “Two Paths”:** both Paths are valid and use distinct engines.
+- **VeilFarers Corebook 12.7, Chapter 7, “Awakening in Play”:** the event-only transition, resource conversion, Feature exchange, retired Recovery Anchor, starter Powers, and advancement refund.
+- **VeilFarers Corebook 12.7, Chapter 11, “The Second Calling”:** conversion of a Sleeping multiclass, its secondary Resolve Move, and its Dormant Domain.
+- **VeilFarers Corebook 12.7, Chapters 6-7, the corresponding Awakened and Sleeping Class entries:** current Domain access, Spellcast Trait, Hope/Effort Feature, Class Feature, Foundation, and Moves.
+- **VeilFarers Corebook 12.7, Chapter 12, “The Long Climb”:** path-specific Slot refunds after Awakening.
+- **VeilFarers Corebook 12.7, Chapter 9, “How to Play”:** current path-resource terminology and Experience use.
+- **VeilFarers Corebook 12.7, Chapters 18-19, “Domain Mechanics” and “The Catalog of Powers”:** Loadout procedure and current Power text.
 
 
 ---
@@ -7893,6 +7915,15 @@ Failures should change position, consume time, separate priorities, damage a res
 Place two visible clocks where everyone can see them.
 
 The clocks promise consequences.
+
+### Keeper's Escape Reference
+
+| CLOCK | START | ADD ONE WHEN | AT FULL |
+| --- | --- | --- | --- |
+| Structural Failure (6) | 1 normally. Start at 2 for major unresolved damage from Scene 6 or a Sustained Reactor Feed still draining structural containment. | Load-bearing damage, Failure with Fear on a structural risk, a new diversion or an accepted structural cost, or an announced last safe interval lost to a detour. | Charon's Refuge separates into modules. Reassess known routes and the state of the berth. |
+| Weaver Convergence (4) | 0 if calmed or sustained. 1 if unresolved. 2 if the nest was harmed, an exposed energy trail or sliver follows the party, or the cover story collapsed in reach. Use the actual colony response if the Queen died. | Failure with Fear while dealing directly with the swarm, an exposed discharge, an unsealed route to the swarm, a stated delay in exposed space, or further loss of its food supply. | The swarm reaches the crew's established route. Apply what it can do there. |
+
+Apply a trigger when its situation resolves. Leave both clocks alone for unrelated Rolls. Feeding the Queen, cutting the energy trail, or establishing a diversion may clear one Convergence segment. Use the detailed stages below for the fiction at 2, 4 and 5 Structural Failure and 2 and 3 Weaver Convergence.
 
 They do not promise predetermined deaths.
 
@@ -8526,11 +8557,11 @@ Do not use the Keeper’s private knowledge to declare a death the characters co
 
 ## Rules References
 
-- **VeilFarers Corebook 12.06, Chapter 9, “Difficulty Classes”:** use only DC 5, 10, 15, 20, 25, and 30; remove the roll when uncertainty or consequence does not matter.
-- **VeilFarers Corebook 12.06, Chapters 9-10, “Spotlight and Pacing” and “When Combat Begins”:** pass the Spotlight after one significant action and let affected threats respond through the normal action structure.
-- **VeilFarers Corebook 12.06, Chapter 10, “HP, Dying, and Death”:** use the normal death procedure; basic stabilisation is an adjacent Knowledge or Finesse roll, DC 15 while Dying and DC 20 while Final.
-- **VeilFarers Corebook 12.06, Chapter 17, “The ‘I Need an Idea!’ Protocol”:** use only when conventional play has reached its end; brainstorm for 3 to 8 minutes and resolve the chosen idea dramatically at a meaningful cost.
-- **VeilFarers Keeper’s Companion 12.06, Chapter 4, “Clocks and the Narrative Economy”:** clocks are visible segmented trackers with explicit tick conditions and a defined payoff when filled.
+- **VeilFarers Corebook 12.7, Chapter 9, “Difficulty Classes”:** use only DC 5, 10, 15, 20, 25, and 30; remove the roll when uncertainty or consequence does not matter.
+- **VeilFarers Corebook 12.7, Chapters 9-10, “Spotlight and Pacing” and “When Combat Begins”:** pass the Spotlight after one significant action and let affected threats respond through the normal action structure.
+- **VeilFarers Corebook 12.7, Chapter 10, “HP, Dying, and Death”:** use the normal death procedure; basic stabilisation is an adjacent Knowledge or Finesse roll, DC 15 while Dying and DC 20 while Final.
+- **VeilFarers Corebook 12.7, Chapter 17, “The ‘I Need an Idea!’ Protocol”:** use only when conventional play has reached its end; brainstorm for 3 to 8 minutes and resolve the chosen idea dramatically at a meaningful cost.
+- **VeilFarers Keeper’s Companion 12.7, Chapter 4, “Clocks and the Narrative Economy”:** clocks are visible segmented trackers with explicit tick conditions and a defined payoff when filled.
 
 
 ---
@@ -9256,7 +9287,7 @@ The intelligence may wake knowing the crew’s voices and rhythms and may recogn
 
 The fusion does not transfer legal ownership of the vessel, seize its controls, or remove the crew’s ability to make decisions about their home.
 
-Until a separate Ship Feature is authored and audited, the bond grants no free Veil jumps. *VeilFarers Corebook 12.06*, Chapters 1 and 17, states that each jump consumes one Quantum Pearl. Keep the symbiosis as a narrative campaign seed rather than silently changing the Pearl economy.
+Until a separate Ship Feature is authored and audited, the bond grants no free Veil jumps. *VeilFarers Corebook 12.7*, Chapters 1 and 17, states that each jump consumes one Quantum Pearl. Keep the symbiosis as a narrative campaign seed rather than silently changing the Pearl economy.
 
 If the Keeper did not enable this ending, or the crew prevented the sliver from reaching a ship, resolve the Queen through the other established outcomes. Do not force the fusion retroactively.
 
@@ -9835,12 +9866,12 @@ Carry the consequences forward.
 
 ## Rules References
 
-- **VeilFarers Corebook 12.06, Chapter 9, “Difficulty Classes”:** use only the current DC ladder and remove a roll when uncertainty or meaningful consequence is absent.
-- **VeilFarers Corebook 12.06, Chapters 9-10, “Spotlight and Pacing” and “When Combat Begins”:** if the final negotiation becomes violence, return to the normal action structure rather than resolving it as an automatic epilogue.
-- **VeilFarers Corebook 12.06, Chapter 10, “HP, Dying, and Death”:** resolve urgent care before extended political scenes; do not grant an automatic reset between Scenes 7 and 8.
-- **VeilFarers Corebook 12.06, Chapter 15, “The Pearl Standard”:** Wealth Tier is the primary financial system; Credits are optional; Crew Wealth, ships, property, and debt remain separate from personal Wealth.
-- **VeilFarers Corebook 12.06, Chapter 16, “Your Name in the Void”:** Reputation is faction-specific, changes through RP, and depends on what the faction can actually know.
-- **VeilFarers Keeper’s Companion 12.06, Chapter 4, “Clocks and the Narrative Economy”:** Intel answers specific operational questions, Favors belong to named NPCs and scale to the service, and faction-specific party Heat tracks identifiable unwanted attention.
+- **VeilFarers Corebook 12.7, Chapter 9, “Difficulty Classes”:** use only the current DC ladder and remove a roll when uncertainty or meaningful consequence is absent.
+- **VeilFarers Corebook 12.7, Chapters 9-10, “Spotlight and Pacing” and “When Combat Begins”:** if the final negotiation becomes violence, return to the normal action structure rather than resolving it as an automatic epilogue.
+- **VeilFarers Corebook 12.7, Chapter 10, “HP, Dying, and Death”:** resolve urgent care before extended political scenes; do not grant an automatic reset between Scenes 7 and 8.
+- **VeilFarers Corebook 12.7, Chapter 15, “The Pearl Standard”:** Wealth Tier is the primary financial system; Credits are optional; Crew Wealth, ships, property, and debt remain separate from personal Wealth.
+- **VeilFarers Corebook 12.7, Chapter 16, “Your Name in the Void”:** Reputation is faction-specific, changes through RP, and depends on what the faction can actually know.
+- **VeilFarers Keeper’s Companion 12.7, Chapter 4, “Clocks and the Narrative Economy”:** Intel answers specific operational questions, Favors belong to named NPCs and scale to the service, and faction-specific party Heat tracks identifiable unwanted attention.
 
 
 ---
@@ -9851,7 +9882,7 @@ Carry the consequences forward.
 
 ### Canonical Level 1 Sleeping Characters for *Hearts in the Void*
 
-This section contains all ten pregenerated characters synchronized to the **VeilFarers Corebook 12.06 editorial release**.
+This section contains all ten pregenerated characters synchronized to the **VeilFarers Corebook 12.7 editorial release**.
 
 The historical sheets remain a source for names, voice, wounds, and relationships only. Their old Specialties, Conditions, statistics, Powers, weapons, and economic values are not rules sources.
 
@@ -9863,31 +9894,18 @@ Every pregen is:
 
 - Level 1 and Sleeping;
 - built from the fixed Trait array `+2, +1, +1, +0, +0, −1`;
-- at 2 Effort of 6, with an empty two-segment Effort Track;
+- at 2 Effort, with an Effort maximum of 6;
 - at 2d4 Resolve, beginning the session full;
 - Proficiency 1;
 - equipped with class items, one Tier 1 weapon, one trained armor piece, and personal objects;
 - Wealth Tier 0 with 0 uncommitted Credits;
 - and given three Experiences at +2, invoked free once per roll while Sleeping.
 
-Corebook 12.06, Chapter 7 controls: the two-segment track is the default Effort generator, Recovery never generates Effort, Experiences are free for Sleeping characters, and maximum Resolve is 2 at Level 1 and rises by 1 at Levels 3, 5, 7, and 9. A named Ancestry Gift that explicitly grants a path resource remains a specific exception rather than turning ordinary Recovery into Effort generation.
+Each meaningful Roll with Hope grants 1 Effort while Sleeping, regardless of success or failure. A Sleeping Critical Success clears 1 Stress and grants 1 Effort and 1 Resolve, applying each cap separately. Effort normally resets to 2 each session. If the Keeper uses the same-scene continuation rule in Corebook Chapter 9, carry over the previous Effort instead. Resolve persists between sessions. See Section 17 for the full procedure.
 
 ### The Awakening Envelope
 
-Each character has two prepared Level 1 Domain Powers. They are **not active** unless the Charon’s Refuge campaign event triggers an Awakening opportunity and that individual character Awakens.
-
-When a pregen Awakens during the adventure:
-
-1. current Effort becomes current Hope one-for-one, maximum 6;
-2. the Effort Track, Burnout, Common Efforts, Honed Edge, Resolve, Sleeping Moves, and Recovery Anchor switch off;
-3. the Sleeping Effort Feature and Class Feature become the corresponding Awakened Hope Feature and Class Feature;
-4. the two prepared Powers become the character’s starting Loadout;
-5. use the Awakened Class entry’s Spellcast Trait; for Mystics this changes from Knowledge to Instinct and requires a Neural + Lux or Neural + Void alignment;
-6. Experiences remain, but now cost 1 Hope to invoke;
-7. Ancestry, Community, Affiliation, Class, Traits, Connections, gear, HP, Stress, Armor damage, and established consequences remain; the Subclass choice and upgrade tier convert to the corresponding Awakened Subclass and Foundation;
-8. Awakening does not heal HP, clear Stress, repair Armor, refill resources, or erase a Condition.
-
-The player may replace either prepared Power with another Level 1 Power from the character’s accessible Domains at the moment of Awakening.
+Each character has two prepared Level 1 Powers. When the Charon's Refuge crisis gives that character an opportunity to Awaken and the player accepts, apply the Path change in Section 13. The player may exchange either prepared Power for another Level 1 Power from their accessible Awakened Domains.
 
 ---
 
@@ -9915,7 +9933,7 @@ Spark is a former Kurogane research engineer who names machines, mistrusts tidy 
 | HP / Stress / Evasion | 7 / 6 / 9 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: Light/Medium Armor, Pistols, all Augments, all Equipment |
 
@@ -9931,7 +9949,7 @@ Spark is a former Kurogane research engineer who names machines, mistrusts tidy 
 - **Cultural Bridge.** During a rest, mark 1 Stress and ask one question about a specific group’s core motivations or most important customs; the Keeper answers truthfully.
 - **Made for the Graft.** +2 Augment Capacity.
 - **Inheritance - The Graft: Memory Chip.** Perfect recall of witnessed events and +1 to Recall and Analyze; traumatic data-ghosts cannot be forgotten. As a Common TT1 Human inheritance, it consumes no Augment Capacity.
-- **Core World - Institutional Leverage.** When Spark works an institutional system, roll 10+. Success grants 1 Favor Token, held until spent to automatically succeed on a similar institutional task. Maximum 2 Favor from this community.
+- **Core World - Institutional Leverage.** First time each scene you seek a permit, restricted file, credential or formal access through an institution, roll Presence or Knowledge DC 15. On success gain 1 Favor, maximum 2 from this benefit. Spend 1 before a later noncombat institutional task of the same kind at DC 20 or below to treat it as Success with Hope. This cannot defeat an opposed character, bypass a Tier restriction or alter rolled dice.
 - **Independent.** One Favor each session for an improvised contact; no Standing, dues, or forbidden conflicts. Track this pool separately from a Favor earned through Institutional Leverage.
 - Human complications land the cost first and then reveal a small actionable Silver Lining.
 
@@ -9960,8 +9978,18 @@ Spark is a former Kurogane research engineer who names machines, mistrusts tidy 
 ### Awakening Envelope
 
 - **Scrap Genius (3 Hope).** Build one plausible temporary device with a single function; it works for the scene, then burns out or disassembles.
-- **System Jackknife - Tech 1.** Spend 1 Hope; control an electronic system within Close range for 10 minutes after a Knowledge Spellcast Roll, DC 10/15/20 for simple/complex/military. Hope dominance permits one simple permanent command.
-- **Rapid Regeneration - Synthesis 1, Reaction.** When Spark or an ally Very Close loses HP, spend 1 Hope: restore 1 HP immediately and 1 HP at the start of each of the target's next 1d4 Spotlights; a natural 4 also clears 1 Stress.
+**System Jackknife (Tech 1)**
+
+*Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
+
+Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll (DC 10/15/20 -Simple/Complex/Military). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
+**Rapid Regeneration (Synthesis 1)**
+
+*Ability (Reaction) · 1 Hope · - · RC 1*
+
+*Trigger: You or an ally within Very Close range takes HP damage.*
+
+Reaction (Cost: 1 Hope). When you or an ally in Very Close takes damage, the target recovers 1 HP immediately. Roll 1d4: the result is the number of additional Spotlights the effect lasts. At the start of the target's Spotlight, they recover +1 HP. Surge: If the natural d4 result is 4, the target also clears 1 Stress immediately.
 
 ---
 
@@ -9989,7 +10017,7 @@ Marcus is a former sergeant of House Joric’s 14th Infantry. He refused an orde
 | HP / Stress / Evasion | 7 / 6 / **8** (base 9, Heavy −1) |
 | Armor | Salvage Armor; Major 8, Severe 16; 6 Slots; Heavy, Jury-rigged |
 | Carrying Capacity | 8 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: all Armor, all Weapons, Physical Augments |
 
@@ -10005,14 +10033,14 @@ Marcus is a former sergeant of House Joric’s 14th Infantry. He refused an orde
 - **Cultural Bridge.** During a rest, mark 1 Stress and ask one truthful question about a culture’s motivations or customs.
 - **Made for the Graft.** +2 Augment Capacity.
 - **Inheritance - The Graft: Pain Suppressor.** Once per scene after one hit causes Marcus to mark 2 or more HP, clear 1 Stress. It never reduces HP or hides his HP, Conditions, or injury severity from his player. Common TT1, no Augment Capacity cost as Human inheritance.
-- **Institutional Leverage.** The first time each scene Marcus works through an institution, make Presence or Knowledge, DC 15. On success gain 1 Favor Token, maximum 2. Before rolling a later noncombat institutional task at DC 20 or lower in the same category, spend 1 Favor to treat it as Success with Hope.
+- **Core World - Institutional Leverage.** First time each scene you seek a permit, restricted file, credential or formal access through an institution, roll Presence or Knowledge DC 15. On success gain 1 Favor, maximum 2 from this benefit. Spend 1 before a later noncombat institutional task of the same kind at DC 20 or below to treat it as Success with Hope. This cannot defeat an opposed character, bypass a Tier restriction or alter rolled dice.
 - **Independent.** One separate Favor per session for an improvised contact; no Standing or dues.
 
 #### Sleeping Soldier / Guardian
 
 - **Held Line (1 Effort).** After a successful hit, add 1d6 damage.
 - **The Drill.** Marcus knows all Common Drills plus **Planted Stance**. At session start prepare four; recommended: Covering Fire, Breach and Clear, Controlled Withdrawal, Planted Stance. Each Action/Reaction Drill works once per scene; a prepared Passive is always active.
-- **Covering Fire (Action).** Move an ally within Close one band toward cover; the Keeper cannot spend Fear to take Spotlight and attack that ally during the move.
+- **Covering Fire - Action.** Choose one ally within Close range and one visible enemy within Far range. The ally immediately moves one range band toward cover. Until the movement ends, the Keeper may still spend Fear to take the Spotlight and attack that ally, but the Attack Roll has Disadvantage. This Drill deals no damage.
 - **Breach and Clear (Action).** Open an ordinary barrier and move through; one ally may follow. Both gain Advantage on the next attack or Instinct roll before the next Spotlight. Reinforced barriers still require a roll.
 - **Controlled Withdrawal (Action).** Marcus and one willing ally within Close move one band away; the ally spends no Spotlight.
 - **Weapon Transition (Passive).** Switching equipped weapons uses no Action.
@@ -10039,10 +10067,21 @@ Marcus is a former sergeant of House Joric’s 14th Infantry. He refused an orde
 ### Awakening Envelope
 
 - **Combat Surge (2 Hope).** After a hit, add 1d6 damage.
-- **Kinetic Blast - Kinetic 1.** Spend 1 Hope on a melee attack; on a hit add Strength + 1d8 Physical with the Kinetic tag. Up to 2 additional Hope add one `(Proficiency)d6` each. Overkill may push the target and knock it Prone on collision.
-- **Rapid Regeneration - Synthesis 1, Reaction.** Restore 1 HP immediately and 1 HP each Spotlight for 1d4 of the affected character's Spotlights to a damaged target Very Close; natural 4 also clears 1 Stress.
+**Kinetic Blast (Kinetic 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope when making a melee attack. Hit: deal Weapon Damage + Strength + 1d8 Physical damage with the Kinetic tag. Empower: spend up to 2 additional Hope (3 total) at the moment of the strike; each adds one (Proficiency)d6 pool of Physical damage with the Kinetic tag. Ballistic Impact: if total damage triggers Overkill, move the target one range band directly away; collision with a solid object applies Prone.
+**Rapid Regeneration (Synthesis 1)**
+
+*Ability (Reaction) · 1 Hope · - · RC 1*
+
+*Trigger: You or an ally within Very Close range takes HP damage.*
+
+Reaction (Cost: 1 Hope). When you or an ally in Very Close takes damage, the target recovers 1 HP immediately. Roll 1d4: the result is the number of additional Spotlights the effect lasts. At the start of the target's Spotlight, they recover +1 HP. Surge: If the natural d4 result is 4, the target also clears 1 Stress immediately.
 
 ---
+
 ## 3. Whisper-of-Ancient-Winds
 
 > **Ethereal · Void Station · Explorers’ Guild · Sleeping Mystic / Veil Walker**  
@@ -10067,7 +10106,7 @@ Whisper is an Ethereal field researcher who cannot naturally hear the Veil and h
 | HP / Stress / Evasion | 6 / 6 / 10 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Explorers’ Guild: Standing +1, Reputation +2, one Call/session |
 | Technology Access | Common TT1: Light Armor, Pistols, Neural Augments, all Equipment |
 
@@ -10090,7 +10129,7 @@ Whisper is an Ethereal field researcher who cannot naturally hear the Veil and h
 - **The Reading (2 Effort).** Study a subject with notes and instruments; ask one question about its Veil exposure, Domain signature, history, instability, likely behavior, or required procedure. The Keeper answers truthfully to the depth supported by current evidence.
 - **Layered Working.** A Calibrated Minor Ritual applies two different selected effects to every target.
 - **Calibrated Minor Ritual (Resolve, spend and roll 1).** Work uninterrupted for 10 minutes; affect up to 3 willing creatures for the d4 result in hours. Choose two: **Group Calibration**, +1 to rolls with one Trait; **Group Adaptation**, Advantage against one studied or anticipated environmental hazard; **Sustained Restoration**, clear 1 HP after every complete hour. Consuming the remaining duration stabilizes one Dying target but restores no HP.
-- **Uncanny Power (Resolve, spend and roll 1+).** Roll one Resolve Die per Resolve spent and add Knowledge once; the Keeper gains 1 Fear per Resolve, subject to the hard maximum of 12. The result caps the accessible Domain level, also capped by character level. Choose an unlocked Power, take a full Action, ignore its Hope cost and printed casting Trait/DC, pay other costs, then make a Knowledge Spellcast Roll against `DC = 10 + Power level`. A Critical Success refunds the spent Resolve; generated Fear remains.
+- **Uncanny Power (Resolve, spend and roll 1+).** Roll one Resolve Die per Resolve spent and add Knowledge once. The Keeper gains 1 Fear for each Resolve spent, maximum 12. The total is the highest unlocked Domain level accessible, capped by character level. Choose an eligible Power. Passive and Reaction Powers and Powers requiring a Long-Term Project cannot manifest. Pay the printed Hope cost in Effort and pay other printed costs. A Mystic at 0 Effort cannot manifest. Use its normal activation timing and make a Knowledge Spellcast Roll at DC 10 + Power level in place of its printed Trait or DC. If the activation is interrupted, the Power does not manifest and the costs stay spent. A Critical Success refunds the Resolve spent. The Keeper retains the Fear.
 
 #### Equipment and Anchor
 
@@ -10108,8 +10147,16 @@ Whisper is an Ethereal field researcher who cannot naturally hear the Veil and h
 ### Awakening Envelope
 
 - **Reality Unfold (3 Hope).** Gain Advantage on all rolls until a Fear-dominant roll; then mark 1d4 Stress and the effect ends.
-- **Veil Sensitivity - Neural 1.** Spend 1 Hope for the scene to read surface emotions and thoughts within Close and gain Advantage on Instinct rolls to detect lies or hostility.
-- **Temporal Cloak - Void 1.** Spend 1 Hope for 10 minutes of near-invisibility and Advantage on Agility Rolls to avoid detection; attacking or using another Void Power ends it.
+**Veil Sensitivity (Neural 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope. For one scene, you sense the surface emotions and thoughts of creatures within Close range. You gain Advantage on Instinct Rolls to detect lies and hostile intent.
+**Temporal Cloak (Void 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope. Choose one mode: Vehicle (the ship is nearly invisible for 10 minutes and attacks against it have Disadvantage) or Personal (you are nearly invisible for 10 minutes and gain Advantage on Agility Rolls to avoid detection). The effect ends if the protected subject attacks or uses another Void Power.
 - **Awakened Mystic settings:** Spellcast Trait changes to Instinct; Veil Alignment is Void, so active Domains are Neural and Void. The Archive remains as research, but Resolve and **Uncanny Power** switch off. These two Powers form the initial Awakened Loadout unless the player replaces one at Awakening.
 
 ---
@@ -10138,7 +10185,7 @@ Lyra is a Kryllian xenobiologist whose four hands are usually doing different pa
 | HP / Stress / Evasion | 5 / 6 / 10 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: Light Armor, Pistols, Neural/Physical Augments, all Equipment |
 
@@ -10152,7 +10199,7 @@ Lyra is a Kryllian xenobiologist whose four hands are usually doing different pa
 
 - **Master Craftsman.** Mark 1 Stress for Advantage on a roll to craft or repair technology.
 - **Structural Intuition.** Once per session, mark 1 Stress and study a technological system or structure; ask for its single greatest structural or systemic weakness.
-- **Core World - Institutional Leverage.** A successful 10+ institutional roll earns one Favor Token, maximum 2, spent for automatic success on a similar institutional task.
+- **Core World - Institutional Leverage.** First time each scene you seek a permit, restricted file, credential or formal access through an institution, roll Presence or Knowledge DC 15. On success gain 1 Favor, maximum 2 from this benefit. Spend 1 before a later noncombat institutional task of the same kind at DC 20 or below to treat it as Success with Hope. This cannot defeat an opposed character, bypass a Tier restriction or alter rolled dice.
 - **Independent.** One separate Favor each session for an improvised contact; no Standing, dues, or institutional protection.
 
 #### Sleeping Scholar / Xenobiologist
@@ -10180,8 +10227,20 @@ Lyra is a Kryllian xenobiologist whose four hands are usually doing different pa
 ### Awakening Envelope
 
 - **Eureka Moment (3 Hope).** Automatically succeed on one research or analysis task and uncover a hidden connection with campaign significance.
-- **Quantum Firewall - Tech 1.** Spend 1 Hope, touch a system, and roll Knowledge Spellcast DC 15; hacking it must exceed the result for the scene or one hour. Fear dominance also leaves a silent alert and source trace.
-- **Linguistic Patch - Social 1.** Spend 1 Hope to understand and speak encountered languages for the scene and gain Advantage on rolls requiring cultural or linguistic context.
+**Quantum Firewall (Tech 1)**
+
+*Spell · 1 Hope · DC 15 (Knowledge) · RC 1*
+
+Spend 1 Hope and make a Knowledge Spellcast Roll (DC 15). On a success, touch a device or network and install an active cryptographic defense layer. Any attempt to hack that system must exceed the result of your Knowledge roll instead of the system's normal DC. The protection lasts until the end of the scene or for 1 hour, whichever is shorter.
+
+On a Success with Hope, the system also alerts you silently whenever someone attempts access and reveals the attempt's point of origin.
+
+On a failure, the protection fails and leaves a detectable signature. An Inspector with appropriate technical knowledge can identify the failed attempt with a Knowledge roll against DC 10.
+**Linguistic Patch (Social 1)**
+
+*Ability · 1 Hope · - · RC 1*
+
+Spend 1 Hope. For one scene, you can instantly understand and speak any language, including non-verbal idioms. You gain Advantage on Presence Rolls made for social interaction where cultural context is key.
 
 ---
 
@@ -10209,7 +10268,7 @@ Flash is a competitive pilot raised across a rotating Free Fleet family. She lef
 | HP / Stress / Evasion | 6 / 6 / 11 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 6 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Free Fleet: Standing +1, Reputation +2, one Call/session |
 | Technology Access | Common TT1: Light/Medium Armor, Pistols/Rifles, all Augments |
 
@@ -10228,7 +10287,7 @@ Flash is a competitive pilot raised across a rotating Free Fleet family. She lef
 
 #### Sleeping Pilot / Void Runner
 
-- **Stick Time (2 Effort).** Choose: **Hands on the Stick**, ignore one environmental penalty on the next piloting maneuver or turn a Failure with Fear on Finesse (Pilot/Navigate) into an ordinary Failure; **The Read**, study a vessel for one minute and learn its likely action next round; or **Veteran’s Burst**, gain Advantage on the next starship maneuver and clear 1 Heat from the vessel.
+- **Stick Time (2 Effort).** Choose **Hands on the Stick** (ignore one environmental penalty on your next piloting maneuver, or ride out the mishap from one Failure with Fear on a Finesse [Pilot/Navigate] Roll as an ordinary failure). The roll still fails and hands the Spotlight to the Keeper. Apply the normal Fear gain. **The Read:** Study a vessel at Engagement for one minute to learn its likely action next round. **The Veteran’s Burst:** In starship combat gain +2 on your next Pilot Instinct Roll this scene, then clear 1 Heat after resolving it.
 - **The Ship Knows You.** After one full mission arc in the same vessel, begin a list of practiced maneuvers; those maneuvers gain Advantage in that ship. No opening vessel begins as a Practiced Pair.
 - **Quiet Lane.** Flash knows one lightly watched route in any reasonably familiar region until play exposes or closes it.
 - **Never Tell Me the Odds (Resolve, spend 1).** Establish a permanent helpful quirk of the current hull and roll the maneuver with Advantage; with Fear, the ship pays a related cost.
@@ -10251,8 +10310,22 @@ Flash is a competitive pilot raised across a rotating Free Fleet family. She lef
 ### Awakening Envelope
 
 - **Veil Surge (3 Hope).** Gain Advantage on Finesse (Pilot/Navigate) and ignore one Severe ship-system effect until the next rest; this does not repair it.
-- **Slipstream Jolt - Void 1.** Mark 1 Stress; one target within Close has Disadvantage on its next Agility or Finesse roll.
-- **Drone Whisper - Tech 1.** Spend 1 Hope and make a Knowledge Spellcast Roll at DC 10/15/20 for civilian/military/advanced AI. Control a Tier 1-2 mechanical unit within Close range for one hour; Hope dominance extends it to four hours and permits one out-of-parameters Action. Failure reveals the intrusion and gives the Keeper 1 Fear, subject to the hard maximum of 12. A conscious Synthetic must consent.
+**Slipstream Jolt (Void 1)**
+
+*Ability · 1 Stress · - · RC 1*
+
+Mark 1 Stress. Choose one electronic system or creature in Close range. They suffer a momentary temporal/spatial misalignment, gaining Disadvantage on their next Agility or Finesse roll.
+**Drone Whisper (Tech 1)**
+
+*Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
+
+Spend 1 Hope and make a Knowledge Spellcast Roll (DC 10 for civilian units, DC 15 for military units, or DC 20 for advanced AIs). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
+
+On Success with Hope, the duration extends to 4 hours and the unit may immediately take one extra ordinary Action from its own stat block. It gains no new capability and cannot override a conscious Synthetic or player-controlled unit.
+
+On a failure, the attempt is detected. The unit's owner receives an unauthorized-access alert and the Keeper gains 1 Fear, subject to the hard maximum of 12.
+
+*This power cannot be used against a conscious Synthetic without that character's explicit consent.*
 
 ---
 
@@ -10280,7 +10353,7 @@ Val was built as a corporate inventory intelligence and became self-aware during
 | HP / Stress / Evasion | 6 / **7** / **13** (base 12, Flexible +1) |
 | Armor | Frontier Vest; Major 6, Severe 12; 3 Slots; Flexible |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: Light Armor, Melee/Pistols, Physical/Stealth Augments |
 
@@ -10295,7 +10368,7 @@ Val was built as a corporate inventory intelligence and became self-aware during
 - **Modular Consciousness.** Once per Long Rest, choose and name a temporary capability package tied to one Trait; spend 1 Effort while Sleeping, or 1 Hope after Awakening, for Advantage with that Trait until the next Long Rest.
 - **Digital Interface.** Advantage to hack, operate, or understand technology; communicate directly with compatible AIs and systems.
 - **Built to Be Extended.** +2 Augment Capacity.
-- **Trade Hub - Market Oracle.** When negotiating prices or seeking information about goods, roll Knowledge Roll, DC 10. Success gives true actionable information and marks 1 Effort Track segment; a critical also grants Advantage on related rolls for 24 hours. Failure gives no progress and may establish a bad rumor.
+- **Trade Hub - Market Oracle.** When negotiating prices or looking for information about goods, roll Knowledge DC 10. On success gain useful, true information and 1 Hope or Effort as appropriate, up to the cap. A Critical Success also reveals a secret that grants Advantage on related Rolls for 24 hours. On a failure, resolve Core Duality and the printed bad-rumor risk.
 - **Independent.** One Favor each session for an improvised contact; no Standing or dues.
 
 #### Sleeping Scoundrel / Ghost
@@ -10323,8 +10396,16 @@ Val was built as a corporate inventory intelligence and became self-aware during
 ### Awakening Envelope
 
 - **Vanishing Act (3 Hope).** For one minute, become undetectable by sight, sound, thermal sensors, ordinary networks, and psionic tracking.
-- **Perfect Facade - Social 1.** Spend 1 Hope to create a one-hour disguise matching a person Shadow has observed; gain Advantage on Presence rolls to sustain it. Close scrutiny can pierce it with Instinct Roll, DC 15.
-- **Temporal Cloak - Void 1.** Spend 1 Hope for 10 minutes of near-invisibility and Advantage on Agility Rolls to avoid detection; attacking or using another Void Power ends it.
+**Perfect Facade (Social 1)**
+
+*Spell · 1 Hope · DC 10 (Finesse) · RC 0*
+
+Spend 1 Hope. For 1 hour, you create a perfect disguise matching any person you have observed. You gain Advantage on Presence rolls to maintain the deception. It is flawless to casual observation but can be seen through with a DC 15 Instinct Roll on close scrutiny.
+**Temporal Cloak (Void 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope. Choose one mode: Vehicle (the ship is nearly invisible for 10 minutes and attacks against it have Disadvantage) or Personal (you are nearly invisible for 10 minutes and gain Advantage on Agility Rolls to avoid detection). The effect ends if the protected subject attacks or uses another Void Power.
 
 ---
 
@@ -10352,7 +10433,7 @@ Kel is an Ailuran surveyor following a dead communications channel beneath stati
 | HP / Stress / Evasion | 6 / 6 / 11 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Explorers’ Guild: Standing +1, Reputation +2, one Call/session |
 | Technology Access | Common TT1: Light Armor, Pistols, Exploration/Survival Equipment, Physical Augments |
 
@@ -10366,7 +10447,7 @@ Kel is an Ailuran surveyor following a dead communications channel beneath stati
 
 - **Achromatic Aura-Sight.** See heat and life in total darkness to Far and through thin barriers at Close. Color-only tests have Disadvantage without assistive tech; heatless bodies are readable only as cold silhouettes.
 - **Perfect Equilibrium.** Ignore falls of roughly two stories; gain Advantage to balance, climb, or move silently on narrow/unstable surfaces. Routine vertical climbing with handholds needs no roll.
-- **Irrepressible Curiosity.** When the Keeper invokes a plausible secret, mark 1 Stress to resist or pursue it. Uncovering it grants 1 Effort.
+- **Irrepressible Curiosity.** Once per session, when hidden information exists that Kel could plausibly discover, the Keeper may point out the lead. Kel's player chooses whether to pursue it. If Kel uncovers the truth, gain 1 Hope or Effort as appropriate, up to the cap.
 - **Static Cloak.** While completely still, silent, and using no active equipment, visual and thermal detection requires an Instinct Roll, DC 15. Any Action ends the cloak. Spend an Action, move no bands, and end active transmissions; the cloak resumes at the end of that Spotlight.
 - **Hidden Enclave - Ghost Protocol.** Once per session, reveal a plausible prepared escape, cache, or fallback. Explorer reconnaissance adds one useful detail; preparation creates an opportunity, not an automatic solution.
 - **Explorers’ Guild.** Appropriate expedition equipment up to one Tier above personal access without a Wealth Check, plus one Call per session that creates one named Favor owed to the Guild. Members must file charts and answer reachable rescue calls.
@@ -10396,8 +10477,16 @@ Kel is an Ailuran surveyor following a dead communications channel beneath stati
 ### Awakening Envelope
 
 - **Pathfinder’s Insight (3 Hope).** During a Travel or Scan phase, roll 1 Fear die and 2 Hope dice, then choose which Hope die forms the final Duality pair.
-- **Environmental Adaptation - Synthesis 1.** Spend 1 Hope to adapt Kel’s own body for one hour to one of: vacuum, extreme temperature, toxicity, or ambient radiation.
-- **Wayfinder Pulse - Lux 1.** Spend 1 Hope to learn direction and distance to the nearest threat, nearest exit or viable path, and one concealed valuable within Far; it does not penetrate more than one metre of solid barrier.
+**Environmental Adaptation (Synthesis 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope. You adapt your body to a hostile environment for one hour. You gain immunity to the harmful physical effects of vacuum, extreme temperature, toxicity, or ambient radiation.
+**Wayfinder's Pulse (Lux 1)**
+
+*Ability · 1 Hope · - · RC 1*
+
+Spend 1 Hope. You emit a pulse of light visible only to you. The pulse reveals the following within Far range: the direction and approximate distance of the nearest significant threat (hostile creature, trap, ambush), the nearest exit or navigable path, and any hidden or concealed objects of value or importance. The information is directional, not precise --- you know where, not what. The pulse does not penetrate solid walls thicker than 1 meter.
 
 ---
 
@@ -10425,7 +10514,7 @@ Senna carries the last seeds of a Grove burned after a negotiation they failed t
 | HP / Stress / Evasion | 6 / 6 / 10 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Favor | Standing Reputation 2 of 4; Independent Favor Pool 1/session is separate |
 | Technology Access | Common TT1: Light Armor, Melee/Pistols, Neural/Physical Augments |
 
@@ -10468,8 +10557,16 @@ Senna carries the last seeds of a Grove burned after a negotiation they failed t
 ### Awakening Envelope
 
 - **Power of Suggestion (3 Hope).** Choose: plant an idea that grants an ally Advantage on their next Presence, Knowledge, or Finesse Roll; create an opening for an ally’s next attack or Agility Roll to avoid detection; or gather one secret Clue from the social field.
-- **Silver Tongue - Social 1.** Spend 1 Hope on a Presence Roll to persuade, deceive, or convince; add Tier (+1 at Level 1) to the total. Treat a Hope die showing 11 as a face of 12 for this Roll; this may create a Critical Success and can never create a negative result.
-- **Spark of Hope - Lux 1.** Spend 1 Hope and touch an ally within Close to clear 1 Stress; it cannot target Senna.
+**Silver Tongue (Social 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope when making a Presence Roll to persuade, deceive, or convince. Add your Tier (1-3) to the total. Treat a Hope die showing 11 as a face of 12 for this roll; this may create a match and therefore a Critical Success, but can never create a negative result.
+**Spark of Hope (Lux 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope. Touch an ally within Close range. They clear 1 Stress. You cannot target yourself.
 
 ---
 
@@ -10497,7 +10594,7 @@ Rourke is a Kryx pack-warrior who turned away from an offered Awakening after se
 | HP / Stress / Evasion | 6 / 6 / **13** (base 11, Unbroken Focus +1, Flexible +1) |
 | Armor | Frontier Vest; Major 6, Severe 12; 3 Slots; Flexible |
 | Carrying Capacity | 8 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: Light Armor, Melee/Pistols, Physical Augments |
 
@@ -10510,7 +10607,7 @@ Rourke is a Kryx pack-warrior who turned away from an offered Awakening after se
 #### Ancestry, Community, and Affiliation
 
 - **Pack Intuition.** When an ally within Very Close is targeted, mark 1 Stress for Advantage on Rourke’s next attack against that foe.
-- **Biolume Howl.** Unarmed attacks deal d6 Void. Once per session, mark 1 Stress during an unarmed attack to make the target Dazed and mark 1 Effort Track segment.
+- **Biolume Howl.** Rourke's unarmed attacks deal d6 Void. Once per session, after one causes HP loss, mark 1 Stress to apply Core Dazed and gain 1 Hope or Effort as appropriate, up to the cap.
 - **Frontier Colony - Scrap-Savvy Ingenuity.** When improvising a simple tool or device from scrap, make a Knowledge (Tech) Roll, DC 10. Success works for the scene; Failure with Hope works once and then fails safely; Failure with Fear consumes the scrap without producing a working device. A Critical Success also creates one additional useful function agreed before the Roll. Once per Long Rest, after a nonmatching result and before narration, sacrifice a sentimental object built into the device to reroll the Hope die and use the new face.
 - **Independent.** One Favor each session for an improvised contact; no Standing or dues.
 
@@ -10541,8 +10638,18 @@ Rourke is a Kryx pack-warrior who turned away from an offered Awakening after se
 ### Awakening Envelope
 
 - **Path to Nirvana (3 Hope).** Spend 3 Hope to enter the Nirvana State and set your Integrity Die to its highest face (Rourke is Tier 1, so **4** on a **d4**; 6 on a d6 at Tier 2, 8 on a d8 at Tier 3+). Choose Agility, Instinct, or Strength for Advantage; become immune to Stunned/Dazed; add 2d6 Kinetic to the first Melee attack against an enemy during the state. Each time you roll with Fear (including a Reaction), reduce the Integrity Die by 1 (never on matching dice); the state ends at 0 or when the scene ends. **Breaking Point:** end the state as a free effect on your action to add **(Proficiency)d6** Kinetic to that action (added once, after multipliers, never doubled on a Crit).
-- **Mind Shield - Neural 1, Reaction.** Mark 1 Stress when targeted by a mental effect or taking Neural damage; reduce Neural damage by `(Proficiency)d6` and gain Advantage to resist the effect.
-- **Kinetic Blast - Kinetic 1.** Spend 1 Hope on a Melee attack; on a hit add Strength + 1d8 Physical with the Kinetic tag. Up to 2 more Hope add `(Proficiency)d6` each; sufficient impact may push and knock Prone on collision.
+**Mind Shield (Neural 1)**
+
+*Ability (Reaction) · 1 Stress · - · RC 1*
+
+*Trigger: You are targeted by a mental effect or take Neural damage.*
+
+Reaction. When targeted by a mental effect or Neural damage, you may Mark 1 Stress. Reduce incoming Neural damage by (Proficiency)×d6 and gain Advantage on any roll to resist the effect.
+**Kinetic Blast (Kinetic 1)**
+
+*Ability · 1 Hope · - · RC 0*
+
+Spend 1 Hope when making a melee attack. Hit: deal Weapon Damage + Strength + 1d8 Physical damage with the Kinetic tag. Empower: spend up to 2 additional Hope (3 total) at the moment of the strike; each adds one (Proficiency)d6 pool of Physical damage with the Kinetic tag. Ballistic Impact: if total damage triggers Overkill, move the target one range band directly away; collision with a solid object applies Prone.
 
 ---
 
@@ -10570,7 +10677,7 @@ Threnody is a Rift Spinner archivist and sculptor who once saw a future in which
 | HP / Stress / Evasion | 6 / 6 / 10 |
 | Armor | Environmental Suit; Major 5, Severe 9; 3 Slots; Life Support |
 | Carrying Capacity | 5 Burden |
-| Effort / Resolve | 2 of 6, Track □ □ / 2d4 |
+| Effort / Resolve | 2 of 6 / 2d4 |
 | Affiliation | Independent Favor Pool: 1 Favor/session |
 | Technology Access | Common TT1: Light Armor, Pistols, Neural Augments, all Equipment |
 
@@ -10593,7 +10700,7 @@ Threnody is a Rift Spinner archivist and sculptor who once saw a future in which
 - **The Reading (2 Effort).** Study a subject with instruments and notes; ask one truthful evidence-bounded question about Veil exposure, Domain signature, history, instability, likely behavior, or the required procedure.
 - **Layered Working.** Every Calibrated Minor Ritual grants two different selected effects to every target.
 - **Calibrated Minor Ritual (Resolve, spend and roll 1).** Work for 10 uninterrupted minutes; affect up to 3 willing creatures for the d4 result in hours. Choose two: +1 to rolls with one Trait; Advantage against one studied environmental hazard; or clear 1 HP after each complete hour. Consume the remaining duration to stabilize one Dying target without healing HP.
-- **Uncanny Power (Resolve, spend and roll 1+).** Roll one Resolve Die per Resolve spent and add Knowledge once; the Keeper gains 1 Fear per Resolve, subject to the hard maximum of 12. The result caps the accessible unlocked Domain level, also capped by character level. Take a full Action, ignore the Power’s Hope cost and printed casting Trait/DC, pay other costs, and make a Knowledge Spellcast Roll against `DC = 10 + Power level`. A Critical Success refunds spent Resolve, not Fear.
+- **Uncanny Power (Resolve, spend and roll 1+).** Roll one Resolve Die per Resolve spent and add Knowledge once. The Keeper gains 1 Fear for each Resolve spent, maximum 12. The total is the highest unlocked Domain level accessible, capped by character level. Choose an eligible Power. Passive and Reaction Powers and Powers requiring a Long-Term Project cannot manifest. Pay the printed Hope cost in Effort and pay other printed costs. A Mystic at 0 Effort cannot manifest. Use its normal activation timing and make a Knowledge Spellcast Roll at DC 10 + Power level in place of its printed Trait or DC. If the activation is interrupted, the Power does not manifest and the costs stay spent. A Critical Success refunds the Resolve spent. The Keeper retains the Fear.
 
 #### Equipment and Anchor
 
@@ -10611,8 +10718,18 @@ Threnody is a Rift Spinner archivist and sculptor who once saw a future in which
 ### Awakening Envelope
 
 - **Reality Unfold (3 Hope).** Gain Advantage on all rolls until Fear dominates one; then mark 1d4 Stress and end the effect.
-- **Mind Shield - Neural 1, Reaction.** Mark 1 Stress when targeted by a mental effect or taking Neural damage; reduce Neural damage by `(Proficiency)d6` and gain Advantage to resist the effect.
-- **Vector Calculus - Void 1.** Spend 1 Hope during an Agility or Finesse (Pilot/Navigate) roll; add Level and treat a Hope die of 10 or less as 11.
+**Mind Shield (Neural 1)**
+
+*Ability (Reaction) · 1 Stress · - · RC 1*
+
+*Trigger: You are targeted by a mental effect or take Neural damage.*
+
+Reaction. When targeted by a mental effect or Neural damage, you may Mark 1 Stress. Reduce incoming Neural damage by (Proficiency)×d6 and gain Advantage on any roll to resist the effect.
+**Vector Calculus (Void 1)**
+
+*Ability · 1 Hope · - · RC 1*
+
+Spend 1 Hope when making an Agility or Finesse (Pilot/Navigate) Roll. Add your Tier (1-3) to the total. Treat a Hope die showing 1 as a face of 2 for this Roll; this may create a match and therefore a Critical Success, but can never create a negative result.
 - **Awakened Mystic settings:** Spellcast Trait changes to Instinct; Veil Alignment is Void, so Lux Powers cannot enter the active Loadout. The Archive remains as research, but Resolve and **Uncanny Power** switch off.
 
 ---
@@ -10624,9 +10741,9 @@ Threnody is a Rift Spinner archivist and sculptor who once saw a future in which
 # 17. Pregen Quick Reference
 
 
-### *Hearts in the Void* - 12.06 Rules Authority
+### *Hearts in the Void* - 12.7 Rules Authority
 
-Use beside **16. Pregenerated Crew**. All ten characters begin **Level 1, Sleeping, with 3 Experiences at +2, 2 Effort of 6, an empty two-segment Effort Track, and 2d4 Resolve**.
+Use beside **16. Pregenerated Crew**. All ten characters begin **Level 1, Sleeping, with 3 Experiences at +2, 2 Effort of 6, and 2d4 Resolve**.
 
 ### Crew at a Glance
 
@@ -10657,18 +10774,23 @@ Roll one **Hope d12** and one **Fear d12**, add the relevant Trait, and compare 
 | 20 | Difficult |
 | 25 | Extreme |
 | 30 | Nearly Impossible |
+- Total meets or exceeds the DC: success.
+- Hope higher on a meaningful nonmatching Roll: gain 1 Hope if Awakened or 1 Effort if Sleeping, even on failure.
+- Fear higher on a player Roll: the Keeper gains 1 Fear, maximum 12. After a successful Roll apply only the stated complication. On Failure with Fear use the declared consequence. Ordinary Keeper attacks and adversary Reaction Rolls do not generate Fear from dominance.
+- Matching dice always give a Critical Success. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress and gain 1 Effort and 1 Resolve. Apply each cap separately. A PC attack critical doubles the normal damage dice and adds flat modifiers once. A Keeper attack critical maximizes the normal dice and adds flat modifiers once. Matching attack dice hit regardless of Evasion.
+- Meaningful uncertainty calls for a Roll. Routine actions grant no Roll reward.
 
-- Total meets or exceeds DC: success.
-- Hope higher on a meaningful roll: mark 1 Effort Track segment, even on failure.
-- On a player Roll with Fear higher, the Keeper gains 1 Fear, subject to the hard maximum of 12; success or failure still follows the total. Keeper-controlled nonmatching attacks generate no Fear unless a printed action has an explicit trigger. Fear resets each session, never carries over, and excess above 12 is lost.
-- Matching dice: always a Critical Success regardless of total. Awakened clear 1 Stress and gain 1 Hope. Sleeping clear 1 Stress, mark both Effort Track segments, resolve the completed Track for 1 Effort, then gain 1 further point in Effort or Resolve; if Effort is full, take Resolve. On a player attack, matching dice connect regardless of Evasion; double the complete normal damage-dice pool and apply flat modifiers once. Keeper attack Critical Successes maximize the normal damage dice and apply flat modifiers once.
-- No uncertainty or meaningful consequence: do not roll, and do not mark the Effort Track.
+### Spotlight and Fear
+
+The Keeper begins each session with **1d4+2 Fear**, maximum **12**. Players pass the Spotlight among eligible characters as fiction allows. After a failed or Fear-dominant player **Action Roll**, the Keeper takes it for free. Taking it otherwise costs 1 Fear, except that the Keeper takes a free closing Spotlight if all eligible PCs have acted and the Keeper has yet to act. A Keeper Spotlight runs one block of actions. End the sweep once every eligible PC and the Keeper have taken a Spotlight, then resolve end-of-round effects once. A PC may act more than once if they receive the Spotlight again before the sweep ends.
+
+**Example.** A Sleeping PC at 2 Effort makes a meaningful Action Roll and fails with Hope. They gain 1 Effort and pass the Spotlight to the Keeper. When they next roll matching faces with 1 Stress marked and room in both pools, clear 1 Stress and gain 1 Effort and 1 Resolve.
 
 ### Effort and Resolve
 
-**Effort** begins at 2, maximum 6. When both Effort Track segments are marked, clear them and gain 1 Effort. The track is the only normal Effort generator; Recovery does not create Effort.
+**Hope and Effort** normally start at 2 and have a maximum of 6. At session start reset the appropriate resource to 2. When resuming the same unfinished scene, the Keeper may instead apply the Chapter 9 continuation exception. Resolve persists between sessions and starts full at character creation.
 
-At 0 Effort, a Sleeping character may pay 1 HP to invoke an Effort feature. They become **Burned Out**: maximum Stress is reduced by 1 until their next Recovery.
+At 0 Effort, a Sleeping character may invoke an Effort Feature by paying 1 HP, marking 1 Stress and becoming **Burned Out**. Reduce maximum Stress by 1 until the next Recovery. The same character still gains Effort normally. When a rule asks for Hope, a Sleeping character pays the same Effort cost. Burnout cannot pay a Power's cost.
 
 **Resolve** begins full at 2d4. It never recovers on its own: choose **Prepare** on a Short Rest to recover 1 die, or on a Long Rest to restore the full pool (Corebook Chapter 7). Resolve adds only to totals; it never changes dominance or creates a critical.
 
@@ -10684,34 +10806,34 @@ At 0 Effort, a Sleeping character may pay 1 HP to invoke an Effort feature. They
 | 2 | The Opening | Gain Advantage on the next roll through preparation, position, or experience. |
 | 2 | Try Again | Reroll one Duality die and use the new result. |
 | 2 | Brace | Reduce the next visible incoming hit by one severity band without Armor. |
-| 2 | Cover the Angle | Reaction: an ally’s next roll before the end of this Spotlight gains +2. |
+| 2 | Cover the Angle | Reaction: one ally within range gains +2 on their next Core Trait Roll before the start of your next Spotlight. |
 | 3, optional | Second Wind | Clear 2 Stress outside a rest. |
 | 3, optional | Seize the Moment | After success, add one Keeper-approved favorable branch. |
 
 **Honed Edge:** add `Level − 1` once to damage; at Level 1 this is +0.
 
-**Experiences:** invoke one relevant Experience per roll for free while Sleeping. The Chapter 7 detailed rule controls over older lines that still print an Effort cost.
+**Experiences:** invoke one relevant Experience per Roll. Sleeping characters invoke it free; Awakened characters pay 1 Hope.
 
 ### Rest and Recovery
 
 Each character chooses **two different** moves. A move cannot be chosen twice unless a printed Feature says otherwise.
 
-- **Short Rest:** Tend Wounds clears `1d4 + Tier` HP; Clear Stress clears `1d4 + Tier` Stress; Repair Armor restores `1d4 + Tier` Armor Slots with suitable tools; Prepare grants 1 Hope if Awakened or 1 Resolve if Sleeping.
-- **Long Rest:** Recover clears all HP; Decompress clears all Stress, including Long Bruise; Repair All Armor restores all Armor Slots; Prepare restores Hope to its normal session-start value if Awakened or Resolve to maximum if Sleeping.
-- A Sleeping character needs their named Recovery Anchor only to choose Clear Stress or Decompress. If it is unavailable, the other rest moves still work, and a new Anchor may be established over a Long Rest. Rest and Recovery never generate Effort.
+- **Short Rest:** Tend Wounds clears 1d4 + Tier HP; Clear Stress clears 1d4 + Tier Stress; Repair Armor restores 1d4 + Tier Armor Slots with suitable tools; Prepare grants 1 Hope or Effort and restores 1 Resolve to a Sleeping character.
+- **Long Rest:** Recover clears all HP; Decompress clears all Stress, including Long Bruise; Repair All Armor restores all Armor Slots; Prepare grants 2 Hope or Effort and restores a Sleeping character's full Resolve pool.
+- The Recovery Anchor is required for a Sleeping character to choose Clear Stress or Decompress. Other moves still work without it. A new Anchor may be established during a Long Rest.
 
 ### Attacks, Damage, and Armor
 
-1. Roll Duality + weapon Trait against Evasion.
-2. On a hit, roll the weapon expression. At Proficiency 1, roll the listed dice normally; never add the attack Trait to damage.
-3. Below Major marks 1 HP; Major to below Severe marks 2 HP; Severe or above marks 3 HP. Every full 10 above Severe adds 1 HP.
-4. Mark one Armor Slot to lower a hit by one severity: Overkill -> Severe -> Major -> Minor -> no HP.
+1. Roll Duality + weapon Trait against Evasion. On a hit, roll the weapon expression. At Proficiency 1 use the listed dice; only an explicit Feature adds a Trait to damage.
+2. Apply raw absorption, then fixed or fractional reductions, then the damage type's Penetration. Damage reduced to zero costs no HP.
+3. Compare the remaining damage with Major and Severe. A positive hit below Major marks 1 HP, Major marks 2, and Severe marks 3. Each full 10 over Severe adds 1 HP.
+4. Spend an eligible Armor Slot to lower severity one step. Apply any explicit restriction. Mark Temporary HP before the target's own HP.
 
 Relevant weapon features in this crew:
 
 - **Reliable:** +1 on the attack roll.
 - **Armor Piercing:** reduce the target’s maximum Armor Slots by 1 until its next Long Rest; repeated applications stack.
-- **Stunning:** when an adversary is damaged, apply Stunned if the feature says so. When a player character is affected, that player makes the listed Strength Reaction Roll against the Feature DC; on failure, apply the Core Stunned condition and its normal clearing rule. The Keeper does not make a Duality Roll for adversaries.
+- **Stunning:** After a hit causes HP loss, the target makes the weapon's Strength Reaction Roll against its Feature DC (DC 10 for these Shock Batons). Use a printed adversary Trait or +0 when absent. On a failure apply Core Stunned and its clearing rule. A Keeper Reaction grants no Fear or Path resource.
 - **Poison:** when the attack causes HP loss, the target marks 1 Stress.
 - **Concealable:** while concealed it adds no Burden; a routine search finds it only with Instinct Roll, DC 15.
 - **Paired +1:** while wielding two Paired weapons, add +1 from one weapon to the damage of an attack with either; apply only one Paired bonus.
@@ -10721,24 +10843,13 @@ Relevant weapon features in this crew:
 
 ### Starship Sensor Lock
 
-The Sensor Officer spends their Spotlight and chooses one vehicle- or starship-scale target in sensor range. Personal-scale creatures and characters cannot carry a Sensor Lock. Roll Knowledge: Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock.
+The Sensor Officer spends their Spotlight and chooses one vehicle- or starship-scale target in sensor range. Personal-scale creatures and characters cannot carry a Sensor Lock. Make an unmodified Knowledge Roll (do not add Sensors): Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock.
 
 Evasive movement breaks a Lock automatically at Long or Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement or Adjacent. It also drops if the locking Sensor Array goes offline. At Extreme, only Guided or explicitly sensor-guided weapons can exploit it. Guided never creates a Lock.
 
 ### Awakening During the Adventure
 
-Awakening is available here only because the Charon’s Refuge crisis is a qualifying campaign event. It is an individual response to that trigger, never a group vote, mandatory upgrade, level reward, or option a player can select at will.
-
-1. Convert current Effort to current Hope one-for-one; maximum 6.
-2. Switch off Effort Track, Burnout, Common Efforts, Honed Edge, Resolve/Moves, Recovery Anchor, the Sleeping Effort Feature, and the Sleeping Class Feature.
-3. Activate the corresponding Awakened Hope Feature, Awakened Class Feature, and the two Powers in that character’s Awakening Envelope.
-4. Use the Awakened Class entry’s Spellcast Trait. A Mystic changes from Knowledge to Instinct and chooses Neural + Lux or Neural + Void; Lux and Void cannot both be prepared.
-5. Experiences remain but now cost 1 Hope to invoke.
-6. Do not heal HP, clear Stress, repair Armor, refresh resources, or erase Conditions.
-
-The character remains the same person with the same Class, Traits, Connections, equipment, debts, injuries, and consequences. Their Subclass choice and upgrade tier convert to the corresponding Awakened Subclass and Foundation. The player may replace either prepared Level 1 Power with another accessible Level 1 Power at the moment of Awakening.
-
-The pregenerated crew is Level 1 and does not multiclass. For an advanced custom Sleeping multiclass, retire the secondary Resolve Move, convert the secondary Effort Feature to its Hope version, and activate the recorded Dormant Domain without starter Powers, Slot refund, or extra Slot cost.
+Awakening follows the event and the individual player's choice in Section 13. Apply that section's transition once, preserving current injury and spent resources. Open the two Powers on that character's envelope when the change takes effect.
 
 ### Keeper Teaching Notes
 
@@ -10747,7 +10858,7 @@ The pregenerated crew is Level 1 and does not multiclass. For an advanced custom
 
 ### Canon Locations
 
-- Corebook 12.06, Chapter 7: Sleeping resources, Common Efforts, classes, Moves, Recovery, and event-triggered Awakening.
+- Corebook 12.7, Chapter 7: Sleeping resources, Common Efforts, classes, Moves, Recovery, and event-triggered Awakening.
 - Chapter 8: Trait array, Experiences, affiliation start, equipment package, Connections.
 - Chapters 9-10: Duality, DCs, rests, attacks, damage, Conditions.
 - Chapter 11: Sleeping multiclass conversion and Dormant Domain activation.
@@ -10756,6 +10867,8 @@ The pregenerated crew is Level 1 and does not multiclass. For an advanced custom
 - The complete pregen section records the compatibility rulings used by this adventure.
 
 # VERSION CONTROL
+
+**12.7 (rules synchronization)** - Rebuilt the ten Sleeping sheets and their Awakening envelopes, the shared Spotlight, Duality and Recovery rules, the Queen and Dock K-17 profiles, and the escape clock reminder. Adventure edition 1.0 and the fourteen map plates are retained.
 
 **12.06 (editorial corrections pass)** - The Awakening pregen's Path to Nirvana was synchronized to the Corebook Integrity Die model (Tier-sized Integrity Die plus Breaking Point), replacing its "Proficiency rounds" duration. Typography aligned to house standard.
 
@@ -10769,20 +10882,32 @@ The pregenerated crew is Level 1 and does not multiclass. For an advanced custom
 
 # MAP PLATES
 
-Each plate below is provided in a printer-friendly (black and white) version first, then the full-colour version. Use whichever suits your table.
+Fourteen plates: seven adventure maps, each in print and colour versions.
 
-@@MAP maps/Map_Plate_1_Charons_Refuge_Master_Station_Overview_Print_4000x6000.png | Plate 1 (Print / B&W) - Master Station Overview
-@@MAP maps/Map_Plate_1_Charons_Refuge_Master_Station_Overview_Color_4000x6000.png | Plate 1 (Colour) - Master Station Overview
-@@MAP maps/Map_Plate_2_Charons_Refuge_Docking_Ring_Outer_Berths_Print_4000x6000.png | Plate 2 (Print / B&W) - Docking Ring & Outer Berths
-@@MAP maps/Map_Plate_2_Charons_Refuge_Docking_Ring_Outer_Berths_Color_4000x6000.png | Plate 2 (Colour) - Docking Ring & Outer Berths
-@@MAP maps/Map_Plate_3_Charons_Refuge_Commercial_Residential_Sectors_Print_4000x6000.png | Plate 3 (Print / B&W) - Commercial & Residential Sectors
-@@MAP maps/Map_Plate_3_Charons_Refuge_Commercial_Residential_Sectors_Color_4000x6000.png | Plate 3 (Colour) - Commercial & Residential Sectors
-@@MAP maps/Map_Plate_4_Charons_Refuge_Engineering_Emergency_Holdouts_Print_4000x6000.png | Plate 4 (Print / B&W) - Engineering & Emergency Holdouts
-@@MAP maps/Map_Plate_4_Charons_Refuge_Engineering_Emergency_Holdouts_Color_4000x6000.png | Plate 4 (Colour) - Engineering & Emergency Holdouts
-@@MAP maps/Map_Plate_5_Charons_Refuge_Research_Access_Hidden_Kurogane_Labs_Print_4000x6000.png | Plate 5 (Print / B&W) - Research Access & Hidden Kurogane Labs
-@@MAP maps/Map_Plate_5_Charons_Refuge_Research_Access_Hidden_Kurogane_Labs_Color_4000x6000.png | Plate 5 (Colour) - Research Access & Hidden Kurogane Labs
+# MAP: Plate 1 (Print / B&W) - Master Station Overview
 
+# MAP: Plate 1 (Colour) - Master Station Overview
 
-The following fourteen full-page plates reproduce the seven adventure maps twice: printer-friendly first, then full colour. Use the print set at the table and the colour set on screen or as a projection reference.
+# MAP: Plate 2 (Print / B&W) - Docking Ring & Outer Berths
 
----
+# MAP: Plate 2 (Colour) - Docking Ring & Outer Berths
+
+# MAP: Plate 3 (Print / B&W) - Commercial & Residential Sectors
+
+# MAP: Plate 3 (Colour) - Commercial & Residential Sectors
+
+# MAP: Plate 4 (Print / B&W) - Engineering & Emergency Holdouts
+
+# MAP: Plate 4 (Colour) - Engineering & Emergency Holdouts
+
+# MAP: Plate 5 (Print / B&W) - Research Access & Hidden Kurogane Labs
+
+# MAP: Plate 5 (Colour) - Research Access & Hidden Kurogane Labs
+
+# MAP: Plate A (Print) - Harrow Dock Acquisition Yard
+
+# MAP: Plate A (Colour) - Harrow Dock Acquisition Yard
+
+# MAP: Plate B (Print) - Dock K-17: The Collector Hangar
+
+# MAP: Plate B (Colour) - Dock K-17: The Collector Hangar

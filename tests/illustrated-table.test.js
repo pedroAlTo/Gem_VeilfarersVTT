@@ -72,6 +72,8 @@ test('all seven domains show distinct level 2–10 paintings in compact and enla
     const card = powerCard(p, 'loadout');
     const { illustration, cell } = card.art;
     checkImage(illustration);
+    // Tactical Overwatch moved to Kinetic 4 in 12.7 and keeps its own whole painting.
+    if (p.n === 'Tactical Overwatch') { assert.match(illustration, /level-1\/tactical-overwatch/); slots.add(illustration); continue; }
     assert.ok(Number.isInteger(cell) && cell >= 0 && cell < 9, p.n);
     slots.add(illustration + '#' + cell);
     for (const large of [true, false]) {

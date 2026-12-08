@@ -3,10 +3,10 @@
 // window where the Keeper decides, and works out the result. Corebook, levels 1-2:
 // - Force Shield (Kinetic 1, 1 Hope): you or an ally in Very Close is hit → +3 Evasion against
 //   that attack; if it then misses, the attacker takes (Proficiency)d4 Physical (Kinetic).
-// - Tactical Overwatch (Kinetic 1, 1 Hope): an ally in Close is targeted → Advantage on their
-//   defense (the attack has Disadvantage) and 2 temporary Armor Slots until your next Spotlight.
-// - Photon Shield (Lux 2, 1 Stress): an ally in Close takes HP damage from an attack → the damage
-//   drops by your Tier + 2 before the thresholds (doubled against Veil-Touched creatures).
+// - Tactical Overwatch (Kinetic 4 since 12.7, 1 Hope): an ally in Close is targeted → +2 Evasion
+//   and 2 temporary Armor Slots until your next Spotlight.
+// - Photon Shield (Lux 2, 1 Stress): an ally in Close would take damage from an attack → it drops
+//   by your Tier × 5 before the thresholds (doubled when the attacker is Veil-Touched; 12.7).
 // - Impact Absorption (Kinetic 2, 1 Stress): you take Physical damage → it drops by
 //   (Proficiency)d6 + 2; on your next Spotlight one attack adds the amount absorbed.
 // - Mind Shield (Neural 1, 1 Stress): you take Neural damage → it drops by (Proficiency)d6.
@@ -75,11 +75,14 @@ export function reduceComponents(components = [], amount = 0, types = null) {
 // rolled: [{ name, actorId, actorName, amount, faces, label, types }].
 export function damageReactions({ target, attacker, components, tokens, map, data, random = Math.random }) {
   const out = [];
-  // Kinetic Barrier: the target's own barrier absorbs first (no price; it dissipates when spent).
+  // Kinetic Barrier (Corebook 12.7): the target's own field rolls (Proficiency) Field Dice; the sum
+  // comes off the raw damage (step 1) and each natural 1 spends a charge (no price).
   const wall = barrier(target), total = components.reduce((n, p) => n + (p.amount || 0), 0);
   if (wall && total > 0) {
-    const amount = Math.min(wall.left, total);
-    out.push({ name: 'Kinetic Barrier', actorId: target.id, actorName: target.name, amount, faces: [], free: true, types: null, label: `Kinetic Barrier de ${target.name}: absorbe ${amount} (le quedan ${wall.left})` });
+    const faces = roll(wall.dice, wall.sides, random), sum = faces.reduce((a, b) => a + b, 0), ones = faces.filter(f => f === 1).length;
+    const amount = Math.min(sum, total), left = Math.max(0, wall.charges - ones);
+    out.push({ name: 'Kinetic Barrier', actorId: target.id, actorName: target.name, amount, faces, ones, free: true, types: null,
+      label: `Kinetic Barrier de ${target.name}: −${amount} (${wall.dice}d${wall.sides} [${faces.join(', ')}]${ones ? `; ${ones} × 1: ${left ? `quedan ${left} cargas` : 'se disipa'}` : `; ${wall.charges} cargas`})` });
   }
   const touches = types => !types || components.some(p => p.amount > 0 && p.types?.some(t => types.includes(t)));
   for (const [name, rule] of Object.entries(REACTIONS)) {
@@ -87,7 +90,7 @@ export function damageReactions({ target, attacker, components, tokens, map, dat
     for (const reactor of reactorsFor(name, target, tokens, map, data)) {
       let amount, faces = [], label;
       if (name === 'Photon Shield') {
-        const base = tierOf(reactor.level) + 2, doubled = veilTouched(attacker);
+        const base = tierOf(reactor.level) * 5, doubled = veilTouched(attacker);
         amount = base * (doubled ? 2 : 1);
         label = `Photon Shield de ${reactor.name} (1 Stress): −${amount}${doubled ? ' (Veil-Touched: doble)' : ''}`;
       } else {

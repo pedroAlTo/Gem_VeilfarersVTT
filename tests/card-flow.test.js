@@ -19,7 +19,7 @@ test('every Power of levels 1-3 has a hand-written one-line summary that fits on
     assert.ok(cardSummary(card(power.n), hero).length <= 110, power.n);
   }
   assert.equal(cardSummary(card('Stellar Lance'), hero), 'Ataque a distancia · Presence DC 15 · Far · 2d8 Energy (Radiant) · Devastating contra Heavy');
-  assert.equal(cardSummary(card('Photon Shield'), hero), 'Reacción · aliado Close dañado · −4 al daño (doble contra Veil-Touched)', 'Tier 2 + 2');
+  assert.equal(cardSummary(card('Photon Shield'), hero), 'Reacción · aliado Close dañado · −10 al daño (doble si el atacante es Veil-Touched)', 'Tier 2 × 5 (Corebook 12.7)');
   // Any other card: built from its printed data.
   const high = powerCard(data.powers.find(p => p.l >= 6 && /\(Proficiency\)\s*[×x]\s*d\d+/i.test(p.txt)), 'loadout');
   assert.match(autoSummary(high, hero), /2d\d+ \w+/);
@@ -27,7 +27,7 @@ test('every Power of levels 1-3 has a hand-written one-line summary that fits on
 
 test('a card says its state, and one click knows what the card needs', () => {
   assert.deepEqual(cardStatus(card('Stellar Lance'), { ...hero, hope: 0 }), { cls: 'no', text: 'Falta 1 Hope' });
-  assert.deepEqual(cardStatus(card('Kinetic Barrier'), { ...hero, effectClocks: [{ name: 'Kinetic Barrier' }] }), { cls: 'active', text: 'Activa · 10/10' });
+  assert.deepEqual(cardStatus(card('Kinetic Barrier'), { ...hero, effectClocks: [{ name: 'Kinetic Barrier' }] }), { cls: 'active', text: 'Activa · 2 cargas' });
   assert.deepEqual(cardStatus(card('Silver Tongue'), { ...hero, effectClocks: [{ name: 'Silver Tongue' }] }), { cls: 'ready', text: 'Preparada' });
   assert.deepEqual(cardStatus(card('Blinding Flash'), hero), { cls: 'react', text: 'Reacción' });
   assert.equal(cardStatus(card('Spark of Hope'), hero), null);

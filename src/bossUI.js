@@ -37,6 +37,9 @@ export async function openBossEditor(tokenId, catalog) {
       const phase = { ...draft.states[[...q('[data-states]').children].indexOf(section)], name: value('name').trim(), defeat: value('defeat'), clearMode: value('clearMode'), trigger: value('trigger'), hpMode: value('hpMode'), threshold: Number(value('threshold')), clockId: value('clockId'), transition: value('transition'), notes: value('notes'), stats: {} };
       for (const key of Object.keys(statLabels)) if (value(key) !== '') phase.stats[key] = Number(value(key));
       if (value('damageExpression').trim()) phase.stats.damageExpression = value('damageExpression').trim();
+      // The phase's Traits (Hearts in the Void 12.7) have no field here: editing keeps them.
+      const kept = draft.states[[...q('[data-states]').children].indexOf(section)]?.stats?.traits;
+      if (kept) phase.stats.traits = kept;
       return phase;
     });
     return draft;
@@ -91,12 +94,13 @@ export async function openBossEditor(tokenId, catalog) {
       notify('Nueva fase. Narra la transición y resuelve las habilidades impresas.');
     });
   }
+  let profileTraits = null; // the boss's printed Traits (Keeper's Companion 12.7)
   q('[data-load]').onclick = () => error(() => {
     const profile = profiles.find(p => p.id === q('[data-template]').value);
     if (!profile) throw new Error('Elige un perfil de referencia.');
     draft = { index: 0, profileId: profile.id, requiresTiming: profile.requiresTiming, states: structuredClone(profile.states) };
     q('[data-boss-name]').value = profile.name.replace(/ ENCOUNTER TYPE:.*/, '');
-    source = profile.source + '\n\n' + profile.text;
+    source = profile.source + '\n\n' + profile.text; profileTraits = profile.traits || null;
     // Unprinted statistics stay blank and explicitly inherit this adversary's base sheet.
     for (const phase of draft.states) phase.transition ||= profile.trigger || 'Consulta y confirma el disparador impreso del perfil.';
     q('[data-start]').checked = true; renderStates();
@@ -113,6 +117,7 @@ export async function openBossEditor(tokenId, catalog) {
     let preview = current; for (const phase of draft.states) preview = validateActor(applyBossStats(preview, phase));
     const updated = start ? applyBossStats(current, draft.states[0]) : structuredClone(current);
     updated.name = q('[data-boss-name]').value.trim(); updated.roleTag = 'Boss · ' + q('[data-boss-role]').value;
+    if (profileTraits) updated.traits = { ...profileTraits };
     updated.boss = draft; validateActor(updated); store.updateToken(tokenId, updated); modal.remove(); openBossEditor(tokenId, profiles);
     notify('Estados del boss guardados.');
   }); };

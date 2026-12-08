@@ -127,7 +127,8 @@ html body .session-current { background: rgba(42, 11, 92, 0.32); border-color: v
 html body .help-dialog .help-hero h2 { font-family: var(--font-body); letter-spacing: 0.12em; color: #fff; }
 html body .help-dialog .help-guide-grid h3,
 html body .help-dialog .help-release h3,
-html body .help-dialog .help-shortcuts h3 { color: #fff; letter-spacing: 0.08em; }
+html body .help-dialog .help-shortcuts h3,
+html body .help-dialog .keeper-screen-grid h3 { color: #fff; letter-spacing: 0.08em; }
 
 /* ---- Paneles flotantes de la mesa ------------------------------------------ */
 
@@ -148,6 +149,7 @@ html body .keeper-party-card { background: rgba(42, 11, 92, 0.32); border-color:
 html body .dossier-body .hud-input { background: rgba(13, 4, 32, 0.75); }
 html body .dossier-thresholds { background: rgba(42, 11, 92, 0.25); border-color: var(--vx-line); border-radius: 0; }
 html body .help-guide-grid article,
+html body .keeper-screen-grid article,
 html body .help-release { background: rgba(42, 11, 92, 0.28); border-color: var(--vx-line); border-radius: 0; }
 html body .room-card { background: rgba(42, 11, 92, 0.28); border-color: var(--vx-line); border-radius: 0; }
 html body .room-current,

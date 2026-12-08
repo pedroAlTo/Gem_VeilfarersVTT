@@ -2371,7 +2371,7 @@
 "damage": "d8 phys.",
 "range": "Melee",
 "burden": 1,
-"features": "Finesse, Silent, Anti-Psionic",
+"features": "Finesse, Silent, Anti-Neural",
 "family": "Melee",
 "cost": "9 Cr",
 "wt": 3
@@ -2515,7 +2515,7 @@
 "damage": "d8+4 ene.",
 "range": "Close",
 "burden": 1,
-"features": "Energy, Stun, Anti-Psionic",
+"features": "Energy, Stun, Anti-Neural",
 "family": "Pistols",
 "cost": "9 Cr",
 "wt": 3
@@ -4568,7 +4568,7 @@
 "category": "augmentations",
 "tier": "Military (TT2)",
 "tierRank": 2,
-"benefit": "Colony of medical nanites permanently hosted in the body: Accelerated Healing: Recover HP at twice normal rate Wound Stabilization: Cannot bleed out; wounds automatically stabilize Disease Resistance: Advantage on Reaction Rolls against disease Toxin Processing: Advantage on Reaction Rolls against poisons and toxins (stacks with Toxin Filter)",
+"benefit": "When you choose Tend Wounds during a Short Rest, add 1 to the HP it restores, up to maximum HP. Once per Long Rest, if you enter Dying at exactly 0 HP and the implant is online, you may use its reserve to stabilize immediately at 0 HP. Clear Dying and Final Progress and remain Incapacitated until healed above 0 HP. This is automatic stabilization only after the user elects to spend the reserve. It cannot reverse death or a Death Move. Gain Advantage on Reaction Rolls against disease and poison; it does not stack with a Toxin Filter.",
 "description": "Medical nanites are microscopic machines that circulate through the bloodstream, repairing damage, fighting infections, and maintaining optimal biological function. The nanites are self-replicating and self-maintaining; once installed, they persist indefinitely. Users sometimes describe a sense of robust health, an awareness that their body is constantly being optimized and repaired.",
 "complexity": "2",
 "installDC": "15",
@@ -4576,7 +4576,7 @@
 "family": "Utility",
 "cost": "4 Credits",
 "wt": 2,
-"use": "Colony of medical nanites permanently hosted in the body: Accelerated Healing: Recover HP at twice normal rate Wound Stabilization: Cannot bleed out; wounds automatically stabilize Disease Resistance: Advantage on Reaction Rolls against disease Toxin Processing: Advantage on Reaction Rolls against poisons and toxins (stacks with Toxin Filter)"
+"use": "When you choose Tend Wounds during a Short Rest, add 1 to the HP it restores, up to maximum HP. Once per Long Rest, if you enter Dying at exactly 0 HP and the implant is online, you may use its reserve to stabilize immediately at 0 HP. Clear Dying and Final Progress and remain Incapacitated until healed above 0 HP. This is automatic stabilization only after the user elects to spend the reserve. It cannot reverse death or a Death Move. Gain Advantage on Reaction Rolls against disease and poison; it does not stack with a Toxin Filter."
 },
 {
 "id": "bk_rs_aug_tool-hand",
@@ -4619,15 +4619,14 @@
 "category": "augmentations",
 "tier": "Experimental (TT3)",
 "tierRank": 3,
-"benefit": "Enhanced nanite colony provides all Basic benefits plus: Rapid Healing: Recover HP at four times normal rate Limb Regrowth: Can regenerate lost limbs over time (1 month) Trauma Response: Automatic emergency treatment for critical injuries Aging Resistance: Significantly slowed biological aging",
-"description": "Advanced medical nanites represent the upper tier of regenerative technology. The nanite colony is large enough and sophisticated enough to rebuild lost tissue from scratch, given time. Users effectively cannot die from blood loss or organ failure unless the nanite colony itself is destroyed. The anti-aging effects are a side benefit, the nanites simply keep the body at optimal function regardless of chronological age.",
+"benefit": "Use the standard Medical Nanite Reservoir rules, increasing the Tend Wounds bonus to +2. This replaces the basic reservoir and uses the same once-per-Long-Rest stabilization reserve. With a month of supervised recovery it can regrow a lost limb or organ. Aging slows to approximately one quarter of normal as a long-term narrative effect.",
 "complexity": "3",
 "installDC": "20",
 "stressCost": 0,
 "family": "Utility",
 "cost": "9 Credits",
 "wt": 3,
-"use": "Enhanced nanite colony provides all Basic benefits plus: Rapid Healing: Recover HP at four times normal rate Limb Regrowth: Can regenerate lost limbs over time (1 month) Trauma Response: Automatic emergency treatment for critical injuries Aging Resistance: Significantly slowed biological aging"
+"use": "Use the standard Medical Nanite Reservoir rules, increasing the Tend Wounds bonus to +2. This replaces the basic reservoir and uses the same once-per-Long-Rest stabilization reserve. With a month of supervised recovery it can regrow a lost limb or organ. Aging slows to approximately one quarter of normal as a long-term narrative effect."
 },
 {
 "id": "bk_rs_aug_electromagnetic-pulse-shielding",
@@ -6699,7 +6698,7 @@
 "category": "gear",
 "tier": "GREY",
 "tierRank": 1,
-"use": "Spend an Action and one dose on a stabilized target; it clears 3d8 HP, up to maximum. A patient benefits once per Long Rest.",
+"use": "Spend an Action and one dose on a stabilized target; it clears 2d4 HP, up to maximum. A patient benefits once per Long Rest.",
 "family": "Médico",
 "cost": "5 Cr",
 "wt": 3,
@@ -6713,7 +6712,7 @@
 "category": "gear",
 "tier": "Mercado negro (TT3)",
 "tierRank": 3,
-"use": "A stabilized target clears 1 HP after each complete minute for up to 1 hour. It cannot affect Dying or Final before stabilization.",
+"use": "A stabilized target clears 1 HP after each complete ten minutes for one hour, up to 6 HP total. No benefit while Dying or Final. Additional doses replace the running duration without stacking.",
 "family": "Médico",
 "cost": "10 Cr",
 "wt": 4,

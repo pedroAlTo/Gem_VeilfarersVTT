@@ -4,7 +4,8 @@
 // a per-turn effect (Rapid Regeneration: +1 HP) apply it when the Spotlight marks them.
 import { store } from './state.js';
 import { notify } from './ui.js';
-import { tickClocks, clockAt } from './effectClocks.js';
+import { tickClocks, clockAt, isTurnClock } from './effectClocks.js';
+import { onRoundChange, canReceiveHealing } from './combatState.js';
 
 const isTable = () => store.sessionRole !== 'player';
 
@@ -115,3 +116,42 @@ export function startEffectClocks() {
   };
   attach();
 }
+
+// The turn of a round that closed without the target taking the Spotlight (v2.68.5, user report:
+// «avanzar una ronda no hace trigger del rapid regeneration»): its turn clocks count that turn now,
+// with their effect (+1 HP). Those counted when it took the Spotlight in that round are skipped.
+export function closeRoundTurns(table, round) {
+  const map = table.getActiveMap?.();
+  if (!map || table.sessionRole === 'player') return [];
+  const closing = `${map.id}/${round - 1}`, lines = [];
+  const before = table.tableActing; table.tableActing = true;
+  try {
+    for (const token of table.state.tokens.filter(t => t.mapId === map.id && !t.inReserve)) {
+      const due = (token.effectClocks || []).filter(c => isTurnClock(c) && c.turnRound !== closing && c.turnRound !== `${map.id}/${round}`);
+      if (!due.length) continue;
+      const ids = new Set(due.map(c => c.id)), ticked = [], expired = [];
+      const list = token.effectClocks.flatMap(c => {
+        if (!ids.has(c.id)) return [c];
+        const next = { ...c, filled: Math.min(c.segments, (c.filled || 0) + 1), turnRound: closing };
+        ticked.push(next);
+        if (next.filled >= next.segments) { expired.push(next); return []; }
+        return [next];
+      });
+      const patch = { effectClocks: list };
+      const heal = canReceiveHealing(token) && token.hp ? ticked.reduce((n, c) => n + (c.perTick?.hp || 0), 0) : 0;
+      const hpBefore = token.hp?.current ?? 0, hpAfter = heal ? Math.min(token.hp.max, hpBefore + heal) : hpBefore;
+      if (hpAfter !== hpBefore) patch.hp = { ...token.hp, current: hpAfter };
+      table.updateToken(token.id, patch);
+      for (const clock of ticked) {
+        const ended = expired.some(c => c.id === clock.id), left = clock.segments - clock.filled;
+        const cure = clock.perTick?.hp ? (hpAfter !== hpBefore ? ` Recupera ${clock.perTick.hp} HP (${hpBefore} → ${hpAfter}).` : heal ? ' Ya tenía los HP al máximo.' : ' No puede curarse ahora.') : '';
+        const line = `${ended ? `«${clock.name}» termina para ${token.name}` : `«${clock.name}» (${token.name}): quedan ${left} de ${clock.segments}`} · turno de la ronda ${round - 1}.${cure}`;
+        table.addLog({ sender: token.name, type: 'EFFECT', title: ended ? `Fin de ${clock.name}` : clock.name, details: line,
+          calc: [`Fin de la ronda ${round - 1}: ${token.name} no tomó el foco, pero su turno cuenta.`, `Reloj: ${clock.filled} / ${clock.segments}`] });
+        lines.push(line);
+      }
+    }
+  } finally { table.tableActing = before; }
+  return lines;
+}
+onRoundChange((table, round) => { closeRoundTurns(table, round); });

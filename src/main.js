@@ -20,6 +20,7 @@ import { mountHeaderControls, mountStatusbarLanguage } from './languageUI.js';
 import './colorPicker.css';
 import { openColorPickerPopover } from './colorPicker.js';
 import './chat.css';
+import './spaceCombat.css';
 import { ChatPanel, entersTableChat } from './chatPanel.js';
 import { initWaterControls } from './waterControls.js';
 import './waterControls.css';
@@ -105,6 +106,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 2. Initialize Header Fear Meter
   const fearContainer = document.getElementById('fear_meter_container');
   new FearMeterHUD(fearContainer);
+  // Round tracker in the header (v2.68.0): who has acted this round.
+  import('./roundTrackerUI.js').then(({ mountRoundTracker }) => mountRoundTracker()).catch(error => console.warn('Round tracker unavailable:', error));
 
   // 3. Initialize Floating Clocks Overlay
   const clocksOverlay = document.getElementById('clocks_layer_overlay');
@@ -156,6 +159,13 @@ window.addEventListener('DOMContentLoaded', async () => {
   const shipPane = document.getElementById('tab_pane_ship');
   if (shipPane) window.veilMountShip = () => (window.veilShipReady ??= import('./starshipManager.js').then(({ StarshipManager }) => new StarshipManager(shipPane)));
 
+  // PROJECT ARES — pestaña de combate espacial 3D (carga perezosa: three.js solo al abrir la pestaña)
+  const aresPane = document.getElementById('tab_pane_ares');
+  if (aresPane) {
+    import('./spaceCombatUI.js').then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
+      .catch((error) => console.warn('Space combat unavailable:', error));
+  }
+
   // Clocks tab inside sidebar
   const clocksPane = document.getElementById('tab_pane_clocks');
   renderClocksSidebarPane(clocksPane, clocksManager);
@@ -174,6 +184,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   setupSidebarTabNavigation();
   setupKeyboardShortcuts();
   initSessionBar();
+  import('./sessionMenu.js').then(({ mountSessionMenu }) => mountSessionMenu({ openArchive: () => import('./accountUI.js').then(m => m.openAccount()) })).catch(error => console.warn('Session menu unavailable:', error));
   subtitleOverlay.init();
   setupVeilfarersIntegration();
   if (typeof window !== 'undefined') {
@@ -365,7 +376,7 @@ function updateKeeperUIVisibility(isKeeper) {
 
 // --- Toolbar Events ---
 function setupToolbarEvents() {
-  const tools = ['select', 'measure', 'template', 'fx', 'ping', 'wall', 'light', 'fx_emitter', 'water', 'fog_brush', 'draw', 'erase_draw'];
+  const tools = ['select', 'measure', 'template', 'fx', 'ping', 'wall', 'light', 'fx_emitter', 'water', 'fog_brush', 'draw', 'erase_draw', 'draw_text'];
   const templateFlyout = document.getElementById('template_flyout');
   const fxFlyout = document.getElementById('fx_flyout');
   const waterFlyout = document.getElementById('water_flyout');
@@ -406,6 +417,20 @@ function setupToolbarEvents() {
     const mode = button.dataset.drawingMode;
     store.update({ activeTool: mode });
   });
+  // The Keeper's own layer (v2.65.6): what is drawn or written there never reaches the players.
+  const showDrawingLayer = () => {
+    const keeper = store.state.userRole === 'keeper' && store.sessionRole !== 'player';
+    const row = document.getElementById('drawing_layer_row');
+    if (row) row.hidden = !keeper;
+    const layer = keeper ? store.state.drawingLayer || 'table' : 'table';
+    drawingFlyout.querySelectorAll('[data-drawing-layer]').forEach(b => { const active = b.dataset.drawingLayer === layer; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
+  };
+  drawingFlyout.querySelectorAll('[data-drawing-layer]').forEach(button => button.onclick = () => {
+    const layer = button.dataset.drawingLayer;
+    store.update({ drawingLayer: layer, ...(layer === 'keeper' ? { layerVisibility: { ...store.state.layerVisibility, keeper_notes: true } } : {}) });
+  });
+  store.subscribe((state, keys) => { if (!Array.isArray(keys) || keys.includes('drawingLayer') || keys.includes('userRole')) showDrawingLayer(); });
+  showDrawingLayer();
 
   tools.forEach(toolName => {
     const btn = document.getElementById(`tool_${toolName}`);
@@ -636,7 +661,7 @@ function setupToolbarEvents() {
       updateSnapUI();
     }
     if (keys.includes('activeTool')) {
-      const isDrawing = ['draw', 'erase_draw'].includes(state.activeTool);
+      const isDrawing = ['draw', 'erase_draw', 'draw_text'].includes(state.activeTool);
       drawingFlyout.style.display = isDrawing ? 'flex' : 'none';
       document.querySelectorAll('.left-toolbar .tool-btn').forEach(b => {
         if (b.dataset.tool === 'draw') b.classList.toggle('active', isDrawing);
@@ -671,6 +696,7 @@ function setupSidebarTabNavigation() {
     sheet: document.getElementById('tab_pane_sheet'),
     clocks: document.getElementById('tab_pane_clocks'),
     ship: document.getElementById('tab_pane_ship'),
+    ares: document.getElementById('tab_pane_ares'),
     roster: document.getElementById('tab_pane_roster'),
     scenes: document.getElementById('tab_pane_scenes'),
     handouts: document.getElementById('tab_pane_handouts'),

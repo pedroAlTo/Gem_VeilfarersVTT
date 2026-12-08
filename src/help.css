@@ -21,3 +21,19 @@
 .help-release ul {padding-left:20px;margin:0}
 .help-release li+li {margin-top:6px}
 @media(max-width:640px) {.help-guide-grid {grid-template-columns:1fr}.help-dialog .help-hero h2 {font-size:22px}}
+/* Keeper screen: a dense quick reference, in cards with small tables */
+.keeper-screen-source {margin:0 0 12px;font:12px/1.6 var(--font-hud);color:#adc1d2}
+.keeper-screen-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.keeper-screen-grid article {padding:12px 14px;border:1px solid #7cb7d12b;background:linear-gradient(130deg,#10233488,#0b122099);border-radius:4px;min-width:0}
+.keeper-screen-grid .keeper-screen-wide {grid-column:1/-1}
+.help-dialog .keeper-screen-grid h3 {font:600 14px var(--font-hud);color:#bdeaf2;margin:0 0 8px;letter-spacing:.04em}
+.keeper-screen-grid p,.keeper-screen-grid li {font:12px/1.55 var(--font-hud);color:#c5d6e3;margin:6px 0 0;overflow-wrap:anywhere}
+.keeper-screen-grid ul {margin:0;padding-left:18px}
+.keeper-screen-grid li+li {margin-top:4px}
+.keeper-screen-grid b,.keeper-screen-grid strong {color:#e4f1f8}
+.keeper-screen-grid table {width:100%;border-collapse:collapse;margin:6px 0 0;font:12px/1.45 var(--font-hud);color:#c5d6e3}
+.keeper-screen-grid th,.keeper-screen-grid td {padding:4px 6px;border-bottom:1px solid #7cb7d11f;text-align:left;vertical-align:top}
+.keeper-screen-grid thead th {font:10px var(--font-mono);color:#a9dfe8;text-transform:uppercase;letter-spacing:.06em}
+.keeper-screen-conditions th {width:9.5em;color:#e4f1f8;font-weight:600}
+.keeper-screen-conditions th small {display:block;font:10px var(--font-mono);color:#b9a9d2;font-weight:400}
+@media(max-width:640px) {.keeper-screen-grid {grid-template-columns:1fr}.keeper-screen-conditions th {width:7em}}

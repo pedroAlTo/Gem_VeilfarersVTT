@@ -3,7 +3,8 @@ import { activePath, pathImmune } from './statePowers.js';
 import { isPartyToken } from './tokenPermissions.js';
 import { distanceInfo, netEdge } from './attackFlow.js';
 import { normalizeConditions, visibleConditions } from './conditions.js';
-import { tickClocks } from './effectClocks.js';
+import { tickClocks, isTurnClock } from './effectClocks.js';
+import { advanceRoundState } from './roundTracker.js';
 
 export const LIFE_STATES = ['Dead', 'Last Act', 'Final', 'Dying', 'Stabilized'];
 export const BLAZE_CHOICES = ['Overload a Power', 'Reach beyond your grasp', 'A perfect final act', 'A killing blow'];
@@ -123,6 +124,29 @@ export function grantActorSpotlight(store, tokenId) {
 
 export const roundKey = (map = {}) => `${map.id}/${map.spotlightRound || 1}`;
 
+// The Keeper's Spotlight (Corebook 12.7, the SRD handoff). It is free right after a player's action
+// Roll fails or resolves with Fear (map.keeperFree), and costs 1 Fear at any other moment. One
+// Keeper Spotlight is one block of actions: while it lasts (map.keeperBlock = this round), other
+// adversaries act in it for free. A player character taking the Spotlight closes the block. The
+// round is a bookkeeping sweep: it is complete when every eligible character has held the
+// Spotlight and the Keeper has taken one; if the characters have all held it and the Keeper none,
+// the Keeper takes one at no cost to close the sweep.
+export const sweepHeroes = (tokens = [], map = {}) => tokens.filter(t => t.mapId === map.id && isPartyToken(t) && t.actorType !== 'drone' && !t.inReserve && !t.hidden && (t.hp?.current ?? 1) > 0);
+export function keeperSpotlightPrice(map, tokens) {
+  if (!map) return { fear: 1, why: 'fear' };
+  const round = roundKey(map);
+  if (map.keeperBlock === round) return { fear: 0, why: 'block' };
+  if (map.keeperFree) return { fear: 0, why: 'free' };
+  const heroes = sweepHeroes(tokens, map);
+  if (heroes.length && map.keeperRound !== round && heroes.every(t => t.roundSpotlight === round)) return { fear: 0, why: 'sweep' };
+  return { fear: 1, why: 'fear' };
+}
+export function sweepComplete(map, tokens) {
+  const round = roundKey(map || {}), heroes = sweepHeroes(tokens, map || {});
+  return !!map && heroes.length > 0 && map.keeperRound === round && heroes.every(t => t.roundSpotlight === round);
+}
+export const KEEPER_SPOTLIGHT_WHY = { block: 'mismo bloque del Keeper', free: 'gratis tras un fallo o una tirada con Fear', sweep: 'gratis para cerrar la ronda', fear: '1 Fear' };
+
 export function disciplinedDefense(target, attacker, map, tokens) {
   const state = activePath(target);
   if (!map || !state || !/refused/i.test(state.name) || isPartyToken(attacker) === isPartyToken(target) || target.mapId !== map.id) return null;
@@ -166,7 +190,8 @@ export function combatTransition(previous, next, map) {
     if (next.effectClocks?.some(c => c.expiry === 'spotlight-end')) next.effectClocks = next.effectClocks.map(c => c.expiry === 'spotlight-end' ? { ...c, seenSpotlight:true } : c);
     if (next.effectClocks?.some(c => c.tick === 'spotlight')) {
       const { list, ticked } = tickClocks(next.effectClocks, { kind: 'spotlight' });
-      next.effectClocks = list;
+      // A clock counted in turns remembers the round of this turn (the round's close skips it).
+      next.effectClocks = list.map(c => isTurnClock(c) ? { ...c, turnRound: roundKey(map) } : c);
       const heal = ticked.reduce((n, c) => n + (c.perTick?.hp || 0), 0);
       if (heal && next.hp && canReceiveHealing(next)) next.hp = { ...next.hp, current: Math.min(next.hp.max, next.hp.current + heal) };
       // Continuous (a weapon): the target marks Stress at the start of its next Spotlight.
@@ -174,6 +199,9 @@ export function combatTransition(previous, next, map) {
       if (strain && next.stress) next.stress = { ...next.stress, current: next.stress.max > 0 ? Math.min(next.stress.max, (next.stress.current || 0) + strain) : (next.stress.current || 0) + strain };
     }
   }
+  // A turn clock that starts after its target already had this round's turn begins next round.
+  if (map && next.mapId === map.id && next.roundSpotlight === roundKey(map) && next.effectClocks?.some(c => isTurnClock(c) && !c.turnRound && !previous.effectClocks?.some(p => p.id === c.id)))
+    next = { ...next, effectClocks: next.effectClocks.map(c => isTurnClock(c) && !c.turnRound && !previous.effectClocks?.some(p => p.id === c.id) ? { ...c, turnRound: roundKey(map) } : c) };
   if (previous.hasSpotlight && !next.hasSpotlight && next.effectClocks?.some(c => c.seenSpotlight)) next = { ...next, effectClocks:next.effectClocks.filter(c => !(c.expiry === 'spotlight-end' && c.seenSpotlight)) };
   if (character(next) && previous.hp?.current === 0 && next.hp?.current > 0) {
     if (!canReceiveHealing(previous)) return { ...next, hp: { ...next.hp, current: 0 } };
@@ -200,24 +228,13 @@ export function combatTransition(previous, next, map) {
 // each round (Energy Cascade, Inviolable Sanctum) register here (cardResolution.js).
 const roundHooks = new Set();
 export const onRoundChange = fn => { roundHooks.add(fn); return () => roundHooks.delete(fn); };
+export const runRoundHooks = (store, round) => { for (const hook of roundHooks) { try { hook(store, round); } catch (error) { console.warn('Round effect:', error); } } };
 export function nextSpotlightRound(store) {
   if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') throw new Error('Solo el Keeper puede cerrar la ronda.');
   const map = store.getActiveMap();
-  const round = (map.spotlightRound || 1) + 1;
-  store.update({
-    maps: store.state.maps.map(m => m.id === map.id ? { ...m, spotlightRound: round } : m),
-    tokens: store.state.tokens.map(t => {
-      if (t.mapId !== map.id) return t;
-      const next = t.hasSpotlight ? { ...t, hasSpotlight: false, spotlight: { ...t.spotlight, enabled: false } } : t;
-      // A clock that lasts several rounds (Stunned by a weapon: «cleared after the next round») counts one down.
-      if (!next.effectClocks?.some(c => c.expiry === 'round')) return next;
-      // A clock that ends with a cost (Solar Avatar: 2 Stress when the transformation ends).
-      const ending = next.effectClocks.filter(c => c.expiry === 'round' && !(c.rounds > 1) && c.endStress);
-      const cost = ending.reduce((n, c) => n + c.endStress, 0);
-      return { ...next, effectClocks: next.effectClocks.flatMap(c => c.expiry !== 'round' ? [c] : c.rounds > 1 ? [{ ...c, rounds: c.rounds - 1 }] : []),
-        ...(cost && next.stress ? { stress: { ...next.stress, current: next.stress.max > 0 ? Math.min(next.stress.max, (next.stress.current || 0) + cost) : (next.stress.current || 0) + cost } } : {}) };
-    })
-  });
-  store.addLog({ sender: 'Keeper', type: 'ROUND', title: `Ronda ${round}`, details: map.name });
-  for (const hook of roundHooks) { try { hook(store, round); } catch (error) { console.warn('Round effect:', error); } }
+  // The same step as a round that ends by itself (roundTracker.js): clocks, fallen adversaries out.
+  const next = advanceRoundState(map, store.state.maps, store.state.tokens);
+  store.update({ maps: next.maps, tokens: next.tokens });
+  store.addLog({ sender: 'Keeper', type: 'ROUND', title: `Ronda ${next.round}`, details: map.name });
+  runRoundHooks(store, next.round);
 }

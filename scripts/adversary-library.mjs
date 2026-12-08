@@ -3,6 +3,8 @@ import { placementMode } from '../src/bestiaryProfiles.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+// The edition of each book in System/ (canon 12.7: all of them).
+const EDITION = { VeilFarers_Alien_Species: '_12_7', VeilFarers_Keepers_Companion: '_12_7', VeilFarers_Rust_and_Steel: '_12_7' };
 const books = [
   ['Alien Species', 'VeilFarers_Alien_Species', 'Threats and Adversaries', '## TIER 1: VERMIN AND SWARMS', '## BOSS ENCOUNTER DESIGN'],
   ['Keeper’s Companion', 'VeilFarers_Keepers_Companion', 'Chapter 12 · The Galactic Bestiary, Section A', '## SECTION A: STANDARD ADVERSARIES', '### LOOT TABLES: WHAT REMAINS'],
@@ -45,11 +47,16 @@ function readStats(book, lines) {
   }
   return plain.find(line => /^Evasion[: ]+\d/.test(line)) || '';
 }
+// The six Traits of a «**Traits.** Presence +4 · Knowledge +3» line; the unprinted ones are +0.
+export function readTraits(line) {
+  const text = line.replace(/^\*\*Traits[^*]*\*\*/, '').replaceAll('*', '');
+  return Object.fromEntries(['Agility', 'Strength', 'Finesse', 'Instinct', 'Presence', 'Knowledge'].map(name => [name.toLowerCase(), numberAfter(text, name) ?? 0]));
+}
 export function loadAdversaries(watch = () => {}) {
   const entries = [];
   const proposals = readProposals(watch);
   for (const [book, prefix, section, first, last] of books) {
-    const file = fileURLToPath(new URL('../System/' + prefix + '_12_06_Corrections_FULL_SOURCE.md', import.meta.url));
+    const file = fileURLToPath(new URL('../System/' + prefix + EDITION[prefix] + '_FULL_SOURCE.md', import.meta.url));
     watch(file);
     const lines = readFileSync(file, 'utf8').replaceAll('\r', '').split('\n');
     const start = lines.indexOf(first), end = lines.indexOf(last, start + 1);
@@ -59,7 +66,7 @@ export function loadAdversaries(watch = () => {}) {
       const line = lines[i];
       const heading = book === 'Keeper’s Companion'
         ? /^### \d+\. (.+?) TIER (\d+) (.+)$/.exec(line)
-        : /^### (.+)$/.exec(line);
+        : /^### (.+?)(?:\s*\{#[^}]+\})?$/.exec(line); // Alien Species 12.7 adds «{#alien-…}» anchors
       if (i === end || heading || /^## |^### TIER \d+:/.test(line)) {
         if (entry) {
           const body = lines.slice(entry.line, i);
@@ -78,10 +85,13 @@ export function loadAdversaries(watch = () => {}) {
           entry.severe = numberAfter(stats, 'Severe');
           entry.damage = (/(?:Damage|Weapons):?\s+([^·|]+)/i.exec(stats)?.[1] || '').trim();
           const traitLine = body.find(line => /^- \*\*Traits:/.test(line));
+          // Keeper's Companion 12.7: «**Traits.** Agility +2 · Instinct +1» prints only the values that
+          // are not +0 (an unprinted Trait is +0, Corebook 12.7 ch. 9).
+          const printedTraits = body.find(line => /^\*\*Traits(?: \([^)]*\))?\.\*\*/.test(line));
           if (traitLine) {
             const traits = Object.fromEntries(['Agility', 'Strength', 'Finesse', 'Instinct', 'Presence', 'Knowledge'].map(name => [name.toLowerCase(), numberAfter(traitLine.replaceAll('*', ''), name)]));
             if (Object.values(traits).every(Number.isFinite)) entry.traits = traits;
-          }
+          } else if (printedTraits) entry.traits = readTraits(printedTraits);
           const proposal = proposals.get(entry.id);
           if (proposal) {
             entry.provisional = {};
@@ -103,7 +113,7 @@ export function loadAdversaries(watch = () => {}) {
         }
         if (i !== end && heading && !/^### TIER \d+:/.test(line)) {
           const name = heading[1].trim();
-          entry = { id: prefix + '/' + name, book, section, line: i + 1, name, tier: heading[2] ? Number(heading[2]) : null, role: heading[3] || '' };
+          entry = { id: prefix + '/' + name, book, edition: EDITION[prefix].includes('12_7') ? '12.7' : '12.06', section, line: i + 1, name, tier: heading[2] ? Number(heading[2]) : null, role: heading[3] || '' };
         }
       }
     }

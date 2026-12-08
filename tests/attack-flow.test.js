@@ -474,3 +474,41 @@ test('the damage panel keeps its target, prevents duplicate prompts and refreshe
   panels()[0].querySelector('#kdmg_apply').click();
   assert.equal(live(t.id).hp.current, 4); assert.equal(panels().length, 0);
 });
+
+test('a Stress weapon (Taser Pistol) rolls its die and marks Stress, not HP (v2.68.6)', async () => {
+  const { dice, q, t, live } = scene({ weapon: { name: 'Taser Pistol', damage: '1d4 Stress', features: 'Taser Charge' }, target: { stress: { current: 1, max: 6 } } });
+  q('#dmg_proficiency').value = '1';
+  await dice.executeDamageCalc([3]);
+  assert.equal(dice.lastDamage.raw, 3, 'the d4 is rolled');
+  assert.match(q('#dmg_hp_loss_val').textContent, /3 Stress/);
+  q('#apply_dmg_to_target_btn').click();
+  const panel = document.querySelector('.damage-action-dialog');
+  assert.match(panel.textContent, /Ajustar Stress marcado/);
+  assert.match(panel.querySelector('#kdmg_preview').textContent, /Marca 3 Stress · Stress 4\/6/);
+  panel.querySelector('[data-kadj="1"]').click();
+  panel.querySelector('[data-kadj="1"]').click();
+  panel.querySelector('[data-kadj="1"]').click();
+  assert.match(panel.querySelector('#kdmg_preview').textContent, /Marca 5 Stress · Stress 6\/6 · Overwhelmed/, 'never past the free Stress');
+  panel.querySelector('#kdmg_apply').click();
+  assert.equal(live(t.id).hp.current, 6, 'no HP lost');
+  assert.equal(live(t.id).armor.current, 2, 'no Armor Slot spent');
+  assert.equal(live(t.id).stress.current, 6);
+});
+
+test('in Player mode the Keeper does not see the damage window until going back to Keeper mode (v2.68.7)', async () => {
+  const { dice, q, t, live } = scene({ weapon: { name: 'Taser Pistol', damage: '1d4 Stress', features: 'Taser Charge' }, target: { stress: { current: 0, max: 6 } } });
+  q('#dmg_proficiency').value = '1';
+  await dice.executeDamageCalc([2]);
+  store.update({ userRole: 'player' });
+  try {
+    q('#apply_dmg_to_target_btn').click();
+    assert.equal(document.querySelector('#kdmg_apply'), null, 'no window in Player mode');
+    assert.equal(q('#apply_dmg_to_target_btn').textContent, 'ENVIADO AL KEEPER');
+    assert.equal(live(t.id).stress.current, 0);
+    store.update({ userRole: 'keeper' });
+    const apply = document.querySelector('#kdmg_apply');
+    assert.ok(apply, 'the window opens in Keeper mode');
+    apply.click();
+    assert.equal(live(t.id).stress.current, 2);
+  } finally { store.update({ userRole: 'keeper' }); }
+});

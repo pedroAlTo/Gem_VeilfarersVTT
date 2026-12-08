@@ -20,10 +20,12 @@ import { PROCEDURES } from './powerProcedures.js';
 // ── State of a card in the hand ─────────────────────────────────────────────────────────────
 function missing(card, token) {
   const c = card.cost || {}, stressRoom = (token.stress?.max ?? 6) - (token.stress?.current || 0);
-  if (card.kind === 'archive') return token.uncanny || (token.resolve?.current || 0) >= 1 ? '' : 'Sin Resolve';
+  if (card.kind === 'archive') return !token.uncanny && (token.resolve?.current || 0) < 1 ? 'Sin Resolve' : (token.effort || 0) < (c.hope || 0) ? `Falta ${(c.hope || 0) - (token.effort || 0)} Effort` : '';
   if (card.uncanny) return token.uncanny || (token.resolve?.current || 0) >= 1 ? '' : 'Sin Resolve';
-  if (c.hope && (token.hope || 0) < c.hope) return `Falta ${c.hope - (token.hope || 0)} Hope`;
-  if (c.effort && card.kind !== 'effort' && (token.effort || 0) < c.effort) return `Falta ${c.effort - (token.effort || 0)} Effort`;
+  // A Sleeping character pays Hope costs in Effort (Corebook 12.7).
+  const effortCost = (card.kind !== 'effort' ? c.effort || 0 : 0) + (token.path === 'Sleeping' ? c.hope || 0 : 0);
+  if (c.hope && token.path !== 'Sleeping' && (token.hope || 0) < c.hope) return `Falta ${c.hope - (token.hope || 0)} Hope`;
+  if (effortCost && (token.effort || 0) < effortCost) return `Falta ${effortCost - (token.effort || 0)} Effort`;
   if (c.resolve && (token.resolve?.current || 0) < c.resolve) return 'Sin Resolve';
   if (c.stress && ((token.stress?.current || 0) >= (token.stress?.max ?? 6) || stressRoom < c.stress)) return 'Sin margen de Stress';
   return '';
@@ -32,7 +34,7 @@ export function cardStatus(card, token, state = store.state) {
   if (!token || card.zone === 'vault' || card.zone === 'catalog') return null;
   const clock = token.effectClocks?.find(c => c.name === card.name);
   if (clock && (NEXT_ROLL[card.name] || card.name === 'Kinetic Blast')) return { cls: 'ready', text: 'Preparada' };
-  if (clock) { const wall = card.name === 'Kinetic Barrier' && barrier(token); return { cls: 'active', text: wall ? `Activa · ${wall.left}/10` : 'Activa' }; }
+  if (clock) { const wall = card.name === 'Kinetic Barrier' && barrier(token); return { cls: 'active', text: wall ? `Activa · ${wall.charges} cargas` : 'Activa' }; }
   if (token.uncanny && card.kind === 'archive' && card.level <= token.uncanny.access) return { cls: 'ready', text: `Acceso ${token.uncanny.access}` };
   if (!card.playable) return card.reaction ? { cls: 'no', text: 'Reacción' } : null;
   if (usedBy(token, cardUse(card, state))) return { cls: 'no', text: 'Usada' };

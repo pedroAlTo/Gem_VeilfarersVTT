@@ -171,3 +171,71 @@ export function openSceneCreator({ arcId } = {}) {
   };
   return modal;
 }
+
+// Editing a scene that exists (v2.65.5, user request: «permite editar el nombre de las escenas y
+// actualizar la imagen del mapa»): its name and, if wanted, a new map image (a file, uploaded to
+// Cloudinary when it is configured, or a URL). Walls, lights, tokens and the rest stay where they are.
+export function openSceneEditor(mapId) {
+  if (store.sessionRole === 'player') return null;
+  const map = store.state.maps.find(m => m.id === mapId);
+  if (!map) return null;
+  const cConfig = getCloudinaryConfig();
+  const modal = dossierDialog('EDITAR ESCENA', `
+    <form id="scene_edit_form">
+      <label class="dossier-field">Nombre de la escena<input class="hud-input" id="scene_edit_name" required maxlength="200" value="${e(map.name)}"></label>
+      <div class="scene-edit-current"><span class="dossier-muted">Imagen actual</span><img class="scene-upload-preview" id="scene_edit_preview" src="${e(map.imageUrl)}" alt="Imagen actual de ${e(map.name)}"></div>
+      <label class="dossier-drop"><strong>Nueva imagen del mapa (opcional)</strong><span>PNG, JPEG o WebP · hasta 50 MB (100 MB con Cloudinary)</span><input id="scene_edit_file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <label class="dossier-field">O una URL de imagen<input class="hud-input" id="scene_edit_url" type="text" inputmode="url" placeholder="https://…"></label>
+      ${cConfig.isConfigured ? '<label class="dossier-check"><input id="scene_edit_cloudinary" type="checkbox" checked> Subir y optimizar con Cloudinary</label>' : ''}
+      <p class="dossier-muted">Los muros, luces, tokens y demás se quedan donde están. Si la imagen nueva tiene otro tamaño, revisa que siguen encajando.</p>
+      <p id="scene_edit_status" role="status"></p><p class="dossier-error" role="alert"></p>
+      <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Guardar cambios</button></div>
+    </form>
+  `);
+  const fileInput = modal.querySelector('#scene_edit_file'), preview = modal.querySelector('#scene_edit_preview');
+  const status = modal.querySelector('#scene_edit_status'), error = modal.querySelector('.dossier-error');
+  let previewURL = '';
+  fileInput.onchange = () => {
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    const file = fileInput.files[0];
+    previewURL = file ? URL.createObjectURL(file) : '';
+    preview.src = previewURL || map.imageUrl;
+  };
+  modal.querySelector('form').onsubmit = async event => {
+    event.preventDefault(); error.textContent = '';
+    const controls = [...modal.querySelectorAll('input, button')]; controls.forEach(c => { c.disabled = true; });
+    try {
+      const name = modal.querySelector('#scene_edit_name').value.trim();
+      if (!name) throw new Error('Escribe un nombre para la escena.');
+      const patch = { name };
+      const file = fileInput.files[0], url = modal.querySelector('#scene_edit_url').value.trim();
+      const cloud = !!modal.querySelector('#scene_edit_cloudinary')?.checked;
+      if (file) {
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Elige una imagen en formato PNG, JPEG o WebP.');
+        const maxBytes = (cloud ? 100 : 50) * 1024 * 1024;
+        if (file.size > maxBytes) throw new Error(`La imagen supera el límite de ${cloud ? 100 : 50} MB.`);
+        status.textContent = 'Comprobando la imagen…';
+        Object.assign(patch, await imageDimensions(previewURL));
+        if (cloud) {
+          status.textContent = 'Subiendo a Cloudinary…';
+          const res = await uploadToCloudinary(file, n => { status.textContent = `Subiendo a Cloudinary · ${n}%`; });
+          patch.imageUrl = res.url; patch.width = res.width || patch.width; patch.height = res.height || patch.height;
+        } else {
+          patch.imageUrl = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+        }
+      } else if (url) {
+        if (url[0] !== '/' && !/^https?:\/\//i.test(url)) throw new Error('Usa una URL de imagen HTTP o HTTPS.');
+        status.textContent = 'Comprobando la imagen…';
+        Object.assign(patch, await imageDimensions(url));
+        patch.imageUrl = url;
+      }
+      store.updateMap(map.id, patch);
+      if (previewURL) URL.revokeObjectURL(previewURL);
+      modal.remove();
+      notify(patch.imageUrl ? `«${name}»: nombre e imagen actualizados.` : `Escena renombrada: «${name}».`);
+    } catch (err) {
+      error.textContent = err.message || 'No se pudo guardar la escena.'; status.textContent = '';
+    } finally { controls.forEach(c => { c.disabled = false; }); }
+  };
+  return modal;
+}

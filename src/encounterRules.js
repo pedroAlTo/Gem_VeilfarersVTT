@@ -54,6 +54,7 @@ export function environmentActivation(state, sessionRole, mapId, featureId, cata
   return patch;
 }
 
+const PHASE_TRAITS = ['agility', 'strength', 'finesse', 'instinct', 'presence', 'knowledge'];
 const statRanges = { hp: [1, 10000], armor: [0, 10000], stress: [0, 10000], evasion: [0, 100], attackModifier: [-100, 100], majorThreshold: [1, 10000], severeThreshold: [1, 10000] };
 export function validateBoss(boss) {
   if (boss == null) return;
@@ -74,6 +75,8 @@ export function validateBoss(boss) {
     check(phase.stats && typeof phase.stats === 'object', 'Estadísticas de fase inválidas.');
     for (const [key, value] of Object.entries(phase.stats)) {
       if (key === 'damageExpression') check(short(value, 1000), 'Expresión de daño inválida.');
+      // A phase may change the Traits too (Hearts in the Void 12.7: the Queen's second phase gains Agility).
+      else if (key === 'traits') check(value && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([trait, n]) => PHASE_TRAITS.includes(trait) && integer(n, -10, 10)), 'Traits de fase inválidos.');
       else check(statRanges[key] && integer(value, ...statRanges[key]), 'Valor de fase inválido: ' + key);
     }
     if (phase.hpMode === 'pool') check(integer(phase.stats.hp, 1, 10000), 'Indica los HP de cada reserva nueva.');
@@ -96,6 +99,7 @@ export function applyBossStats(token, phase) {
   check(next.hp.majorThreshold <= next.hp.severeThreshold, 'Los umbrales heredados de esta fase están invertidos.');
   for (const key of ['armor', 'stress']) if (stats[key] !== undefined) next[key] = { ...next[key], max: stats[key], current: key === 'stress' ? 0 : stats[key] };
   for (const key of ['evasion', 'attackModifier', 'damageExpression']) if (stats[key] !== undefined) next[key] = stats[key];
+  if (stats.traits) next.traits = { ...(next.traits || {}), ...stats.traits };
   return next;
 }
 export function advanceBoss(state, sessionRole, tokenId, expectedIndex, { objectiveConfirmed = false, timingConfirmed = false, clearCustom = [] } = {}) {

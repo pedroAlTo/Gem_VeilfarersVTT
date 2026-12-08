@@ -26,7 +26,7 @@ test('chooseMoves: two different moves of that rest; the rest is complete when a
   assert.ok(!validMoves('short', ['tend']));
 });
 
-test('Short Rest: 1d4 + Tier on HP, Stress and Armor; Prepare +1 Hope or +1 Resolve', () => {
+test('Short Rest: 1d4 + Tier on HP, Stress and Armor; Prepare +1 Hope, or +1 Effort and +1 Resolve (12.7)', () => {
   const roll = () => 2; // 2 + Tier 1 = 3
   const { patch } = restPatch(pc('a'), 'short', ['tend', 'clear'], roll);
   assert.equal(patch.hp.current, 5); assert.equal(patch.stress.current, 1);
@@ -34,17 +34,20 @@ test('Short Rest: 1d4 + Tier on HP, Stress and Armor; Prepare +1 Hope or +1 Reso
   assert.equal(armor.armor.current, 3); assert.equal(armor.hope, 2);
   const sleeper = restPatch(pc('s', { path: 'Sleeping', resolve: { current: 0, max: 4, dieType: 'd4' } }), 'short', ['prepare', 'tend'], roll).patch;
   assert.equal(sleeper.resolve.current, 1); assert.equal(sleeper.hope, undefined, 'a Sleeping never gains Hope from Prepare');
+  assert.equal(sleeper.effort, 1, 'Prepare gives the Sleeping 1 Effort');
   assert.equal(restPatch(pc('t', { level: 5 }), 'short', ['tend', 'clear'], roll).patch.hp.current, 6, 'Tier 2 adds 2');
 });
 
-test('Long Rest: full HP / Stress / Armor; Decompress ends Long Bruise; Prepare Hope to 2; Armor Piercing cuts end', () => {
+test('Long Rest: full HP / Stress / Armor; Decompress ends Long Bruise; Prepare +2 capped; Armor Piercing cuts end', () => {
   const hurt = pc('a', { hope: 0, conditions: ['Long Bruise', 'Poisoned'], armor: { current: 0, max: 1, cut: { long: 2, repairAll: 1, downtime: 0 } } });
   const { patch } = restPatch(hurt, 'long', ['decompress', 'repairAll']);
   assert.equal(patch.stress.current, 0);
   assert.deepEqual(patch.conditions, [], 'Long Bruise (Decompress) and Poisoned (a Long Rest) end');
   assert.deepEqual([patch.armor.max, patch.armor.current], [4, 4], 'Armor Piercing and Disintegrating cuts come back; all slots repaired');
   assert.equal(restPatch(hurt, 'long', ['recover', 'prepare']).patch.hope, 2);
-  assert.equal(restPatch(pc('a', { hope: 5 }), 'long', ['recover', 'prepare']).patch.hope, 2, 'Prepare restores session-start Hope even from above 2');
+  assert.equal(restPatch(pc('a', { hope: 5 }), 'long', ['recover', 'prepare']).patch.hope, 6, 'Prepare is a gain with a cap, never a reset');
+  const sleeper = restPatch(pc('s', { path: 'Sleeping', effort: 3, resolve: { current: 0, max: 3, dieType: 'd4' } }), 'long', ['prepare', 'recover']).patch;
+  assert.deepEqual([sleeper.effort, sleeper.resolve.current], [5, 3]);
   // An enemy on the scene gets its Armor Piercing cut back too.
   const enemy = { id: 'e', mapId: 'm1', isPlayer: false, armor: { current: 0, max: 1, cut: { long: 2, repairAll: 0, downtime: 1 } } };
   const rest = chooseMoves(newRest('long', [pc('a'), enemy], 'm1', 'r'), 'a', ['recover', 'decompress']);

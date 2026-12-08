@@ -1,6 +1,6 @@
 import { activePath, pathTitle, pathBadge, pathImmune } from './statePowers.js';
-// Canonical text: Corebook 12.06, Chapter 10, Conditions → The Standard Conditions.
-export const CONDITION_SOURCE = 'Corebook 12.06 · Chapter 10 · Conditions → The Standard Conditions';
+// Canonical text: Corebook 12.7, Chapter 10, Conditions → The Standard Conditions.
+export const CONDITION_SOURCE = 'Corebook 12.7 · Chapter 10 · Conditions → The Standard Conditions';
 export const CONDITIONS = [
   {
     "name": "Bleeding",

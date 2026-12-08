@@ -4,6 +4,7 @@ import { APP_LABEL, APP_VERSION, CHANGELOG_FILENAME } from './version.js';
 import { RELEASES, LEGACY_HISTORY } from './releaseHistory.js';
 import { changelogMarkdown } from './releaseNotes.js';
 import { currentLanguage } from './i18n.js';
+import { keeperScreenHTML } from './keeperScreen.js';
 
 // The help is written in both interface languages and redrawn when the language changes.
 // Its body is left out of the automatic translation layer: it is prose, not interface strings.
@@ -11,7 +12,7 @@ import { currentLanguage } from './i18n.js';
 const TEXT = {
   es: {
     title: 'AYUDA', heading: 'Ayuda de la herramienta', versions: 'La versión de la aplicación y la de las reglas son independientes.',
-    sections: 'Secciones de ayuda', guide: 'Guía rápida', body: 'Contenido de ayuda',
+    sections: 'Secciones de ayuda', guide: 'Guía rápida', screen: 'Pantalla del Keeper', body: 'Contenido de ayuda',
     history: 'Historial de cambios · versión instalada', download: 'Descargar changelog', notesLanguage: '',
     legacy: 'Entregas anteriores · Orbital', legacyText: 'Conservan sus nombres originales, sin asignarles versiones retroactivas.',
     legacyFull: 'El historial técnico completo se conserva en <strong>RELEASE_ORBITAL.md</strong>, dentro del ZIP.',
@@ -38,7 +39,7 @@ const TEXT = {
   },
   en: {
     title: 'HELP', heading: 'Tool help', versions: 'The application version and the rules version are independent.',
-    sections: 'Help sections', guide: 'Quick guide', body: 'Help content',
+    sections: 'Help sections', guide: 'Quick guide', screen: 'Keeper screen', body: 'Help content',
     history: 'Change history · installed version', download: 'Download changelog', notesLanguage: 'Release notes are kept in the language they were written in (Spanish).',
     legacy: 'Earlier deliveries · Orbital', legacyText: 'They keep their original names, with no retroactive version numbers.',
     legacyFull: 'The full technical history is kept in <strong>RELEASE_ORBITAL.md</strong>, inside the ZIP.',
@@ -65,15 +66,16 @@ const TEXT = {
   },
 };
 
-function helpBody(t, version) {
+function helpBody(t, version, lang) {
   return `
-    <div class="help-hero"><span class="dossier-eyebrow">VEILFARERS / ORBITAL</span><h2>${t.heading}</h2><div class="help-version"><strong>VTT v${version}</strong><span>Corebook 12.06</span></div><p>${t.versions}</p></div>
-    <nav class="dossier-tabs" aria-label="${t.sections}"><button type="button" class="hud-btn active" data-help-tab="guide" aria-pressed="true">${t.guide}</button><button type="button" class="hud-btn" data-help-tab="changes" aria-pressed="false">Changelog · v${version}</button></nav>
+    <div class="help-hero"><span class="dossier-eyebrow">VEILFARERS / ORBITAL</span><h2>${t.heading}</h2><div class="help-version"><strong>VTT v${version}</strong><span>Corebook 12.7</span></div><p>${t.versions}</p></div>
+    <nav class="dossier-tabs" aria-label="${t.sections}"><button type="button" class="hud-btn active" data-help-tab="guide" aria-pressed="true">${t.guide}</button><button type="button" class="hud-btn" data-help-tab="changes" aria-pressed="false">Changelog · v${version}</button><button type="button" class="hud-btn" data-help-tab="screen" aria-pressed="false">${t.screen}</button></nav>
     <section data-help-panel="guide" aria-label="${t.guide}">
       <div class="help-guide-cta"><div><h3>${t.guideTitle}</h3><p>${t.guideText}</p></div><div class="session-actions"><button type="button" class="hud-btn hud-btn-primary" data-guide-open>${t.guideOpen}</button><button type="button" class="hud-btn" data-guide-restart>${t.guideRestart}</button></div></div>
       <div class="help-guide-grid">${t.guideItems(version).map(([title, text]) => `<article><h3>${title}</h3><p>${text}</p></article>`).join('')}</div>
       <div class="help-shortcuts"><h3>${t.shortcuts}</h3><p>${t.keys}</p></div>
     </section>
+    <section data-help-panel="screen" aria-label="${t.screen}" hidden>${keeperScreenHTML(lang)}</section>
     <section data-help-panel="changes" aria-label="Changelog" hidden>
       <div class="help-changelog-actions"><p>${t.history} <strong>v${version}</strong></p><button type="button" class="hud-btn" data-download-changelog>${t.download}</button></div>
       ${t.notesLanguage ? `<p class="help-notes-language">${t.notesLanguage}</p>` : ''}
@@ -87,7 +89,7 @@ export const helpTitle = (lang = currentLanguage()) => `${helpText(lang).title} 
 
 // Fills the dialog in the current language, keeping the open tab and the scroll position.
 function paint(modal) {
-  const t = helpText(), version = e(APP_VERSION);
+  const lang = TEXT[currentLanguage()] ? currentLanguage() : 'es', t = helpText(lang), version = e(APP_VERSION);
   const body = modal.querySelector('.dossier-body');
   const tab = modal.querySelector('[data-help-tab].active')?.dataset.helpTab || 'guide';
   const scroll = body.scrollTop;
@@ -95,7 +97,7 @@ function paint(modal) {
   modal.querySelector('.veil-modal-header h3').textContent = title;
   modal.querySelector('[role="dialog"]').setAttribute('aria-label', title);
   modal.querySelector('.veil-modal-header').setAttribute('data-no-i18n', '');
-  body.innerHTML = helpBody(t, version);
+  body.innerHTML = helpBody(t, version, lang);
   body.setAttribute('aria-label', t.body);
   const select = name => {
     modal.querySelectorAll('[data-help-tab]').forEach(item => { const active = item.dataset.helpTab === name; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });

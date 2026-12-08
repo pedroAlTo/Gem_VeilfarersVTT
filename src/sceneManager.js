@@ -107,6 +107,7 @@ export class SceneManager {
                             ` : ''}
                           </div>
                           <div style="display: flex; gap: 2px;">
+                            ${isKeeper ? `<button class="hud-btn hud-btn-xs edit-scene-btn" data-id="${map.id}" title="Cambiar el nombre o la imagen del mapa" aria-label="Editar ${e(map.name)}">✎</button>` : ''}
                             ${isKeeper ? `<button class="hud-btn hud-btn-xs sync-firebase-scene-btn" data-id="${map.id}" title="Guardar esta escena y sus componentes (muros, luces, fichas) en Firebase">☁️</button>` : ''}
                             ${isKeeper && !isActive ? `
                               <button class="hud-btn hud-btn-xs hud-btn-secondary switch-scene-btn" data-id="${map.id}" title="Desplegar escena">ENGAGE</button>
@@ -349,6 +350,14 @@ export class SceneManager {
         btn.onclick = () => {
           const arcId = btn.dataset.arcId;
           this.openAttachImageModal(arcId);
+        };
+      });
+
+      // Edit a scene: its name and its map image (v2.65.5).
+      this.container.querySelectorAll('.edit-scene-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const { openSceneEditor } = await import('./sceneCreator.js');
+          openSceneEditor(btn.dataset.id);
         };
       });
 

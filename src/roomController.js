@@ -44,11 +44,14 @@ export class RoomController {
   }
   // campaign (v2.62.2): a prepared adventure becomes the room's session instead of a copy of the
   // active one.
-  async create(name, { campaign = null } = {}) {
+  // A new room starts from nothing (v2.65.4, user: «cuando se empiece una nueva partida (sala) que
+  // se empiece de 0, está cargando todo lo anterior»): a blank scene, no tokens, dossiers, clocks or
+  // log. A module brings its own campaign; `copy` (only the Salas panel's box) copies the open one.
+  async create(name, { campaign = null, copy = false } = {}) {
     if (this.room) throw new Error('Sal de la sala actual antes de crear otra.');
     await this.service.ready();
     if (campaign) await this.store.changeSession(() => this.store.normalizeCampaign({ ...structuredClone(campaign), campaignId: newId(), campaignName: name }));
-    else await this.store.createSession(name, true);
+    else await this.store.createSession(name, copy);
     // A new room has its own roster; a copied campaign cannot grant old seats access.
     this.store.update({ players: [], tokens: this.store.state.tokens.map(t => ({ ...t, ownerId: '', controllerIds: [] })) });
     const room = await this.service.create(name, this.store.serializeCampaign());

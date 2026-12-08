@@ -20,7 +20,7 @@ import { whatNow, conditionLines } from './whatNow.js';
 import { tableDialog } from './dossierDialog.js';
 import { openConditions } from './conditionUI.js';
 import { checkEdge, lifeStage, helplessTarget, rangedTargetBlock, fearSource } from './combatState.js';
-import { distanceInfo, rangeCheck, weaponRangeBand, weaponAttackBonus, weaponTraitId } from './attackFlow.js';
+import { distanceInfo, rangeCheck, weaponRangeBand, weaponAttackBonus, weaponTraitId, unarmedStrike } from './attackFlow.js';
 import { weaponAttackEdge, wielderEvasion, ignoresLineOfSight, weaponReadiness, availableFollowUps, FOLLOW_UPS, areaProcedure, zoneTargets } from './weaponFeatures.js';
 import { throwDice } from './tableDice.js';
 import { isAdvanced, setTableMode } from './tableMode.js';
@@ -31,7 +31,7 @@ import { damageTypeOf, penetrationFor } from './rulesEngine.js';
 import { isPath, pathBadge } from './statePowers.js';
 import { clockPieHTML } from './effectClocks.js';
 import { availableRiders, throwExpression } from './damageRiders.js';
-import { bearDown, bearDownTarget, prepareResolve } from './bearDown.js';
+import { bearDown, bearDownTarget, prepareSleeping } from './bearDown.js';
 import { cardData } from './cardData.js';
 import { characterCards } from './loadoutCards.js';
 import { network } from './networkManager.js';
@@ -145,6 +145,8 @@ export class PlayerActionBar {
     store.subscribe(() => this.render());
     // A roll's result arrives after the state changes it caused: redraw so Bear Down can be used.
     window.addEventListener('veil:guide', event => { if (event.detail?.event === 'roll') { this.signature = ''; this.render(); } });
+    // The Keeper applied (or cancelled) the damage: Bear Down and the effects go out.
+    window.addEventListener('veil:damage-decided', () => { this.signature = ''; this.render(); });
     // Damage applied ends the attack: after a moment to read «Daño aplicado», the result, the
     // marked target and the selection are cleared.
     window.addEventListener('veil:attack-done', () => {
@@ -206,7 +208,7 @@ export class PlayerActionBar {
     const experiences = (details.experiences || []).filter(x => x.name);
     const stats = sheetStats(token, details.armor);
     if (token.id !== this.tokenId) this.pick = EMPTY_PICK;
-    const signature = JSON.stringify([token.id, token.name, token.characterClass, actorPortrait(token), store.canEditToken(token.id), stats, bearDownTarget(token.id), this.bearCount || 1, window.veilDiceRoller?.lastDamage?.riders?.length || 0, token.traits, token.path, token.hope, !!token.hasSpotlight, experiences, weapons.map(w => [w.id, w.name, w.range, w.trait, !!w.spent, !!w.charged]), this.pick, this.optionsOpen, this.targeting?.weaponId ?? null, this.targeting?.targetId ?? null, this.result, this.lastAttackCtx, this.areaQueue, visibleConditions(token), token.stress]);
+    const signature = JSON.stringify([token.id, token.name, token.characterClass, token.species, token.level, actorPortrait(token), store.canEditToken(token.id), stats, bearDownTarget(token.id), this.bearCount || 1, window.veilDiceRoller?.lastDamage?.riders?.length || 0, token.traits, token.path, token.hope, !!token.hasSpotlight, experiences, weapons.map(w => [w.id, w.name, w.range, w.trait, !!w.spent, !!w.charged]), this.pick, this.optionsOpen, this.targeting?.weaponId ?? null, this.targeting?.targetId ?? null, this.result, this.lastAttackCtx, this.areaQueue, visibleConditions(token), token.stress]);
     if (signature === this.signature) return;
     this.signature = signature; this.tokenId = token.id; this.weapons = weapons; this.experiences = experiences;
     const dc = document.getElementById('dice_dc_select')?.value || '15';
@@ -254,8 +256,7 @@ export class PlayerActionBar {
         <div class="pab-buttons">${weapons.length ? weapons.map((w, i) => { const ready = weaponReadiness(w), kbd = i < 9 ? `<kbd class="pab-key" aria-hidden="true">${i + 1}</kbd>` : '';
           // Reload / Charge-Up (v2.45.0): a spent or uncharged weapon offers its Action instead.
           return ready.ready ? `<button type="button" class="pab-weapon ${this.targeting?.weaponId === w.id ? 'active' : ''}" data-pab-weapon="${e(w.id)}" title="Atacar con ${e(w.name)}">${kbd}<b>${e(w.name)}</b><span data-no-i18n>${e(weaponRangeBand(w) || '—')}</span></button>`
-            : `<button type="button" class="pab-weapon pab-weapon-unready" data-pab-ready="${e(w.id)}" title="${e(ready.reason)}"><b>${e(w.name)}</b><span>${e(ready.action)}</span></button>`; }).join('')
-          : `<button type="button" class="pab-weapon ${this.targeting?.weaponId === '' ? 'active' : ''}" data-pab-weapon="" title="Sin armas: ataque desarmado (Melee)"><b>Desarmado</b><span>Melee</span></button>`}</div>
+            : `<button type="button" class="pab-weapon pab-weapon-unready" data-pab-ready="${e(w.id)}" title="${e(ready.reason)}"><b>${e(w.name)}</b><span>${e(ready.action)}</span></button>`; }).join('') : ''}${(u => `<button type="button" class="pab-weapon ${this.targeting?.weaponId === '' ? 'active' : ''}" data-pab-weapon="" title="${e(u.label)} · Melee, ${e(u.trait === 'agility' ? 'Agility' : 'Strength')}">${weapons.length ? '<kbd class="pab-key" aria-hidden="true">0</kbd>' : ''}<b>Desarmado</b><span data-no-i18n>${e(u.die)} ${e(u.type)}</span></button>`)(unarmedStrike(token))}</div>
       </div>
       ${this.targeting ? (this.targeting.preview ? this.targetHint(this.targeting.preview) : '<p class="pab-hint" role="status">Toca el objetivo en el mapa · Esc para cancelar</p>') : ''}
       ${this.result ? this.resultRow() : ''}`);
@@ -332,10 +333,11 @@ export class PlayerActionBar {
   resolveHTML(r) {
     const shape = String(r.die).toLowerCase() === 'd4' ? 'tri' : 'sq';
     const target = bearDownTarget(this.tokenId), n = Math.max(1, Math.min(Number(r.current) || 1, this.bearCount || 1));
+    const full = !prepareSleeping(store.state.tokens.find(t => t.id === this.tokenId), 'long');
     const controls = `<div class="pab-resolve-actions">
       <span class="pab-bear"><button type="button" class="pab-step" data-pab-bear-step="-1" aria-label="Un dado menos" ${n <= 1 ? 'disabled' : ''}>−</button><b data-no-i18n>${n}${e(r.die)}</b><button type="button" class="pab-step" data-pab-bear-step="1" aria-label="Un dado más" ${n >= (r.current || 0) ? 'disabled' : ''}>+</button>
       <button type="button" class="hud-btn hud-btn-xs" data-pab-bear ${target && r.current > 0 ? '' : 'disabled'} title="${target === 'damage' ? 'Suma los dados al daño que aún no se ha aplicado' : target ? 'Suma los dados al total de tu última tirada (no cambia Hope/Fear ni hace crítico)' : 'Tira primero; Bear Down se usa antes de narrar el resultado'}">Bear Down${target === 'damage' ? ' · daño' : ''}</button></span>
-      <span class="pab-prepare"><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="short" ${r.current >= r.max ? 'disabled' : ''} title="Descanso corto con Prepare: recupera 1 Resolve">Prepare +1</button><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="long" ${r.current >= r.max ? 'disabled' : ''} title="Descanso largo con Prepare: Resolve al máximo">Prepare · lleno</button></span></div>`;
+      <span class="pab-prepare"><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="short" ${full ? 'disabled' : ''} title="Descanso corto con Prepare: +1 Effort y recupera 1 Resolve">Prepare +1</button><button type="button" class="hud-btn hud-btn-xs" data-pab-prepare="long" ${full ? 'disabled' : ''} title="Descanso largo con Prepare: +2 Effort y Resolve al máximo">Prepare · largo</button></span></div>`;
     const pips = Array.from({ length: Math.max(0, Number(r.max) || 0) }, (_, i) => `<i class="pab-res ${shape} ${i < (Number(r.current) || 0) ? 'on' : ''}"></i>`).join('');
     return `<div class="pab-cell pab-resolve" title="Resolve ${e(r.current)} / ${e(r.max)} (${e(r.die)})"><span>Resolve ${e(r.die)}</span><span class="pab-res-row" role="meter" aria-label="Resolve" aria-valuemin="0" aria-valuemax="${e(r.max)}" aria-valuenow="${e(r.current)}">${pips || '<b data-no-i18n>0</b>'}</span>${controls}</div>`;
   }
@@ -572,7 +574,7 @@ export class PlayerActionBar {
       <span class="pab-label">Resultado</span>
       <div class="pab-result-text"><b>${e(r.outcome || '—')}</b> <span>${e(r.targetName)}</span>${hit ? ` · <span>${e(r.raw)} de daño · ${e(r.severity)} · ${e(r.loss)}</span>` : ''}</div>
       ${(r.notes || []).length ? `<ul class="pab-notes">${r.notes.map(n => `<li>${e(n)}</li>`).join('')}</ul>` : ''}
-      ${hit && !r.applied ? this.ridersHTML() : ''}
+      ${hit && (!r.applied || r.sent) ? this.ridersHTML() : ''}
       ${this.followHTML()}
       ${this.areaHTML()}
       ${this.resultRange ? `<div class="pab-range ${this.resultRange.penalty ? 'penalty' : ''}">Distancia: <span data-no-i18n>${e(this.resultRange.band)} · ${e(this.resultRange.meters.toFixed(1))} m</span>${this.resultRange.penalty ? ` · ${e(this.resultRange.penalty)}` : ''}</div>` : ''}
@@ -599,11 +601,12 @@ export class PlayerActionBar {
     } catch (error) { notify(error.message, 'error'); }
   }
   prepare(rest) {
-    const token = store.state.tokens.find(t => t.id === this.tokenId), patch = prepareResolve(token, rest);
+    const token = store.state.tokens.find(t => t.id === this.tokenId), patch = prepareSleeping(token, rest);
     if (!patch) return;
     const before = store.tableActing; if (store.sessionRole !== 'player') store.tableActing = true;
     try { store.updateToken(token.id, patch); } finally { store.tableActing = before; }
-    notify(`Prepare (${rest === 'long' ? 'descanso largo' : 'descanso corto'}): Resolve ${patch.resolve.current}/${patch.resolve.max}.`);
+    const r = patch.resolve || token.resolve || { current: 0, max: 0 };
+    notify(`Prepare (${rest === 'long' ? 'descanso largo' : 'descanso corto'}): Effort ${patch.effort}, Resolve ${r.current}/${r.max}.`);
   }
   async startClosingStrike(token, card, weaponId) {
     const pending = window.veilDiceRoller?.pendingDamageFor(token.id);
@@ -644,16 +647,12 @@ export class PlayerActionBar {
     setTimeout(() => { if (this.result) { this.result = this.readResult(this.result.targetName); this.render(); } }, 400);
   }
   // Plan de UX V3, fase 2 (user decision, 25 Nov 2026): a hit's damage goes to the Keeper's window
-  // by itself, with no «Enviar daño» click. The button stays only while the player can still add
-  // to the damage: Bear Down (Resolve left) or an effect that rides on it (Combat Surge…).
-  canAddToDamage() {
-    const token = store.state.tokens.find(t => t.id === this.tokenId);
-    if (!token || !store.canEditToken(token.id)) return false;
-    const resolve = token.path === 'Sleeping' && (token.resolve?.current || 0) > 0;
-    return resolve || this.riders().some(r => r.enough);
-  }
+  // by itself, with no «Enviar daño» click. v2.68.0 (user report: «no me está saliendo al keeper la
+  // opción de aplicar el daño»): always, also when the player can still add to it. Bear Down and the
+  // effects that ride on it (Combat Surge…) stay lit as a suggestion until the Keeper applies it;
+  // using one sends the new damage, which replaces the Keeper's window.
   autoApply() {
-    if (!this.result?.canApply || this.result.applied || this.canAddToDamage()) return false;
+    if (!this.result?.canApply || this.result.applied) return false;
     this.applyDamage();
     return true;
   }
@@ -670,7 +669,6 @@ export class PlayerActionBar {
       const n = Number(key), weapons = this.weapons || [];
       const weapon = n === 0 ? null : weapons[n - 1];
       if (n > 0 && !weapon) return false;
-      if (n === 0 && weapons.length) return false;
       event.preventDefault();
       const ready = weaponReadiness(weapon);
       if (!ready.ready) { notify(ready.reason, 'error'); return true; }

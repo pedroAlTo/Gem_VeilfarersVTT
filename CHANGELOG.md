@@ -1,10 +1,235 @@
 # VeilFarers VTT — Changelog
 
-Versión actual del VTT: **v2.65.2**.
-Paquete: `VeilFarers_VTT_v2.65.2.zip`.
-Reglas de referencia: **Corebook 12.06** (numeración independiente).
+Versión actual del VTT: **v2.68.9**.
+Paquete: `VeilFarers_VTT_v2.68.9.zip`.
+Reglas de referencia: **Corebook 12.7** (numeración independiente).
 
 Las entregas con nombre de archivo versionado comienzan en v1.1.0. El historial anterior conserva sus nombres Orbital; no se le asignan versiones retroactivamente.
+
+## [2.68.9] — 2026-12-07
+
+V4 · Pantalla del Keeper en AYUDA
+
+### Ayuda
+
+- AYUDA tiene una tercera pestaña, «Pantalla del Keeper»: la referencia rápida de la mesa en una sola página, en español y en inglés.
+- Reúne Duality Roll y sus cinco resultados (con el pago del crítico de Awakened y Sleeping), las DC del libro, Advantage y tipos de tirada, Hope, Fear (gastos y Soft/Hard/Devastating moves), Spotlight y ronda, ataque y orden del daño, tipos de daño, Stress, Dying/Final y Blaze of Glory, distancias y cobertura (con la regla de medir del VTT), acciones especiales, áreas y curación, descansos, y Effort/Resolve de los Sleeping.
+- Las 18 condiciones estándar salen del mismo texto canónico que usa el selector de condiciones.
+- Todo procede del Corebook 12.7 (cap. 7, 9 y 10) y del Keeper’s Companion 12.7; la cabecera de AYUDA indica ya Corebook 12.7.
+
+## [2.68.8] — 2026-12-07
+
+V4 · Libros 12.7 corregidos: Alien Species y Hearts in the Void pasan a 12.7
+
+### Libros
+
+- Los cinco libros de System/ son ya las versiones 12.7 corregidas. Rust & Steel y Keeper’s Companion no cambian. El Corebook solo cambia la maqueta (los emblemas de clase pasan a ser títulos); ninguna regla. Alien Species y Hearts in the Void sustituyen a sus versiones 12.06.
+
+### Biblioteca de adversarios
+
+- Los 21 perfiles de Alien Species se leen de la 12.7: los que tienen perfil traen sus Traits impresos (por ejemplo Void Mite Cluster: Instinct +2, Agility +1, Knowledge -2), y los textos de sus habilidades son los nuevos (Scatter, Void Shield, Tail Sweep, Reformation…).
+- Void Mite Cluster (6/12) y Void Leech Swarm (8/14) ya traen umbrales impresos: dejan de usar las propuestas del VTT. Siguen como propuesta solo los Armor Slots y el Stress que el libro no imprime.
+- El daño se lee con su tipo (Charon Skitter-Rat Swarm: 1d8 Physical / 1d4 Physical; Hollow Cleric y Seraph: Neural).
+
+### Hearts in the Void
+
+- Hunger Weaver con sus Traits (Agility +2, Instinct +1, Knowledge -1).
+- El obrero pasa a ser Hunger Worker (Tier 1 Minion) con los valores impresos: Evasion 10, HP 1, Attack +2, 1d6 Physical cuerpo a cuerpo. Antes el Attack era una propuesta de la sala (+1).
+- La Reina Weaver tiene el perfil completo de cada fase. Fase uno: Attack +2, umbrales 6/12 y sus Traits. Fase dos: Attack +3, umbrales 5/10 y Agility +2. Al cambiar de fase se aplican el ataque, los umbrales y los Traits. El texto de las habilidades es el nuevo; como mucho usa una habilidad de Fear por ronda.
+- Perfiles de combate de Dock K-17: Grond (Bruiser) y Vek (Skulk) llevan sus estadísticas, Ratko sus Traits, y hay un token nuevo «Bone Dog lookout» en la reserva del Acto I.
+- La guía «Reglas rápidas» usa Rules 12.7: cada tirada importante con Hope da 1 Effort; el crítico Sleeping da 1 Effort y 1 Resolve; estabilizar es CD 15 en Dying y CD 20 en Final.
+- Para tenerlo en una sala ya creada, vuelve a cargar el módulo desde Sesiones → Módulos.
+
+### Jefes
+
+- Una fase de jefe puede cambiar también los Traits del adversario. Editar la fase en la ventana del jefe los conserva.
+
+## [2.68.7] — 2026-12-07
+
+V4 · La ventana de daño solo se abre al Keeper en modo Keeper
+
+### Daño
+
+- En modo Player, el Keeper ya no ve la ventana «Daño a…» ni puede aplicar el daño, igual que un jugador. El botón del ataque queda en «ENVIADO AL KEEPER» y un aviso dice que lo decide el Keeper.
+- Al volver a modo Keeper se abre la ventana pendiente con el estado actual del objetivo, para elegir escudos, ajustar y aplicar o cancelar.
+- Lo mismo con el daño que envían los jugadores conectados mientras el Keeper está en modo Player: espera a que vuelva a modo Keeper.
+
+## [2.68.6] — 2026-12-07
+
+V4 · Las armas de daño de Stress (Taser Pistol) tiran su dado y marcan Stress
+
+### Armas
+
+- Las armas cuyo daño es «NdX Stress» (Taser Pistol 1d4 Stress y las demás no letales del Corebook) ya no dan el error «Usa dados y modificadores…»: tiran sus dados en 3D, con tu Proficiency y el crítico como cualquier arma.
+- El total no quita HP: el objetivo marca ese Stress, sin umbrales ni Armor Slots, y nunca pasa de su máximo (al llenarlo queda Overwhelmed).
+- Después la mesa aplica lo que hace el arma, como siempre: con Taser Pistol, la Strength Reaction Roll de Taser Charge contra la CD del arma; si falla, Stunned.
+- En la ventana de daño del Keeper se ve «Marca N Stress · Stress a/b» y el ajuste pasa a ser «Ajustar Stress marcado». El registro lo explica: «Marca N Stress (N tirado)».
+
+## [2.68.5] — 2026-12-07
+
+V4 · Rapid Regeneration y los demás efectos por turno al pasar de ronda; revisión de poderes y estados
+
+### Rondas
+
+- Los efectos que duran turnos (Rapid Regeneration y los que dicen «for N turns / rounds») cuentan un turno por ronda: cuando el objetivo toma el foco, como antes, o, si la ronda se cierra sin que lo haya tomado, al cerrarse. Rapid Regeneration cura +1 HP en ese momento. Nunca cuenta dos veces en la misma ronda.
+- Si el efecto empieza después de que el objetivo ya haya tenido su turno de esta ronda, empieza a contar en la siguiente.
+- Los efectos que dicen Spotlight (Path to Nirvana, Nurturing Touch, «hasta tu próximo Spotlight») siguen contando solo cuando el token toma el foco.
+- Protective Dome: con Éxito con Hope, todos los que estén dentro (Very Close) recuperan 1 HP al final de cada ronda. Antes no se aplicaba.
+- La lista «FIN» de la barra de rondas incluye ahora: los efectos por turno que aún no han contado (💚 Rapid Regeneration · +1 HP · quedan N turnos), Protective Dome (🫧), y los estados que actúan al final de la ronda pero se aplican a mano: Bleeding (🩸 +1 Stress, decisión 18), Infected (🦠 según su fuente) y Stunned puesto a mano (💫 se quita tras la ronda siguiente).
+
+## [2.68.4] — 2026-12-07
+
+V4 · Cambiar la clase cambia los Poderes de dominio; desplegables también en los Ajustes del token
+
+### Personajes
+
+- Al cambiar la clase de un personaje Awakened (o el Veil Alignment de un Mystic, o la rama de un Vanguard) cambian sus Dominios, y la ficha lista los Poderes de los Dominios nuevos hasta su nivel.
+- Quedan marcados los que ya conocía de esos Dominios y, hasta completar el mismo número (mínimo 2), los primeros por nivel, alternando los dos Dominios. Puedes cambiar la selección antes de guardar.
+- Al guardar, los marcados sustituyen a los Poderes anteriores: los primeros van al Loadout (hasta su límite) y el resto al Vault. Los Poderes de fuera de los Dominios nuevos desaparecen y se avisa de cuáles.
+- El Mystic tiene un desplegable «Veil Alignment» (Lux o Void): sus Dominios son Neural y el elegido.
+- Los Ajustes del token de un personaje usan los mismos desplegables que la ficha (Clase, Veil Alignment, Subclase, Rango, Ancestry, Community) en lugar del texto libre. Los PNJ y adversarios siguen con texto libre.
+
+## [2.68.3] — 2026-12-07
+
+V4 · Los efectos de fin de ronda, al final de la barra de rondas
+
+### Rondas
+
+- Al final de la barra de rondas aparece «FIN»: los efectos que actúan al cerrarse la ronda, con su icono y cuántos son (🔥 On Fire, ☠️ Poisoned, ⚡ Energy Cascade, 🛡️ Inviolable Sanctum, ⌛ estados y relojes de duración en rondas).
+- Al pulsarlo se listan: qué efecto, sobre quién y qué hará (1d4 Energy (Fire), +1 Stress, «termina · +2 Stress», «quedan 2 rondas»…). Clic en una fila: centra el token.
+- Los jugadores no ven los efectos de tokens ocultos ni de enemigos aún no descubiertos.
+- La zona izquierda de la cabecera (marca y escena) ya no se encoge: el selector de escena no tapa «RONDA».
+
+## [2.68.2] — 2026-12-07
+
+V4 · Añadir o quitar un token de la ronda desde su barra
+
+### Rondas
+
+- La barra del token seleccionado tiene, para el Keeper, «+ RONDA» / «− RONDA»: añade el token a la ronda actual o lo quita.
+- Un enemigo o PNJ quitado no vuelve solo al verlo ni por agro (huye o está fuera de rango); vuelve con «+ RONDA», con «+» de la barra de rondas o al darle el foco.
+- Ahora también se puede quitar a un personaje (un jugador ausente): sale de la barra y la ronda no le espera. Vuelve con «+ RONDA», al tomar el foco o al reiniciar el combate. Por defecto los personajes siguen estando siempre.
+- En la barra de rondas, el clic derecho ofrece «Quitar de la ronda» también para los personajes, y «+» lista los personajes que estén fuera.
+
+## [2.68.1] — 2026-12-07
+
+V4 · Reiniciar la ronda o el combate
+
+### Rondas
+
+- El Keeper tiene ↺ en la barra de rondas con dos opciones. «Reiniciar esta ronda»: todos vuelven a pendiente (gris) y nadie tiene el foco; siguen los mismos participantes y el número de ronda.
+- «Reiniciar el combate (Ronda 1)»: vuelve a la Ronda 1 solo con los personajes; los enemigos salen (también los que se habían quitado) y entran de nuevo al verlos, tocarlos o por agro. Las dos quedan en el registro. Relojes y condiciones no cambian.
+
+## [2.68.0] — 2026-12-07
+
+V4 · Control de rondas en la cabecera, menú de sesión y daño directo a la ventana del Keeper
+
+### Rondas
+
+- La cabecera muestra la ronda: el número y un retrato con nombre de cada participante, dorado si ya ha actuado y gris si aún no. La ronda termina cuando todos los que están en ella han tenido el foco al menos una vez; el siguiente foco abre la nueva sola (el Keeper también tiene «Nueva ronda ▸»).
+- Los personajes están siempre, salvo muertos. Los enemigos y PNJ entran cuando el grupo los ve, cuando el Keeper los mueve, les da el foco o actúa con ellos, u (opcional, ⚙) cuando están en el área de agro alrededor de un personaje sin un muro sólido en medio. Una vez dentro se quedan hasta que el Keeper los quita (clic derecho → «Quitar de la ronda») o caen: tachados hasta el final de la ronda, luego salen.
+- Los Minions iguales aparecen como un grupo (×N y cuántos han actuado). Un participante que el grupo no ha descubierto se ve como «?» y «?????». El Keeper añade tokens con «+» y, con clic derecho, centra, da el foco o marca como actuado o pendiente. Con más de cinco participantes, solo retratos.
+
+### Cabecera
+
+- El botón de estado de sesión (tu nombre y el estado) abre un desplegable con todo lo de la sesión: estado y sala, código de invitación, Copiar, Invitar, Tripulación, Tokens y Unirse, y «Archivo personal», la ventana que abría antes el botón. El centro de la cabecera queda para la ronda.
+
+### Daño
+
+- Un impacto envía su daño a la ventana del Keeper al momento, también cuando el jugador aún puede sumarle (Bear Down o Combat Surge). Bear Down y esos efectos quedan iluminados en el mazo como sugerencia: usarlos antes de que el Keeper decida sustituye su ventana por el daño nuevo («Daño actualizado»). El Keeper puede aplicarlo sin esperar; al aplicarlo o cancelarlo, Bear Down deja de sumar a ese daño.
+- El registro muestra el daño tirado (dados, total y gravedad) en cuanto llega a la ventana del Keeper, además de lo que hace al aplicarse.
+- Ataque desarmado: d4 Physical; un Kryx (Biolume Howl) o un Celestiari golpea con d6 Void; un Vanguard Sleeping entrenado, d6/d8/d10 según nivel. La barra ofrece siempre «Desarmado» junto a las armas.
+
+## [2.67.0] — 2026-12-07
+
+V4 · Clase, Subclase, Ancestry y Community con selector en la ficha
+
+### Ficha
+
+- En la pestaña Ficha (vista Completa) de un personaje, Clase, Subclase, Rango de subclase, Ancestry y Community se eligen de las listas del Corebook en lugar de escribirlos. La Subclase ofrece solo las de la clase elegida en su Senda (las de Sleeping para un Sleeping).
+- «Cartas que recibe» lista lo que da la elección: rasgo de clase, Hope o Effort Feature, rasgos de la subclase hasta su rango, Resolve Moves de un Sleeping, Gifts de la Ancestry (también los pasivos) y el rasgo de la Community. Al guardar, el mazo los toma al momento.
+- Un texto importado que no está en el Corebook se muestra («Ahora: …») y se conserva mientras no elijas otra cosa. Cambiar el rango ajusta también las subidas de subclase de la Subida de nivel.
+
+## [2.66.0] — 2026-12-07
+
+V4 · Canon 12.7: Effort como Hope, Spotlight del Keeper y Traits de adversarios
+
+### Libros
+
+- System/ pasa a Corebook 12.7, Keeper’s Companion 12.7 y Rust & Steel 12.7. Las cartas de Poderes, el bestiario, los encuentros, el equipo, el glosario de armas y los módulos de dron se leen de esas ediciones.
+
+### Sleeping
+
+- Se retira el Effort Track: una tirada significativa con Hope dominante da 1 Effort al momento (máx. 6). La casilla «Meaningful» decide si cuenta, para Hope y para Effort.
+- Crítico de un Sleeping: quita 1 Stress y da 1 Effort y 1 Resolve, cada uno con su tope; ya no hay que elegir.
+- Prepare da +1 (corto) o +2 (largo) de Hope o Effort, sin pasar de 6 y sin rebajar lo que tienes; el Sleeping recupera además 1 Resolve (corto) o todo (largo). Los botones de Prepare de la barra también dan el Effort.
+- Un Sleeping paga en Effort cualquier coste de Hope (también «todo el Hope que te quede»). Uncanny Power ya no ignora el coste: lo paga en Effort; sin él, el Poder no se activa y el acceso sigue abierto. Las exclusiones de manifestación incluyen los Poderes que necesitan un reloj de proyecto.
+
+### Sesión y Spotlight
+
+- «Nueva sesión de juego» (registro) está siempre a mano para el Keeper: Hope y Effort vuelven a 2 y se renuevan los usos por sesión; una casilla conserva Hope y Effort si la sesión continúa la misma escena.
+- Spotlight del Keeper (SRD): gratis tras un fallo o una tirada con Fear de un jugador, 1 Fear en otro momento. Un Spotlight del Keeper es un bloque: varios adversarios actúan sin pagar otra vez hasta que un personaje toma el foco. Si todos los personajes ya lo tuvieron, el Keeper lo toma gratis para cerrar la ronda.
+- El medidor de Fear muestra el precio del próximo Spotlight del Keeper y marca «Nueva ronda ✓» cuando la ronda está completa.
+
+### Adversarios
+
+- Cada adversario lleva sus Traits impresos (Keeper’s Companion y Rust & Steel 12.7). Reaction Rolls, tiradas enfrentadas y de Trait: 1d20 + Trait (+0 si no lo imprime); los ataques siguen con 1d20 + Ataque.
+- Renombres del Keeper’s Companion 12.7 (Warden Avatar, Siege Titan); Cinder-Mite es un Minion de 1 HP y Neon Jelly un Standard de 3 HP (4/8).
+
+### Poderes
+
+- Precision Strike pasa a Kinetic 1 (DC 10, Close, (Proficiency)d8; Far y el reloj desde Tier 2) y Tactical Overwatch a Kinetic 4 (+2 Evasion y 2 Armor Slots temporales).
+- Kinetic Barrier: cargas igual a tu Proficiency y Field Dice según el Tier que restan al daño; cada 1 natural gasta una carga. Photon Shield resta Tier × 5 (doble contra un atacante Veil-Touched). Vector Calculus suma tu Tier y un 1 en Hope cuenta como 2.
+
+### Equipo
+
+- Anti-Psionic pasa a llamarse Anti-Neural (el nombre antiguo se sigue reconociendo). Medical Nanite Reservoir y los medicamentos de Rust & Steel 12.7 con su texto nuevo.
+- Biolume Howl y Market Oracle dan 1 Hope o 1 Effort.
+
+## [2.65.7] — 2026-12-03
+
+V4 · Editar, mover y borrar los textos del mapa
+
+### Dibujo
+
+- Con «🔤 Texto», un clic sobre un texto ya puesto lo abre para editarlo, con un botón «🗑️ Borrar»; arrastrarlo lo mueve.
+- Con la flecha de selección se arrastran trazos y textos (su autor o el Keeper), doble clic sobre un texto lo edita y Supr borra lo seleccionado.
+
+## [2.65.6] — 2026-12-01
+
+V4 · Texto en el mapa y notas solo para el Keeper
+
+### Dibujo
+
+- La herramienta de dibujo tiene un modo «🔤 Texto»: un clic en el mapa abre una ventana para escribir y el texto queda donde se pulsó, con el color elegido y el tamaño del grosor (fino, medio o grueso). El borrador también borra textos.
+- Nueva capa «Notas del Keeper» (panel Capas y botón «🔒 Solo Keeper» de la herramienta de dibujo): los trazos y textos que el Keeper pone ahí solo los ve él, con un brillo ámbar, y nunca se envían a los jugadores. Se puede ocultar o bloquear como las demás capas.
+
+## [2.65.5] — 2026-11-29
+
+V4 · Editar escenas: nombre e imagen del mapa
+
+### Escenas
+
+- Cada escena del panel Escenas tiene un botón ✎ para cambiarle el nombre y, si se quiere, la imagen del mapa (un archivo, subido a Cloudinary si está configurado, o una URL). Muros, luces, tokens y lo demás se quedan donde están.
+
+## [2.65.4] — 2026-11-29
+
+V4 · Una sala nueva empieza de cero
+
+### Salas
+
+- Crear una partida nueva (inicio o panel Salas) ya no copia la partida que estaba abierta: empieza con una escena en blanco, sin tokens, dossieres, relojes ni registro. Los módulos (Hearts in the Void) siguen trayendo su propia campaña.
+- En el panel Salas, la casilla «Copiar la partida local actual» crea la sala con una copia, para quien la quiera.
+
+## [2.65.3] — 2026-11-29
+
+V4 · Crear actor manual funciona otra vez
+
+### Corrección
+
+- «Crear actor manual» (Reparto) daba «Cannot read properties of undefined (reading 'trim')» y no creaba el PNJ: el campo del nombre se perdía al preparar la ventana. Ahora se crea con el nombre escrito.
+- Por la misma causa, el «Call sign» al crear una cuenta nueva no se guardaba; ahora sí.
+- Una prueba revisa todos los formularios para que no vuelva a pasar.
 
 ## [2.65.2] — 2026-11-28
 

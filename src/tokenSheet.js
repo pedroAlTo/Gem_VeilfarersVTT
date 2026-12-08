@@ -14,6 +14,9 @@ import { notify, confirmAction, sanitizeHTML, escapeHTML } from './ui.js';
 import { store } from './state.js';
 import { network } from './networkManager.js';
 import { toggleSpotlight } from './spotlight.js';
+import { roundEligible, inCurrentRound, roundTogglePatch } from './roundTracker.js';
+import { cardData, loadCardData } from './cardData.js';
+import { identityFieldsHTML, readIdentity, identityPatch, bindIdentity, RANKS, readDomainPowers, applyDomainPowers } from './identityPicker.js';
 import { TRAITS, SUBTRAITS } from './rulesEngine.js';
 
 export function isHorrorToken(token) {
@@ -89,6 +92,11 @@ export class TokenHUD {
     // A player sees only their own character's numbers (v2.58.0, user decision): of an ally or an
     // enemy, the name, the role and the conditions; the Keeper sees everyone's.
     const sees = isKeeper || canEdit;
+    // The Keeper adds the token to the current round or takes it out (v2.68.2, user request).
+    const roundMap = store.getActiveMap();
+    const inRound = inCurrentRound(token, roundMap);
+    const roundBtn = isKeeper && store.sessionRole !== 'player' && roundEligible(token, roundMap)
+      ? `<button class="hud-btn hud-btn-xs qb-round-btn ${inRound ? 'is-on' : ''}" id="quick_round_btn" aria-pressed="${inRound}" title="${inRound ? 'Está en la ronda actual · pulsa para quitarlo' : 'No está en la ronda actual · pulsa para añadirlo'}">${inRound ? '− RONDA' : '+ RONDA'}</button>` : '';
 
     if (isEncounterMarker(token)) {
       this.container.innerHTML = sanitizeHTML(`<div class="token-quickbar glass-panel tok-qb-compact"><div class="tok-qb-avatar-group"><img src="${escapeHTML(actorPortrait(token))}" alt="" class="tok-qb-avatar"><span class="tok-qb-name">${escapeHTML(displayName)}</span></div>${canEdit ? '<button class="hud-btn" data-encounter>Ficha de encuentro</button>' : ''}</div>`);
@@ -131,6 +139,7 @@ export class TokenHUD {
             ${sees ? `<button class="hud-btn hud-btn-xs" id="open_equipment_btn" ${canEdit ? '' : 'disabled'}>EQUIPO</button>
             <button class="hud-btn hud-btn-xs hud-btn-secondary" id="open_sheet_btn" title="Abrir Ficha Holográfica Completa">FICHA</button>` : ''}
             ${isKeeper || canEdit ? `<button class="hud-btn hud-btn-xs" id="quick_reserve_btn" title="Retirar a Reserva (Ocultar del mapa sin borrar)">📦 RESERVA</button>` : ''}
+            ${roundBtn}
             ${sees ? '<button class="hud-btn hud-btn-xs hud-btn-primary" id="toggle_expand_btn" title="Expandir Panel Completo">▲ EXPANDIR</button>' : ''}
           </div>
         </div>
@@ -155,6 +164,7 @@ export class TokenHUD {
           <button class="hud-btn hud-btn-xs" id="open_conditions_btn">ESTADOS</button>
           <button class="hud-btn hud-btn-xs" id="open_equipment_btn" ${canEdit ? '' : 'disabled'}>EQUIPO</button>
           ${isKeeper || canEdit ? `<button class="hud-btn hud-btn-xs" id="quick_reserve_btn" title="Retirar a Reserva (Ocultar del mapa sin borrar)">📦 RESERVA</button>` : ''}
+          ${roundBtn}
         </div>
 
         <div class="tok-qb-divider"></div>
@@ -244,15 +254,6 @@ export class TokenHUD {
               `).join('')}
             </div>
 
-            <!-- 2-Segment Effort Track -->
-            <div class="effort-track-row" style="margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
-              <span style="font-size: 10px; color: var(--text-dim);">TRACK:</span>
-              <div class="effort-track-pips">
-                <span class="pip-track ${token.effortTrack?.[0] ? 'active' : ''}">●</span>
-                <span class="pip-track ${token.effortTrack?.[1] ? 'active' : ''}">●</span>
-              </div>
-              <button class="hud-btn hud-btn-xs hud-btn-amber" id="mark_effort_segment_btn" title="When Hope > Fear: Mark 1 segment. 2 segments gain +1 Effort!">+TRACK</button>
-            </div>
 
             <div class="tok-qb-stat-label" style="margin-top: 4px;">
               <span>RESOLVE (${token.resolve?.dieType || 'd4'})</span>
@@ -384,6 +385,14 @@ export class TokenHUD {
     if (!store.canEditToken(token.id)) this.container.querySelectorAll('button').forEach(button => {
       if (!['toggle_expand_btn', 'toggle_moves_drawer'].includes(button.id)) button.disabled = true;
     });
+    const roundToggle = this.container.querySelector('#quick_round_btn');
+    if (roundToggle) roundToggle.onclick = () => {
+      const live = store.state.tokens.find(t => t.id === token.id), map = store.getActiveMap(), patch = roundTogglePatch(live, map);
+      if (!patch) return;
+      const before = store.tableActing; store.tableActing = true;
+      try { store.updateToken(token.id, patch); } finally { store.tableActing = before; }
+      notify(inCurrentRound({ ...live, ...patch }, map) ? `${live.name} entra en la ronda.` : `${live.name} sale de la ronda.`);
+    };
     // Quick Spotlight Toggle
     const spotlightBtn = this.container.querySelector('#quick_spotlight_btn');
     if (spotlightBtn) {
@@ -537,14 +546,6 @@ export class TokenHUD {
       };
     });
 
-    // Mark Effort Segment Button
-    const markSegBtn = this.container.querySelector('#mark_effort_segment_btn');
-    if (markSegBtn) {
-      markSegBtn.onclick = () => {
-        store.markEffortSegment(token.id);
-      };
-    }
-
     // Bear Down Resolve Button
     const bearDownBtn = this.container.querySelector('#bear_down_btn');
     if (bearDownBtn) {
@@ -619,6 +620,10 @@ export class TokenHUD {
     const metersOf = (selector, fallback) => { const v = parseFloat(modal.querySelector(selector)?.value); return Number.isFinite(v) && v >= 0 ? Math.min(1000, v) : fallback; };
     if (isEncounterMarker(token)) return this.openCharacterSheetModal(token);
     if(store.sessionRole==='player'){notify('The Keeper manages character dossiers. Use your assigned character’s quick controls.');return;}
+    // A character chooses Class, Subclass, Ancestry and Community from the Corebook lists, as in
+    // its sheet (v2.68.4, user report: «en la versión completa de la ficha no está la opción de
+    // actualizar con el desplegable»); NPCs and adversaries keep the free text.
+    const pcSheet = (token.actorType || (token.isPlayer !== false ? 'player' : 'npc')) === 'player';
     const modal = document.createElement('div');
     modal.className = 'veil-modal-backdrop';
     modal.innerHTML = sanitizeHTML(`
@@ -644,7 +649,9 @@ export class TokenHUD {
                 <input type="text" id="sheet_name" class="hud-input" value="${escapeHTML(token.name)}" />
               </div>
 
-              <div class="form-group">
+              ${pcSheet ? `<div class="sheet-identity" data-identity-box>${identityFieldsHTML(token, cardData())}</div>
+              <div class="dossier-identity-cards sheet-identity-cards" data-identity-cards></div>
+              <div class="dossier-identity-cards identity-domain-powers sheet-identity-cards" data-domain-powers hidden></div>` : `<div class="form-group">
                 <label>Class / Role / Title</label>
                 <input type="text" id="sheet_role" class="hud-input" value="${escapeHTML(token.roleTag || '')}" />
               </div>
@@ -652,7 +659,7 @@ export class TokenHUD {
               <div class="form-group">
                 <label>Species / Lineage (ej. Ailurean, Humano, Synth)</label>
                 <input type="text" id="sheet_species" class="hud-input" value="${escapeHTML(token.species || (token.roleTag?.toLowerCase().includes('ailurean') ? 'Ailurean' : ''))}" placeholder="Ailurean (activa visión cromática), etc." />
-              </div>
+              </div>`}
 
               <div class="form-group">
                 <label>Tipo de Actor / Token</label>
@@ -995,6 +1002,17 @@ export class TokenHUD {
     const sampleClock = o => o?.type === 'circular' && o.statKey === 'clock' && /^hack$/i.test(o.label || '') && (o.id === 'ov_clock' || o.current === 2);
     currentOverlays = currentOverlays.filter(o => !sampleClock(o));
 
+    if (pcSheet) {
+      const mountIdentity = rules => {
+        const box = modal.querySelector('[data-identity-box]');
+        if (!box || !rules) return;
+        if (!box.dataset.ready) { box.innerHTML = sanitizeHTML(identityFieldsHTML(store.state.tokens.find(t => t.id === token.id) || token, rules)); box.dataset.ready = '1'; }
+        bindIdentity(modal, token, rules);
+      };
+      if (cardData()) { modal.querySelector('[data-identity-box]').dataset.ready = '1'; mountIdentity(cardData()); }
+      else loadCardData().then(rules => { if (modal.isConnected) mountIdentity(rules); }).catch(() => {});
+    }
+
     // Toggle sleeping section when path select changes
     const pathSelect = modal.querySelector('#sheet_path');
     const sleepingSection = modal.querySelector('#sleeping_stats_section');
@@ -1053,7 +1071,7 @@ export class TokenHUD {
       const live = store.state.tokens.find(t => t.id === token.id) || token;
       const updated = {
         name: modal.querySelector('#sheet_name').value.trim() || token.name,
-        roleTag: modal.querySelector('#sheet_role').value.trim(),
+        roleTag: pcSheet ? live.roleTag || '' : modal.querySelector('#sheet_role').value.trim(),
         actorType: actorTypeVal,
         isPlayer: actorTypeVal === 'player',
         hideName: modal.querySelector('#sheet_hide_name')?.checked ?? false,
@@ -1116,6 +1134,20 @@ export class TokenHUD {
         }
       };
 
+      if (pcSheet) {
+        // Only what changed is written (an imported free text nobody touched stays); a new Class
+        // brings the Powers of its Domains.
+        const rules = cardData();
+        const identity = identityPatch(live, readIdentity(modal), rules);
+        Object.assign(updated, identity);
+        if ('subclassRank' in identity) updated.advancement = { ...(live.advancement || {}), subclassUpgrades: Math.max(0, RANKS.indexOf(identity.subclassRank)) };
+        if ('characterClass' in identity || 'subclass' in identity) updated.roleTag = [updated.characterClass ?? live.characterClass, updated.subclass ?? live.subclass].filter(Boolean).join(' · ');
+        updated.species = updated.species ?? live.species;
+        try {
+          const domainChoice = rules && readDomainPowers(modal, live, rules);
+          if (domainChoice) { const next = applyDomainPowers({ ...live, ...updated }, rules, domainChoice); if (next.sourceCharacter) updated.sourceCharacter = next.sourceCharacter; if (next.sheetFields) updated.sheetFields = next.sheetFields; }
+        } catch (err) { notify(err.message, 'error'); return; }
+      }
       try { validateActor({ ...live, ...updated }); } catch (err) { notify(err.message, 'error'); return; }
       // A connected player sends only what a player may change (its resources and colour); the
       // whole sheet would be refused by the table and nothing, the colour included, would apply.
