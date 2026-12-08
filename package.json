@@ -11,6 +11,7 @@
     "prebuild": "node scripts/release-notes.mjs --check",
     "release:notes": "node scripts/release-notes.mjs",
     "release:check": "node scripts/release-notes.mjs --check",
+    "print:cards": "node scripts/print-domain-cards.mjs",
     "test:account": "firebase emulators:exec --only firestore --project demo-veilfarers-vtt \"node --test tests/account.integration.js\"",
     "dev:emulators": "firebase emulators:exec --only auth,firestore,database --project demo-veilfarers-vtt \"vite --mode emulators\"",
     "build:hearts": "node scripts/build-hearts-campaign.mjs",

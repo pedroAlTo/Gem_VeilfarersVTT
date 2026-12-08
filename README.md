@@ -89,6 +89,10 @@ LAN and the unconfigured legacy PeerJS mode remain available, with their previou
 
 Current work is on the `V2` branch. See [RELEASE_ORBITAL.md](RELEASE_ORBITAL.md) and [RELEASE_v1.4.0.md](RELEASE_v1.4.0.md) for earlier history and [PRUEBAS_LOCALES.md](PRUEBAS_LOCALES.md) for the Windows launchers and LAN setup.
 
+## Printable Domain cards
+
+`npm run print:cards` writes, in `print/`, the 147 Domain Powers of Corebook 12.7 as poker-size cards (63 × 88 mm), nine to an A4 sheet with cut marks and each Domain starting on a new sheet (`Veilfarers_Domain_Cards_A4.pdf`), plus one A4 sheet of nine backs to print on the reverse (`Veilfarers_Domain_Cards_Backs_A4.pdf`). The text and art are the VTT's own; the longest Powers are split into numbered cards (1/2, 2/2) so the lettering stays at 6 pt or more. Print at 100 % (actual size).
+
 ## Preparing a new release
 
 Update the application version in `package.json` and both root version fields in `package-lock.json`. Prepend an entry in `src/releaseHistory.js`, preserving previous entries, and run `npm run release:notes`. `npm run release:check` verifies that package versions, the current release entry and the generated `CHANGELOG.md` agree; `npm run build` runs this check automatically. Use `VeilFarers_VTT_v<VERSION>.zip` for the release archive and `VeilFarers_VTT_Changelog_v<VERSION>.md` for downloaded notes. Keep launcher filenames stable inside the versioned package. `npm run release:notes` also writes the current version into this README's heading and release line and into the version paragraph of `PRUEBAS_LOCALES.md`, and `release:check` fails if they are behind. When a release changes how something works, update the matching section of `README.md`, `PRUEBAS_LOCALES.md` and `FIREBASE_SETUP.md` in the same commit.
