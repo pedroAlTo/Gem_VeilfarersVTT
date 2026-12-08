@@ -2,7 +2,7 @@ import { createFlightView } from './flightView.js';
 import { flightPoses } from './formation.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { boundaries, headingYaw, layoutEncounter } from './layout.js';
+import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { ARCS, bandLabel } from './encounter.js';
 
@@ -25,9 +25,9 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.32;
   root.prepend(renderer.domElement);
   const models = createShipModels();
-  const { own, ghost } = models;
+  const { own } = models;
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
-  ships.add(own); scene.add(ships,marks,ghost);
+  ships.add(own); scene.add(ships,marks);
   scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
   const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
   const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
@@ -45,8 +45,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map();
   const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,onPick,onDrop});
-  const plan=new T.Group();
-  scene.add(plan);
   let inspecting = false;
   function followTarget() {
     const offset = orbital.position.clone().sub(controls.target);
@@ -70,7 +68,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
         orbital.position.copy(controls.target).add(v([-2.95,2.35,3.75]));
         if (layout) followTarget();
       } else controls.reset();
-      ghost.visible = !inspecting && !!layout?.ghost;
     }
     invalidate();
   }
@@ -98,13 +95,11 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (age < 1) invalidate(); else flashStarted = null;
     }
     flight.tick();
-    ghost.visible=plan.visible=!inspecting && !!layout.ghost && !flight.selected;
     renderer.render(scene,camera);
     const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
     for(const [node,point,lift,anchor] of bindings) {
       // Keep names above the arc labels even as the camera orbits or looks straight down.
-      if ((anchor && (flight.selected===anchor.id || flight.dragging)) ||
-          (node.classList.contains('altitude') && !plan.visible)) {node.hidden=true;continue;}
+      if (anchor && (flight.selected===anchor.id || flight.dragging)) {node.hidden=true;continue;}
       const p=point.clone();
       if(anchor) p.applyQuaternion(anchor.body.quaternion).add(anchor.body.position);
       p.addScaledVector(up,lift).project(camera);
@@ -132,12 +127,11 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   }
   function update(next) {
     const initialized = !!data;
-    data=next;layout=layoutEncounter(next.n,next.target,next.move,next.height,next.preview);
+    data=next;layout=layoutEncounter(next.n,next.target);
     const impact = next.n.impact;
     if (initialized && impact && impact.revision !== seenImpact) { burst.visible=true; flash(impact); }
     seenImpact = impact?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
-    disposeObjects(plan);plan.clear();
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
@@ -165,13 +159,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const [x,,z]=layout.center;
     boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
     if (inspecting) followTarget();
-    ghost.visible=!inspecting && !!layout.ghost;
-    if(layout.ghost){
-      ghost.position.copy(v(layout.ghost));ghost.rotation.y=headingYaw(layout.ghost,layout.center,next.arc);
-      const end=v(layout.ghost),foot=end.clone();foot.y=-.23;
-      plan.add(trace([v(layout.own),end],0x6bf5fc,.94,true),trace([end,foot],0x6bf5fc,.77,true),trace(ring(foot.x,foot.y,foot.z,.46),0x6bf5fc,.79));
-      label((next.height>0?'+':'')+next.height+' km',foot.clone().add(v([.5,.18,0])),'altitude');
-    }
     invalidate();
   }
   function lost(e){e.preventDefault();onLoss();}
@@ -180,5 +167,5 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
     dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
-      scene.remove(ships,ghost);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
+      scene.remove(ships);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

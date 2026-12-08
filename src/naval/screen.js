@@ -16,7 +16,7 @@ export function mountNavalScreen(viewport, store, network) {
   root.className='naval-screen';root.setAttribute('aria-label','Combate espacial');(viewport.querySelector('.map-safe-area') || viewport).append(root);
   root.innerHTML='<div class="nv-map"></div><div class="nv-hud"></div><div class="nv-live" role="status" aria-live="polite"></div>';
   const surface=root.querySelector('.nv-map'),hud=root.querySelector('.nv-hud'),live=root.querySelector('.nv-live');
-  let role='pilot',target='skarrh',move='aggressive',arc='fore',weapon='plasma',height=2,camera='orbital',engineering='cool',underFire=false;
+  let role='pilot',target='skarrh',move='aggressive',arc='fore',weapon='plasma',camera='orbital',engineering='cool',underFire=false;
   let view=null,busy=false,disposed=false,fallback=false,settings=false,lastMapKey='',lastLive='';
   function read() {
     const s=store.state, map=store.getActiveMap(), keeper=store.sessionRole!=='player' && s.userRole==='keeper';
@@ -33,7 +33,7 @@ export function mountNavalScreen(viewport, store, network) {
   async function fly(id,pose) {
     const {n}=read();
     try { await network.requestAction(flightCommand(store,n,'naval',id,pose)); }
-    catch(error) { if(!disposed) notify(error.message,'error'); }
+    catch(error) { if(!disposed) notify(error.message,'error'); return false; }
   }
   function useFallback() {
     if(disposed)return;
@@ -43,8 +43,8 @@ export function mountNavalScreen(viewport, store, network) {
     if(disposed || !store.getActiveMap()?.naval)return;
     const {s,n,ship,contact,actor,keeper,paused,allowed}=read();
     const movable=movableShips(store,n);
-    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,role,target,move,height,arc,keeper]);
-    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role,target,move,height,arc,keeper,preview:role==='pilot' && !n.spent.pilot });}
+    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,role,target,arc,keeper]);
+    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role,target,arc,keeper });}
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const evasion=evasionSources(ship,n,s.tokens);
     const ready=!!allowed && !!n.drive && ship.hull>0;
@@ -101,7 +101,7 @@ export function mountNavalScreen(viewport, store, network) {
     <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${contactPilot}${controls}
       <div class="nv-row"><div><small>${enemy?'KEEPER':text(ROLES[role])}</small><h3>${text(role==='pilot'?MOVES[move].name:role==='gunner'?WEAPONS[weapon].name:role==='sensors'?'Sensor Lock':role==='engineer'?'Ingeniería':'Turno enemigo')}</h3></div><div class="nv-submit">${primary}</div></div>
       <div class="nv-summary">${text(summary)}</div><div class="nv-options">${options}</div>${outcomes}
-      ${role==='pilot'&&!n.spent.pilot?`<div class="nv-height">Altura de previsualización ${btn('height','-1','−',false,height<=-3)} <b>${height>0?'+':''}${height} km</b> ${btn('height','1','+',false,height>=3)}${!fallback&&movable.length?'<span class="nv-flight-tip">Arrastra la nave en XY · Z altura · ↻ giro · Esc cancelar</span>':''}</div>`:''}
+      ${!fallback&&movable.length?'<div class="nv-flight-tip">Arrastra la nave en XY · Z altura · ↻ giro · Esc cancelar</div>':''}
       <div class="nv-feedback">${text(paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':!enemy&&n.spent[role]?'Spotlight usado':!enemy&&!actor?'Puesto sin asignar':n.note)}</div>
     </section></div>`);
     if(focusKey?.[0]) [...hud.querySelectorAll('button')].find(b=>b.dataset.nav===focusKey[0] && b.dataset.value===focusKey[1])?.focus({preventScroll:true});
@@ -137,7 +137,6 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='move')move=value;
     if(nav==='arc')arc=value;
     if(nav==='weapon')weapon=value;
-    if(nav==='height')height=Math.max(-3,Math.min(3,height+Number(value)));
     if(nav==='seats')settings=!settings;
     if(nav==='fire')underFire=!underFire;
     if(nav==='engineering')engineering=value;

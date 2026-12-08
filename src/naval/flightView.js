@@ -11,6 +11,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   let selected=null, drag=null, enabled=true, press=null;
   const at=(obj,pose)=>{obj.position.fromArray(worldPoint(pose));obj.rotation.y=pose.yaw;};
 
+  const samePose=(a,b)=>distance(a,b)<=1e-6 && Math.abs(angleDelta(a.yaw,b.yaw))<=1e-6;
+
   function sync(items,movable) {
     for(const [id,e] of ships) if(!items.some(x=>x.id===id && x.object===e.object)) {
       if(drag?.entry===e) cancel();
@@ -30,10 +32,18 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       e.beacon=item.beacon;
       e.canSelect=item.canSelect!==false;
       shields.paint(e.bubble,item);
-      const changed=distance(e.pose,pose)>1e-6 || Math.abs(angleDelta(e.pose.yaw,pose.yaw))>1e-6;
+      const changed=!samePose(e.pose,pose);
+      const confirmed=e.pending && samePose(e.pending,pose);
+      if(e.pending && (confirmed || changed || e.seq!==item.seq || !e.canMove)) {
+        e.pending=null;
+        if(!changed) at(object,pose);
+      }
       if(drag?.entry===e && (!e.canMove || changed || e.seq!==item.seq)) cancel();
       e.seq=item.seq;
-      if(changed) {
+      if(confirmed) {
+        at(object,pose);
+        e.pose=pose;
+      } else if(changed) {
         const length=object.position.distanceTo(new T.Vector3(...worldPoint(pose)));
         e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
           yaw:object.rotation.y,turn:angleDelta(object.rotation.y,pose.yaw),thrust:length>.001,
@@ -104,7 +114,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       selected=null;press={entry,p:handles.pointer(e)};invalidate();return;
     }
     stop(e);selected=entry.id;invalidate();
-    if(entry.motion) return;
+    if(entry.motion || entry.pending) return;
     drag={entry,pointerId:e.pointerId,...handles.start(e,entry.pose,mode||'xy')};
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor='grabbing';
@@ -133,7 +143,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
     invalidate();
   }
-  function up(e) {
+  async function up(e) {
     if(!drag) {
       if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id);
       press=null;return;
@@ -143,7 +153,20 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const {entry,changed,pose}=drag;
     cancel();
     if(changed) {
-      if(distance(pose,changed)>1e-6 || Math.abs(angleDelta(pose.yaw,changed.yaw))>1e-6) onDrop(entry.id,changed);
+      if(samePose(pose,changed)) return;
+      // Preserve the last drag frame until the server confirms the drop.
+      entry.pending=changed;
+      at(entry.object,changed);
+      try {
+        if(await onDrop(entry.id,changed)!==false) return;
+      } catch {
+        // A rejected drop returns to the last authoritative pose.
+      }
+      if(entry.pending===changed) {
+        entry.pending=null;
+        at(entry.object,entry.pose);
+        invalidate();
+      }
     } else if(entry.canSelect) onPick(entry.id);
   }
   const opts={capture:true,signal:listeners.signal};
