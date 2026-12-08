@@ -1,3 +1,4 @@
+import { actionArt } from '../actionCardArt.js';
 import { movableShips, flightCommand } from './flight.js';
 import './space.css';
 import { escapeHTML as esc, sanitizeHTML, notify } from '../ui.js';
@@ -10,6 +11,22 @@ const btn = (act,value,label,active=false,disabled=false) =>
 const chips = (items,act,value) => Object.entries(items).map(([id,name])=>btn(act,id,name,id===value)).join('');
 const stat = (label,val,max,color) => `<div class="nv-stat"><span>${label}</span><i style="--fill:${Math.min(100,100*val/Math.max(1,max))}%;--ink:${color}"></i><b>${val}/${max}</b></div>`;
 const arcs = shield => `<div class="nv-arcs">${Object.entries(ARCS).map(([id,label])=>`<span>${label}<b>${shield[id]}/${shield.maxPerArc}</b></span>`).join('')}</div>`;
+
+const maneuverArt = {
+  aggressive:'Gun Run', close:'Run It Down', open:'Find a Way',
+  evade:'Lose the Tail', flank:'Killing Window', broadside:'Cover the Angle',
+};
+
+function maneuverCards(selected, underFire) {
+  return `<div class="nv-maneuver-hand" role="group" aria-label="Cartas de maniobra">${Object.entries(MOVES).map(([id, move])=>{
+    const {illustration, cell}=actionArt(maneuverArt[id]);
+    const dc=id==='evade' && underFire ? 15 : move.dc;
+    return `<button type="button" class="nv-maneuver-card" data-nav="move" data-value="${id}" aria-pressed="${selected===id}">
+      <span class="nv-maneuver-art" aria-hidden="true" style="background-image:url('${illustration}');background-position:${cell%3*50}% ${Math.floor(cell/3)*50}%"></span>
+      <span class="nv-maneuver-name">${text(move.name)}</span><small>DC ${dc}</small>
+    </button>`;
+  }).join('')}</div>`;
+}
 
 export function mountNavalScreen(viewport, store, network) {
   const root=document.createElement('section');
@@ -56,7 +73,7 @@ export function mountNavalScreen(viewport, store, network) {
     let options='',summary='',outcomes='',primary='';
     if (role==='pilot') {
       const dest=contact && moveBand(contact.band,MOVES[move].step), dc=move==='evade'&&underFire?15:MOVES[move].dc;
-      options=Object.entries(MOVES).map(([id,m])=>btn('move',id,m.name,id===move)).join('');
+      options=maneuverCards(move,underFire);
       options+=`<div class="nv-options">${chips(ARCS,'arc',arc)}${move==='evade'?btn('fire','',underFire?'Bajo fuego ✓':'Bajo fuego',underFire):''}</div>`;
       summary=`${contact?.band||'—'} → ${dest||'—'} · ${ARCS[arc]} · Instinct ${(actor?.traits?.instinct||0)>=0?'+':''}${actor?.traits?.instinct||0} · Motor +${DRIVES[n.drive]?.bonus||0} · DC ${dc}`;
       outcomes=`<div class="nv-payout"><span><b>Éxito</b> ${MOVES[move].hit}</span><span><b>Crítico</b> Además, Ventaja al próximo disparo.</span><span><b>Fallo con Hope</b> Mantén banda y rumbo.</span><span><b>Fallo con Fear</b> ${n.drive==='Overdrive'?'+1 Calor y Primary Drive pierde 1 Integrity.':'+1 Calor y arco expuesto.'}</span></div>`;
@@ -100,7 +117,7 @@ export function mountNavalScreen(viewport, store, network) {
     <div class="nv-bottom"><section class="nv-own nv-card"><small>NAVE</small><h3>${text(ship.name)}</h3>${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}<span>Evasión <b>${crewEvasion(ship,n,s.tokens)}</b></span><div class="nv-evade">Base ${evasion.base} · Instinct ${evasion.instinct} · Motor ${evasion.drive}${evasion.maneuver?' · Maniobra '+evasion.maneuver:''}</div>${arcs(ship.shieldArcs)}${n.pilotEffect.exposed?`<small>Expuesto · ${ARCS[n.pilotEffect.exposed]}</small>`:''}</section>
     <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${contactPilot}${controls}
       <div class="nv-row"><div><small>${enemy?'KEEPER':text(ROLES[role])}</small><h3>${text(role==='pilot'?MOVES[move].name:role==='gunner'?WEAPONS[weapon].name:role==='sensors'?'Sensor Lock':role==='engineer'?'Ingeniería':'Turno enemigo')}</h3></div><div class="nv-submit">${primary}</div></div>
-      <div class="nv-summary">${text(summary)}</div><div class="nv-options">${options}</div>${outcomes}
+      <div class="nv-summary">${text(summary)}</div><div class="${role==='pilot'?'nv-pilot-options':'nv-options'}">${options}</div>${outcomes}
       ${!fallback&&movable.length?'<div class="nv-flight-tip">Arrastra la nave en XY · Z altura · ↻ giro · Esc cancelar</div>':''}
       <div class="nv-feedback">${text(paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':!enemy&&n.spent[role]?'Spotlight usado':!enemy&&!actor?'Puesto sin asignar':n.note)}</div>
     </section></div>`);

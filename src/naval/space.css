@@ -137,3 +137,37 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-flight-tip { color:var(--nv-cyan); padding-left:6px; }
 .nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
 .nv-map:has(.flight-controls:not([hidden])[data-dragging]:not([data-dragging=""])) ~ .nv-hud .nv-card { opacity:.32; pointer-events:none; }
+
+.nv-maneuver-hand {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:5px;
+  margin:5px 0;
+}
+.nv-hud .nv-maneuver-card {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  text-align:left;
+  min-height:64px;
+  gap:3px;
+  padding:5px;
+  background:#151927;
+}
+.nv-maneuver-art {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-size:300% 300%;
+  opacity:.45;
+}
+.nv-maneuver-name,.nv-maneuver-card small { text-shadow:0 1px 5px #000,0 1px 2px #000; }
+.nv-maneuver-name { font-size:11px; font-weight:700; overflow-wrap:anywhere; }
+.nv-hud .nv-maneuver-card[aria-pressed=true] { border-color:#ffe0a0; box-shadow:inset 0 0 0 1px #ffe0a0; }
+@container naval (max-width: 760px) {
+  .nv-maneuver-hand { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .nv-hud .nv-maneuver-card { min-height:38px; }
+}
