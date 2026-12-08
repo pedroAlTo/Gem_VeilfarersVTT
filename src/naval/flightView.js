@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { angleDelta, distance, worldPoint } from './pose.js';
+import { angleDelta, distance, poseAt, worldPoint } from './pose.js';
 import { flightHandles } from './flightHandles.js';
 import { createShields } from './shields.js';
 
@@ -9,7 +9,11 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   const originMaterial=new T.MeshBasicMaterial({color:0x9feafa,transparent:true,opacity:.26,depthWrite:false});
   const listeners=new AbortController();
   let selected=null, drag=null, enabled=true, press=null;
-  const at=(obj,pose)=>{obj.position.fromArray(worldPoint(pose));obj.rotation.y=pose.yaw;};
+  // Set the whole rotation: an object whose quaternion was copied (the shield bubble)
+  // holds x = z = π for headings past 90°, and changing only y would mirror it.
+  const at=(obj,pose)=>{obj.position.fromArray(worldPoint(pose));obj.rotation.set(0,pose.yaw,0);};
+
+  const samePose=(a,b)=>distance(a,b)<=1e-6 && Math.abs(angleDelta(a.yaw,b.yaw))<=1e-6;
 
   function sync(items,movable) {
     for(const [id,e] of ships) if(!items.some(x=>x.id===id && x.object===e.object)) {
@@ -30,13 +34,24 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       e.beacon=item.beacon;
       e.canSelect=item.canSelect!==false;
       shields.paint(e.bubble,item);
-      const changed=distance(e.pose,pose)>1e-6 || Math.abs(angleDelta(e.pose.yaw,pose.yaw))>1e-6;
+      const changed=!samePose(e.pose,pose);
+      if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) {
+        if(!changed && !e.motion) at(object,pose);
+        e.pending=null;
+      }
       if(drag?.entry===e && (!e.canMove || changed || e.seq!==item.seq)) cancel();
       e.seq=item.seq;
       if(changed) {
         const length=object.position.distanceTo(new T.Vector3(...worldPoint(pose)));
+        const turn=angleDelta(object.rotation.y,pose.yaw);
+        if(length<=1e-6 && Math.abs(turn)<=1e-6) {
+          at(object,pose);
+          e.motion=null;
+          e.pose=pose;
+          continue;
+        }
         e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
-          yaw:object.rotation.y,turn:angleDelta(object.rotation.y,pose.yaw),thrust:length>.001,
+          yaw:object.rotation.y,turn,thrust:length>.001,
           duration:length>.001?Math.min(1900,520+length*115):320};
         e.pose=pose;
       }
@@ -69,9 +84,11 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       bubble.visible=enabled && !e.beacon;
       bubble.position.copy(object.position);
       bubble.quaternion.copy(object.quaternion);
-      if (drag?.entry===e && drag.changed) at(bubble,drag.changed);
+      if(drag?.entry===e && drag.mode==='yaw' && drag.changed) at(bubble,drag.changed);
     }
-    handles.draw(enabled?ships.get(selected):null,drag);
+    if(drag?.changed) drag.shown=drag.changed;
+    const selectedShip=enabled?ships.get(selected):null;
+    handles.draw(selectedShip,drag);
   }
   function hit(e) {
     const p=handles.pointer(e), ray=handles.cast(p);
@@ -104,8 +121,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       selected=null;press={entry,p:handles.pointer(e)};invalidate();return;
     }
     stop(e);selected=entry.id;invalidate();
-    if(entry.motion) return;
-    drag={entry,pointerId:e.pointerId,...handles.start(e,entry.pose,mode||'xy')};
+    if(entry.motion || entry.pending) return;
+    const origin=poseAt(entry.object.position.toArray(),entry.object.rotation.y);
+    drag={entry,pointerId:e.pointerId,...handles.start(e,origin,mode||'xy')};
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor='grabbing';
   }
@@ -115,35 +133,54 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const pose=handles.move(e,drag);
     if(!pose) return;
     if(!drag.changed) {
-      const body=drag.entry.object;
-      drag.preview=body.clone();
-      drag.silhouette=body.clone();
-      drag.silhouette.traverse(m=>{if(m.isMesh)m.material=originMaterial;});
-      scene.add(drag.silhouette,drag.preview);
-      body.visible=false;
+      drag.preview=drag.entry.object.clone();
+      drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
+      scene.add(drag.preview);
+      drag.entry.object.visible=false;
     }
-    drag.changed=pose;at(drag.preview,pose);invalidate();
+    drag.changed=pose;
+    at(drag.preview,drag.mode==='yaw'?pose:drag.pose);
+    invalidate();
   }
   function cancel() {
     press=null;
     if(!drag)return;
     const d=drag;drag=null;
-    if(d.preview){scene.remove(d.preview,d.silhouette);d.entry.object.visible=true;}
+    if(d.preview) {
+      scene.remove(d.preview);
+      d.entry.object.visible=true;
+    }
     canvas.style.cursor='';
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
     invalidate();
   }
-  function up(e) {
+  async function up(e) {
     if(!drag) {
       if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id);
       press=null;return;
     }
     if(drag.pointerId!==e.pointerId)return;
     stop(e);
-    const {entry,changed,pose}=drag;
+    const {entry,pose,mode}=drag;
+    // A quick release can arrive before the next render. Translation follows the
+    // release point, while rotation confirms the last heading shown by the ghost.
+    const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
-      if(distance(pose,changed)>1e-6 || Math.abs(angleDelta(pose.yaw,changed.yaw))>1e-6) onDrop(entry.id,changed);
+      if(samePose(pose,changed)) return;
+      entry.pending=changed;
+      // Replace the rotation ghost in place. Only translation waits at the origin.
+      if(mode==='yaw') at(entry.object,changed);
+      try {
+        if(await onDrop(entry.id,changed)!==false) return;
+      } catch {
+        // A rejected drop returns to the last authoritative pose.
+      }
+      if(entry.pending===changed) {
+        entry.pending=null;
+        if(mode==='yaw') at(entry.object,entry.pose);
+        invalidate();
+      }
     } else if(entry.canSelect) onPick(entry.id);
   }
   const opts={capture:true,signal:listeners.signal};

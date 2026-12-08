@@ -309,9 +309,8 @@ export class SpaceCombatUI {
       onPick:id=>{if(id!=='own' && this.isKeeper && id!==this.combat.targetContactId) this.setCombat({targetContactId:id});},
       onDrop:async(id,pose)=>{
         try { await network.requestAction(flightCommand(store,ship.combat,'ares',id,pose)); }
-        catch(error) { notify(error.message,'error'); }
+        catch(error) { notify(error.message,'error'); return false; }
       },
-      ghostBand: this.station === 'pilot' ? ghostBandFor(this.selectedManeuver, this.target?.band ?? ship.rangeBand) : null,
       highlightArc: this.station === 'pilot' ? (MANEUVERS[this.selectedManeuver]?.exposesArc === 'port|starboard' ? null : 'fore') : null,
       targetArcByGunner: this.station === 'gunner' ? this.targetArc : null,
     };

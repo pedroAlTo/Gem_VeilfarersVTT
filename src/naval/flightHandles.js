@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { bandAt, rangeKm } from './formation.js';
 import { distance, LIMIT, worldPoint } from './pose.js';
+import { elevationOf, GRAZING, turnGrip } from './turnGrip.js';
 
 const axes = {
   x: [new T.Vector3(1,0,0),'#ff8196','X'],
@@ -32,6 +33,8 @@ export function flightHandles(root,canvas,camera,ares) {
   }
   const route=shape('line','#a3fbff',2), ring=shape('ellipse','#fbd98bbd',1.4);
   ring.setAttribute('stroke-dasharray','5 4');
+  const destination=shape('circle','#a3fbff',2);
+  destination.setAttribute('r',7);
   const caps={};
   for (const [k,[,color,name]] of Object.entries(axes)) {
     const cap=document.createElement('span');
@@ -74,9 +77,14 @@ export function flightHandles(root,canvas,camera,ares) {
   function planeHit(p,pose) {
     return cast(p).ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-pose.z),new T.Vector3());
   }
+  // The ground circle around the ship projects to an ellipse flattened by the camera elevation.
+  const rotationAspect=()=>Math.max(GRAZING,Math.abs(elevationOf(camera())));
+
   function start(e,pose,mode) {
     const start=pointer(e), pos=point(pose);
-    return {mode,start,pose,base:basis(pos),origin:planeHit(start,pose),center:screen(pos)};
+    const center=screen(pos), grip=mode==='yaw'?turnGrip(camera(),pose,center):null;
+    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,grip,
+      lastPointer:start,lastBearing:grip?grip(start,cast(start).ray):null,turn:0};
   }
   function move(e,d) {
     const p=pointer(e), delta=p.clone().sub(d.start), {pose,mode,base}=d;
@@ -88,10 +96,18 @@ export function flightHandles(root,canvas,camera,ares) {
       dest.x=clamp(pose.x+hit.x-d.origin.x);
       dest.y=clamp(pose.y-hit.z+d.origin.z);
     } else if (mode==='yaw') {
-      const hit=planeHit(p,pose);
-      if (!hit || !d.origin) return;
-      const bearing=v=>Math.atan2(-v.z-pose.y,v.x-pose.x);
-      const yaw=pose.yaw+bearing(hit)-bearing(d.origin);
+      const bearing=d.grip(p,cast(p).ray);
+      const previous=d.lastBearing;
+      const from=d.lastPointer.clone().sub(d.center);
+      const segment=p.clone().sub(d.lastPointer);
+      const closest=segment.lengthSq() ? T.MathUtils.clamp(-from.dot(segment)/segment.lengthSq(),0,1) : 0;
+      const crossesCenter=from.addScaledVector(segment,closest).length()<16;
+      d.lastPointer=p;
+      d.lastBearing=bearing;
+      if(bearing===null || previous===null || crossesCenter) return;
+      const step=bearing-previous;
+      d.turn+=Math.atan2(Math.sin(step),Math.cos(step));
+      const yaw=pose.yaw+d.turn;
       dest.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
     } else {
       const vec=base[mode];
@@ -113,9 +129,9 @@ export function flightHandles(root,canvas,camera,ares) {
     overlay.dataset.dragging=active ? drag.mode : '';
     overlay.dataset.center=c.toArray().join(',');
     const r=Math.min(88,Math.max(58,w*.15));
-    const ry=r*Math.max(.28,Math.abs(camera().matrixWorld.elements[6]));
+    const ry=r*rotationAspect();
     for(const [k,v] of Object.entries({cx:c.x,cy:c.y,rx:r,ry})) ring.setAttribute(k,v);
-    ring.style.display=active?'none':'';
+    ring.style.display=active && drag.mode!=='yaw'?'none':'';
     const used=[];
     for(const [k,{cap,shaft}] of Object.entries(caps)) {
       cap.hidden=!!active;
@@ -136,8 +152,13 @@ export function flightHandles(root,canvas,camera,ares) {
     if(vertical) end.y-=basisNow.scale*(drag.changed.z-drag.pose.z);
     route.setAttribute('stroke-dasharray',vertical?'4 3':'none');
     route.style.display=travel?'':'none';
-    if (travel) line(route,c,end);
-    const pose=drag?.changed||entry.pose;
+    destination.style.display=travel?'':'none';
+    if (travel) {
+      line(route,c,end);
+      destination.setAttribute('cx',end.x);
+      destination.setAttribute('cy',end.y);
+    }
+    const pose=drag?.changed||entry.pending||entry.pose;
     const length=travel ? distance(drag.pose,pose) : 0;
     const km=rangeKm(length,ares);
     const label=travel ? '≈ '+(km<1?fmt(km*1000)+' m':fmt(km)+' km')+' · '+bandAt(length,ares) :

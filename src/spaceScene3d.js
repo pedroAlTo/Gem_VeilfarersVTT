@@ -65,8 +65,6 @@ export class SpaceScene3D {
     this.models = createShipModels();
     this.ownGroup = shipGroup(this.models.own);
     this.scene.add(this.ownGroup);
-    this.ghostGroup = shipGroup(this.models.ghost);
-    this.scene.add(this.ghostGroup);
     this.enemyGroups = new Map();
     this.lockSprite = null;
     this.flight = createFlightView({
@@ -114,15 +112,6 @@ export class SpaceScene3D {
     const exposed=id=>combat.exposedArcs.filter(e=>e.shipId===id).map(e=>e.arc);
     const items=[{id:'own',object:this.ownGroup,pose:poses.get('own'),seq:combat.flightSeq,
       scale:[1.48,.68,.97],slots:starship.shieldArcs,highlight:view.highlightArc,exposed:exposed('own')}];
-    // Nave fantasma: solo antes de tirar el Piloto (desaparece tras el Spotlight usado).
-    this.ghostGroup.visible = !!view.ghostBand && !combat?.stationsDone?.includes('pilot');
-    if (this.ghostGroup.visible) {
-      const p = scenePositionForBand(view.ghostBand, 180);
-      const own=poses.get('own');
-      this.ghostGroup.position.set(own.x+p.x, own.z, -own.y+p.z);
-      this.ghostGroup.rotation.y=own.yaw;
-    }
-
     // Las partidas antiguas derivan la posición inicial de la banda.
     const seen = new Set();
     if (this.lockSprite) this.lockSprite.visible = false;
@@ -199,7 +188,6 @@ export class SpaceScene3D {
       this.frame = null;
       this.flight.tick();
       this.rings.position.copy(this.ownGroup.position);
-      this.ghostGroup.visible=!!this.view?.ghostBand && !this.view.combat.stationsDone.includes('pilot') && !this.flight.selected;
       const lock=this.enemyGroups.get(this.view?.combat.targetContactId);
       if (lock && this.lockSprite?.visible) this.lockSprite.position.copy(lock.group.position).y+=1.6;
       this.renderer.render(this.scene, this.camera);
@@ -214,7 +202,6 @@ export class SpaceScene3D {
     for (const entry of this.enemyGroups.values()) this._removeContact(entry);
     this.enemyGroups.clear();
     this.ownGroup.remove(this.models.own);
-    this.scene.remove(this.ghostGroup);
     this.models.dispose();
     this.lockSprite?.material.map.dispose();
     disposeObjects(this.scene);
