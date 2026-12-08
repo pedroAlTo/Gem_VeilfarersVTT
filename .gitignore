@@ -36,3 +36,6 @@ Claude outputs/
 
 # Git bundles
 *.bundle
+
+# Printable card sheets (npm run print:cards)
+print/
