@@ -127,10 +127,16 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(!drag.changed) {
       const body=drag.entry.object;
       drag.preview=body.clone();
-      drag.silhouette=body.clone();
-      drag.silhouette.traverse(m=>{if(m.isMesh)m.material=originMaterial;});
-      scene.add(drag.silhouette,drag.preview);
-      body.visible=false;
+      if(drag.mode==='yaw') {
+        // Keep the ship as the reference and show only the proposed heading as a ghost.
+        drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
+        scene.add(drag.preview);
+      } else {
+        drag.silhouette=body.clone();
+        drag.silhouette.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
+        scene.add(drag.silhouette,drag.preview);
+        body.visible=false;
+      }
     }
     drag.changed=pose;at(drag.preview,pose);invalidate();
   }
@@ -138,7 +144,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     press=null;
     if(!drag)return;
     const d=drag;drag=null;
-    if(d.preview){scene.remove(d.preview,d.silhouette);d.entry.object.visible=true;}
+    if(d.preview) scene.remove(d.preview);
+    if(d.silhouette) scene.remove(d.silhouette);
+    d.entry.object.visible=true;
     canvas.style.cursor='';
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
     invalidate();
