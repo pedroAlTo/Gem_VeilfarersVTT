@@ -48,6 +48,7 @@ import { store } from './state.js';
 import './roundConditions.js';
 import { audio } from './audioEngine.js';
 import { network, getActiveSession, clearActiveSession } from './networkManager.js';
+import { bindNavalScene } from './naval/sceneView.js';
 import { CanvasEngine } from './canvasEngine.js';
 import { FearMeterHUD } from './fearMeter.js';
 import { ClocksManager } from './clocksManager.js';
@@ -101,7 +102,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const canvasEl = document.getElementById('tactical_canvas');
   const canvasEngine = new CanvasEngine(canvasEl);
   window.veilCanvas = canvasEngine;
-
+  bindNavalScene({ store, network, canvas: canvasEngine, viewport: canvasEl.parentElement, notify });
   // 2. Initialize Header Fear Meter
   const fearContainer = document.getElementById('fear_meter_container');
   new FearMeterHUD(fearContainer);
@@ -160,10 +161,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // PROJECT ARES — pestaña de combate espacial 3D (carga perezosa: three.js solo al abrir la pestaña)
   const aresPane = document.getElementById('tab_pane_ares');
-  if (aresPane) {
-    import('./spaceCombatUI.js').then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
-      .catch((error) => console.warn('Space combat unavailable:', error));
-  }
+  if (aresPane) window.veilMountAres = () => (window.veilAresReady ??= import('./spaceCombatUI.js')
+    .then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
+    .catch(error => { window.veilAresReady = null; console.warn('Space combat unavailable:', error); }));
 
   // Clocks tab inside sidebar
   const clocksPane = document.getElementById('tab_pane_clocks');
@@ -762,6 +762,7 @@ function setupSidebarTabNavigation() {
       tab.classList.add('active');
       const targetKey = tab.dataset.tab;
       if (targetKey === 'ship') window.veilMountShip?.();
+      if (targetKey === 'ares') window.veilMountAres?.();
 
       Object.keys(panes).forEach(k => {
         if (panes[k]) {

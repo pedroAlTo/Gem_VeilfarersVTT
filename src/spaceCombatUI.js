@@ -1,3 +1,5 @@
+import { flightCommand, movableShips } from './naval/flight.js';
+import { crewEligible } from './naval/encounter.js';
 // src/spaceCombatUI.js
 // PROJECT ARES — Pantalla de combate espacial 3D: barra inferior por puesto (Piloto, Artillero,
 // Ingeniero, Sensores), órdenes del Capitán y turno del Keeper; modo de motor, bandas, arcos,
@@ -32,7 +34,11 @@ export class SpaceCombatUI {
     this.scene = null;
     this.sceneFailed = false;
     store.subscribe((state, keys) => {
-      if (keys.includes('starship') || keys.includes('userRole')) this.render();
+      if (keys.some(k=>['starship','userRole','activeMapId','isConnected','roomPaused','claimedTokenId'].includes(k))) this.render();
+      else if (keys.includes('tokens') && this.container.clientWidth) {
+        if (this.showPilots) this.render();
+        else this.scene?.render(this.viewPayload());
+      }
     });
     this.render();
   }
@@ -59,13 +65,20 @@ export class SpaceCombatUI {
     network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
   }
 
+  pilotPicker(id,name,actorId) {
+    const actors=store.state.tokens.filter(t=>crewEligible(t,store.state.activeMapId));
+    return `<label class="sc-pilot">${esc(name)} <vf-select class="hud-select" data-sc-pilot="${esc(id)}">
+      <option value="">Solo Keeper</option>
+      ${actors.map(t=>`<option value="${esc(t.id)}" ${actorId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}
+    </vf-select></label>`;
+  }
+
   render() {
     const ship = this.ship, combat = this.combat, target = this.target;
     const done = (st) => combat.stationsDone.includes(st);
-    const view = this.isKeeper ? combat : publicCombatView(combat);
     const band = target?.band ?? ship.rangeBand;
 
-    this.container.innerHTML = `
+    const markup = `
       <div class="space-combat-root">
         <div class="sc-topbar">
           <span class="sc-title">PROJECT ARES · COMBATE ESPACIAL</span>
@@ -73,14 +86,33 @@ export class SpaceCombatUI {
           <span class="sc-chip">MOTOR: ${combat.engineMode}${ENGINE_MODES[combat.engineMode]?.heatOnAnnounce ? ` (+${ENGINE_MODES[combat.engineMode].heatOnAnnounce} CALOR)` : ''}</span>
           <span class="sc-chip">BANDA: ${band.toUpperCase()} <small>(${BAND_LABEL_KM[band]})</small></span>
           ${target ? `<span class="sc-chip ${target.sensorLock ? 'locked' : ''}">${target.sensorLock ? '⌖ SENSOR LOCK' : 'SIN LOCK'} · ${esc(target.name)}</span>` : '<span class="sc-chip">SIN CONTACTOS</span>'}
+          ${this.isKeeper && combat.contacts.length>1 ? `<vf-select class="hud-select" id="sc_contact" aria-label="Contacto activo">${combat.contacts.map(c=>`<option value="${esc(c.id)}" ${c.id===target.id?'selected':''}>${esc(c.name)}</option>`).join('')}</vf-select>` : ''}
+          ${this.isKeeper ? `<button class="hud-btn hud-btn-xs" id="sc_assign" aria-pressed="${!!this.showPilots}">Pilotos</button>` : ''}
           <span style="flex:1"></span>
           <button class="hud-btn hud-btn-xs sc-cam" data-cam="orbital" ${this.camera === 'orbital' ? 'disabled' : ''}>CÁMARA ORBITAL</button>
           <button class="hud-btn hud-btn-xs sc-cam" data-cam="zenith" ${this.camera === 'zenith' ? 'disabled' : ''}>CENITAL</button>
         </div>
+        ${this.isKeeper && this.showPilots ? `<div class="sc-topbar">${this.pilotPicker('own',ship.name,combat.pilotId)}${target?this.pilotPicker(target.id,target.name,target.pilotId):''}</div>` : ''}
         <div class="sc-scene" id="sc_scene"><div class="sc-scene-fallback">${this.sceneFailed ? 'Escena 3D no disponible (sin WebGL). El HUD sigue operativo.' : 'Cargando escena…'}</div></div>
         ${this.renderStationBar(ship, combat, target, done)}
       </div>`;
 
+    // Never detach the live canvas. A snapshot from a different pilot could
+    // otherwise release pointer capture in the middle of a drag.
+    if (!this.scene) this.container.innerHTML=markup;
+    else {
+      const temp=document.createElement('template');
+      temp.innerHTML=markup;
+      const next=temp.content.querySelector('.space-combat-root');
+      const surface=this.scene.container;
+      const root=surface.parentElement;
+      for(const child of [...root.children]) if(child!==surface) child.remove();
+      let before=true;
+      for(const part of [...next.children]) {
+        if(part.id==='sc_scene') before=false;
+        else root.insertBefore(part,before?surface:null);
+      }
+    }
     this.attachEvents(ship, combat, target);
     this.ensureScene();
   }
@@ -146,11 +178,22 @@ export class SpaceCombatUI {
         ${st === 'gunner' ? `<button class="hud-btn hud-btn-xs hud-btn-danger" id="sc_fire" ${rollDisabled ? 'disabled' : ''}>DISPARAR (Finesse/Knowledge + Aim)</button>` : ''}
         ${st === 'sensors' ? `<button class="hud-btn hud-btn-xs" id="sc_lock" ${rollDisabled ? 'disabled' : ''}>SENSOR LOCK (Knowledge · DC ${SENSOR_LOCK_DC[target?.band ?? ship.rangeBand]})</button>` : ''}
         ${st === 'pilot' ? `<button class="hud-btn hud-btn-xs hud-btn-primary" id="sc_roll" ${rollDisabled ? 'disabled' : ''}>TIRAR MANIOBRA · DC ${MANEUVERS[this.selectedManeuver]?.dc}</button>` : ''}
-        ${this.isKeeper ? `<button class="hud-btn hud-btn-xs" id="sc_add_contact">+ Contacto</button><button class="hud-btn hud-btn-xs" id="sc_end_round">Fin de ronda</button>` : ''}
+        ${this.isKeeper ? `<button class="hud-btn hud-btn-xs" id="sc_add_contact" ${combat.contacts.length>=20?'disabled':''}>+ Contacto</button><button class="hud-btn hud-btn-xs" id="sc_add_fighter" ${combat.contacts.length>=20?'disabled':''}>+ Caza</button><button class="hud-btn hud-btn-xs" id="sc_end_round">Fin de ronda</button>` : ''}
       </div>`;
   }
 
   attachEvents(ship, combat, target) {
+    const assignment=this.container.querySelector('#sc_assign');
+    if(assignment) assignment.onclick=()=>{this.showPilots=!this.showPilots;this.render();};
+    for (const select of this.container.querySelectorAll('[data-sc-pilot]')) {
+      select.onchange=()=>{
+        if(!this.isKeeper || store.state.roomPaused) return;
+        const id=select.dataset.scPilot, pilotId=select.value;
+        if(pilotId && !store.state.tokens.some(t=>t.id===pilotId && crewEligible(t,store.state.activeMapId))) return;
+        if(id==='own') this.setCombat({pilotId});
+        else this.setCombat({contacts:this.combat.contacts.map(c=>c.id===id?{...c,pilotId}:c)});
+      };
+    }
     this.container.querySelectorAll('.sc-station').forEach((b) => (b.onclick = () => { this.station = b.dataset.station; this.render(); }));
     this.container.querySelectorAll('.sc-cam').forEach((b) => (b.onclick = () => { this.camera = b.dataset.cam; this.scene?.setCamera(b.dataset.cam); this.render(); }));
     this.container.querySelectorAll('[data-target-arc]').forEach((b) => (b.onclick = () => { this.targetArc = b.dataset.targetArc; this.render(); }));
@@ -217,11 +260,18 @@ export class SpaceCombatUI {
       this.setCombat(applied.combat, applied.shipPatch);
       store.addLog({ sender: ship.name, type: 'ENGINE_ACTION', title: `Motor anunciado: ${mode}`, details: `Evasion +${ENGINE_MODES[mode].evasion}, maniobras +${ENGINE_MODES[mode].maneuver}, ${ENGINE_MODES[mode].heatOnAnnounce} Calor al anunciarlo.` });
     };
-    const addContact = this.container.querySelector('#sc_add_contact');
-    if (addContact) addContact.onclick = () => {
-      const c = newContact({ name: `Contacto ${(combat.contacts.length + 1)}`, band: 'Standard' });
-      this.setCombat({ contacts: [...combat.contacts, c], targetContactId: combat.targetContactId || c.id, active: true });
-    };
+    const picker = this.container.querySelector('#sc_contact');
+    if (picker) picker.onchange = () => this.setCombat({targetContactId: picker.value});
+    for (const button of this.container.querySelectorAll('#sc_add_contact, #sc_add_fighter')) {
+      button.onclick = () => {
+        if (!this.isKeeper || combat.contacts.length >= 20) return;
+        const fighter = button.id === 'sc_add_fighter';
+        const number = combat.contacts.length + 1;
+        const c = newContact({ name: (fighter ? 'Caza ' : 'Contacto ') + number,
+          model: fighter ? 'fighter' : undefined, heading: ((number-1) * 137.5) % 360 });
+        this.setCombat({ contacts: [...combat.contacts, c], targetContactId: c.id, active: true });
+      };
+    }
     const end = this.container.querySelector('#sc_end_round');
     if (end) end.onclick = () => {
       const applied = advanceCombatRound(combat, ship);
@@ -240,6 +290,7 @@ export class SpaceCombatUI {
       const { mountSpaceScene } = await import('./spaceScene3d.js'); // lazy: no engorda el bundle
       if (!host.isConnected) return;
       this.scene = await mountSpaceScene(host, this.viewPayload());
+      this.scene.setCamera(this.camera);
       host.querySelector('.sc-scene-fallback')?.remove();
     } catch (e) {
       this.sceneFailed = true;
@@ -254,6 +305,12 @@ export class SpaceCombatUI {
       starship: ship,
       combat: this.isKeeper ? this.combat : publicCombatView(this.combat),
       isKeeper: this.isKeeper,
+      movable: movableShips(store,ship.combat),
+      onPick:id=>{if(id!=='own' && this.isKeeper && id!==this.combat.targetContactId) this.setCombat({targetContactId:id});},
+      onDrop:async(id,pose)=>{
+        try { await network.requestAction(flightCommand(store,ship.combat,'ares',id,pose)); }
+        catch(error) { notify(error.message,'error'); }
+      },
       ghostBand: this.station === 'pilot' ? ghostBandFor(this.selectedManeuver, this.target?.band ?? ship.rangeBand) : null,
       highlightArc: this.station === 'pilot' ? (MANEUVERS[this.selectedManeuver]?.exposesArc === 'port|starboard' ? null : 'fore') : null,
       targetArcByGunner: this.station === 'gunner' ? this.targetArc : null,

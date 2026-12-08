@@ -1,7 +1,6 @@
 // src/sceneManager.js
 // Tactical Scene, Campaign Arcs & Multi-Map Manager for Veilfarers VTT
 
-import { openSceneCreator, openSceneEditor } from './sceneCreator.js';
 import { sanitizeHTML, escapeHTML as e, confirmAction, notify } from './ui.js';
 import { dossierDialog } from './dossierDialog.js';
 import { getCloudinaryConfig, uploadToCloudinary } from './cloudinaryService.js';
@@ -318,7 +317,7 @@ export class SceneManager {
       // Add Scene to Arc
       this.container.querySelectorAll('.add-scene-to-arc-btn').forEach(btn => {
         btn.onclick = () => {
-          openSceneCreator({ arcId: btn.dataset.arcId });
+          this.openAddMapModal({ arcId: btn.dataset.arcId });
         };
       });
 
@@ -356,7 +355,10 @@ export class SceneManager {
 
       // Edit a scene: its name and its map image (v2.65.5).
       this.container.querySelectorAll('.edit-scene-btn').forEach(btn => {
-        btn.onclick = () => openSceneEditor(btn.dataset.id);
+        btn.onclick = async () => {
+          const { openSceneEditor } = await import('./sceneCreator.js');
+          openSceneEditor(btn.dataset.id);
+        };
       });
 
       // Detach Image from Arc
@@ -577,5 +579,10 @@ export class SceneManager {
     };
   }
 
-  openAddMapModal() { return openSceneCreator(); }
+  async openAddMapModal(options) {
+    try {
+      const { openSceneCreator } = await import('./sceneCreator.js');
+      return openSceneCreator(options);
+    } catch (error) { notify(error.message, 'error'); }
+  }
 }

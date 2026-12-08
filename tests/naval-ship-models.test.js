@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Box3, Vector3 } from 'three';
+import { createShipModels } from '../src/naval/models.js';
+
+test('los contactos conservan sus propias posiciones y comparten las mallas hasta cerrar la escena', t => {
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const a=fleet.contact('ship'), b=fleet.contact('ship');
+  assert.notEqual(a,b);
+  a.position.x=12;
+  assert.equal(b.position.x,0);
+  for(let i=0;i<a.children.length;i++) {
+    assert.equal(a.children[i].geometry,b.children[i].geometry);
+    assert.equal(a.children[i].material,b.children[i].material);
+  }
+  const released=new Map();
+  const watch=resource=>resource.addEventListener('dispose',()=>released.set(resource,(released.get(resource)||0)+1));
+  const skin=b.getObjectByName('paint');
+  const resources=[skin.geometry,skin.material,skin.material.map,skin.material.bumpMap,skin.material.envMap,fleet.ghost.geometry];
+  resources.forEach(watch);
+  a.clear();
+  assert.equal(released.size,0);
+  fleet.dispose();
+  fleet.dispose();
+  for(const resource of resources) assert.equal(released.get(resource),1);
+});
+
+test('las miniaturas miran a +X, el escape queda a popa y la proyección solo dibuja el casco', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  for(const model of [fleet.own,fleet.contact('ship'),fleet.contact('fighter')]) {
+    const bounds=new Box3().setFromObject(model);
+    assert.ok(bounds.max.x>1 && bounds.min.x< -1);
+    const plume=new Box3().setFromObject(model.getObjectByName('plume'));
+    assert.ok(plume.max.x<0);
+    for (const mesh of model.children) {
+      const g=mesh.geometry;
+      assert.ok(g.attributes.position.count>0);
+      assert.ok(g.attributes.position.array.every(Number.isFinite));
+      assert.equal(g.attributes.normal.count,g.attributes.position.count);
+      assert.equal(g.attributes.color.count,g.attributes.position.count);
+    }
+  }
+  const ghost=new Box3().setFromObject(fleet.ghost);
+  assert.ok(fleet.ghost.isLineSegments && ghost.max.x>1.5 && ghost.min.x< -1.5);
+  assert.ok(ghost.min.x>new Box3().setFromObject(fleet.own).min.x);
+  assert.ok(new Box3().setFromObject(fleet.contact('ship')).getSize(new Vector3()).z>ghost.getSize(new Vector3()).z);
+});
+
+test('el caza conserva el perfil ancho, la cabina adelantada y las dos estelas en cinco mallas compartidas', t=>{
+  const fleet = createShipModels();
+  t.after(()=>fleet.dispose());
+  const first = fleet.contact('fighter'), second = fleet.contact('fighter');
+  assert.equal(first.children.length,5);
+  const skin = first.getObjectByName('paint');
+  assert.equal(skin.geometry,second.getObjectByName('paint').geometry);
+  assert.notEqual(skin.geometry,fleet.contact('ship').getObjectByName('paint').geometry);
+  const bounds = new Box3().setFromObject(first);
+  const size = bounds.getSize(new Vector3());
+  assert.ok(size.z / size.x > .73 && size.z / size.x < .85);
+  assert.ok(Math.abs(bounds.min.z + bounds.max.z) < .001);
+  assert.ok(new Box3().setFromObject(first.getObjectByName('glass')).min.x > 0);
+  const exhaust = first.getObjectByName('plume').geometry.attributes.position;
+  const sides = new Set();
+  for (let i=0; i<exhaust.count; i++) sides.add(Math.sign(exhaust.getZ(i)));
+  assert.deepEqual(sides,new Set([-1,1]));
+  let releases = 0;
+  skin.geometry.addEventListener('dispose',()=>releases++);
+  fleet.dispose();
+  assert.equal(releases,1);
+});

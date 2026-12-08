@@ -4,9 +4,8 @@ import { store } from '../state.js';
 import { network } from '../networkManager.js';
 import { audio } from '../audioEngine.js';
 import { notify } from '../ui.js';
-import { approachBlock, movementBlock } from '../combatState.js';
+import { grantActorSpotlight, approachBlock, movementBlock } from '../combatState.js';
 import { DEFAULT_METERS_PER_SQUARE } from '../attackFlow.js';
-import { grantActorSpotlight } from '../gameActions.js';
 
 export const tokenMotionMethods = {
   beginTokenDrag(token, facing = false) {

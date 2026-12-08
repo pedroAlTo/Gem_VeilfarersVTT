@@ -2,9 +2,17 @@
 
 ## Versión instalada y changelog
 
-El paquete de esta entrega se llama **VeilFarers_VTT_v2.68.9.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.68.9**, separado de **Corebook 12.7**. Cambia a **Changelog · v2.68.9** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.68.9.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
+El paquete de esta entrega se llama **VeilFarers_VTT_v2.69.0.zip**. Abre **AYUDA** en el menú superior y comprueba que muestra **VTT v2.69.0**, separado de **Corebook 12.7**. Cambia a **Changelog · v2.69.0** para consultar los cambios y descargar **VeilFarers_VTT_Changelog_v2.69.0.md**. La ayuda está disponible tanto para Keeper como para jugadores y funciona sin conexión a Firebase.
 
 `npm run release:check` comprueba que la versión de la aplicación, el historial y el changelog generado coinciden. El build ejecuta esta comprobación automáticamente.
+
+## Combate espacial 3D (v2.69.0)
+
+1. Como Keeper, abre Nave, crea una escena espacial, añade un caza y selecciónalo. En Asignar puestos, asigna a un personaje el puesto Piloto y a otro el campo Piloto de Caza 1.
+2. En dos clientes, comprueba que cada uno puede arrastrar su nave en XY y ajustar la altura con Z. Las asas X e Y restringen el movimiento. El asa dorada gira la nave sin inclinarla. Prueba también la cámara cenital.
+3. Comprueba el origen transparente, la línea y la distancia. Escape debe cancelar el gesto. Al soltar, la nave debe viajar con los propulsores encendidos y los cuatro sectores de escudo deben acompañarla.
+4. Suelta dos naves distintas a la vez. Vuelve a entrar a la sala y comprueba la posición y el rumbo de ambas. Desconecta al Keeper y comprueba que el movimiento queda bloqueado mientras la sala está en pausa.
+5. Abre ARES 3D, añade un contacto y usa Pilotos. El panel tiene su propio encuentro. Cambiar de escena o de puesto no debe mover la nave.
 
 ## V2 · qué comprobar (v2.0–v2.8)
 

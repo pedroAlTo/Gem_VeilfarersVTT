@@ -1,3 +1,4 @@
+import { validFlight } from './naval/pose.js';
 import { frameById } from './tokenFrames.js';
 import { validLayout } from './tokenLayout.js';
 import { isEncounterMarker } from './bestiaryProfiles.js';
@@ -9,6 +10,8 @@ import { validateEnvironment, validateBoss } from './encounterRules.js';
 import { validateInventory } from './equipment.js';
 import { validateChatHistory } from './chat.js';
 import { isPlayerPortrait, isPortraitSource } from './portraitCatalog.js';
+
+import { validEncounter } from './naval/encounter.js';
 
 export const CAMPAIGN_KEYS = [
   'campaignId',
@@ -99,6 +102,7 @@ export function validateCampaign(data) {
       'Invalid map name, image or grid.'
     );
     // The explored veil of this scene (v2.64.0), set by the Keeper for everyone.
+    if (m.naval != null) assert(validEncounter(m.naval), 'Invalid naval encounter.');
     if (m.fogExploredOpacity != null) assert(finite(m.fogExploredOpacity, 0.05, 0.95), 'Invalid explored fog opacity.');
     for (const k of ['walls', 'lights', 'effects', 'waterZones', 'switches']) {
       assert(
@@ -172,14 +176,14 @@ export function validateCampaign(data) {
     // PROJECT ARES — estado de combate espacial 3D (state.starship.combat).
     if (s.combat != null) {
       const c = s.combat;
-      assert(typeof c === 'object' && !Array.isArray(c), 'Invalid combat state.');
+      assert(typeof c === 'object' && !Array.isArray(c) && validFlight(c), 'Invalid combat state.');
       assert(finite(c.round, 1, 100000) || c.round === undefined, 'Invalid combat round.');
       assert(c.engineMode == null || ['Cruise', 'Combat', 'Overdrive'].includes(c.engineMode), 'Invalid engine mode.');
       assert(c.stationsDone == null || (Array.isArray(c.stationsDone) && c.stationsDone.every((x) => typeof x === 'string')), 'Invalid stations list.');
       assert(c.exposedArcs == null || (Array.isArray(c.exposedArcs) && c.exposedArcs.length <= 50 && c.exposedArcs.every((e) => e && typeof e.shipId === 'string' && ['fore', 'aft', 'port', 'starboard'].includes(e.arc))), 'Invalid exposed arcs.');
       assert(c.contacts == null || (Array.isArray(c.contacts) && c.contacts.length <= 20), 'Invalid contacts list.');
       for (const ct of c.contacts || []) {
-        assert(ct && typeof ct.id === 'string' && typeof ct.name === 'string' && ct.name.length <= 200 &&
+        assert(ct && validFlight(ct) && ct.id !== 'own' && typeof ct.id === 'string' && typeof ct.name === 'string' && ct.name.length <= 200 &&
           ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'].includes(ct.band) &&
           finite(ct.hull ?? 0, 0, 10000) && finite(ct.maxHull ?? 1, 1, 10000) &&
           (ct.armorSlots == null || ['fore', 'aft', 'port', 'starboard', 'maxPerArc'].every((k) => finite(ct.armorSlots[k] ?? 0, 0, 10000))) &&
