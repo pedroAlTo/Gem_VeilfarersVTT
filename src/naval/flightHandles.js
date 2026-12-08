@@ -32,6 +32,8 @@ export function flightHandles(root,canvas,camera,ares) {
   }
   const route=shape('line','#a3fbff',2), ring=shape('ellipse','#fbd98bbd',1.4);
   ring.setAttribute('stroke-dasharray','5 4');
+  const destination=shape('circle','#a3fbff',2);
+  destination.setAttribute('r',7);
   const caps={};
   for (const [k,[,color,name]] of Object.entries(axes)) {
     const cap=document.createElement('span');
@@ -86,7 +88,7 @@ export function flightHandles(root,canvas,camera,ares) {
     const start=pointer(e), pos=point(pose);
     const center=screen(pos), aspect=rotationAspect();
     return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,aspect,
-      lastBearing:mode==='yaw'?turnBearing(start,center,aspect):null,turn:0};
+      lastPointer:start,lastBearing:mode==='yaw'?turnBearing(start,center,aspect):null,turn:0};
   }
   function move(e,d) {
     const p=pointer(e), delta=p.clone().sub(d.start), {pose,mode,base}=d;
@@ -100,8 +102,13 @@ export function flightHandles(root,canvas,camera,ares) {
     } else if (mode==='yaw') {
       const bearing=turnBearing(p,d.center,d.aspect);
       const previous=d.lastBearing;
+      const from=d.lastPointer.clone().sub(d.center);
+      const segment=p.clone().sub(d.lastPointer);
+      const closest=segment.lengthSq() ? T.MathUtils.clamp(-from.dot(segment)/segment.lengthSq(),0,1) : 0;
+      const crossesCenter=from.addScaledVector(segment,closest).length()<16;
+      d.lastPointer=p;
       d.lastBearing=bearing;
-      if(bearing===null || previous===null) return;
+      if(bearing===null || previous===null || crossesCenter) return;
       const step=bearing-previous;
       d.turn+=Math.atan2(Math.sin(step),Math.cos(step));
       const yaw=pose.yaw+d.turn;
@@ -128,7 +135,7 @@ export function flightHandles(root,canvas,camera,ares) {
     const r=Math.min(88,Math.max(58,w*.15));
     const ry=r*rotationAspect();
     for(const [k,v] of Object.entries({cx:c.x,cy:c.y,rx:r,ry})) ring.setAttribute(k,v);
-    ring.style.display=active?'none':'';
+    ring.style.display=active && drag.mode!=='yaw'?'none':'';
     const used=[];
     for(const [k,{cap,shaft}] of Object.entries(caps)) {
       cap.hidden=!!active;
@@ -149,7 +156,12 @@ export function flightHandles(root,canvas,camera,ares) {
     if(vertical) end.y-=basisNow.scale*(drag.changed.z-drag.pose.z);
     route.setAttribute('stroke-dasharray',vertical?'4 3':'none');
     route.style.display=travel?'':'none';
-    if (travel) line(route,c,end);
+    destination.style.display=travel?'':'none';
+    if (travel) {
+      line(route,c,end);
+      destination.setAttribute('cx',end.x);
+      destination.setAttribute('cy',end.y);
+    }
     const pose=drag?.changed||entry.pose;
     const length=travel ? distance(drag.pose,pose) : 0;
     const km=rangeKm(length,ares);

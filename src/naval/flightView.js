@@ -72,6 +72,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       bubble.visible=enabled && !e.beacon;
       bubble.position.copy(object.position);
       bubble.quaternion.copy(object.quaternion);
+      if(drag?.entry===e && drag.mode==='yaw' && drag.changed) at(bubble,drag.changed);
     }
     if(drag?.changed) drag.shown=drag.changed;
     handles.draw(enabled?ships.get(selected):null,drag);
@@ -122,14 +123,20 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       drag.preview=drag.entry.object.clone();
       drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
       scene.add(drag.preview);
+      drag.entry.object.visible=false;
     }
-    drag.changed=pose;at(drag.preview,pose);invalidate();
+    drag.changed=pose;
+    at(drag.preview,drag.mode==='yaw'?pose:drag.pose);
+    invalidate();
   }
   function cancel() {
     press=null;
     if(!drag)return;
     const d=drag;drag=null;
-    if(d.preview) scene.remove(d.preview);
+    if(d.preview) {
+      scene.remove(d.preview);
+      d.entry.object.visible=true;
+    }
     canvas.style.cursor='';
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
     invalidate();
