@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { angleDelta, distance, worldPoint } from './pose.js';
+import { angleDelta, distance, poseAt, worldPoint } from './pose.js';
 import { flightHandles } from './flightHandles.js';
 import { createShields } from './shields.js';
 
@@ -33,17 +33,10 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       e.canSelect=item.canSelect!==false;
       shields.paint(e.bubble,item);
       const changed=!samePose(e.pose,pose);
-      const confirmed=e.pending && samePose(e.pending,pose);
-      if(e.pending && (confirmed || changed || e.seq!==item.seq || !e.canMove)) {
-        e.pending=null;
-        if(!changed) at(object,pose);
-      }
+      if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) e.pending=null;
       if(drag?.entry===e && (!e.canMove || changed || e.seq!==item.seq)) cancel();
       e.seq=item.seq;
-      if(confirmed) {
-        at(object,pose);
-        e.pose=pose;
-      } else if(changed) {
+      if(changed) {
         const length=object.position.distanceTo(new T.Vector3(...worldPoint(pose)));
         e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
           yaw:object.rotation.y,turn:angleDelta(object.rotation.y,pose.yaw),thrust:length>.001,
@@ -79,9 +72,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       bubble.visible=enabled && !e.beacon;
       bubble.position.copy(object.position);
       bubble.quaternion.copy(object.quaternion);
-      if (drag?.entry===e && drag.changed) at(bubble,drag.changed);
     }
-    if(drag?.mode==='yaw' && drag.changed) drag.shown=drag.changed;
+    if(drag?.changed) drag.shown=drag.changed;
     handles.draw(enabled?ships.get(selected):null,drag);
   }
   function hit(e) {
@@ -116,7 +108,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     }
     stop(e);selected=entry.id;invalidate();
     if(entry.motion || entry.pending) return;
-    drag={entry,pointerId:e.pointerId,...handles.start(e,entry.pose,mode||'xy')};
+    const origin=poseAt(entry.object.position.toArray(),entry.object.rotation.y);
+    drag={entry,pointerId:e.pointerId,...handles.start(e,origin,mode||'xy')};
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor='grabbing';
   }
@@ -126,18 +119,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const pose=handles.move(e,drag);
     if(!pose) return;
     if(!drag.changed) {
-      const body=drag.entry.object;
-      drag.preview=body.clone();
-      if(drag.mode==='yaw') {
-        // Keep the ship as the reference and show only the proposed heading as a ghost.
-        drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
-        scene.add(drag.preview);
-      } else {
-        drag.silhouette=body.clone();
-        drag.silhouette.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
-        scene.add(drag.silhouette,drag.preview);
-        body.visible=false;
-      }
+      drag.preview=drag.entry.object.clone();
+      drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
+      scene.add(drag.preview);
     }
     drag.changed=pose;at(drag.preview,pose);invalidate();
   }
@@ -146,8 +130,6 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(!drag)return;
     const d=drag;drag=null;
     if(d.preview) scene.remove(d.preview);
-    if(d.silhouette) scene.remove(d.silhouette);
-    d.entry.object.visible=true;
     canvas.style.cursor='';
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
     invalidate();
@@ -160,13 +142,12 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(drag.pointerId!==e.pointerId)return;
     stop(e);
     const {entry,pose}=drag;
-    const changed=drag.mode==='yaw'?drag.shown:drag.changed;
+    const changed=drag.shown;
     cancel();
     if(changed) {
       if(samePose(pose,changed)) return;
-      // Preserve the last drag frame until the server confirms the drop.
+      // The hull stays at the origin until the confirmed route can animate.
       entry.pending=changed;
-      at(entry.object,changed);
       try {
         if(await onDrop(entry.id,changed)!==false) return;
       } catch {
@@ -174,7 +155,6 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       }
       if(entry.pending===changed) {
         entry.pending=null;
-        at(entry.object,entry.pose);
         invalidate();
       }
     } else if(entry.canSelect) onPick(entry.id);
