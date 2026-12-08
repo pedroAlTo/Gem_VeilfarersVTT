@@ -1,3 +1,4 @@
+import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
 
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
@@ -97,18 +98,18 @@ export function publicEncounter(n) {
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
   const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc };
   const stations = Object.keys(ROLES);
-  return { version, revision, round, drive, heading, ...(impact ? { impact } : {}),
+  return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id]])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing }) =>
-      ({ id, name, kind, ...(model === 'fighter' ? { model } : {}), band, locked, visibleDamage, bearing })) };
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, ...rest }) =>
+      ({ ...publicFlight(rest), id, name, kind, ...(model === 'fighter' ? { model } : {}), band, locked, visibleDamage, bearing })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
 export function validEncounter(n) {
-  if (!obj(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
+  if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
       (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => short(n.crew[k])) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
@@ -116,7 +117,7 @@ export function validEncounter(n) {
   const impact = n.impact;
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc))) return false;
   return n.contacts.every(c => {
-    if (!obj(c) || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
+    if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
         !BANDS.includes(c.band) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;

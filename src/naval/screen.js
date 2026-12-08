@@ -1,3 +1,4 @@
+import { movableShips, flightCommand } from './flight.js';
 import './space.css';
 import { escapeHTML as esc, sanitizeHTML, notify } from '../ui.js';
 import { ARCS, BANDS, DRIVES, MOVES, ROLES, WEAPONS, FRIENDLY_WEAPONS, bandLabel, crewEvasion, evasionSources, crewEligible, inRange, moveBand, publicEncounter, sensorDC } from './encounter.js';
@@ -28,7 +29,12 @@ export function mountNavalScreen(viewport, store, network) {
     const allowed=!busy && !paused && actor && crewEligible(actor,map.id) && (keeper || store.canEditToken(actor.id)) && !n.spent[role];
     return {s,map,keeper,n,ship,contact,actor,paused,allowed};
   }
-  function pick(id){target=id;refresh();}
+  function pick(id){if(id!=='own'){target=id;refresh();}}
+  async function fly(id,pose) {
+    const {n}=read();
+    try { await network.requestAction(flightCommand(store,n,'naval',id,pose)); }
+    catch(error) { if(!disposed) notify(error.message,'error'); }
+  }
   function useFallback() {
     if(disposed)return;
     view?.dispose();fallback=true;camera='top';view=createMap2D(surface,pick);lastMapKey='';refresh();
@@ -36,8 +42,9 @@ export function mountNavalScreen(viewport, store, network) {
   function refresh(){
     if(disposed || !store.getActiveMap()?.naval)return;
     const {s,n,ship,contact,actor,keeper,paused,allowed}=read();
-    const mapKey=JSON.stringify([n,s.userRole,ship.name,ship.shieldArcs,role,target,move,height,arc,keeper]);
-    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,role,target,move,height,arc,keeper,preview:role==='pilot' && !n.spent.pilot });}
+    const movable=movableShips(store,n);
+    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,role,target,move,height,arc,keeper]);
+    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role,target,move,height,arc,keeper,preview:role==='pilot' && !n.spent.pilot });}
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const evasion=evasionSources(ship,n,s.tokens);
     const ready=!!allowed && !!n.drive && ship.hull>0;
@@ -81,17 +88,20 @@ export function mountNavalScreen(viewport, store, network) {
     const canDrive=!busy&&!paused&&(keeper || (role==='pilot' && allowed));
     const controls = !n.drive ? '<div class="nv-drives"><b>Motor</b>'+Object.keys(DRIVES).map(id=>btn('drive',id,id+' · +'+DRIVES[id].heat+' Calor',false,!canDrive)).join('')+'</div>' : '';
     const crewControls=keeper&&settings?'<div class="nv-crew">'+Object.entries(ROLES).map(([id,label])=>`<label>${label}<vf-select data-seat="${id}" class="hud-select"><option value="">Sin asignar</option>${s.tokens.filter(t=>crewEligible(t,s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${n.crew[id]===t.id?'selected':''}>${text(t.name)}</option>`).join('')}</vf-select></label>`).join('')+'</div>':'';
-    const contactList=n.contacts.map(c=>`<button type="button" data-nav="target" data-value="${text(c.id)}" aria-pressed="${c.id===target}" class="${c.kind}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':'◇'}</i><span>${text(c.name)}<small>${c.locked?'SENSOR LOCK':c.kind==='ship'?'Hostil':'Neutral'}</small></span><b>${bandLabel(c.band)}</b></button>`).join('');
+    const contactList=n.contacts.map(c=>`<button type="button" data-nav="target" data-value="${text(c.id)}" aria-pressed="${c.id===target}" class="${c.kind}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':'◇'}</i><span>${text(c.name)}<small>${c.locked?'SENSOR LOCK':c.pilotId?(movable.includes(c.id)&&!keeper?'Tu nave':'Con piloto'):c.kind==='ship'?'Hostil':'Neutral'}</small></span><b>${bandLabel(c.band)}</b></button>`).join('');
+    const contactPilot=keeper && contact?.kind==='ship' && settings
+      ? `<label class="nv-contact-pilot">Piloto de ${text(contact.name)}<vf-select class="hud-select" data-seat="contact"><option value="">Solo Keeper</option>${s.tokens.filter(t=>crewEligible(t,s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${contact.pilotId===t.id?'selected':''}>${text(t.name)}</option>`).join('')}</vf-select></label>`
+      : '';
     const deploy=keeper?btn('addFighter','','+ Caza',false,busy||paused||n.contacts.length>=64):'';
     const detail=fallback?'':btn('camera','detail','Enfocar',camera==='detail',!contact);
     hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div><span class="nv-overline">Combate espacial</span><strong>Ronda ${n.round}</strong>${n.drive?`<span class="nv-mode">Motor ${n.drive}</span>`:''}</div><div class="nv-cam">${btn('camera','orbital','Orbital',camera==='orbital',fallback)}${btn('camera','top','Cenital',camera==='top')}${detail}</div></div>
     <aside class="nv-contacts nv-card"><header><h3>Contactos</h3>${deploy}</header><div class="nv-list">${contactList}</div></aside>
     ${contact?.kind==='ship'?`<aside class="nv-target nv-card"><small>OBJETIVO</small><h3>${text(contact.name)}</h3><span>${bandLabel(contact.band)} · ${contact.locked?'Sensor Lock':'Sin fijar'}</span>${enemyShip?`${stat('Casco',enemyShip.hull,enemyShip.maxHull,'#f196a2')}${stat('Calor',enemyShip.heat,enemyShip.heatCap,'#d9a0d4')}<span>Evasión ${enemyShip.evasion}</span>${arcs(enemyShip.shieldArcs)}`:`<small>${contact.visibleDamage?'Daños visibles':'Sin daños visibles'}</small>`}</aside>`:''}
     <div class="nv-bottom"><section class="nv-own nv-card"><small>NAVE</small><h3>${text(ship.name)}</h3>${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}<span>Evasión <b>${crewEvasion(ship,n,s.tokens)}</b></span><div class="nv-evade">Base ${evasion.base} · Instinct ${evasion.instinct} · Motor ${evasion.drive}${evasion.maneuver?' · Maniobra '+evasion.maneuver:''}</div>${arcs(ship.shieldArcs)}${n.pilotEffect.exposed?`<small>Expuesto · ${ARCS[n.pilotEffect.exposed]}</small>`:''}</section>
-    <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${controls}
+    <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${contactPilot}${controls}
       <div class="nv-row"><div><small>${enemy?'KEEPER':text(ROLES[role])}</small><h3>${text(role==='pilot'?MOVES[move].name:role==='gunner'?WEAPONS[weapon].name:role==='sensors'?'Sensor Lock':role==='engineer'?'Ingeniería':'Turno enemigo')}</h3></div><div class="nv-submit">${primary}</div></div>
       <div class="nv-summary">${text(summary)}</div><div class="nv-options">${options}</div>${outcomes}
-      ${role==='pilot'&&!n.spent.pilot?`<div class="nv-height">Altura visual ${btn('height','-1','−',false,height<=-3)} <b>${height>0?'+':''}${height} km</b> ${btn('height','1','+',false,height>=3)}</div>`:''}
+      ${role==='pilot'&&!n.spent.pilot?`<div class="nv-height">Altura de previsualización ${btn('height','-1','−',false,height<=-3)} <b>${height>0?'+':''}${height} km</b> ${btn('height','1','+',false,height>=3)}${!fallback&&movable.length?'<span class="nv-flight-tip">Arrastra la nave en XY · Z altura · ↻ giro · Esc cancelar</span>':''}</div>`:''}
       <div class="nv-feedback">${text(paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':!enemy&&n.spent[role]?'Spotlight usado':!enemy&&!actor?'Puesto sin asignar':n.note)}</div>
     </section></div>`);
     if(focusKey?.[0]) [...hud.querySelectorAll('button')].find(b=>b.dataset.nav===focusKey[0] && b.dataset.value===focusKey[1])?.focus({preventScroll:true});
@@ -137,14 +147,14 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='enemy'){if(value==='cool')send('enemyCool');else if(['open','close'].includes(value))send('enemyMove',{move:value});else send('enemyFire',{weapon:value});return;}
     refresh();
   };
-  hud.onchange=e=>{const seat=e.target.closest('[data-seat]');if(seat)send('assign',{station:seat.dataset.seat,assignment:seat.value});};
+  hud.onchange=e=>{const seat=e.target.closest('[data-seat]');if(seat?.dataset.seat==='contact')send('assignPilot',{assignment:seat.value});else if(seat)send('assign',{station:seat.dataset.seat,assignment:seat.value});};
   const first=read();
   if(!first.keeper)role=Object.keys(ROLES).find(id=>store.canEditToken(first.n.crew[id]))||'pilot';
   const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId'].includes(k)))refresh();});
   refresh();
   import('./map3d.js').then(({createMap3D})=>{
     if(disposed)return;
-    view=createMap3D(surface,pick,useFallback);view.camera(camera);lastMapKey='';refresh();
+    view=createMap3D(surface,pick,useFallback,fly);view.camera(camera);lastMapKey='';refresh();
   }).catch(()=>{if(!disposed)useFallback();});
   return {dispose(){disposed=true;unsubscribe();view?.dispose();root.remove();}};
 }

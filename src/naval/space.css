@@ -131,3 +131,9 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
   .nv-own .nv-arcs,.nv-row small { display: none; }
   .nv-payout { grid-template-columns: 1fr; }
 }
+
+.nv-contact-pilot { display:flex; align-items:center; gap:8px; margin:4px 0; color:var(--nv-cyan); font-size:11px; }
+.nv-contact-pilot vf-select { max-width:180px; }
+.nv-flight-tip { color:var(--nv-cyan); padding-left:6px; }
+.nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
+.nv-map:has(.flight-controls:not([hidden])[data-dragging]:not([data-dragging=""])) ~ .nv-hud .nv-card { opacity:.32; pointer-events:none; }

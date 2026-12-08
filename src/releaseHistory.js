@@ -1,6 +1,17 @@
 // Keep published entries unchanged. Prepend a new entry when package.json changes.
 export const RELEASES = [
   {
+    version: '2.69.0', date: '2026-12-08', title: 'V4 · Combate espacial 3D y pilotaje libre',
+    sections: [
+      { title: 'Escenas espaciales y ARES', items: [
+        'Crea la escena desde Nave. El Keeper asigna el puesto de piloto de la nave principal y puede dar a cada contacto su propio piloto. En ARES usa Pilotos.',
+        'Arrastra una nave en XY o elige X, Y o Z para moverla en un solo eje. El asa dorada gira la nave en el plano. Escape cancela el gesto.',
+        'La regla muestra la distancia aproximada y la banda. Al soltar, los propulsores se encienden durante el viaje. La posición, la altura y el rumbo se conservan al reconectar.',
+        'Los escudos forman una burbuja de cuatro sectores que gira con la nave. Los valores privados de los contactos siguen reservados al Keeper.',
+      ] },
+    ],
+  },
+  {
     version: '2.68.9', date: '2026-12-07', title: 'V4 · Pantalla del Keeper en AYUDA',
     sections: [
       { title: 'Ayuda', items: [

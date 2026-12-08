@@ -1,3 +1,4 @@
+import { resolveFlight } from './naval/flight.js';
 import { store as defaultStore } from './state.js';
 import { isRoundFoe, roundRules } from './roundTracker.js';
 import { newId } from './persistence.js';
@@ -56,6 +57,7 @@ function enterRoundOnAction(store, actorId) {
   store.update({ tokens: store.state.tokens.map(t => t.id === actorId ? { ...t, inRound: true, roundOut: false } : t) });
 }
 function resolveGameAction(action, store, navalCheck = {}) {
+  if (action.type === 'SHIP_MOVE' || action.type === 'KEEPER_SHIP_MOVE') return resolveFlight(store, action);
   if (action.type === 'NAVAL_STATION' || action.type === 'NAVAL_KEEPER') return resolveNavalAction(store, action, resolveGameAction);
   // Rests: the Keeper starts or cancels one; each character chooses its two moves; the last
   // choice applies the rest to everybody and play goes on.

@@ -349,3 +349,5 @@ Orden de trabajo de la Fase 1:
 La ficha y el registro conservan la carta, sus objetivos y la tirada vinculada en la campaña. Las decisiones sobre consentimiento, oposición, ficción y consecuencias alternativas corresponden a los participantes. El Keeper confirma el daño y los escudos individualmente. Un poder del Vanguard conserva el atributo y la Integridad en el token. El reverso Breaking Point se consume en una acción del propio personaje. Las dos fichas impresas de Swarm Tactics admiten el segundo objetivo con 3 HP incluidos.
 
 El inventario de poderes, movimientos y procedimientos revisados está en [Poderes en mesa](docs/poderes-en-mesa.md).
+
+- **v2.69.0 — Combate espacial 3D.** La escena naval guarda el vuelo en `map.naval` y ARES en `starship.combat`. Comparten la geometría de escudos, el control de vuelo y la validación de órdenes. Solo se envía la posición al soltar. El Keeper valida el puesto, la propiedad del personaje, la escena, la ronda y la secuencia individual de la nave. En partidas antiguas, las posiciones se calculan a partir de las bandas y se fijan en el primer movimiento.

@@ -1,0 +1,79 @@
+import { BANDS, BAND_KM } from './encounter.js';
+import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
+import { distance, poseAt, validPose, worldPoint } from './pose.js';
+import { scenePositionForBand } from '../spaceCombatRules.js';
+
+const aresRadii = BANDS.map(b => scenePositionForBand(b).radius);
+const aresLimits = aresRadii.slice(1).map((r,i) => (r+aresRadii[i])/2);
+export function bandAt(length, ares = false) {
+  const index = (ares ? aresLimits : boundaries).findIndex(limit => length <= limit);
+  return BANDS[index < 0 ? BANDS.length-1 : index];
+}
+
+// Interpolate only the ruler. Bands remain the authority for rules. Anchor the
+// scale at the miniature radii and at each band boundary in the Corebook.
+const scaleFor = (r,limits) => [[0,0], ...r.flatMap((v,i)=>[
+  [v,BAND_KM[i]], [limits[i],[.1,5,50,500,5000][i]]
+])];
+const scales = [scaleFor(radii,boundaries),scaleFor(aresRadii,[...aresLimits,20])];
+export function rangeKm(length,ares=false) {
+  const scale=scales[Number(ares)];
+  const i=scale.findIndex(([r])=>r>=length);
+  if(i===0) return 0;
+  const j=i<0?scale.length-1:i;
+  const [a,low]=scale[j-1], [b,high]=scale[j];
+  return low+(length-a)*(high-low)/(b-a);
+}
+
+// Old encounters only stored range bands. Freeze every initial position together so that
+// dragging the flagship never drags the rest of the board along with it.
+export function flightPoses(n, ares = false) {
+  const poses = new Map();
+  if (ares) {
+    const own = n.pose || {x:0, y:0, z:0, yaw:Math.PI/2};
+    poses.set('own', own);
+    for (const c of n.contacts) {
+      const p = scenePositionForBand(c.band, c.heading ?? 0);
+      poses.set(c.id, c.pose || {x:own.x+p.x,y:own.y-p.z,z:own.z,yaw:Math.atan2(p.x,p.z)+Math.PI/2});
+    }
+  } else {
+    const first = n.contacts.find(c => c.kind === 'ship');
+    const { points, own, center } = layoutEncounter(n, first?.id);
+    poses.set('own', n.pose || poseAt(own, headingYaw(own,center,n.heading)));
+    for (const c of n.contacts) poses.set(c.id, c.pose || poseAt(points.get(c.id), Math.PI+.22));
+  }
+  return poses;
+}
+
+export function freezePositions(n, ares) {
+  const poses = flightPoses(n,ares);
+  n.pose = poses.get('own');
+  for (const c of n.contacts) c.pose = poses.get(c.id);
+}
+
+export function place(n, item, pose, ares) {
+  if (!validPose(pose) || !validPose(n.pose) || n.contacts.some(c=>!validPose(c.pose))) {
+    throw new Error('Destino fuera de la mesa.');
+  }
+  item.pose = poseAt(worldPoint(pose), pose.yaw);
+  item.flightSeq = (item.flightSeq || 0) + 1;
+  for (const c of n.contacts) {
+    if (item === n || c === item) c.band = bandAt(distance(n.pose,c.pose), ares);
+  }
+}
+
+// A rules-based maneuver still moves the miniature after a manual placement.
+export function flyToBand(n, contact, band, ownMoves, arc, ares = false) {
+  freezePositions(n,ares);
+  const item = ownMoves ? n : contact;
+  const anchor = ownMoves ? contact.pose : n.pose;
+  const p = item.pose;
+  const length = distance(p,anchor);
+  const r = (ares ? aresRadii : radii)[BANDS.indexOf(band)];
+  const pose = {...p};
+  for (const k of ['x','y','z']) {
+    pose[k] = anchor[k] + r * (length ? (p[k]-anchor[k])/length : k === 'x' ? -1 : 0);
+  }
+  if (arc) pose.yaw = headingYaw(worldPoint(pose),worldPoint(anchor),arc) % (2*Math.PI);
+  place(n,item,pose,ares);
+}

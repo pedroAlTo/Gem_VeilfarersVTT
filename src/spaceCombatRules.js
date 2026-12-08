@@ -1,3 +1,4 @@
+import { publicFlight } from './naval/pose.js';
 // src/spaceCombatRules.js
 // PROJECT ARES — Motor de reglas del combate espacial 3D (Veilfarers Corebook, cap. Starship Combat).
 // Módulo puro y determinista: sin DOM ni red. Lo consumen starshipManager.js, la escena 3D
@@ -205,6 +206,7 @@ export function scenePositionForBand(band, angleDeg = 0, scale = 1) {
  */
 export function publicContacts(contacts = []) {
   return contacts.map((c) => ({
+    ...publicFlight(c),
     id: c.id,
     ...(c.model === 'fighter' ? { model: 'fighter' } : {}),
     name: c.name,

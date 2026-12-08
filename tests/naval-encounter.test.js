@@ -1,3 +1,6 @@
+import { flightCommand, movableShips } from '../src/naval/flight.js';
+import { flightPoses } from '../src/naval/formation.js';
+import { newCombatState, newContact, publicCombatView } from '../src/spaceCombatState.js';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -209,4 +212,106 @@ test('la sesión guarda el enemigo entero y los invitados reciben una proyecció
   assert.equal(restored.current().spent.gunner,tokens[1].id);
   const old=structuredClone(saved);delete old.maps.find(m=>m.id===old.activeMapId).naval;
   assert.doesNotThrow(()=>validateCampaign(old));
+});
+
+test('vuelo libre conserva el resto del tablero, recalcula las bandas 3D y persiste tras guardar', async () => {
+  const {store,current,run,tokens}=await table();
+  const poses=flightPoses(current());
+  const go=(id,pose)=>performGameAction(flightCommand(store,current(),'naval',id,pose),store);
+  const own={x:-3,y:0,z:0,yaw:.71};
+  go('own',own);
+  assert.deepEqual(current().pose,own);
+  for(const c of current().contacts) assert.deepEqual(c.pose,poses.get(c.id));
+  assert.equal(current().contacts[0].band,'Engagement');
+  go('own',{...own,z:7});
+  assert.equal(current().contacts[0].band,'Standard');
+  go('own',{...own,z:7,yaw:-2.3});
+  assert.deepEqual(current().spent,{});
+  assert.equal(current().drive,null);
+  assert.equal(current().contacts[0].band,'Standard');
+  assert.equal(store.state.starship.rangeBand,'Standard');
+  assert.deepEqual(validateCampaign(store.serializeCampaign()).maps.find(m=>m.id===store.state.activeMapId).naval.pose,current().pose);
+  assert.deepEqual(layoutEncounter(current(),'beacon').own,[-3,7,-0]);
+  run('drive',{drive:'Combat'});
+  run('act',{station:'pilot',move:'aggressive',faces:[10,8]});
+  assert.equal(current().contacts[0].band,'Engagement');
+  assert.equal(current().spent.pilot,tokens[0].id);
+  assert.equal(current().flightSeq,4);
+  assert.deepEqual(current().contacts[1].pose,poses.get('beacon'));
+});
+
+test('dos pilotos pueden soltar a la vez, sin mover balizas ni saltarse la pausa o la cesión del control', async () => {
+  const {store,current,run,tokens}=await table();
+  run('addFighter');
+  run('assignPilot',{contactId:'fighter-1',assignment:tokens[1].id});
+  const destination={x:4,y:3,z:-2,yaw:1};
+  const fly=id=>flightCommand(store,current(),'naval',id,destination);
+  store.state.userRole='player';
+  store.state.claimedTokenId=tokens[0].id;
+  assert.deepEqual(movableShips(store,current()),['own']);
+  const a=fly('own');
+  const b=fly('fighter-1');
+  assert.throws(()=>performGameAction(b,store));
+  assert.throws(()=>performGameAction({...a,shipId:'skarrh'},store));
+  store.state.roomPaused=true;
+  assert.throws(()=>performGameAction(a,store));
+  store.state.roomPaused=false;
+  performGameAction(a,store);
+  assert.throws(()=>performGameAction(a,store));
+  store.state.claimedTokenId=tokens[1].id;
+  assert.deepEqual(movableShips(store,current()),['fighter-1']);
+  performGameAction(b,store);
+  assert.equal(current().contacts[2].band,'Adjacent');
+  store.state.userRole='keeper';
+  assert.throws(()=>performGameAction(fly('beacon'),store));
+  for (const prop of [{yaw:Infinity},{x:NaN},{z:500},{y:'2'},{yaw:null}]) {
+    assert.throws(()=>performGameAction({...fly('own'),pose:{...destination,...prop}},store));
+  }
+  assert.throws(()=>performGameAction({...fly('own'),mapId:'otra'},store));
+  assert.equal(validEncounter({...current(),pose:{...destination,x:Infinity}}),false);
+  assert.equal(validEncounter({...current(),flightSeq:-1}),false);
+});
+
+test('la autoridad valida pilotos por conexión y la reconexión no revela las fichas privadas', async () => {
+  const {store,current,run,tokens,id}=await table();
+  store.sessionRole='host';store.state.isHosting=true;
+  run('addFighter');
+  run('assignPilot',{contactId:'fighter-1',assignment:tokens[0].id});
+  const host=new NetworkManager({stateStore:store});
+  host.room='TEST';host.members.set('peer',{id:'Maren'});
+  const replies=[];
+  host.connections.set('peer',{peer:'peer',open:true,send:m=>replies.push(m)});
+  const pose={x:1,y:2,z:5,yaw:.5};
+  const send=async patch=>{
+    const action={type:'SHIP_MOVE',mapId:id,scope:'naval',shipId:'fighter-1',round:1,seq:0,actorId:tokens[0].id,pose,...patch};
+    const requestId='move-'+replies.length;
+    await host.handleIncomingMessage(host.envelope({type:'ACTION',action,requestId}),'peer');
+    return replies.find(m=>m.type==='ACTION_RESULT' && m.requestId===requestId);
+  };
+  assert.ok((await send({type:'KEEPER_SHIP_MOVE'})).error);
+  assert.ok((await send({shipId:'skarrh',byKeeper:true})).error);
+  assert.ok((await send({actorId:tokens[1].id})).error);
+  assert.equal((await send({})).result.seq,1);
+  assert.ok((await send({})).error);
+  current().contacts[2].pose.privateNote='NO';
+  const restored=validateCampaign(host.snapshotFor('peer')).maps[0].naval.contacts[2];
+  assert.deepEqual(restored.pose,pose);
+  assert.equal(restored.pilotId,tokens[0].id);
+  assert.equal(restored.privateShip,undefined);
+  clearTimeout(host.syncTimer);
+});
+
+test('ARES usa los mismos permisos y la misma altura sin modificar la escena naval', async () => {
+  const {store,current,tokens}=await table();
+  const combat={...newCombatState(),pilotId:tokens[0].id,contacts:[newContact({id:'caza',model:'fighter'})]};
+  store.state.starship.combat=combat;
+  const pose={x:2,y:4,z:1,yaw:-.32};
+  performGameAction(flightCommand(store,combat,'ares','caza',pose),store);
+  const next=store.state.starship.combat;
+  assert.deepEqual(publicCombatView(next).contacts[0].pose,pose);
+  assert.equal(publicCombatView(next).contacts[0].armorSlots,undefined);
+  assert.equal(publicCombatView(next).pilotId,tokens[0].id);
+  assert.equal(current().pose,undefined);
+  assert.equal(current().revision,0);
+  assert.doesNotThrow(()=>validateCampaign(store.serializeCampaign()));
 });

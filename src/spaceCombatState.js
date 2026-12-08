@@ -1,3 +1,5 @@
+import { flyToBand } from './naval/formation.js';
+import { publicFlight } from './naval/pose.js';
 // src/spaceCombatState.js
 // PROJECT ARES — Estado del combate espacial 3D: ronda, modo de motor anunciado,
 // puestos que ya usaron su Spotlight, arcos Exposed y contactos enemigos.
@@ -76,7 +78,11 @@ export function applyManeuverResult(combat, starship, { maneuverName, total, hop
   const effect = resolveManeuver({ total, hope, fear, dc, maneuverName, engineMode: combat.engineMode, declaredArc });
   const next = structuredClone(combat);
   const shipPatch = {};
-  if (effect.bandChange) shipPatch.rangeBand = bandAfterManeuver(starship.rangeBand, effect.bandChange);
+  if (effect.bandChange) {
+    const target = next.contacts.find(c=>c.id === next.targetContactId) || next.contacts[0];
+    shipPatch.rangeBand = bandAfterManeuver(target?.band || starship.rangeBand, effect.bandChange);
+    if (target) flyToBand(next,target,shipPatch.rangeBand,true,null,true);
+  }
   if (effect.heatDelta) shipPatch.heat = Math.min((starship.heatCap ?? 10), starship.heat + effect.heatDelta);
   if (effect.exposedArc) next.exposedArcs.push({ shipId: 'own', arc: effect.exposedArc, untilPilotSpotlight: true });
   if (effect.primaryDriveIntegrityLoss) {
@@ -135,6 +141,7 @@ export function announceEngineMode(combat, starship, mode) {
 /** Vista pública del combate para jugadores (privacidad: sin datos ocultos del enemigo). */
 export function publicCombatView(combat) {
   return {
+    ...publicFlight(combat),
     active: combat.active,
     round: combat.round,
     engineMode: combat.engineMode,

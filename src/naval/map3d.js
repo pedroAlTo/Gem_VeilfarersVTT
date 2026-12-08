@@ -1,3 +1,5 @@
+import { createFlightView } from './flightView.js';
+import { flightPoses } from './formation.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
@@ -16,7 +18,7 @@ function ring(x,y,z,r,begin=0,end=Math.PI*2) {
   const steps = Math.max(8, Math.round(100*(end-begin)/(Math.PI*2)));
   return Array.from({length:steps+1},(_,i)=>new T.Vector3(x+r*Math.cos(begin+(end-begin)*i/steps),y,z+r*Math.sin(begin+(end-begin)*i/steps)));
 }
-export function createMap3D(root, onPick, onLoss) {
+export function createMap3D(root, onPick, onLoss, onDrop) {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.6));
   renderer.setClearColor(0x000000,0); renderer.outputColorSpace=T.SRGBColorSpace;
@@ -41,7 +43,10 @@ export function createMap3D(root, onPick, onLoss) {
   controls.target.copy(focus);controls.minDistance=5; controls.maxDistance=40;controls.maxPolarAngle=Math.PI*.48;controls.update();
   top.position.set(focus.x,35,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
-  const contacts=new Map(), ray=new T.Raycaster();
+  const contacts=new Map();
+  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,onPick,onDrop});
+  const plan=new T.Group();
+  scene.add(plan);
   let inspecting = false;
   function followTarget() {
     const offset = orbital.position.clone().sub(controls.target);
@@ -50,6 +55,7 @@ export function createMap3D(root, onPick, onLoss) {
     controls.update();
   }
   function setCamera(mode) {
+    flight.setEnabled(mode!=='detail');
     camera = mode === 'top' ? top : orbital;
     controls.enabled = camera === orbital;
     if ((mode === 'detail') !== inspecting) {
@@ -91,11 +97,17 @@ export function createMap3D(root, onPick, onLoss) {
       if (burst.children[1]) burst.children[1].scale.setScalar(.4 + age * 2);
       if (age < 1) invalidate(); else flashStarted = null;
     }
+    flight.tick();
+    ghost.visible=plan.visible=!inspecting && !!layout.ghost && !flight.selected;
     renderer.render(scene,camera);
     const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
-    for(const [node,point,lift] of bindings) {
+    for(const [node,point,lift,anchor] of bindings) {
       // Keep names above the arc labels even as the camera orbits or looks straight down.
-      const p=point.clone().addScaledVector(up,lift).project(camera);
+      if ((anchor && (flight.selected===anchor.id || flight.dragging)) ||
+          (node.classList.contains('altitude') && !plan.visible)) {node.hidden=true;continue;}
+      const p=point.clone();
+      if(anchor) p.applyQuaternion(anchor.body.quaternion).add(anchor.body.position);
+      p.addScaledVector(up,lift).project(camera);
       node.hidden=p.z< -1 || p.z>1 || Math.abs(p.x)>1 || Math.abs(p.y)>1;
       node.style.left=((p.x+1)*size.w/2)+'px';node.style.top=((1-p.y)*size.h/2)+'px';
     }
@@ -106,18 +118,16 @@ export function createMap3D(root, onPick, onLoss) {
     renderer.setSize(w,h,false);orbital.aspect=w/h;orbital.updateProjectionMatrix();
     const extent=Math.max(6.5,10*h/w);top.left=-extent*w/h;top.right=-top.left;top.top=extent;top.bottom=-extent;top.updateProjectionMatrix();invalidate();
   }
-  function label(copy,position,kind,id,lift=0) {
+  function label(copy,position,kind,id,lift=0,anchor) {
     const node=document.createElement(id?'button':'span');node.className='nav-marker '+kind;
     node.textContent=copy;if(id){node.type='button';node.onclick=()=>onPick(id);}
-    labels.append(node);bindings.push([node,position,lift]);
+    labels.append(node);bindings.push([node,position,lift,anchor]);
   }
-  function arcs(at, radius, info, active, enemy, yaw) {
-    const names=['fore','starboard','aft','port'];
-    names.forEach((a,i)=>{
-      const angle=i*Math.PI/2-yaw, color=a===active?0xffc962:enemy?0xcf667e:0x66cbd5;
-      marks.add(trace(ring(at[0],at[1]-.12,at[2],radius,angle-.66,angle+.66),color,a===active?.98:.62));
-      // Slots are always present on the player's ship and on a Keeper's target card.
-      label(ARCS[a]+(info?' '+info[a]:''),v([at[0]+Math.cos(angle)*radius,at[1]+.13,at[2]+Math.sin(angle)*radius]),a===active?'arc':'sector');
+  function arcs(id,body,radius,info,active) {
+    ['fore','starboard','aft','port'].forEach((a,i)=>{
+      const angle=i*Math.PI/2;
+      label(ARCS[a]+(info?' '+info[a]:''),v([Math.cos(angle)*radius,.13,Math.sin(angle)*radius]),
+        a===active?'arc':'sector',null,0,{id,body});
     });
   }
   function update(next) {
@@ -127,9 +137,13 @@ export function createMap3D(root, onPick, onLoss) {
     if (initialized && impact && impact.revision !== seenImpact) { burst.visible=true; flash(impact); }
     seenImpact = impact?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
-    own.position.copy(v(layout.own));own.rotation.y=headingYaw(layout.own,layout.points.get(next.n.contacts.find(c=>c.kind==='ship')?.id) || layout.center,next.n.heading);
+    disposeObjects(plan);plan.clear();
+    const poses=flightPoses(next.n);
+    const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
+    const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
+      scale:[2.04,.94,1.34],highlight,exposed:[next.n.pilotEffect.exposed]}];
     label(next.ship.name,own.position,'ally',null,2.14);
-    arcs(layout.own,1.82,next.ship.shieldArcs,next.role==='pilot'?next.arc:next.n.pilotEffect.exposed,false,own.rotation.y);
+    arcs('own',own,2.06,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
       let m=contacts.get(c.id);
@@ -138,12 +152,16 @@ export function createMap3D(root, onPick, onLoss) {
         if (m) ships.remove(m);
         m=models.contact(kind);m.userData.contact=c.id;m.userData.kind=kind;contacts.set(c.id,m);ships.add(m);
       }
-      m.position.copy(v(layout.points.get(c.id)));m.rotation.y=Math.PI+.22;
+      const slots=next.keeper?c.privateShip?.shieldArcs:null;
+      const active=next.role==='gunner' && next.target===c.id ? next.arc : null;
       const radius = kind==='fighter' ? 1.34 : 1.7;
       const beacon = c.kind === 'beacon';
-      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?'neutral':'hostile',c.id,beacon?.42:radius+.32);
-      if(!beacon) arcs(layout.points.get(c.id),radius,next.keeper?c.privateShip?.shieldArcs:null,next.role==='gunner'?next.arc:null,true,m.rotation.y);
+      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?'neutral':c.pilotId?'friendly':'hostile',c.id,beacon?.42:radius+.32);
+      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,slots,highlight:active,
+        enemy:!c.pilotId,scale:kind==='fighter'?[1.38,.71,1.23]:[1.82,.94,1.31]});
+      if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
+    flight.sync(items,next.movable || []);
     const [x,,z]=layout.center;
     boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
     if (inspecting) followTarget();
@@ -151,20 +169,16 @@ export function createMap3D(root, onPick, onLoss) {
     if(layout.ghost){
       ghost.position.copy(v(layout.ghost));ghost.rotation.y=headingYaw(layout.ghost,layout.center,next.arc);
       const end=v(layout.ghost),foot=end.clone();foot.y=-.23;
-      marks.add(trace([own.position,end],0x6bf5fc,.94,true),trace([end,foot],0x6bf5fc,.77,true),trace(ring(foot.x,foot.y,foot.z,.46),0x6bf5fc,.79));
+      plan.add(trace([v(layout.own),end],0x6bf5fc,.94,true),trace([end,foot],0x6bf5fc,.77,true),trace(ring(foot.x,foot.y,foot.z,.46),0x6bf5fc,.79));
       label((next.height>0?'+':'')+next.height+' km',foot.clone().add(v([.5,.18,0])),'altitude');
     }
     invalidate();
   }
-  let down=null;
-  function press(e){down={x:e.clientX,y:e.clientY};}
-  function pick(e){if(!down || Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;const r=root.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
-    const hit=ray.intersectObjects([...contacts.values()],true).find(h=>h.object.name!=='plume');let m=hit?.object;while(m && !m.userData.contact)m=m.parent;if(m)onPick(m.userData.contact);}
   function lost(e){e.preventDefault();onLoss();}
-  renderer.domElement.addEventListener('pointerdown',press);renderer.domElement.addEventListener('pointerup',pick);
+
   renderer.domElement.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
-    dispose(){gone=true;cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
+    dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships,ghost);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

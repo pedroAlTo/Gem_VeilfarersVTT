@@ -19,3 +19,6 @@
 .sc-outcomes.keeper span::before { color: #c84a5e; }
 .sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; background: rgba(10,16,28,.85); border: 1px solid #29394f; border-radius: 6px; }
 .sc-arc.active { outline: 2px solid #39d98a; outline-offset: 1px; }
+
+.sc-pilot { display:flex; align-items:center; gap:5px; font-size:11px; }
+.sc-pilot vf-select { max-width:150px; }

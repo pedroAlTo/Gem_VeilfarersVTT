@@ -1,3 +1,4 @@
+import { flyToBand } from './formation.js';
 import { requireActive, nextSpotlightRound } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
@@ -36,7 +37,7 @@ function pilotTurn({ n, ship, contact, action, check }) {
   n.pilotEffect = n.pilotEffect.aim ? { aim: true } : {}; // critical aim lasts until the next shot
   let message = move.name + ' · ' + contact.band;
   if (result.isCritical || result.total >= dc) {
-    contact.band = dest;
+    flyToBand(n,contact,dest,true,action.arc);
     ship.rangeBand = dest;
     n.heading = action.arc;
     if (action.move === 'aggressive') Object.assign(n.pilotEffect, { evasion: -1, attack: 1 });
@@ -102,6 +103,13 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     n.contacts.push(fighter);
     return { message: fighter.name + ' · ' + fighter.band, contactId: fighter.id };
   }
+  if (action.order === 'assignPilot') {
+    demand(contact?.kind === 'ship' && !contact.hidden, 'Selecciona una nave.');
+    const actor = store.state.tokens.find(t => t.id === action.assignment);
+    demand(action.assignment === '' || crewEligible(actor, store.state.activeMapId), 'Selecciona un personaje de la escena.');
+    contact.pilotId = action.assignment;
+    return { message: contact.name + ' · Piloto · ' + (actor?.name || 'Sin asignar') };
+  }
   if (action.order === 'assign') {
     demand(has(ROLES, action.station) && !n.spent[action.station], 'Ese puesto ya actuó.');
     const actor = store.state.tokens.find(t => t.id === action.assignment);
@@ -137,7 +145,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     const result = rollAdversaryCheck({ actorName: contact.name, dc: 10, modifier: 1 });
     enemy.acted.pilot = true;
     if (result.isCritical || result.total >= 10) {
-      contact.band = ship.rangeBand = dest;
+      flyToBand(n,contact,dest,false);
+      ship.rangeBand = dest;
       if (contact.locked && action.move === 'open') {
         if (['Long','Extreme'].includes(dest)) contact.locked = false;
         else if (dest === 'Standard') {

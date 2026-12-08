@@ -1,3 +1,4 @@
+import { worldPoint } from './pose.js';
 import { BANDS, MOVES, moveBand } from './encounter.js';
 
 export const radii = [1.8, 4.6, 8.2, 12.1, 16.2];
@@ -11,10 +12,10 @@ export function headingYaw(origin, target, arc = 'fore') {
 export function layoutEncounter(n, targetId, move, height, preview) {
   const primary = n.contacts.find(c => c.kind === 'ship') || n.contacts[0];
   const primaryRadius = primary ? radius(primary.band) : 8.2;
-  const own = [-primaryRadius * .88, 0, primaryRadius * .475];
+  const own = n.pose ? worldPoint(n.pose) : [-primaryRadius * .88, 0, primaryRadius * .475];
   const points = new Map([['own',own]]);
   for (const c of n.contacts) {
-    points.set(c.id, c === primary ? [0,0,0] : [own[0]+Math.cos(c.bearing)*radius(c.band), 0, own[2]-Math.sin(c.bearing)*radius(c.band)]);
+    points.set(c.id, c.pose ? worldPoint(c.pose) : c === primary ? [0,0,0] : [own[0]+Math.cos(c.bearing)*radius(c.band), own[1], own[2]-Math.sin(c.bearing)*radius(c.band)]);
   }
   const contact = n.contacts.find(c => c.id === targetId);
   const center = points.get(targetId) || [0,0,0];
