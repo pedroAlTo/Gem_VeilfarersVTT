@@ -1,24 +1,28 @@
 // Printable Domain Power cards: every Power of the seven Domains (Corebook 12.7, ch. 19), as
 // poker-size cards (63 × 88 mm), nine to an A4 sheet with cut marks, and one A4 sheet of backs.
-// The text is the one the VTT uses (src/creator/creatorData.js, checked against the Corebook);
-// the paintings are the VTT's card art (src/loadoutCards.js → powerArt).
+// The card text is a direct summary of each Power (scripts/domain-card-text/, English and
+// Spanish, every mechanic kept, no flavour); the paintings are the VTT's card art (powerArt).
 //
-//   node scripts/print-domain-cards.mjs [output folder]   (default: print/)
+//   node scripts/print-domain-cards.mjs [output folder] [--lang en|es]   (default: print/, both)
 //
-// Writes Veilfarers_Domain_Cards_A4.pdf (fronts, each Domain starts on its own page) and
-// Veilfarers_Domain_Cards_Backs_A4.pdf (one sheet of nine backs, to print on the reverse).
+// Writes Veilfarers_Domain_Cards_A4_EN.pdf and _ES.pdf (fronts, each Domain starts on its own
+// page) and Veilfarers_Domain_Cards_Backs_A4.pdf (one sheet of nine backs, for the reverse).
 import { mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { CREATOR_DATA } from '../src/creator/creatorData.js';
 import { powerArt, DOMAIN_COLORS } from '../src/loadoutCards.js';
+import { cardText } from './domain-card-text/index.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const root = resolve(new URL('..', import.meta.url).pathname);
-const outDir = resolve(process.argv[2] || join(root, 'print'));
+const args = process.argv.slice(2);
+const langArg = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
+const LANGS = langArg ? [langArg] : ['en', 'es'];
+const outDir = resolve(args.find((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--lang') || join(root, 'print'));
 mkdirSync(outDir, { recursive: true });
 const asset = path => pathToFileURL(join(root, 'public', path)).href;
 
@@ -26,9 +30,21 @@ const DOMAINS = Object.keys(DOMAIN_COLORS);
 // Light Domain colours carry dark lettering.
 const INK = { Lux: '#1b1606', Social: '#2a0c13' };
 const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-// The books' light markup, as the VTT reads it: **bold**, *italic*, paragraphs.
-const rich = value => esc(value).split(/\n{2,}/).map(paragraph => `<p>${paragraph
-  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>').replace(/\n/g, '<br>')}</p>`).join('');
+// The summaries: one paragraph per line, **bold** labels.
+const rich = value => esc(value).split('\n').filter(line => line.trim()).map(line => `<p>${line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`).join('');
+// Card furniture per language. Rule terms (Spell, Hope, Stress, DC…) stay in English.
+const WORDS = {
+  en: { level: 'Level', continued: 'continued', cost: value => value },
+  es: { level: 'Nivel', continued: 'continúa', cost: value => ({
+    '5 Hope + 5 Stress to begin': '5 Hope + 5 Stress al empezar',
+    '1 Stress per day of maintenance': '1 Stress al día de mantenimiento',
+    '1 Stress per week of maintenance': '1 Stress a la semana de mantenimiento',
+    'Requires materials worth 25 Credits (WT5).': 'Materiales: 25 Credits (WT5)',
+    '3 Hope + 1 HP per participant per week': '3 Hope + 1 HP por participante y semana',
+    '2 Hope to begin': '2 Hope al empezar',
+    'All remaining Hope (minimum 5)': 'Toda tu Hope (mín. 5)',
+  })[value] || value },
+};
 
 function picture(power) {
   const art = powerArt(power);
@@ -38,22 +54,25 @@ function picture(power) {
   return `<div class="art"><img src="${asset(art.illustration)}" data-cell="${cell}"></div>`;
 }
 
-function card(power) {
+function card(power, lang) {
+  const words = WORDS[lang], text = cardText(power)?.[lang === 'es' ? 1 : 0];
+  if (!text) throw new Error(`Sin resumen: ${power.d} · ${power.n}`);
   const color = DOMAIN_COLORS[power.d], ink = INK[power.d] || '#ffffff';
-  const meta = [power.t, power.cost, power.dc, `RC ${power.rc}`].filter(Boolean).map(esc).join(' · ');
+  const type = lang === 'es' ? power.t.replace('segments', 'segmentos') : power.t;
+  const meta = [type, words.cost(power.cost), power.dc, `RC ${power.rc}`].filter(value => value && value !== '—').map(esc).join(' · ');
   return `<article class="card" data-domain="${esc(power.d)}" style="--domain:${color};--ink:${ink}">
     <header><img class="flag" src="${asset(`/assets/cards/domain-${power.d.toLowerCase()}-flag.png`)}"><h2><span class="name">${esc(power.n)}</span><small class="part"></small></h2><span class="level">${power.l}</span></header>
     ${picture(power)}
     <div class="meta">${meta}</div>
-    <div class="text">${rich(power.txt)}</div>
-    <footer><span>${esc(power.d)} · Level ${power.l} · ${esc(power.tier)}</span><span>Veilfarers · Corebook 12.7</span></footer>
+    <div class="text">${rich(text)}</div>
+    <footer><span>${esc(power.d)} · ${words.level} ${power.l} · ${esc(power.tier)}</span><span>Veilfarers · Corebook 12.7</span></footer>
   </article>`;
 }
 
 // The cards go to a staging area; the page fits each one, splits the longest, then lays out the
 // A4 sheets (each Domain starts on a new sheet).
 const powers = DOMAINS.flatMap(domain => CREATOR_DATA.powers.filter(power => power.d === domain).sort((a, b) => a.l - b.l));
-const staging = `<div id="staging">${powers.map(card).join('')}</div>`;
+const staging = lang => `<div id="staging" data-continued="${esc(WORDS[lang].continued)}">${powers.map(power => card(power, lang)).join('')}</div>`;
 
 const style = `
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap');
@@ -94,7 +113,8 @@ footer { flex: none; display: flex; justify-content: space-between; gap: 1mm; pa
 // A Power that would need lettering below 6 pt is split into numbered cards (1/2, 2/2…): the
 // painting and the opening on the first, the rest of the text on the next one.
 const layout = () => {
-  const ART = [30, 27, 24, 21, 18, 15, 12], SIZES = [7.4, 7, 6.6, 6.3, 6];
+  const ART = [30, 27, 24, 21, 18, 15, 12], SIZES = [8.2, 7.8, 7.4, 7, 6.6, 6.3, 6];
+  const continued = document.getElementById('staging').dataset.continued;
   const fits = card => { const text = card.querySelector('.text'); return text.scrollHeight <= text.clientHeight + 0.5; };
   const setArt = (card, height) => {
     const art = card.querySelector('.art');
@@ -135,7 +155,7 @@ const layout = () => {
     let rest = all, current = card;
     while (rest.length) {
       const first = !parts.length;
-      if (!first) { const previous = current; current = card.cloneNode(true); previous.after(current); current.querySelector('.art')?.remove(); current.querySelector('.meta').textContent = 'continued'; }
+      if (!first) { const previous = current; current = card.cloneNode(true); previous.after(current); current.querySelector('.art')?.remove(); current.querySelector('.meta').textContent = continued; }
       // The part label is set before fitting: it can make a long title take two lines.
       current.querySelector('.part').textContent = `${parts.length + 1}/${parts.length + 2}`;
       if (first) { setArt(current, 21); current.style.setProperty('--fs', '6.6pt'); }
@@ -161,12 +181,12 @@ const layout = () => {
   return result.map(card => ({ name: card.querySelector('.name').textContent, part: card.querySelector('.part').textContent, fs: getComputedStyle(card.querySelector('.text')).fontSize, art: !!card.querySelector('.art'), overflow: !fits(card) }));
 };
 
-async function render(html, file, adjust) {
+async function render(html, file, adjust, lang = 'en') {
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const tab = await browser.newPage();
   // Loaded from a file, so the page may read the card art from public/ (file:// URLs).
   const page = join(outDir, '.print-' + Date.now() + '.html');
-  writeFileSync(page, `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${style}</style></head><body>${html}</body></html>`);
+  writeFileSync(page, `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${style}</style></head><body>${html}</body></html>`);
   await tab.goto(pathToFileURL(page).href, { waitUntil: 'networkidle' });
   await tab.evaluate(() => Promise.all([...document.images].map(img => img.decode().catch(() => { throw new Error('No carga ' + img.src); }))));
   unlinkSync(page);
@@ -195,13 +215,16 @@ async function render(html, file, adjust) {
   return { report, sheets };
 }
 
-const { report, sheets } = await render(staging, join(outDir, 'Veilfarers_Domain_Cards_A4.pdf'), true);
+for (const lang of LANGS) {
+  const file = `Veilfarers_Domain_Cards_A4_${lang.toUpperCase()}.pdf`;
+  const { report, sheets } = await render(staging(lang), join(outDir, file), true, lang);
+  const small = report.filter(card => parseFloat(card.fs) < 9.8), split = report.filter(card => card.part);
+  const overflow = report.filter(card => card.overflow);
+  writeFileSync(join(outDir, `domain-cards-report-${lang}.json`), JSON.stringify(report, null, 1));
+  console.log(`${file}: ${powers.length} Poderes, ${report.length} cartas en ${sheets} hojas A4`);
+  console.log(`  Letra: ${Object.entries(report.reduce((all, card) => ({ ...all, [card.fs]: (all[card.fs] || 0) + 1 }), {})).map(([size, n]) => `${(parseFloat(size) * 0.75).toFixed(1)} pt ×${n}`).join(', ')}; menos de 7.4 pt: ${small.length}; desbordadas: ${overflow.length}`);
+  console.log(`  Partidas en varias cartas: ${split.map(card => `${card.name} ${card.part}`).join(', ') || 'ninguna'}`);
+  if (overflow.length) { console.log(overflow.map(card => card.name).join(', ')); process.exitCode = 1; }
+}
 await render(`<section class="sheet"><div class="grid">${'<div class="back"></div>'.repeat(9)}</div></section>`, join(outDir, 'Veilfarers_Domain_Cards_Backs_A4.pdf'), false);
-
-const small = report.filter(card => parseFloat(card.fs) < 9.8), split = report.filter(card => card.part);
-const overflow = report.filter(card => card.overflow);
-writeFileSync(join(outDir, 'domain-cards-report.json'), JSON.stringify(report, null, 1));
-console.log(`${powers.length} Poderes, ${report.length} cartas en ${sheets} hojas A4 → ${outDir}`);
-console.log(`Letra por debajo de 7.4 pt: ${small.length}; sin ilustración: ${report.filter(card => !card.art).length}; desbordadas: ${overflow.length}`);
-console.log(`Partidas en varias cartas: ${split.map(card => `${card.name} ${card.part} (${card.fs})`).join(', ') || 'ninguna'}`);
-if (overflow.length) { console.log(overflow.map(card => card.name).join(', ')); process.exitCode = 1; }
+console.log(`→ ${outDir}`);

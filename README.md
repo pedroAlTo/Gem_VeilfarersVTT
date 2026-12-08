@@ -91,7 +91,7 @@ Current work is on the `V2` branch. See [RELEASE_ORBITAL.md](RELEASE_ORBITAL.md)
 
 ## Printable Domain cards
 
-`npm run print:cards` writes, in `print/`, the 147 Domain Powers of Corebook 12.7 as poker-size cards (63 × 88 mm), nine to an A4 sheet with cut marks and each Domain starting on a new sheet (`Veilfarers_Domain_Cards_A4.pdf`), plus one A4 sheet of nine backs to print on the reverse (`Veilfarers_Domain_Cards_Backs_A4.pdf`). The text and art are the VTT's own; the longest Powers are split into numbered cards (1/2, 2/2) so the lettering stays at 6 pt or more. Print at 100 % (actual size).
+`npm run print:cards` writes, in `print/`, the 147 Domain Powers of Corebook 12.7 as poker-size cards (63 × 88 mm), nine to an A4 sheet with cut marks and each Domain starting on a new sheet, in English and Spanish (`Veilfarers_Domain_Cards_A4_EN.pdf`, `Veilfarers_Domain_Cards_A4_ES.pdf`; `--lang en|es` for one), plus one A4 sheet of nine backs to print on the reverse (`Veilfarers_Domain_Cards_Backs_A4.pdf`). The card text is a direct summary of each Power, every mechanic kept and no flavour (`scripts/domain-card-text/`, one file per Domain; rule terms stay in English); the art is the VTT's own. A Power that still does not fit is split into numbered cards (1/2, 2/2). Print at 100 % (actual size).
 
 ## Preparing a new release
 
