@@ -13,6 +13,23 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
 
   const samePose=(a,b)=>distance(a,b)<=1e-6 && Math.abs(angleDelta(a.yaw,b.yaw))<=1e-6;
 
+  const bowOffset=(length,yaw)=>new T.Vector3(length*Math.cos(yaw),0,-length*Math.sin(yaw));
+
+  // Ship models point along local +X. Find the foremost hull point, excluding exhaust.
+  function bowLength(object) {
+    object.updateWorldMatrix(true,true);
+    const inverse=object.matrixWorld.clone().invert();
+    let bow=0;
+    object.traverse(mesh=>{
+      if(!mesh.isMesh || mesh.name==='plume') return;
+      if(!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const bounds=mesh.geometry.boundingBox.clone();
+      bounds.applyMatrix4(inverse.clone().multiply(mesh.matrixWorld));
+      bow=Math.max(bow,bounds.max.x);
+    });
+    return bow*object.scale.x;
+  }
+
   function sync(items,movable) {
     for(const [id,e] of ships) if(!items.some(x=>x.id===id && x.object===e.object)) {
       if(drag?.entry===e) cancel();
@@ -24,7 +41,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       if(!e) {
         const bubble=shields.make(item.scale);
         scene.add(bubble);
-        e={id,object,bubble,pose,plume:object.getObjectByName('plume')};
+        e={id,object,bubble,pose,bow:bowLength(object),plume:object.getObjectByName('plume')};
         ships.set(id,e);at(object,pose);
         if(e.plume) e.plume.visible=false;
       }
@@ -48,9 +65,12 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
           e.pose=pose;
           continue;
         }
-        e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
-          yaw:object.rotation.y,turn,thrust:length>.001,
-          duration:length>.001?Math.min(1900,520+length*115):320};
+        const from=object.position.clone(), to=new T.Vector3(...worldPoint(pose));
+        const bow=from.clone().add(bowOffset(e.bow,object.rotation.y));
+        const pivot=Math.abs(turn)>1e-6 && bow.distanceTo(to.clone().add(bowOffset(e.bow,pose.yaw)))<1e-5 ? bow : null;
+        const thrust=!pivot && length>.001;
+        e.motion={lastFrame:null,elapsed:0,from,to,pivot,
+          yaw:object.rotation.y,turn,thrust,duration:thrust?Math.min(1900,520+length*115):320};
         e.pose=pose;
       }
     }
@@ -69,6 +89,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         const t=Math.min(1,motion.elapsed/motion.duration), s=t*t*(3-2*t);
         object.position.lerpVectors(motion.from,motion.to,s);
         object.rotation.y=motion.yaw+motion.turn*s;
+        if(motion.pivot) object.position.copy(motion.pivot).sub(bowOffset(e.bow,object.rotation.y));
         if(plume) {
           plume.visible=motion.thrust && t<1;
           // Extend the exhaust behind the engine without moving its attachment point.
@@ -121,7 +142,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     stop(e);selected=entry.id;invalidate();
     if(entry.motion || entry.pending) return;
     const origin=poseAt(entry.object.position.toArray(),entry.object.rotation.y);
-    drag={entry,pointerId:e.pointerId,...handles.start(e,origin,mode||'xy')};
+    drag={entry,pointerId:e.pointerId,...handles.start(e,origin,mode||'xy',entry.bow)};
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor='grabbing';
   }

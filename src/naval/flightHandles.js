@@ -10,6 +10,9 @@ const axes = {
 };
 const clamp = value => Math.max(-LIMIT,Math.min(LIMIT,value));
 const point = p => new T.Vector3(...worldPoint(p));
+const bowPoint = (pose,length) => point(pose).add(new T.Vector3(
+  length*Math.cos(pose.yaw),0,-length*Math.sin(pose.yaw)
+));
 const inset = (x,r,w) => Math.min(w-r,Math.max(r,x));
 const fmt = n => Number(n.toFixed(2)).toLocaleString('es-ES');
 
@@ -38,7 +41,7 @@ export function flightHandles(root,canvas,camera,ares) {
   for (const [k,[,color,name]] of Object.entries(axes)) {
     const cap=document.createElement('span');
     cap.textContent=name;cap.dataset.flight=k;
-    cap.title=k==='yaw'?'Girar en el plano XY':k==='z'?'Z · Altura':'Mover en '+name;
+    cap.title=k==='yaw'?'Girar alrededor del morro':k==='z'?'Z · Altura':'Mover en '+name;
     cap.style.cssText='position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0b1528f7;text-align:center;width:26px;height:26px;box-sizing:border-box;font:700 '+(k==='yaw'?19:13)+'px/24px monospace;box-shadow:0 0 0 3px #080f1d99;pointer-events:auto;cursor:grab;touch-action:none;border:1.6px solid '+color+';color:'+color;
     overlay.append(cap);
     caps[k]={cap,shaft:k!=='yaw'?shape('line',color,2):null};
@@ -82,12 +85,15 @@ export function flightHandles(root,canvas,camera,ares) {
     if(offset.length()<16) return null;
     return Math.atan2(-offset.y/aspect,offset.x);
   }
-  const rotationAspect=()=>Math.max(.28,Math.abs(camera().matrixWorld.elements[6]));
+  const rotationAspect=()=>Math.max(.28,Math.abs(camera().matrixWorld.elements[9]));
 
-  function start(e,pose,mode) {
+  function start(e,pose,mode,bow) {
     const start=pointer(e), pos=point(pose);
-    const center=screen(pos), aspect=rotationAspect();
-    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,aspect,
+    const pivot=bowPoint(pose,bow);
+    const center=screen(mode==='yaw'?pivot:pos), aspect=rotationAspect();
+    const projected=basis(pivot);
+    const direction=projected.x.cross(projected.y)>0?-1:1;
+    return {mode,start,pose,bow,pivot,direction,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,aspect,
       lastPointer:start,lastBearing:mode==='yaw'?turnBearing(start,center,aspect):null,turn:0};
   }
   function move(e,d) {
@@ -111,8 +117,11 @@ export function flightHandles(root,canvas,camera,ares) {
       if(bearing===null || previous===null || crossesCenter) return;
       const step=bearing-previous;
       d.turn+=Math.atan2(Math.sin(step),Math.cos(step));
-      const yaw=pose.yaw+d.turn;
+      const yaw=pose.yaw+d.turn*d.direction;
       dest.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+      dest.x=d.pivot.x-d.bow*Math.cos(yaw);
+      dest.y=-d.pivot.z-d.bow*Math.sin(yaw);
+      if(Math.abs(dest.x)>LIMIT || Math.abs(dest.y)>LIMIT) return;
     } else {
       const vec=base[mode];
       dest[mode]=clamp(pose[mode]+delta.dot(vec)/Math.max(vec.lengthSq(),base.scale**2*.04));
@@ -132,9 +141,10 @@ export function flightHandles(root,canvas,camera,ares) {
     overlay.dataset.moving=String(!!entry.motion);
     overlay.dataset.dragging=active ? drag.mode : '';
     overlay.dataset.center=c.toArray().join(',');
+    const bow=drag?.mode==='yaw'?drag.center:screen(bowPoint(entry.pending||entry.pose,entry.bow));
     const r=Math.min(88,Math.max(58,w*.15));
     const ry=r*rotationAspect();
-    for(const [k,v] of Object.entries({cx:c.x,cy:c.y,rx:r,ry})) ring.setAttribute(k,v);
+    for(const [k,v] of Object.entries({cx:bow.x,cy:bow.y,rx:r,ry})) ring.setAttribute(k,v);
     ring.style.display=active && drag.mode!=='yaw'?'none':'';
     const used=[];
     for(const [k,{cap,shaft}] of Object.entries(caps)) {
@@ -144,7 +154,7 @@ export function flightHandles(root,canvas,camera,ares) {
       let dir=k==='yaw'?new T.Vector2(.707*r,.707*ry):basisNow[k].clone().setLength(r+12);
       if (used.some(v=>v.distanceTo(dir)<38)) dir.rotateAround(new T.Vector2(),-.65);
       used.push(dir);
-      const end=dir.clone().add(c);
+      const end=dir.clone().add(k==='yaw'?bow:c);
       end.x=inset(end.x,16,w);end.y=inset(end.y,16,h);
       if (shaft) line(shaft,c.clone().lerp(end,.26),end);
       cap.style.left=end.x+'px';cap.style.top=end.y+'px';
