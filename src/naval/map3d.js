@@ -216,7 +216,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
       const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
-      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?' · SIGILO':''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
+      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
       const pick=c.pinned?null:c.id;

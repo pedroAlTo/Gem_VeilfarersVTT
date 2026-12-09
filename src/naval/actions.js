@@ -2,7 +2,7 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing } from './formation.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -72,7 +72,8 @@ function pilotTurn({ n, ship, contact, action, check }) {
   } else message += ' · fallo';
   return { result, message };
 }
-const activeShip = contact => contact?.kind === 'ship' && !contact.hidden && contact.privateShip?.hull > 0;
+// The crew cannot aim at a cloaked ship nobody has detected (the players do not even see it).
+const activeShip = contact => contact?.kind === 'ship' && !contact.hidden && !undetected(contact) && contact.privateShip?.hull > 0;
 const markStress = (actor, amount = 1) => {
   const stress = actor.stress || { current: 0, max: 6 };
   demand(stress.current + amount <= stress.max, actor.name + ' no tiene Stress libre.');
@@ -350,7 +351,7 @@ export function wreck(n, contact) {
   const name = contact.name;
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
   Object.assign(contact, { kind: 'wreck', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
-  for (const key of ['privateShip', 'model', 'pilotId', 'stealth']) delete contact[key];
+  for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
   if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
   n.explosion = { revision: n.revision + 1, id: contact.id };
@@ -400,10 +401,19 @@ function editShip({ n, ship, contact, action }) {
   // Stealth (v2.73): the ship stays on the table, cloaked (a shimmer and its outline) for everyone.
   if (p.stealth !== undefined) {
     demand(typeof p.stealth === 'boolean' && (own || contact.kind === 'ship'), 'Solo una nave entra en sigilo.');
-    if (own) { if (p.stealth) n.stealth = true; else delete n.stealth; } else if (p.stealth) contact.stealth = true; else delete contact.stealth;
+    if (own) { if (p.stealth) n.stealth = true; else delete n.stealth; } else if (p.stealth) contact.stealth = true; else { delete contact.stealth; delete contact.detected; }
     const name = own ? ship.name : contact.name;
     demand(Object.keys(p).length === 1, 'El sigilo va solo.');
     return { message: name + (p.stealth ? ' entra en sigilo' : ' sale del sigilo') };
+  }
+  // Detected or not (v2.73): an enemy in stealth is invisible to the players until a sensor sweep
+  // beats its concealment or a power reveals it; then they see it, still cloaked.
+  if (p.detected !== undefined) {
+    demand(!own && contact.kind === 'ship' && contact.stealth === true && typeof p.detected === 'boolean', 'Solo una nave en sigilo puede ser detectada.');
+    demand(Object.keys(p).length === 1, 'La detección va sola.');
+    if (p.detected) contact.detected = true; else delete contact.detected;
+    if (!p.detected) contact.locked = false;
+    return { message: contact.name + (p.detected ? ' es detectada: los jugadores la ven' : ' se pierde de nuevo en su sigilo') };
   }
   if (!own && p.hidden !== undefined) { contact.hidden = p.hidden === true; contact.locked = contact.locked && !contact.hidden; changes.push(contact.hidden ? 'oculta' : 'visible'); }
   if (!own && p.remove === true) {

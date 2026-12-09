@@ -156,13 +156,23 @@ test('sigilo: la nave queda en la mesa camuflada y moverla cuenta como su Spotli
   const { store, current, run } = await table();
   run('edit', { contactId: 'skarrh', patch: { stealth: true } });
   assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, true);
-  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh').stealth, true); // players see the cloak
+  // Undetected: the players do not see it, nor can the crew aim at it.
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh'), undefined);
+  assert.throws(() => run('edit', { contactId: 'beacon', patch: { detected: true } }), /Solo una nave en sigilo/);
+  run('edit', { contactId: 'skarrh', patch: { detected: true } });
+  const seen = publicEncounter(current()).contacts.find(c => c.id === 'skarrh');
+  assert.deepEqual([seen.stealth, seen.detected], [true, true]); // detected: seen, still cloaked
+  assert.ok(validEncounter(publicEncounter(current())));
+  run('edit', { contactId: 'skarrh', patch: { detected: false } });
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh'), undefined);
+  run('edit', { contactId: 'skarrh', patch: { detected: true } });
   run('edit', { contactId: 'own', patch: { stealth: true } });
   assert.equal(current().stealth, true);
   assert.ok(validEncounter(current()));
   assert.throws(() => run('edit', { contactId: 'beacon', patch: { stealth: true } }), /Solo una nave/);
   run('edit', { contactId: 'skarrh', patch: { stealth: false } });
   assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, undefined);
+  assert.equal(current().contacts.find(c => c.id === 'skarrh').detected, undefined); // leaving stealth clears detection
   // The Keeper moves an enemy ship: it has acted this round (gold on the round control).
   const map = () => store.getActiveMap();
   assert.ok(!roundRoster(map(), store.state.tokens).entries.find(x => x.contactId === 'skarrh').done);

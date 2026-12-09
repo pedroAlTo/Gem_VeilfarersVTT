@@ -53,6 +53,10 @@ export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
 export const inRange = (weapon, band) => BANDS.indexOf(band) >= (weapon.minBand || 1) && BANDS.indexOf(band) <= weapon.maxBand;
 export const bandLabel = band => `${BAND_KM[BANDS.indexOf(band)]?.toLocaleString('es-ES')} km · ${band}`;
+// A cloaked ship (stealth) that nobody has detected yet: the Keeper sees it with its cloak, the
+// players do not see it at all. Once detected (a sensor sweep beats its concealment, a Lux power
+// reveals what is hidden) it keeps the cloak but the players see it (v2.73).
+export const undetected = c => c?.kind === 'ship' && c.stealth === true && c.detected !== true;
 export const crewEligible = (actor, mapId) => actor?.isPlayer === true && actor.mapId === mapId && !actor.hidden && !actor.inReserve && actor.actorType !== 'drone';
 // A player may own several tokens at the table and still occupies one naval station.
 export function crewMember(actor) {
@@ -132,9 +136,9 @@ export function publicEncounter(scene) {
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, pinned, roundSpotlight, roundOut, ...rest }) =>
+    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, roundSpotlight, roundOut, ...rest }) =>
       ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
-        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -198,7 +202,7 @@ export function validEncounter(n) {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
-        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) ||
+        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
         (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
