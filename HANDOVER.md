@@ -291,6 +291,11 @@
   - El icono, el título y `aria-pressed` siguen el estado real, también si el navegador sale solo (Esc, F11).
   - Si el navegador no tiene la API de pantalla completa (iPhone), el botón no aparece.
   - En la vista de jugador va en el menú «⋯», justo después de «Inicio».
+- **Cancelar un ataque (decisión del usuario):** mientras se apunta, tocar cualquier sitio que no sea un objetivo cancela el ataque, igual que Esc.
+  - **Mapa 2D** (`playerActionBar.js`): un clic en el mapa vacío cancela al soltarlo en el sitio. Arrastrar sigue moviendo la vista sin cancelar.
+  - **Escena naval** (`screen.js`): tocar el espacio vacío, escenario o la propia nave cancela. Una nave fuera de alcance mantiene la puntería, para poder tocar otra.
+  - Los avisos lo dicen: «tocar fuera o Esc cancela».
+  - `flightView.js` solo atiende al `blur` de la ventana. Antes, en fase de captura, cualquier botón que perdía el foco descartaba el toque.
 
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.

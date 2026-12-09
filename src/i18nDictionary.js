@@ -1220,7 +1220,7 @@ export const PAIRS = [
   ["Más opciones de tirada", "More roll options"],
   ["Desarmado", "Unarmed"],
   ["Sin armas: ataque desarmado (Melee)", "No weapons: unarmed attack (Melee)"],
-  ["Toca el objetivo en el mapa · Esc para cancelar", "Tap the target on the map · Esc to cancel"],
+  ["Toca el objetivo en el mapa · tocar fuera o Esc cancela", "Tap the target on the map · tap elsewhere or Esc to cancel"],
   ["Dados", "Dice"],
   ["Abrir los dados", "Open the dice"],
   ["Cerrar los dados", "Close the dice"],

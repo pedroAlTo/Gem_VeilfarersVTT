@@ -108,16 +108,17 @@ export function mountNavalScreen(viewport, store, network) {
     if (a.role==='keeper') {
       // A Keeper ship fires at the crew's ship or at any other ship of the scene.
       const target=id==='own'?null:ctx.n.contacts.find(c=>c.id===id);
-      if (id===a.contactId || (id!=='own' && target?.kind!=='ship')) { notify('Toca otra nave para disparar.','info'); return; }
+      // Anything else (itself, scenery, empty space) cancels the attack, as Esc does.
+      if (id===a.contactId || (id!=='own' && target?.kind!=='ship')) { aim=null; refresh(); return; }
       npcShotAt[a.contactId]=id;
       card=seatCards(ctx,'keeper',ctx.n.contacts.find(c=>c.id===a.contactId),id).find(c=>c.id===a.cardId);
     } else {
       const contact=ctx.n.contacts.find(c=>c.id===id);
-      if (!contact || contact.kind!=='ship') { notify('Toca una nave enemiga para disparar.','info'); return; }
+      if (!contact || contact.kind!=='ship') { aim=null; refresh(); return; }
       selected=target=id;
       card=weapons(ctx,contact).find(c=>c.id===a.cardId);
     }
-    // A target out of range keeps the aim, so another ship can be touched (or Esc cancels).
+    // A ship out of range keeps the aim, so another ship can be touched (elsewhere or Esc cancels).
     if (!card?.ready || !canAct(ctx,card.role)) { notify(card?.why||'No puedes disparar ahora','info'); refresh(); return; }
     aim=null;
     play(card,a.edge);
@@ -125,6 +126,8 @@ export function mountNavalScreen(viewport, store, network) {
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id,e) {
     if (aim) { fireAt(id); return; }
+    // An empty touch (no ship, no scenery) only matters while aiming.
+    if (id==null) return;
     const ctx=read(), point=pointIn(e), previous=selected;
     pop=null;
     if (id==='own') {
@@ -412,7 +415,7 @@ export function mountNavalScreen(viewport, store, network) {
     const html=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
         <div class="nv-ships nv-card">${btn('list','',`Naves (${n.contacts.length}) ${listOpen?'▴':'▾'}`,{active:listOpen})}${list}</div></div>
       <div class="nv-cam">${btn('camera','orbital','Orbital',{active:camera==='orbital',disabled:fallback})}${btn('camera','top','Cenital',{active:camera==='top'})}${fallback?'':btn('camera','detail','Enfocar',{active:camera==='detail'})}${btn('labels','','Textos',{active:!labelsOff,title:'Mostrar u ocultar los textos de la escena (V)'})}</div></div>
-    ${aim?`<div class="nv-aim nv-card" role="status">🎯 <b>${text(aim.name)}</b>${aim.edge&&EDGE_LABEL[aim.edge]?' '+EDGE_LABEL[aim.edge]:''} · toca ${aim.role==='keeper'?'la nave objetivo':'la nave enemiga'} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
+    ${aim?`<div class="nv-aim nv-card" role="status">🎯 <b>${text(aim.name)}</b>${aim.edge&&EDGE_LABEL[aim.edge]?' '+EDGE_LABEL[aim.edge]:''} · toca ${aim.role==='keeper'?'la nave objetivo':'la nave enemiga'} (fuera o Esc cancela) ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
     <aside class="nv-sel nv-card ${sel?(sel.kind!=='ship'?'beacon':sideOf(sel)):'own'}" aria-label="Ficha de la nave seleccionada">${sel?contactSheet(ctx,sel):ownSheet(ctx,movable)}${sel?btn('select','own','← Nuestra nave',{cls:'nv-back'}):''}</aside>
     ${damageWindow(ctx)}${deckHtml(ctx)}${ring?ringHtml(ctx):''}${pop?popover(ctx):''}`);
     // Nothing changed (another sync of the room): keep the HUD as it is, hover and all.

@@ -258,7 +258,7 @@ export class PlayerActionBar {
           return ready.ready ? `<button type="button" class="pab-weapon ${this.targeting?.weaponId === w.id ? 'active' : ''}" data-pab-weapon="${e(w.id)}" title="Atacar con ${e(w.name)}">${kbd}<b>${e(w.name)}</b><span data-no-i18n>${e(weaponRangeBand(w) || '—')}</span></button>`
             : `<button type="button" class="pab-weapon pab-weapon-unready" data-pab-ready="${e(w.id)}" title="${e(ready.reason)}"><b>${e(w.name)}</b><span>${e(ready.action)}</span></button>`; }).join('') : ''}${(u => `<button type="button" class="pab-weapon ${this.targeting?.weaponId === '' ? 'active' : ''}" data-pab-weapon="" title="${e(u.label)} · Melee, ${e(u.trait === 'agility' ? 'Agility' : 'Strength')}">${weapons.length ? '<kbd class="pab-key" aria-hidden="true">0</kbd>' : ''}<b>Desarmado</b><span data-no-i18n>${e(u.die)} ${e(u.type)}</span></button>`)(unarmedStrike(token))}</div>
       </div>
-      ${this.targeting ? (this.targeting.preview ? this.targetHint(this.targeting.preview) : '<p class="pab-hint" role="status">Toca el objetivo en el mapa · Esc para cancelar</p>') : ''}
+      ${this.targeting ? (this.targeting.preview ? this.targetHint(this.targeting.preview) : '<p class="pab-hint" role="status">Toca el objetivo en el mapa · tocar fuera o Esc cancela</p>') : ''}
       ${this.result ? this.resultRow() : ''}`);
     // The portrait opens its selection with the token's controls (v2.60.1): frame, name, insignia and stats.
     this.root.querySelector('[data-pab-portrait]')?.addEventListener('click', () => import('./tokenLook.js').then(({ openTokenLook }) => openTokenLook(token.id)));
@@ -434,7 +434,7 @@ export class PlayerActionBar {
     const attacker = store.state.tokens.find(t => t.id === this.tokenId), weapon = (this.weapons || []).find(w => w.id === this.targeting.weaponId);
     const p = this.targeting.preview;
     box.innerHTML = sanitizeHTML(`<header><b data-no-i18n>${e(attacker?.name || '')}</b> · <span data-no-i18n>${e(weapon?.name || '')}</span><button type="button" class="pab-more" data-kap-cancel aria-label="Cancelar el ataque">×</button></header>
-      ${p ? this.targetHint(p) : '<p class="pab-hint" role="status">Toca el objetivo en el mapa · Esc para cancelar</p>'}`);
+      ${p ? this.targetHint(p) : '<p class="pab-hint" role="status">Toca el objetivo en el mapa · tocar fuera o Esc cancela</p>'}`);
     if (this.weapons.length > 1) {
       const menu = document.createElement('vf-select');
       menu.setAttribute('aria-label', 'Ataque del adversario');
@@ -475,7 +475,9 @@ export class PlayerActionBar {
       const rect = canvas.getBoundingClientRect(), point = event.touches?.[0] || event;
       const world = engine.screenToWorld(point.clientX - rect.left, point.clientY - rect.top);
       const target = tokenAtPoint(store.getTokensForActiveMap(), world, map.gridSize || 64, { exclude: this.tokenId, includeHidden: store.sessionRole !== 'player' });
-      if (!target) return;
+      // A touch outside any target cancels the attack once released in place; a drag still pans the map.
+      if (!target) { if (event.button === 0 && event.isPrimary !== false) this.emptyPress = { id: event.pointerId, x: event.clientX, y: event.clientY }; return; }
+      this.emptyPress = null;
       event.preventDefault(); event.stopImmediatePropagation();
       // A second target must be another one (Automatic, Salvo Fire, Arc, Cleave).
       const follow = this.targeting.followUp;
@@ -488,6 +490,16 @@ export class PlayerActionBar {
       this.confirmAttack('normal');
     };
     canvas.addEventListener('pointerdown', this.onPick, true);
+    // On the window, ahead of the map's own capture handlers (the swallow below stops them).
+    this.onRelease = event => {
+      const press = this.emptyPress;
+      if (!press || press.id !== event.pointerId) return;
+      this.emptyPress = null;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) return;
+      this.swallowUntil = performance.now() + 400;
+      this.stopTargeting();
+    };
+    window.addEventListener('pointerup', this.onRelease, true);
     // Two quick touches on the target also make a double-click (and clicks) on the map, which
     // would open that token's sheet ("Selecciona uno de tus tokens asignados") or select it. While
     // aiming, and for a moment after the attack, the map does not get them.
@@ -541,6 +553,8 @@ export class PlayerActionBar {
     const canvas = window.veilCanvas?.canvas || document.getElementById('tactical_canvas');
     if (this.onPick && canvas) canvas.removeEventListener('pointerdown', this.onPick, true);
     this.onPick = null;
+    if (this.onRelease) window.removeEventListener('pointerup', this.onRelease, true);
+    this.onRelease = null; this.emptyPress = null;
     if (!this.targeting) return;
     // Cleared first (v2.53.0): clearing the mark updates the store, which redraws this bar.
     const marked = this.targeting.targetId;
