@@ -37,6 +37,7 @@ export const MODEL_TYPES = {
   predator: { label: 'Predador-V (Ailurean)', fallback: 'corvette', build: 'predator', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
+  gloria: { label: 'Solaris-Gloria (Casa Solari)', fallback: 'corvette', build: 'gloria', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },
   cruiser: { label: 'Crucero', fallback: 'corvette', file: null },
   dreadnought: { label: 'Acorazado', fallback: 'corvette', file: null },

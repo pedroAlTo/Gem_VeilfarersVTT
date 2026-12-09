@@ -332,3 +332,18 @@ test('el Predador-V ailurean tiene modelo propio con silueta y escudo de corbeta
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('el destructor Solaris-Gloria de la Casa Solari tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.gloria.fallback, 'corvette');
+  assert.ok(validModel('gloria'));
+  assert.equal(fleet.key('gloria'), 'gloria');
+  const model = fleet.contact('gloria');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Heavy destroyer: the longest miniature, slender, with the cathedral rising above the hull.
+  assert.ok(size.x > 4.2 && size.x < 5.2, String(size.x));
+  assert.ok(size.x > size.z * 3.5 && size.y > size.z * .8, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});
