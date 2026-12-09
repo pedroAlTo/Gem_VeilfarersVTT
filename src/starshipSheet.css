@@ -136,7 +136,7 @@ button.ss-pip { cursor: pointer; }
 .ss-modules { grid-template-columns: 1.8fr .6fr 1fr 1fr 22px; }
 .ss-modules > span:nth-child(-n + 5) { font: 700 9px var(--font-hud, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ss-dim); }
 .ss-modules > span:nth-child(6) { font: inherit; color: inherit; letter-spacing: 0; text-transform: none; }
-.ss-classes-table { grid-template-columns: 1.7fr .6fr .6fr .8fr .6fr .8fr; font-size: 11px; }
+.ss-classes-table { grid-template-columns: 1.9fr .5fr .6fr .8fr .6fr .8fr .5fr; font-size: 11px; }
 /* Sensor lock, drives, engineering. */
 .ss-dcs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ss-dcs div { display: grid; justify-items: center; padding: 4px; border: 1px solid #9fb6c8; border-radius: 6px; }
@@ -203,7 +203,7 @@ button.ss-pip { cursor: pointer; }
 .ss-range:nth-child(n + 4) { grid-column: span 3; }
 .ss-slots { grid-template-columns: repeat(4, 1fr); }
 .ss-slots > small { grid-column: 1 / -1; }
-.ss-classes-table { font-size: 10.5px; grid-template-columns: 1.9fr .6fr .6fr .7fr .6fr .7fr; }
+.ss-classes-table { font-size: 10.5px; grid-template-columns: 2fr .5fr .6fr .7fr .6fr .7fr .5fr; }
 .ss-silhouette { overflow: hidden; }
 .ss-sil-port { left: 26px; }
 .ss-sil-starboard { right: 26px; }

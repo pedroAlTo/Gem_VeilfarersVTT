@@ -21,13 +21,16 @@ test('aplicar una clase usa la tabla de la ficha y deja lo que se imprime como Â
   assert.equal(corvette.hullClass, 'Corvette');
   assert.equal(corvette.maxHull, 22);
   assert.equal(corvette.heatCap, 12);
-  assert.equal(corvette.evasionBase, 11);
+  assert.equal(corvette.evasionBase, 12, 'Corebook: Standard Vessel, Evasion 12');
+  assert.equal(corvette.mountRating, 2);
   assert.deepEqual(corvette.shieldArcs, { fore: 4, aft: 3, port: 4, starboard: 4, maxPerArc: 6 });
   const courier = applyClass(vagrant, 'courier');
   assert.equal(courier.hull, 10, 'el Hull actual no supera el nuevo mÃ¡ximo');
   assert.equal(courier.shieldArcs.fore, 3);
-  const merchant = applyClass(vagrant, 'merchant');
-  assert.equal(merchant.heatCap, 10, 'Armed Merchant no imprime Heat: se conserva');
+  assert.deepEqual([courier.tier, courier.evasionBase, courier.mountRating], [1, 16, 1]);
+  const transport = applyClass(vagrant, 'transport');
+  assert.equal(transport.heatCap, 10, 'Armed Transport no imprime Heat: se conserva');
+  assert.equal(applyClass(vagrant, 'dreadnought').mountRating, 3);
   assert.equal(SHIP_CLASSES.length, 7);
 });
 

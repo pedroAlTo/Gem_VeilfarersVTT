@@ -8,6 +8,7 @@ import { createActor } from '../src/actors.js';
 import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
+import { nextSpotlightRound } from '../src/combatState.js';
 
 const dom = new JSDOM('<body></body>', { url: 'http://localhost' });
 for (const key of ['window','document','HTMLElement','customElements','MutationObserver','localStorage','Event','CustomEvent','FormData']) globalThis[key] = dom.window[key];
@@ -115,7 +116,7 @@ test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y 
   const lock=run('act',{station:'sensors',faces:[8,6]});
   assert.equal(lock.total,14); assert.equal(current().contacts[0].locked,true);
   assert.equal(store.state.tokens.find(t=>t.id===sensor.id).pendingCheckBonus,7);
-  run('round');
+  nextSpotlightRound(store);
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,2);
   assert.equal(current().drive,null); assert.deepEqual(current().spent,{});
   assert.equal(current().round,2); assert.equal(current().contacts[0].locked,true);
@@ -345,7 +346,7 @@ test('puestos de la ficha: Capitán con dados de mando, Artillero 2, DC pedida p
   assert.throws(()=>run('cool',{station:'engineer',command:true}),/no tira dados/);
   run('reinforce',{station:'engineer',arc:'port'});
   assert.equal(store.state.starship.shieldArcs.port,6); assert.equal(store.state.starship.heat,2);
-  run('round');
+  nextSpotlightRound(store);
   assert.equal(current().maneuverDC,null); assert.equal(current().commandDice,0);
   run('drive',{drive:'Cruise'});
   store.state.starship.systems['Sensor Array']=0;
@@ -364,7 +365,7 @@ test('acción de clase, armas de la ficha y tamaño de la miniatura', async () =
   assert.equal(store.state.starship.heat,2);
   assert.equal(store.state.tokens.find(t=>t.id===engineer.id).stress.current,1);
   assert.equal(current().spent.engineer,engineer.id);
-  run('round');
+  nextSpotlightRound(store);
   assert.equal(store.state.starship.systems.Weapons,2);
   const weapons=shipWeapons({weapons:[{name:'Light Missile'},{name:'Rail',damage:'3d6 + 2',range:'long'},{name:'Broken',damage:'lots'}]});
   assert.deepEqual(weapons.map(w=>[w.damage,w.range,w.ready]),[['3d6+1','Standard',true],['3d6+2','Long',true],['','',false]]);

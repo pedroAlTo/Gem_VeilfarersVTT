@@ -182,7 +182,7 @@ export class StarshipManager {
       `<div class="ss-op"><div><b>${op.name}</b>${op.cost ? ` <small>(${op.cost})</small>` : ''} — ${rule(op.text)}</div>
         ${keeper ? `<div class="ss-op-do">${params[op.id] || ''}<button type="button" class="hud-btn hud-btn-xs" data-act="engineer" data-op="${op.id}">Aplicar</button></div>` : ''}</div>`).join('')}</div>
       ${note(ENGINEERING_NOTE)}
-      ${keeper ? '<button type="button" class="hud-btn hud-btn-secondary" data-act="end-round" title="Regenerate 2 per arc; idle Heat −1">Fin de ronda naval</button>' : ''}</section>`;
+      ${keeper && !encounter ? '<button type="button" class="hud-btn hud-btn-secondary" data-act="end-round" title="Regenerate 2 per arc; idle Heat −1">Fin de ronda naval</button>' : ''}${encounter ? '<p class="ss-note">En la escena naval la ronda se cierra con el control de ronda de arriba.</p>' : ''}</section>`;
 
     const classActions = `<section class="ss-box">${title('Class Actions in Ship Combat')}${note(CLASS_ACTIONS_NOTE)}
       <ul class="ss-classes">${CLASS_ACTIONS.map(a => `<li><button type="button" class="ss-link" data-act="class-action" data-name="${esc(a.cls + ' · ' + a.name)}" data-text="${esc(a.text)}"><b>${a.cls} · ${a.name}</b>${a.cost ? ` (${a.cost})` : ''}</button> — ${rule(a.text)}</li>`).join('')}</ul></section>`;
@@ -215,9 +215,9 @@ export class StarshipManager {
       ${used ? `<p class="ss-note">Slots used: ${used}</p>` : ''}${note(MODULES_NOTE)}</section>`;
 
     const classes = `<section class="ss-box">${title('Ship Classes')}
-      <div class="ss-table ss-classes-table"><span>Class</span><span>Tier</span><span>Hull</span><span>Slots/Arc</span><span>Heat</span><span>Evasion</span>
+      <div class="ss-table ss-classes-table"><span>Class</span><span>Tier</span><span>Hull</span><span>Slots/Arc</span><span>Heat</span><span>Evasion</span><span>MR</span>
       ${SHIP_CLASSES.map(c => `<span>${keeper ? `<button type="button" class="ss-link" data-act="class" data-class="${c.id}" title="Aplicar a la nave">${c.name}</button>` : c.name}</span><span>${c.tier}</span>
-        <span>${c.hull}${c.plus ? '+' : ''}</span><span>${c.slots ?? '—'}${c.plus ? '+' : ''}</span><span>${c.heat ?? '—'}${c.plus ? '+' : ''}</span><span>${c.evasion ?? '—'}</span>`).join('')}</div>
+        <span>${c.hull}</span><span>${c.slots ?? '—'}</span><span>${c.heat ?? '—'}</span><span>${c.evasion}</span><span>×${c.mr}</span>`).join('')}</div>
       ${note(CLASS_NOTE)}${keeper ? '<p class="ss-note">Pulsa una clase para aplicar sus valores a la nave.</p>' : ''}</section>`;
 
     const cargo = `<section class="ss-box">${title('Cargo Hold')}${this.text('cargo', ship.cargo, { label: 'Cargo Hold', long: true })}</section>`;

@@ -147,6 +147,9 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-hud .nv-hand .nv-hand-card:hover, .nv-hud .nv-hand .nv-hand-card:focus-visible { transform:translateY(-12px); z-index:40; background:none; }
 .nv-hud .nv-hand .nv-hand-card[aria-pressed=true] { transform:translateY(-16px); z-index:50; background:none; }
 .nv-hand .nv-hand-card[aria-pressed=true] .vf-card-frame { box-shadow:0 14px 30px #000b, 0 0 0 2px #ffe0a0, 0 0 22px #ffe0a080; }
+.nv-sheet { flex:none; width:118px; align-self:stretch; display:flex; flex-direction:column; justify-content:flex-end; gap:2px; padding:0 4px 6px; }
+.nv-sheet h3 { overflow-wrap:anywhere; }
+.nv-sheet span { font-size:11px; color:#d8b4fe; }
 .nv-hand-empty { flex:1; padding:12px 4px; color:#c8cbda; font-size:12px; }
 .nv-play { flex:none; width:min(280px,42%); display:flex; flex-direction:column; gap:5px; padding:8px 10px; border:1px solid #a19abd3a; border-radius:9px; background:#0d1020b8; }
 .nv-play-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
@@ -167,6 +170,7 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 @container naval (max-width: 760px) {
   .nv-table { flex-direction:column; align-items:stretch; }
   .nv-play { width:auto; }
+  .nv-sheet { width:auto; flex-direction:row; align-items:baseline; gap:8px; padding:0; }
   .nv-hud .nv-hand .nv-hand-card { --w:96px; --h:135px; }
   .nv-hand .nv-hand-card + .nv-hand-card { margin-left:-30px; }
 }

@@ -1,5 +1,5 @@
 import { CLASS_ACTIONS } from '../starshipSheetData.js';
-import { requireActive, nextSpotlightRound } from '../combatState.js';
+import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
 import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
@@ -208,16 +208,6 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     contact.size = action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
-  if (action.order === 'round') {
-    demand(n.drive, 'Anuncia el motor antes de cerrar la ronda.');
-    recover(ship);
-    if (ship.compensated) heat(ship, -1);
-    if (n.overclock && has(ship.systems, n.overclock)) ship.systems[n.overclock] = Math.max(0, ship.systems[n.overclock] - 1);
-    for (const c of n.contacts) if (c.privateShip) { recover(c.privateShip); c.privateShip.acted = {}; }
-    n.round++; n.spent = {}; n.drive = null; n.maneuverDC = null; n.commandDice = 0; delete n.overclock;
-    nextSpotlightRound(store);
-    return { message: 'Ronda ' + n.round };
-  }
   demand(!!n.drive && contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona la nave enemiga y anuncia el motor.');
   const enemy = contact.privateShip;
   if (action.order === 'enemyCool') {
@@ -319,3 +309,23 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (action.type === 'NAVAL_STATION' && GUNNERS.includes(action.station)) delete result.dc;
   return result;
 }
+
+// The naval round closes with the table's round (the round control at the top): shields
+// regenerate, Heat bleeds off, and the stations, the drive, the Keeper's DC and the Command Dice
+// start again. Runs on the Keeper's table only.
+export function closeNavalRound(store) {
+  if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') return false;
+  const map = store.getActiveMap(), current = map?.naval;
+  if (!current) return false;
+  const n = structuredClone(current), ship = structuredClone(store.state.starship);
+  ship.systems ||= { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 };
+  recover(ship);
+  if (ship.compensated) heat(ship, -1);
+  if (n.overclock && has(ship.systems, n.overclock)) ship.systems[n.overclock] = Math.max(0, ship.systems[n.overclock] - 1);
+  for (const c of n.contacts) if (c.privateShip) { recover(c.privateShip); c.privateShip.acted = {}; }
+  n.round++; n.revision++; n.spent = {}; n.drive = null; n.maneuverDC = null; n.commandDice = 0; delete n.overclock;
+  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco';
+  store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
+  return true;
+}
+onRoundChange(store => { closeNavalRound(store); });

@@ -5,14 +5,16 @@ export const ARC_IDS = ['fore', 'aft', 'port', 'starboard'];
 export const ARC_LABELS = { fore: 'Fore', aft: 'Aft', port: 'Port', starboard: 'Stbd' };
 
 // Ship Classes table (page 2). null = printed as "—".
+// Corebook ch. 17 (user decision, 9 Dec 2026: the book wins over the printed sheet): common hulls
+// with their Hull, Armor Slots per arc, Heat Cap, base Evasion and Mount Rating by scale.
 export const SHIP_CLASSES = [
-  { id: 'courier', name: 'Courier / Shuttle', tier: '2', hull: 10, slots: 3, heat: 8, evasion: 12 },
-  { id: 'hauler', name: 'Cargo Hauler', tier: '2–3', hull: 14, slots: 4, heat: 10, evasion: 10 },
-  { id: 'merchant', name: 'Armed Merchant', tier: '3', hull: 18, slots: null, heat: null, evasion: null },
-  { id: 'corvette', name: 'Corvette', tier: '3', hull: 22, slots: 6, heat: 12, evasion: 11 },
-  { id: 'frigate', name: 'Frigate', tier: '4', hull: 30, slots: 9, heat: 16, evasion: 9 },
-  { id: 'heavy-frigate', name: 'Heavy Frigate', tier: '4–5', hull: 40, slots: 12, heat: 20, evasion: 8 },
-  { id: 'light-cruiser', name: 'Light Cruiser', tier: '5', hull: 60, slots: 16, heat: 24, evasion: 7, plus: true },
+  { id: 'courier', name: 'Courier / Shuttle', tier: '1', hull: 10, slots: 3, heat: 8, evasion: 16, mr: 1 },
+  { id: 'hauler', name: 'Cargo Hauler / Light Freighter', tier: '2', hull: 14, slots: 4, heat: 10, evasion: 12, mr: 2 },
+  { id: 'transport', name: 'Armed Transport', tier: '2', hull: 22, slots: null, heat: null, evasion: 12, mr: 2 },
+  { id: 'corvette', name: 'Corvette', tier: '2', hull: 22, slots: 6, heat: 12, evasion: 12, mr: 2 },
+  { id: 'frigate', name: 'Frigate / Destroyer', tier: '3', hull: 30, slots: 9, heat: 16, evasion: 12, mr: 2 },
+  { id: 'heavy-cruiser', name: 'Heavy Cruiser', tier: '4', hull: 40, slots: 12, heat: 18, evasion: 8, mr: 3 },
+  { id: 'dreadnought', name: 'Dreadnought', tier: '4', hull: 52, slots: 13, heat: 22, evasion: 8, mr: 3 },
 ];
 // Size of a ship token on the table, chosen by the Keeper like a 2D token's size (user decision,
 // 9 Dec 2026): it suggests the real scale without following it, so a fighter stays visible next to a
@@ -68,14 +70,14 @@ export const CLASS_ACTIONS = [
   { cls: 'Vanguard', name: 'Breach and Board', text: 'cross first, no counterattack; or next friendly hit +1 damage band.' },
 ];
 
-export const WEAPONS_NOTE = "Damage × Proficiency (most ship weapons Prof. 2–3) · hits the targeted arc's Armor Slots first, then Hull";
+export const WEAPONS_NOTE = "Damage × the firing ship's Mount Rating (Small Craft ×1 · Standard ×2 · Capital ×3), never character Proficiency · hits the targeted arc's Armor Slots first, then Hull";
 
 export const SENSOR_LOCK = {
-  intro: 'Sensors station, ordinary action (Sensor Officer, or a Gunner doubling on sensors) — no Stress / Hope cost. Spend your Spotlight, name a target ship, and roll Knowledge + Duality vs DC by range:',
-  dcs: [['Engagement', '10'], ['Standard', '12'], ['Long', '15'], ['Extreme', '✕*']],
-  footnote: '* Extreme: sensor-guided weapons only',
-  success: 'Success: the next Gunner attack against that target — from any gunline aboard — gains Advantage, then the lock is spent. A target holds one lock at a time. Requires a working Sensor Array. Stacks with a Scholar’s Read the Enemy (that buff persists for the crew; the lock is single-use).',
-  breaking: 'Breaking a lock. The locked ship sheds a pending lock with an evasive Pilot maneuver (Evasive Pattern, Disengage, or opening a band): Long / Extreme — breaks automatically · Standard — Pilot rolls Instinct + Duality vs the lock’s DC · Engagement / Adjacent — too tight, it holds. The lock also drops if the locking ship’s Sensor Array goes offline (damaged to 0, or jammed — e.g. a Scoundrel’s Cut the Cord) before the shot lands.',
+  intro: 'Sensors station, ordinary action (Sensor Officer, or a Gunner doubling on sensors) — no Stress or path resource. Spend your Spotlight, name one ship in sensor range, and make an unmodified Knowledge Duality Roll against its current band:',
+  dcs: [['Adjacent', '5'], ['Engagement', '10'], ['Standard', '15'], ['Long', '20'], ['Extreme', '25*']],
+  footnote: '* Extreme: only Guided or explicitly sensor-guided weapons can exploit the lock',
+  success: 'Success: the next Gunner attack against that target made from the locking ship gains Advantage, then the lock is spent. A target holds one lock at a time. Requires a working Sensor Array. Stacks with a Scholar’s Read the Enemy (that buff persists for the crew; the lock is single-use).',
+  breaking: 'Breaking a lock. The locked ship sheds a pending lock with an evasive Pilot maneuver (Evasive Pattern, Disengage, or opening a band): Long / Extreme — breaks automatically · Standard — Pilot rolls Instinct + Duality vs DC 15 · Engagement / Adjacent — it holds. The lock also drops if the locking ship’s Sensor Array goes offline before the shot lands.',
 };
 
 export const DRIVE_MODES = [
@@ -155,6 +157,7 @@ export function applyClass(ship, classId) {
   if (entry.slots != null) next.shieldArcs = Object.fromEntries([...ARC_IDS.map(a => [a, Math.min(ship.shieldArcs?.[a] ?? entry.slots, entry.slots)]), ['maxPerArc', entry.slots]]);
   if (entry.heat != null) next.heatCap = entry.heat;
   if (entry.evasion != null) next.evasionBase = entry.evasion;
+  if (entry.mr != null) next.mountRating = entry.mr;
   return next;
 }
 

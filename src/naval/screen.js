@@ -31,11 +31,13 @@ export function mountNavalScreen(viewport, store, network) {
     const n=keeper?map.naval:publicEncounter(map.naval);
     const ship=s.starship;
     if (!n.contacts.some(c=>c.id===target)) target=n.contacts[0]?.id || '';
-    if (!keeper && role==='keeper') role='pilot';
+    // A player sees only the seats of their own characters.
+    const mine=Object.keys(ROLES).filter(id=>n.crew[id] && (keeper || store.canEditToken(n.crew[id])));
+    if (!keeper && !mine.includes(role)) role=mine[0]||'pilot';
     const contact=n.contacts.find(c=>c.id===target), actor=s.tokens.find(t=>t.id===n.crew[role]);
     const paused=!!s.roomPaused || (store.sessionRole==='player' && !s.isConnected);
     const allowed=!busy && !paused && actor && crewEligible(actor,map.id) && (keeper || store.canEditToken(actor.id)) && !n.spent[role];
-    return {s,map,keeper,n,ship,contact,actor,paused,allowed};
+    return {s,map,keeper,n,ship,contact,actor,paused,allowed,mine};
   }
   function pick(id){if(id!=='own'){target=id;refresh();}}
   async function fly(id,pose) {
@@ -78,17 +80,20 @@ export function mountNavalScreen(viewport, store, network) {
   }
   function refresh(){
     if(disposed || !store.getActiveMap()?.naval)return;
-    const {s,n,ship,contact,actor,keeper,paused,allowed}=read();
+    const {s,n,ship,contact,actor,keeper,paused,allowed,mine}=read();
     const movable=movableShips(store,n);
     const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,ship.size,role,target,arc,keeper]);
     if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role,target,arc,keeper });}
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const evasion=evasionSources(ship,n,s.tokens);
     const enemy=role==='keeper', enemyShip=keeper && contact?.privateShip;
-    const stations=Object.entries(ROLES).map(([id,label])=>{
-      const who=s.tokens.find(t=>t.id===n.crew[id]);
-      return btn('role',id,(n.spent[id]?'✓ ':'')+label+(who?' · '+who.name.split(' ')[0]:''),role===id);
-    }).join('');
+    // Each crew member has their own hand: the cards of their seat plus their class action. The
+    // Keeper picks whose hand to see (or the enemy ship's); a player sees only their characters.
+    const who=id=>s.tokens.find(t=>t.id===n.crew[id]);
+    const people=mine.map(id=>btn('role',id,(n.spent[id]?'✓ ':'')+who(id).name.split(' ')[0]+' · '+ROLES[id],role===id)).join('');
+    const seated=!enemy&&actor&&mine.includes(role);
+    const sheet=enemy?`<div class="nv-sheet"><small>KEEPER</small><h3>${text(contact?.privateShip?contact.name:'Nave enemiga')}</h3></div>`
+      :seated?`<div class="nv-sheet"><small>${text(ROLES[role])}${n.spent[role]?' · Spotlight usado':''}</small><h3>${text(actor.name)}</h3><span>${text(actor.characterClass||'Sin clase')}</span></div>`:'';
     const {cards,card}=hand({role,n,ship,actor,contact,keeper,underFire});
     const {html:paramHtml,missing}=params(card,ship);
     const canDrive=!busy&&!paused&&(keeper || (role==='pilot' && allowed));
@@ -96,16 +101,16 @@ export function mountNavalScreen(viewport, store, network) {
     const playable=!!card && card.ready && ready && !missing;
     const command=!enemy && card?.rolls && n.commandDice>0 ? btn('command','',useCommand?`Dado de mando ✓ (${n.commandDice})`:`Usar dado de mando (${n.commandDice})`,useCommand) : '';
     const face=(c,i)=>`<button type="button" class="vf-card nv-hand-card ${c.ready?'':'unaffordable'}" data-nav="card" data-value="${text(c.id)}" aria-pressed="${c.id===card?.id}" aria-label="${text(c.name)}${c.ready?'':' · '+text(c.why)}" style="--i:${i}">${cardFace(c)}</button>`;
-    const handHtml=cards.length?`<div class="nv-hand" role="group" aria-label="Cartas de ${text(enemy?'la nave enemiga':ROLES[role])}" style="--n:${cards.length}">${cards.map(face).join('')}</div>`
+    const handHtml=!enemy&&!seated?`<div class="nv-hand-empty">${keeper?'Asigna los puestos para ver la mano de cada tripulante.':'Tu personaje no ocupa ningún puesto de la nave. El Keeper te lo asigna.'}</div>`:cards.length?`<div class="nv-hand" role="group" aria-label="Cartas de ${text(enemy?'la nave enemiga':ROLES[role])}" style="--n:${cards.length}">${cards.map(face).join('')}</div>`
       :`<div class="nv-hand-empty">${enemy?'Selecciona una nave enemiga para ver sus cartas.':'Este puesto no tiene cartas.'}</div>`;
     const why=!card?'':!card.ready?card.why:missing||(enemy||card.drive?'':n.spent[role]?'Spotlight usado':!actor?'Puesto sin asignar':!allowed?'No es tu puesto':'');
-    const play=card?`<div class="nv-play"><div class="nv-play-head"><small>${text(card.foot)}</small><h3>${text(card.name)}</h3>${card.rollText?`<span class="nv-roll">${text(card.rollText)}</span>`:''}</div>
+    const play=card&&(enemy||seated)?`<div class="nv-play"><div class="nv-play-head"><small>${text(card.foot)}</small><h3>${text(card.name)}</h3>${card.rollText?`<span class="nv-roll">${text(card.rollText)}</span>`:''}</div>
       <p class="nv-rule" data-no-i18n>${text(card.text)}</p>${paramHtml}${command?`<div class="nv-param">${command}</div>`:''}
       ${!enemy&&card.play?.move&&Number.isInteger(n.maneuverDC)?`<small class="nv-muted">DC pedida por el Keeper: ${n.maneuverDC}</small>`:''}
       <div class="nv-submit">${btn('play','','Jugar carta',false,!playable)}${why?`<span class="nv-why">${text(why)}</span>`:''}</div></div>`:'';
     const keeperBar=keeper?`<div class="nv-keeper"><span><small>DC de maniobra</small>${btn('dc','','Carta',!Number.isInteger(n.maneuverDC),busy||paused)}${DC_STEPS.map(v=>btn('dc',v,v,n.maneuverDC===v,busy||paused)).join('')}</span>
       ${!n.drive?`<span><small>Motor</small>${Object.keys(DRIVES).map(id=>btn('drive',id,id+' +'+DRIVES[id].heat,false,!canDrive)).join('')}</span>`:''}
-      ${btn('round','','Cerrar ronda',false,busy||paused||!n.drive)}</div>`:'';
+      </div>`:'';
     const crewControls=keeper&&settings?'<div class="nv-crew">'+Object.entries(ROLES).map(([id,label])=>`<label>${label}<vf-select data-seat="${id}" class="hud-select"><option value="">Sin asignar</option>${s.tokens.filter(t=>crewEligible(t,s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${n.crew[id]===t.id?'selected':''}>${text(t.name)}</option>`).join('')}</vf-select></label>`).join('')+'</div>':'';
     const contactList=n.contacts.map(c=>`<button type="button" data-nav="target" data-value="${text(c.id)}" aria-pressed="${c.id===target}" class="${c.kind}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':'◇'}</i><span>${text(c.name)}<small>${c.locked?'SENSOR LOCK':c.pilotId?(movable.includes(c.id)&&!keeper?'Tu nave':'Con piloto'):c.kind==='ship'?'Hostil':'Neutral'}</small></span><b>${bandLabel(c.band)}</b></button>`).join('');
     const contactPilot=keeper && contact?.kind==='ship' && settings
@@ -114,14 +119,14 @@ export function mountNavalScreen(viewport, store, network) {
     const sizeSelect=keeper && contact?.kind==='ship' ? `<label class="nv-size">Tamaño<vf-select class="hud-select" data-size>${SIZES.map(v=>`<option value="${v}" ${(contact.size||1)===v?'selected':''}>${text(SIZE_LABELS[v])} ×${v}</option>`).join('')}</vf-select></label>` : '';
     const deploy=keeper?btn('addFighter','','+ Caza',false,busy||paused||n.contacts.length>=64):'';
     const detail=fallback?'':btn('camera','detail','Enfocar',camera==='detail',!contact);
-    hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div><span class="nv-overline">Combate espacial</span><strong>Ronda ${n.round}</strong>${n.drive?`<span class="nv-mode">Motor ${n.drive}</span>`:''}${n.commandDice?`<span class="nv-mode">Dados de mando ${n.commandDice}</span>`:''}${Number.isInteger(n.maneuverDC)?`<span class="nv-mode">DC maniobra ${n.maneuverDC}</span>`:''}</div><div class="nv-cam">${btn('camera','orbital','Orbital',camera==='orbital',fallback)}${btn('camera','top','Cenital',camera==='top')}${detail}</div></div>
+    hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div><span class="nv-overline">Combate espacial</span>${n.drive?`<span class="nv-mode">Motor ${n.drive}</span>`:''}${n.commandDice?`<span class="nv-mode">Dados de mando ${n.commandDice}</span>`:''}${Number.isInteger(n.maneuverDC)?`<span class="nv-mode">DC maniobra ${n.maneuverDC}</span>`:''}</div><div class="nv-cam">${btn('camera','orbital','Orbital',camera==='orbital',fallback)}${btn('camera','top','Cenital',camera==='top')}${detail}</div></div>
     <aside class="nv-contacts nv-card"><header><h3>Contactos</h3>${deploy}</header><div class="nv-list">${contactList}</div></aside>
     ${contact?.kind==='ship'?`<aside class="nv-target nv-card"><small>OBJETIVO</small><h3>${text(contact.name)}</h3><span>${bandLabel(contact.band)} · ${contact.locked?'Sensor Lock':'Sin fijar'}</span>${enemyShip?`${stat('Casco',enemyShip.hull,enemyShip.maxHull,'#f196a2')}${stat('Calor',enemyShip.heat,enemyShip.heatCap,'#d9a0d4')}<span>Evasión ${enemyShip.evasion}</span>${arcs(enemyShip.shieldArcs)}`:`<small>${contact.visibleDamage?'Daños visibles':'Sin daños visibles'}</small>`}${sizeSelect}</aside>`:''}
     <div class="nv-bottom"><section class="nv-own nv-card"><small>NAVE</small><h3>${text(ship.name)}</h3>${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}<span>Evasión <b>${crewEvasion(ship,n,s.tokens)}</b></span><div class="nv-evade">Base ${evasion.base} · Instinct ${evasion.instinct} · Motor ${evasion.drive}${evasion.maneuver?' · Maniobra '+evasion.maneuver:''}</div>${arcs(ship.shieldArcs)}${n.pilotEffect.exposed?`<small>Expuesto · ${ARCS[n.pilotEffect.exposed]}</small>`:''}</section>
-    <section class="nv-dock nv-card"><nav aria-label="Puestos">${stations}${keeper?btn('role','keeper','Keeper',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>${crewControls}${contactPilot}${keeperBar}
-      <div class="nv-table">${handHtml}${play}</div>
+    <section class="nv-dock nv-card">${keeper||mine.length>1?`<nav aria-label="Tripulación">${people}${keeper?btn('role','keeper','Nave enemiga',enemy)+btn('seats','','Asignar puestos',settings):''}</nav>`:''}${crewControls}${contactPilot}${keeperBar}
+      <div class="nv-table">${sheet}${handHtml}${play}</div>
       ${!fallback&&movable.length?'<div class="nv-flight-tip">Movimiento libre: arrastra la nave en XY · Z altura · ↻ giro · Esc cancelar</div>':''}
-      <div class="nv-feedback">${text(paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':!enemy&&!actor?'Puesto sin asignar':n.note)}</div>
+      <div class="nv-feedback">${text(paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':n.note)}</div>
     </section></div>`);
     if(focusKey?.[0]) [...hud.querySelectorAll('button')].find(b=>b.dataset.nav===focusKey[0] && b.dataset.value===focusKey[1])?.focus({preventScroll:true});
     if(n.note!==lastLive){live.textContent=n.note;lastLive=n.note;}
@@ -180,7 +185,6 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='play'){playCard();return;}
     if(nav==='dc'){send('dc',{dc:value===''?null:Number(value)});return;}
     if(nav==='drive'){send('drive',{drive:value},!read().keeper);return;}
-    if(nav==='round'){send('round');return;}
     refresh();
   };
   // A double click plays a card straight away when it needs no further choice.
@@ -190,7 +194,7 @@ export function mountNavalScreen(viewport, store, network) {
     const seat=e.target.closest('[data-seat]');if(seat?.dataset.seat==='contact')send('assignPilot',{assignment:seat.value});else if(seat)send('assign',{station:seat.dataset.seat,assignment:seat.value});
   };
   const first=read();
-  if(!first.keeper)role=Object.keys(ROLES).find(id=>store.canEditToken(first.n.crew[id]))||'pilot';
+  role=first.mine[0]||(first.keeper?'keeper':'pilot');
   const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId'].includes(k)))refresh();});
   refresh();
   import('./map3d.js').then(({createMap3D})=>{

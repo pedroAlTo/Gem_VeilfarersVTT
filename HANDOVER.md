@@ -189,15 +189,19 @@
   - La tirada decide si la maniobra sale bien. El piloto (o el Keeper con sus naves) arrastra la miniatura.
   - Las bandas se recalculan solas por distancia.
   - El Keeper fija la DC de maniobra desde la barra del Keeper (Carta, 10, 12, 15, 20, 25). Esa DC vale hasta que la cambia o se cierra la ronda.
-- **Acciones como cartas:** cada puesto de la ficha juega su mano con la cara de carta de la mesa (`cardFace`): Capitán, Piloto, Artillero, Artillero 2, Ingeniero y Sensores.
-  - **Capitán:** Dados de mando.
-  - **Piloto:** motor y maniobras.
-  - **Artilleros:** un arma por fila de la ficha.
-  - **Ingeniero:** las seis operaciones de escudos y Calor, más Reparar.
-  - **Sensores:** Sensor Lock.
-  - **Todos:** la acción de clase de su personaje.
-  - **Keeper:** tiene la mano de la nave enemiga seleccionada.
-- **Reglas:** las del Corebook (cap. 17). Las diferencias entre la ficha y el libro (DC de Sensor Lock, evasiones de clase, Proficiency frente a Mount Rating) están pendientes de que el usuario decida. Mientras tanto el motor usa el libro.
+- **Una mano por tripulante (corrección del usuario):** no hay pestañas por puesto. Cada jugador ve solo la mano de su personaje, con la cara de carta de la mesa (`cardFace`): las cartas de su puesto más la acción de **su clase**. Ejemplo: un Pilot sentado de Capitán juega Dados de mando y Thread the Needle; un Scoundrel juega Cut the Cord.
+  - Cartas de cada puesto:
+    - Capitán: Dados de mando.
+    - Piloto: motor y maniobras.
+    - Artilleros: un arma por fila de la ficha.
+    - Ingeniero: las seis operaciones y Reparar.
+    - Sensores: Sensor Lock.
+  - El Keeper elige de quién ver la mano (o la de la nave enemiga) y asigna los puestos con «Asignar puestos».
+- **Sin control de ronda propio:** la ronda naval se cierra con el control de ronda de la cabecera («Nueva ronda ▸» o el fin automático). En ese momento se regeneran escudos y Calor y se reinician puestos, motor, DC pedida y Dados de mando. No hay «Cerrar ronda» ni contador de ronda en el HUD naval.
+- **Reglas: manda el Corebook** (decisión del usuario):
+  - Clases de casco con Evasión base y Mount Rating por escala.
+  - Sensor Lock: Adjacent 5, Engagement 10, Standard 15, Long 20, Extreme 25.
+  - Daño × Mount Rating, nunca × Proficiency.
 
 ---
 

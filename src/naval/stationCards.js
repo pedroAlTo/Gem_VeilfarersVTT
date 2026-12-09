@@ -34,7 +34,7 @@ export function stationCards(ctx) {
     const dice = Math.max(1, actor?.traits?.presence || 0);
     cards.push(card(role, { id: 'command', name: 'Dados de mando', art: art('Order the Line'), cost: { stress: 1 }, rollText: `${dice}d6 para la tripulación`,
       text: 'Al inicio de la ronda marca 1 Stress: la tripulación recibe tantos Dados de mando (d6) como tu Presence (mínimo 1). Cualquiera puede sumar uno a una tirada de puesto antes de tirar; los que sobren se pierden al final de la ronda.',
-      play: { order: 'command' }, ready, why: ready ? '' : 'Anuncia el motor' }));
+      play: { order: 'command' }, ready, why: ready ? '' : 'El piloto anuncia el motor' }));
   }
   if (role === 'pilot' && !n.drive) {
     for (const [id, drive] of Object.entries(DRIVES)) cards.push(card(role, { id: 'drive:' + id, name: 'Motor ' + id, art: art(DRIVE_ART[id]),
@@ -45,7 +45,7 @@ export function stationCards(ctx) {
       const legal = id !== 'flank' || target;
       cards.push(card(role, { id: 'move:' + id, name: move.name, art: art(MANEUVER_ART[id]), rollText: `Instinct · DC ${dc}`, dc,
         text: move.hit + ' El movimiento es libre: arrastra la nave tú mismo.', params: ['heading', ...(id === 'evade' ? ['underFire'] : [])],
-        play: { order: 'act', move: id }, rolls: true, ready: ready && legal, why: !ready ? 'Anuncia el motor' : legal ? '' : 'Elige una nave objetivo' }));
+        play: { order: 'act', move: id }, rolls: true, ready: ready && legal, why: !ready ? 'El piloto anuncia el motor' : legal ? '' : 'Elige una nave objetivo' }));
     }
   }
   if (GUNNERS.includes(role)) {
@@ -54,7 +54,7 @@ export function stationCards(ctx) {
       cards.push(card(role, { id: 'weapon:' + w.index, name: w.name, art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
         text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Finesse contra la Evasión del objetivo; el daño golpea primero los Armor Slots del arco elegido y luego el Casco.`,
         params: ['arc'], play: { order: 'act', weapon: w.index }, rolls: true,
-        ready: ready && legal && ship.systems?.Weapons > 0, why: !ready ? 'Anuncia el motor' : !w.ready ? 'Completa daño y alcance en la ficha' : !target ? 'Elige una nave objetivo' : !legal ? 'Fuera de alcance' : ship.systems?.Weapons > 0 ? '' : 'Weapons fuera de servicio' }));
+        ready: ready && legal && ship.systems?.Weapons > 0, why: !ready ? 'El piloto anuncia el motor' : !w.ready ? 'Completa daño y alcance en la ficha' : !target ? 'Elige una nave objetivo' : !legal ? 'Fuera de alcance' : ship.systems?.Weapons > 0 ? '' : 'Weapons fuera de servicio' }));
     }
   }
   if (role === 'engineer') {
@@ -62,7 +62,7 @@ export function stationCards(ctx) {
       const repairable = Object.entries(ship.systems || {}).some(([, v]) => v === 0);
       const ok = id !== 'repair' || repairable;
       cards.push(card(role, { id: 'op:' + id, name: ENGINEER_OPS[id], art: art(picture), rollText: id === 'repair' ? 'Knowledge · DC 15' : id === 'reinforce' ? '+2 Calor' : '',
-        text, params, play: { order: id }, rolls: id === 'repair', ready: ready && ok, why: !ready ? 'Anuncia el motor' : ok ? '' : 'Ningún sistema fuera de servicio' }));
+        text, params, play: { order: id }, rolls: id === 'repair', ready: ready && ok, why: !ready ? 'El piloto anuncia el motor' : ok ? '' : 'Ningún sistema fuera de servicio' }));
     }
   }
   if (role === 'sensors') {
@@ -70,13 +70,13 @@ export function stationCards(ctx) {
     cards.push(card(role, { id: 'lock', name: 'Sensor Lock', art: art('Signal in the Noise'), rollText: dc ? `Knowledge · DC ${dc}` : 'Knowledge',
       text: 'Nombra una nave: con éxito, el próximo disparo de tu tripulación contra ella tiene Ventaja y la fijación se gasta. Requiere el Sensor Array operativo.',
       play: { order: 'act' }, rolls: true, ready: ready && target && ship.systems?.['Sensor Array'] > 0,
-      why: !ready ? 'Anuncia el motor' : !target ? 'Elige una nave objetivo' : ship.systems?.['Sensor Array'] > 0 ? '' : 'Sensor Array fuera de servicio' }));
+      why: !ready ? 'El piloto anuncia el motor' : !target ? 'Elige una nave objetivo' : ship.systems?.['Sensor Array'] > 0 ? '' : 'Sensor Array fuera de servicio' }));
   }
   const entry = role !== 'keeper' && classActionFor(actor);
   if (entry) {
     const cost = { stress: 1, ...(entry.cls === 'Mystic' ? { hope: 1 } : {}) };
     cards.push({ kind: 'naval', id: 'class', name: entry.name, color: '#e9d5ff', foot: 'Clase · ' + entry.cls, art: actionArt(entry.name, classArt({ name: entry.cls })), cost,
-      rollText: entry.cost || '', text: entry.text, params: CLASS_PARAMS[entry.cls] || [], play: { order: 'class' }, ready, why: ready ? '' : 'Anuncia el motor', classAction: true });
+      rollText: entry.cost || '', text: entry.text, params: CLASS_PARAMS[entry.cls] || [], play: { order: 'class' }, ready, why: ready ? '' : 'El piloto anuncia el motor', classAction: true });
   }
   return cards;
 }
@@ -87,14 +87,14 @@ export function keeperCards({ n, contact }) {
   if (!enemy) return [];
   const free = !!n.drive && enemy.hull > 0, cards = [];
   for (const id of ['close', 'open', 'evade', 'disengage']) cards.push(card('keeper', { id: 'enemy-move:' + id, name: MOVES[id].name, art: art(MANEUVER_ART[id]),
-    rollText: `+1 · DC ${maneuverDC(n, id)}`, text: MOVES[id].hit + ' Mueve tú la miniatura.', play: { order: 'enemyMove', move: id }, ready: free && !enemy.acted.pilot, why: enemy.acted.pilot ? 'Ya maniobró' : free ? '' : 'Anuncia el motor' }));
+    rollText: `+1 · DC ${maneuverDC(n, id)}`, text: MOVES[id].hit + ' Mueve tú la miniatura.', play: { order: 'enemyMove', move: id }, ready: free && !enemy.acted.pilot, why: enemy.acted.pilot ? 'Ya maniobró' : free ? '' : 'El piloto anuncia el motor' }));
   for (const w of enemy.weapons) {
     const legal = inRange(WEAPONS[w], contact.band);
     cards.push(card('keeper', { id: 'enemy-fire:' + w, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
       text: 'Dispara contra la Evasión de la tripulación en el arco elegido.', params: ['arc'], play: { order: 'enemyFire', weapon: w },
-      ready: free && !enemy.acted[w] && legal, why: enemy.acted[w] ? 'Ya disparó' : !free ? 'Anuncia el motor' : legal ? '' : 'Fuera de alcance' }));
+      ready: free && !enemy.acted[w] && legal, why: enemy.acted[w] ? 'Ya disparó' : !free ? 'El piloto anuncia el motor' : legal ? '' : 'Fuera de alcance' }));
   }
   cards.push(card('keeper', { id: 'enemy-cool', name: ENGINEER_OPS.cool, art: art('Stillness'), rollText: '−3 Calor', text: 'La nave enemiga disipa 3 de Calor.',
-    play: { order: 'enemyCool' }, ready: free && !enemy.acted.system, why: enemy.acted.system ? 'Ya actuó' : free ? '' : 'Anuncia el motor' }));
+    play: { order: 'enemyCool' }, ready: free && !enemy.acted.system, why: enemy.acted.system ? 'Ya actuó' : free ? '' : 'El piloto anuncia el motor' }));
   return cards;
 }
