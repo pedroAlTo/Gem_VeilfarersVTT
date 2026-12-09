@@ -26,3 +26,27 @@ export function buildWreck() {
   const dispose = () => { metal.dispose(); burnt.dispose(); ember.dispose(); };
   return { model, dispose };
 }
+
+// A destroyed ship the Keeper places to build the scene (v2.72): a dead, scorched hull listing in
+// space, its lights out, with debris drifting around it. Built from the corvette's own geometry.
+export function buildHulk(hull) {
+  const scorched = new T.MeshStandardMaterial({ vertexColors:true, color:0x4c4448, roughness:.9, metalness:.35, flatShading:false });
+  const ember = new T.MeshBasicMaterial({ color:0xff7a32, toneMapped:false });
+  const metal = new T.MeshStandardMaterial({ color:0x5d5760, roughness:.8, metalness:.5, flatShading:true });
+  const model = new T.Group(), body = hull.clone();
+  model.name = 'hulk';
+  body.traverse(part => {
+    if (!part.isMesh && !part.isLine) return;
+    if (part.name === 'plume' || part.material?.isShaderMaterial) { part.visible = false; return; }
+    // Its lights are dead: the lamps glow faintly like embers, the hull is burnt dark.
+    part.material = part.material?.isMeshBasicMaterial ? ember : scorched;
+  });
+  body.rotation.set(.32, 0, .42); body.position.y = -.05;
+  model.add(body);
+  PLATES.slice(0, 4).forEach(([x,y,z,w,h,d,rx,ry,rz], i) => {
+    const plate = new T.Mesh(new T.BoxGeometry(w*.7,h,d*.7), metal);
+    plate.position.set(x*1.5 + (i % 2 ? .4 : -.3), y + .25, z*1.8); plate.rotation.set(rx,ry,rz); model.add(plate);
+  });
+  const dispose = () => { scorched.dispose(); ember.dispose(); metal.dispose(); };
+  return { model, dispose };
+}

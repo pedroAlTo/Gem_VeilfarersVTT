@@ -188,3 +188,26 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
   .nv-sel { max-height: calc(100% - 90px); }
   .nv-hud .nv-fan .nv-hand-card { --w:92px; --h:129px; }
 }
+
+/* «Añadir nave» (v2.72): book ship, name, model, size and mounts; or a scene element. */
+.nv-add-dialog .dossier-modal { width: min(640px, calc(100vw - 32px)); }
+.nv-add-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.nv-add-tabs button { flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #ffffff22; background: #ffffff08; color: inherit; cursor: pointer; font-weight: 600; }
+.nv-add-tabs button[aria-selected="true"] { border-color: #00f3ff88; background: #00f3ff1a; color: #bff9ff; }
+.nv-add-form { display: flex; flex-direction: column; gap: 10px; }
+.nv-add-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .nv-add-form .form-row { grid-template-columns: 1fr; } }
+.nv-add-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.nv-add-stat { padding: 5px 7px; border-radius: 6px; background: #ffffff0a; border: 1px solid #ffffff14; display: flex; flex-direction: column; }
+.nv-add-stat small { font-size: 10px; color: #9baec4; letter-spacing: .03em; }
+.nv-add-stat b { font-size: 15px; }
+.nv-add-scale { margin: 6px 0 0; font-size: 12px; color: #f5c542; }
+.nv-add-feature { margin: 4px 0 0; font-size: 12px; line-height: 1.4; }
+.nv-add-weapons { border: 1px solid #ffffff1a; border-radius: 8px; padding: 8px 10px; margin: 0; }
+.nv-add-weapons legend { font-size: 12px; font-weight: 600; padding: 0 4px; }
+.nv-add-weapons legend small { font-weight: 400; color: #9baec4; }
+.nv-add-weapons > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 520px) { .nv-add-weapons > div { grid-template-columns: 1fr; } }
+.nv-add-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.nv-add-prop { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px; border: 1px solid #ffffff1a; background: #ffffff08; cursor: pointer; }
+.nv-add-prop:has(input:checked) { border-color: #b9aeb4; background: #b9aeb41f; }

@@ -309,6 +309,8 @@ test('dos pilotos pueden soltar a la vez, sin mover balizas ni saltarse la pausa
   const b=fly('fighter-1');
   assert.throws(()=>performGameAction(b,store));
   assert.throws(()=>performGameAction({...a,shipId:'skarrh'},store));
+  // A beacon is a scene element: a player never moves it.
+  assert.throws(()=>performGameAction({...a,shipId:'beacon',seq:0},store),/ha cambiado/);
   store.state.roomPaused=true;
   assert.throws(()=>performGameAction(a,store));
   store.state.roomPaused=false;
@@ -321,7 +323,9 @@ test('dos pilotos pueden soltar a la vez, sin mover balizas ni saltarse la pausa
   performGameAction(b,store);
   assert.equal(current().contacts[2].band,'Adjacent');
   store.state.userRole='keeper';
-  assert.throws(()=>performGameAction(fly('beacon'),store));
+  // The Keeper places scene elements (v2.72): the beacon moves.
+  performGameAction(fly('beacon'),store);
+  assert.equal(current().contacts.find(c=>c.id==='beacon').pose.x,4);
   for (const prop of [{yaw:Infinity},{x:NaN},{z:500},{y:'2'},{yaw:null}]) {
     assert.throws(()=>performGameAction({...fly('own'),pose:{...destination,...prop}},store));
   }
@@ -514,7 +518,11 @@ test('a Casco 0 la nave enemiga explota y deja chatarra espacial fija, que ya no
   assert.match(current().note,/Crimson Skarrh explota · queda chatarra espacial/);
   assert.ok(validEncounter(current()));
   assert.deepEqual(publicEncounter(current()).explosion,current().explosion);
+  // The debris is a scene element: only the Keeper moves it, no player.
+  assert.ok(movableShips(store,current()).includes('skarrh'));
+  store.state.userRole='player';
   assert.ok(!movableShips(store,current()).includes('skarrh'));
+  store.state.userRole='keeper';
   assert.throws(()=>run('fire',{station:'pilot',weapon:0}),/nave activa/);
   // Dropping a fighter's Hull to 0 from its sheet does the same.
   run('addFighter');

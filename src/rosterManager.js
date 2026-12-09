@@ -36,6 +36,7 @@ export class RosterManager {
             <button class="hud-btn hud-btn-xs hud-btn-cyan" id="add_drone_btn" title="Montar un dron según el Corebook: Grado y Módulos">+ DRONE</button>
             ${isKeeper ? `
               <button class="hud-btn hud-btn-xs" id="add_token_btn">+ ACTOR</button>
+              <button class="hud-btn hud-btn-xs" id="add_ship_btn" title="Añadir una nave del libro (o personalizada) o un elemento de escena a la escena de combate espacial">+ NAVE</button>
             ` : ''}
           </div>
         </div>
@@ -240,6 +241,12 @@ export class RosterManager {
       if (createCharacterBtn) createCharacterBtn.onclick = async () => {
         try { const { openCharacterCreator } = await import('./creator/creatorUI.js'); await openCharacterCreator(); }
         catch (error) { notify(`No se pudo abrir el creador: ${error.message}`, 'error'); }
+      };
+      // «+ NAVE» (v2.72): a ship of the books into the naval scene, with its model, size and name.
+      const addShipBtn = this.container.querySelector('#add_ship_btn');
+      if (addShipBtn) addShipBtn.onclick = async () => {
+        try { const { openAddShip } = await import('./naval/addShipDialog.js'); openAddShip(); }
+        catch (error) { notify(`No se pudo abrir la ventana: ${error.message}`, 'error'); }
       };
       const addDroneBtn = this.container.querySelector('#add_drone_btn');
       if (addDroneBtn) {

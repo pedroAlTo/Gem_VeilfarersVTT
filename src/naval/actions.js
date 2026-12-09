@@ -2,8 +2,9 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, PROPS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing } from './formation.js';
+import { roundKeyOf } from '../roundTracker.js';
 
 // Engineer operations of the Corebook (Shields and Heat, System damage).
 export const ENGINEER_OPS = { reinforce: 'Reforzar arco', reroute: 'Redirigir escudos', boost: 'Refuerzo de emergencia', cool: 'Enfriar sistemas', compensate: 'Compensar', vent: 'Ventilar', repair: 'Reparar sistema' };
@@ -206,6 +207,36 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     n.contacts.push(fighter);
     return { message: fighter.name + ' · ' + fighter.band, contactId: fighter.id };
   }
+  // «Añadir nave» (v2.72): a ship of the books or a custom one, from the Roster or the scene.
+  if (action.order === 'addShip') {
+    demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
+    const spec = action.ship && typeof action.ship === 'object' ? action.ship : {};
+    demand(spec.name === undefined || (typeof spec.name === 'string' && spec.name.length <= 80), 'Nombre de nave inválido.');
+    demand(spec.weapons === undefined || (Array.isArray(spec.weapons) && spec.weapons.length <= 12), 'Armas inválidas.');
+    const added = createShipContact(n.contacts, spec);
+    n.contacts.push(added);
+    return { message: added.name + ' entra en escena · ' + added.band, contactId: added.id };
+  }
+  // Scene elements the Keeper places to build the scene: debris, a destroyed ship, asteroids, a beacon.
+  if (action.order === 'addProp') {
+    demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
+    demand(has(PROPS, action.prop), 'Elemento de escena desconocido.');
+    demand(action.name === undefined || (typeof action.name === 'string' && action.name.length <= 80), 'Nombre inválido.');
+    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size });
+    n.contacts.push(added);
+    return { message: added.name + ' · elemento de escena', contactId: added.id };
+  }
+  // The round control at the top (v2.72): each ship of the scene is in the round like an adversary.
+  if (action.order === 'roundMark') {
+    demand(contact?.kind === 'ship', 'Selecciona una nave.');
+    const key = roundKeyOf(store.getActiveMap());
+    if (action.mark === 'acted') contact.roundSpotlight = key;
+    else if (action.mark === 'pending') delete contact.roundSpotlight;
+    else if (action.mark === 'out') contact.roundOut = true;
+    else { demand(action.mark === 'in', 'Marca de ronda inválida.'); delete contact.roundOut; }
+    const label = { acted: 'ya ha actuado', pending: 'pendiente', out: 'sale de la ronda', in: 'entra en la ronda' }[action.mark];
+    return { message: contact.name + ' · ' + label };
+  }
   if (action.order === 'assignPilot') {
     demand(contact?.kind === 'ship' && !contact.hidden, 'Selecciona una nave.');
     const actor = store.state.tokens.find(t => t.id === action.assignment);
@@ -232,7 +263,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     return { message: action.dc === null ? 'DC de maniobra según la carta' : 'DC de maniobra ' + action.dc };
   }
   if (action.order === 'size') {
-    demand(contact?.kind === 'ship' && SIZES.includes(action.size), 'Tamaño de nave inválido.');
+    demand(contact && SIZES.includes(action.size), 'Tamaño inválido.');
     contact.size = action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
@@ -241,6 +272,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   // The Keeper acts with an enemy ship whenever the fiction calls for it, as with adversary tokens.
   demand(contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave enemiga activa.');
   const enemy = contact.privateShip;
+  // Acting with a ship is its Spotlight in this round (the round control marks it), and brings it back in.
+  if (['enemyMove', 'enemyFire', 'enemyCool'].includes(action.order)) { contact.roundSpotlight = roundKeyOf(store.getActiveMap()); delete contact.roundOut; }
   if (action.order === 'enemyCool') {
     heat(enemy,-3);
     return { message: contact.name + ' · sistemas' };
@@ -326,7 +359,7 @@ function editShip({ n, ship, contact, action }) {
   }
   if (p.size !== undefined) {
     demand(SIZES.includes(p.size), 'Tamaño de nave inválido.');
-    if (own) ship.size = p.size; else { demand(contact.kind === 'ship', 'Tamaño de nave inválido.'); contact.size = p.size; }
+    if (own) ship.size = p.size; else contact.size = p.size; // ships and scene elements alike
     changes.push('tamaño ×' + p.size);
   }
   if (!own && p.hidden !== undefined) { contact.hidden = p.hidden === true; contact.locked = contact.locked && !contact.hidden; changes.push(contact.hidden ? 'oculta' : 'visible'); }
@@ -334,6 +367,8 @@ function editShip({ n, ship, contact, action }) {
     demand(n.contacts.length > 1, 'La escena necesita al menos un contacto.');
     n.contacts = n.contacts.filter(c => c !== contact);
     n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
+    if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
+    if (n.targetContactId === contact.id) delete n.targetContactId;
     return { message: contact.name + ' · retirada de la escena' };
   }
   if (target) {

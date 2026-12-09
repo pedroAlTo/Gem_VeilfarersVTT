@@ -1,5 +1,5 @@
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
-import { bandLabel } from './encounter.js';
+import { bandLabel, MODEL_TYPES } from './encounter.js';
 
 // Top-down renders of the same meshes, framed at the same scale and facing +X.
 const plans = {
@@ -12,6 +12,11 @@ const outlines = {
   freighter: [[1.60,-.16],[1.01,-.35],[.79,-.54],[-.74,-.61],[-1.26,-.53],[-1.59,-.47],[-1.59,.47],[-1.26,.53],[-.74,.61],[.79,.54],[1.01,.35],[1.60,.16]],
   // Space debris left by a destroyed ship.
   wreck: [[.62,-.08],[.3,-.34],[.08,-.18],[-.22,-.42],[-.6,-.22],[-.78,.06],[-.44,.18],[-.3,.44],[.06,.3],[.24,.46],[.5,.2]],
+  // Scene elements of the Keeper (v2.72): a destroyed ship, an asteroid, an asteroid field.
+  hulk: [[1.3,-.2],[.4,-.5],[.1,-.32],[-.5,-.62],[-1.1,-.4],[-.9,-.05],[-1.2,.3],[-.6,.58],[-.1,.36],[.5,.48],[1.0,.12]],
+  asteroid: [[.62,0],[.5,-.36],[.16,-.6],[-.24,-.54],[-.58,-.3],[-.66,.06],[-.48,.42],[-.1,.6],[.3,.52],[.56,.28]],
+  field: [[[.28,0],[.18,-.2],[-.06,-.24],[-.24,-.08],[-.18,.18],[.06,.24]],[[.92,-.38],[.8,-.52],[.64,-.44],[.66,-.26],[.82,-.24]],
+    [[-.6,-.5],[-.72,-.64],[-.9,-.56],[-.88,-.36],[-.7,-.34]],[[-.7,.52],[-.84,.4],[-.98,.5],[-.9,.68],[-.74,.68]],[[.5,.6],[.38,.48],[.24,.58],[.3,.76],[.46,.76]]],
   corvette: [[1.62,-.17],[.36,-.57],[-.68,-.75],[-1.34,-.51],[-1.18,-.18],[-1.31,0],[-1.18,.18],[-1.34,.51],[-.68,.75],[.36,.57],[1.62,.17],[.46,.29],[-.08,.42],[.34,.15],[.85,0],[.34,-.15],[-.08,-.42],[.46,-.29]],
 };
 
@@ -54,9 +59,12 @@ export function createMap2D(root, onPick) {
         ctx.drawImage(image,-width/2,-height/2,width,height);
       } else {
         const shape=outlines[kind] || [[.19,0],[0,.22],[-.19,0],[0,-.22]];
-        ctx.beginPath();
-        shape.forEach(([px,py],i)=>i?ctx.lineTo(px*unit,py*unit):ctx.moveTo(px*unit,py*unit));
-        ctx.closePath();ctx.fill();ctx.stroke();
+        // A field is several rocks: a list of outlines.
+        for (const part of Array.isArray(shape[0][0]) ? shape : [shape]) {
+          ctx.beginPath();
+          part.forEach(([px,py],i)=>i?ctx.lineTo(px*unit,py*unit):ctx.moveTo(px*unit,py*unit));
+          ctx.closePath();ctx.fill();ctx.stroke();
+        }
       }
       ctx.restore();
       ctx.font='600 12px system-ui';ctx.fillStyle=color;ctx.fillText(name,x+9,y-(image?unit*(kind==='fighter'?1.04:.78):12));
@@ -68,7 +76,7 @@ export function createMap2D(root, onPick) {
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':c.kind==='wreck'?'#b9aeb4':'#e4d9ca',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?c.model || 'corvette':c.kind);
+        shipContact?'#ffa1ae':c.kind==='beacon'?'#e4d9ca':'#b9aeb4',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind);
     }
     if (ghost) {
       const [x,y]=pos(own),[gx,gy]=pos(ghost);
@@ -83,7 +91,7 @@ export function createMap2D(root, onPick) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
       const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
-      const hit=kind==='beacon' || kind==='wreck' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
+      const hit=['beacon','wreck','asteroid','field','hulk'].includes(kind) ? Math.hypot(dx,dy)<Math.max(28,(kind==='beacon'?0:1.1)*unit) : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
       if (hit) { onPick(id,e); break; }
     }
   };

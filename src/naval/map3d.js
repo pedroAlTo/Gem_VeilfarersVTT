@@ -4,7 +4,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
-import { ARCS, SIZES, bandLabel } from './encounter.js';
+import { ARCS, SIZES, bandLabel, MODEL_TYPES } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 const sized = size => SIZES.includes(size) ? size : 1;
@@ -25,17 +25,25 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   renderer.setClearColor(0x000000,0); renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.32;
   root.prepend(renderer.domElement);
-  const models = createShipModels();
+  // A hull type's glTF arriving later swaps the provisional miniatures in place.
+  const models = createShipModels(() => { if (data) update(data); });
   const { own } = models;
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
   scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
   const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
   const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
-  const rocks=new T.InstancedMesh(new T.IcosahedronGeometry(.25,0),new T.MeshStandardMaterial({color:0x413c4a,roughness:.92}),24);
-  const obj=new T.Object3D();
-  for(let i=0;i<24;i++){const a=i*2.39996,r=13+(i%7)*.72;obj.position.set(r*Math.cos(a),-2+(i%4),r*Math.sin(a));obj.rotation.set(i*.32,a,i*.17);obj.scale.setScalar(.45+(i%5)*.30);obj.updateMatrix();rocks.setMatrixAt(i,obj.matrix);}
-  scene.add(rocks);
+  // The asteroid belt around the encounter (v2.72): lumpy, cratered rock with a regolith texture,
+  // four shapes in instanced batches, each rock turned and stretched its own way.
+  const obj=new T.Object3D(), belt=new T.Group();
+  for(let i=0;i<36;i++){
+    const shape=i%4, batch=belt.children[shape] || belt.add(new T.InstancedMesh(models.rocks.shapes[shape],shape===3?models.rocks.dark:models.rocks.rock,9)).children[shape];
+    const a=i*2.39996,r=13+(i%7)*.72+((i*13)%5)*.35;
+    obj.position.set(r*Math.cos(a),-2.2+(i%5)*.9,r*Math.sin(a));obj.rotation.set(i*.32,a,i*.17);
+    const k=.16+((i*7)%9)*.05;obj.scale.set(k*(1+(i%3)*.25),k,k*(1+(i%2)*.3));obj.updateMatrix();
+    batch.setMatrixAt(Math.floor(i/4),obj.matrix);
+  }
+  scene.add(belt);
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
   const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
   const focus=new T.Vector3(-3.5,0,1.5);
@@ -184,21 +192,24 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
       let m=contacts.get(c.id);
-      const kind = c.model || c.kind;
-      if (m?.userData.kind !== kind) {
+      // A ship draws its hull type (model of its own, or the provisional one); a scene element its kind.
+      const kind = c.kind === 'ship' ? c.model || 'ship' : c.kind, key = models.key(kind);
+      if (m?.userData.key !== key) {
         if (m) ships.remove(m);
-        m=models.contact(kind);m.userData.contact=c.id;m.userData.kind=kind;contacts.set(c.id,m);ships.add(m);
+        m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
       }
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
       const k=sized(c.size);
       m.scale.setScalar(k);
-      const radius = (kind==='fighter' ? 1.34 : 1.7)*k;
-      // Beacons and wrecks stay put: no shields, no arcs and no flight handles.
+      const small = key === 'fighter' || key.startsWith('fighter@') || (c.kind === 'ship' && c.model && MODEL_TYPES[c.model]?.fallback === 'fighter');
+      const radius = (small ? 1.34 : 1.7)*k;
+      // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
-      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,c.kind==='wreck'?'wreck':beacon?'neutral':c.pilotId?'friendly':'hostile',c.id,c.kind==='beacon'?.42:c.kind==='wreck'?.7*k:radius+.32);
+      const lift = c.kind==='beacon'?.42:c.kind==='wreck'?.7*k:c.kind==='asteroid'?1.25*k:c.kind==='field'?1.1*k:radius+.32;
+      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile',c.id,lift);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,slots,highlight:active,
-        enemy:!c.pilotId,scale:(kind==='fighter'?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
+        enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
     flight.sync(items,next.movable || []);

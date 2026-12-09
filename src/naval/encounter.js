@@ -1,5 +1,6 @@
 import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
+import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES } from './shipCatalog.js';
 
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
 // Nominal distances are labels for the miniature. Only the band resolves a rule.
@@ -22,23 +23,12 @@ export const MOVES = {
 // against the DC the Keeper asks for (or the book's default for the maneuver).
 export const maneuverDC = (n, move, underFire = false) =>
   Number.isInteger(n.maneuverDC) ? n.maneuverDC : move === 'evade' && underFire ? 15 : MOVES[move]?.dc ?? 10;
-export const WEAPONS = {
-  plasma: { name: 'Light Plasma', qty: 2, sides: 10, flat: 0, maxBand: 1 },
-  slug: { name: 'Light Slug Cannon', qty: 2, sides: 8, flat: 0, maxBand: 2 },
-  pulse: { name: 'Pulse Cannon', qty: 2, sides: 8, flat: 1, maxBand: 1 },
-  missile: { name: 'Light Missile', qty: 3, sides: 6, flat: 1, maxBand: 2 },
-};
+// Ship weapons for enemy mounts: every weapon of the books with dice damage (Corebook ch. 17,
+// Rust & Steel ch. 13), keyed by catalog id. The first four ids are those the encounter used before.
+const dice = text => { const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || '')); return m && { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) }; };
+export const WEAPONS = Object.fromEntries(SHIP_WEAPONS.filter(w => dice(w.damage)).map(w =>
+  [w.id, { name: w.name, ...dice(w.damage), maxBand: BANDS.indexOf(w.range), minBand: Math.max(1, BANDS.indexOf(w.min)), family: w.family }]));
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
-// Corebook ship weapon tables (Light, Medium, Heavy): the fallback when a sheet row leaves
-// damage or range empty.
-const BOOK_WEAPONS = [
-  ['Pulse Cannon', '2d8+1', 'Engagement'], ['Light Plasma', '2d10', 'Engagement'], ['Light Missile', '3d6+1', 'Standard'],
-  ['Point Defense', '1d8', 'Engagement'], ['Light Slug Cannon', '2d8', 'Standard'],
-  ['Plasma Cannon', '3d10+2', 'Standard'], ['Disruptor Cannon', '2d8', 'Engagement'], ['Heavy Missile', '4d8+2', 'Long'],
-  ['Particle Lance', '3d10', 'Standard'], ['Medium Slug Cannon', '3d10', 'Standard'],
-  ['Mass Driver', '5d10+3', 'Long'], ['Heavy Plasma Lance', '4d12+2', 'Long'], ['Singularity Cannon', '4d12', 'Standard'],
-  ['Capital Missile', '6d8+4', 'Extreme'], ['Spinal Weapon', '6d12', 'Long'],
-];
 const lower = value => String(value || '').trim().toLowerCase();
 export function parseDamage(text) {
   const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || ''));
@@ -49,18 +39,19 @@ export function parseDamage(text) {
 export function shipWeapons(ship) {
   const rows = Array.isArray(ship?.weapons) && ship.weapons.length ? ship.weapons : FRIENDLY_WEAPONS.map(id => ({ name: WEAPONS[id].name }));
   return rows.slice(0, 12).map((row, index) => {
-    const book = BOOK_WEAPONS.find(([name]) => lower(name) === lower(row.name));
-    const dice = parseDamage(row.damage) || parseDamage(book?.[1]);
-    const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.[2];
+    // A row picked from the book carries its id; an older row is matched by name.
+    const book = (row.id && weaponById(row.id)) || weaponByName(row.name);
+    const dice = parseDamage(row.damage) || parseDamage(book?.damage);
+    const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.range;
     const name = String(row.name || '').trim() || 'Arma ' + (index + 1);
     return { index, name, arc: row.arc || '', tags: row.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
-      ...(dice && band ? { ...dice, maxBand: BANDS.indexOf(band) } : {}), ready: !!(dice && band) };
+      ...(dice && band ? { ...dice, maxBand: BANDS.indexOf(band), minBand: Math.max(1, BANDS.indexOf(book?.min)) } : {}), ready: !!(dice && band) };
   });
 }
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
 export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
-export const inRange = (weapon, band) => BANDS.indexOf(band) >= 1 && BANDS.indexOf(band) <= weapon.maxBand;
+export const inRange = (weapon, band) => BANDS.indexOf(band) >= (weapon.minBand || 1) && BANDS.indexOf(band) <= weapon.maxBand;
 export const bandLabel = band => `${BAND_KM[BANDS.indexOf(band)]?.toLocaleString('es-ES')} km · ${band}`;
 export const crewEligible = (actor, mapId) => actor?.isPlayer === true && actor.mapId === mapId && !actor.hidden && !actor.inReserve && actor.actorType !== 'drone';
 // A player may own several tokens at the table and still occupies one naval station.
@@ -138,14 +129,19 @@ export function publicEncounter(n) {
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, ...rest }) =>
-      ({ ...publicFlight(rest), id, name, kind, ...(model === 'fighter' ? { model } : {}), ...(SIZES.includes(size) ? { size } : {}), band, locked, visibleDamage, bearing })) };
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, roundSpotlight, roundOut, ...rest }) =>
+      ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(SIZES.includes(size) ? { size } : {}), band, locked, visibleDamage, bearing,
+        ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 // Token sizes of the miniatures (fighter ×0.5 … space giant ×2.5), as in the ship sheet.
 export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 // A wreck is the debris an enemy leaves at 0 Hull: fixed like a beacon, never a target.
-export const KINDS = ['ship', 'beacon', 'wreck'];
+// Scene elements the Keeper places to build the scene (v2.72): space debris, a destroyed ship,
+// one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
+export const KINDS = ['ship', 'beacon', 'wreck', 'hulk', 'asteroid', 'field'];
+export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides', beacon: 'Baliza' };
+export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind);
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
@@ -164,13 +160,47 @@ export function validEncounter(n) {
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return n.contacts.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
-        (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
+        (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
+        (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
         !BANDS.includes(c.band) || (c.size !== undefined && !SIZES.includes(c.size)) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
       int(s.mountRating,3) && s.mountRating > 0 && obj(s.shieldArcs) && int(s.shieldArcs.maxPerArc,100) &&
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
-      Array.isArray(s.weapons) && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted);
+      Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&
+      (s.catalogId === undefined || short(s.catalogId));
   });
 }
+
+// «Añadir nave» (v2.72): a ship of the books (Corebook common hulls, Rust & Steel catalog) or a
+// custom one. Its numbers stay with the Keeper (privateShip); the table sees the name, the 3D
+// model of its type and its miniature size.
+const freeId = (contacts, base) => { let k = 1; while (contacts.some(c => c.id === base + '-' + k)) k++; return base + '-' + k; };
+const slug = text => String(text || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'nave';
+export function createShipContact(contacts, { catalogId, name, model, size, weapons, band } = {}) {
+  const book = shipById(catalogId);
+  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 22));
+  const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
+  const count = contacts.filter(c => c.kind === 'ship').length;
+  return {
+    id: freeId(contacts, slug(book?.id || name)), name: String(name || book?.name || 'Nave').trim().slice(0, 80) || 'Nave', kind: 'ship',
+    model: validModel(model) ? model : validModel(book?.model) ? book.model : 'corvette',
+    size: SIZES.includes(size) ? size : sizeForTier(tier),
+    band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
+    bearing: 0.24 + count * Math.PI * (3 - Math.sqrt(5)) / 2,
+    privateShip: { hull, maxHull: hull, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
+      mountRating: book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
+      systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
+      ...(book ? { catalogId: book.id } : {}) },
+  };
+}
+// A scene element the Keeper places (chatarra, nave destruida, asteroide, campo de asteroides, baliza).
+export function createPropContact(contacts, kind, { name, size, band } = {}) {
+  if (!Object.hasOwn(PROPS, kind)) throw new Error('Elemento de escena desconocido.');
+  const count = contacts.filter(c => c.kind === kind).length;
+  return { id: freeId(contacts, kind), name: String(name || PROPS[kind] + (count ? ' ' + (count + 1) : '')).trim().slice(0, 80), kind,
+    ...(SIZES.includes(size) ? { size } : {}), band: BANDS.includes(band) ? band : 'Standard',
+    bearing: -0.9 + count * 0.7 + Object.keys(PROPS).indexOf(kind) * 0.45, locked: false, visibleDamage: false };
+}
+export { MODEL_TYPES };

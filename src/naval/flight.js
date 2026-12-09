@@ -1,4 +1,4 @@
-import { crewEligible } from './encounter.js';
+import { crewEligible, isProp } from './encounter.js';
 import { validPose } from './pose.js';
 import { freezePositions, place } from './formation.js';
 import { newCombatState } from '../spaceCombatState.js';
@@ -14,12 +14,12 @@ function moverOf(store,n,id,scope='naval') {
   const seated = Object.values(n.crew || {});
   return (mine.find(t=>t.id===store.state.claimedTokenId) || mine.find(t=>seated.includes(t.id)) || mine[0])?.id;
 }
-// Beacons and the debris of destroyed ships never fly.
-const FIXED = ['beacon', 'wreck'];
+// Scene elements (beacons, debris, destroyed ships, asteroids) never fly: only the Keeper places them
+// (v2.72, «el Keeper puede ponerlos para formar la escena»).
 export function movableShips(store,n,scope='naval') {
   if (store.state.roomPaused || (store.sessionRole === 'player' && !store.state.isConnected)) return [];
-  const ids = ['own', ...n.contacts.filter(c=>!FIXED.includes(c.kind) && !c.hidden).map(c=>c.id)];
-  if (isKeeper(store)) return ids;
+  const ids = ['own', ...n.contacts.filter(c=>!isProp(c) && !c.hidden).map(c=>c.id)];
+  if (isKeeper(store)) return [...ids, ...(scope === 'naval' ? n.contacts.filter(c=>isProp(c) && !c.hidden).map(c=>c.id) : [])];
   return ids.filter(id=>{
     const actor = store.state.tokens.find(t=>t.id===moverOf(store,n,id,scope));
     return crewEligible(actor,store.state.activeMapId) && store.canEditToken(actor.id);
@@ -44,7 +44,7 @@ export function resolveFlight(store,a) {
   const n = structuredClone(ares ? ship.combat ?? newCombatState() : map.naval);
   if (!n || n.round !== a.round || !validPose(a.pose)) throw new Error('Comprueba la ronda y el destino.');
   const item = a.shipId === 'own' ? n : n.contacts.find(c=>c.id===a.shipId);
-  if (!item || FIXED.includes(item.kind) || item.hidden || (item.flightSeq || 0) !== a.seq)
+  if (!item || (isProp(item) && (ares || a.type !== 'KEEPER_SHIP_MOVE')) || item.hidden || (item.flightSeq || 0) !== a.seq)
     throw new Error('La nave ha cambiado. Selecciónala de nuevo.');
   if (a.type === 'KEEPER_SHIP_MOVE') {
     if (!isKeeper(store)) throw new Error('Solo el Keeper puede recolocar naves.');
@@ -57,7 +57,7 @@ export function resolveFlight(store,a) {
   freezePositions(n,ares);
   place(n,item,a.pose,ares);
   const reference = n.contacts.find(c=>c.id===n.targetContactId) ||
-    n.contacts.find(c=>!c.hidden && !FIXED.includes(c.kind));
+    n.contacts.find(c=>!c.hidden && !isProp(c));
   const starship = {...ship,rangeBand:reference?.band ?? ship.rangeBand};
   const patch = {starship};
   if (ares) starship.combat = n;
