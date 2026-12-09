@@ -305,7 +305,7 @@ export class SpaceCombatUI {
       starship: ship,
       combat: this.isKeeper ? this.combat : publicCombatView(this.combat),
       isKeeper: this.isKeeper,
-      movable: movableShips(store,ship.combat),
+      movable: movableShips(store,ship.combat,'ares'),
       onPick:id=>{if(id!=='own' && this.isKeeper && id!==this.combat.targetContactId) this.setCombat({targetContactId:id});},
       onDrop:async(id,pose)=>{
         try { await network.requestAction(flightCommand(store,ship.combat,'ares',id,pose)); }

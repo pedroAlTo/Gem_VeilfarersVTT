@@ -22,6 +22,8 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-map { background: linear-gradient(180deg,#090c2112,#0c102000 55%,#0b0d1e85); }
 .nv-map canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .nav-labels,.nv-hud { pointer-events: none; }
+/* V hides the texts over the scene (names, arcs) — v2.73. */
+.naval-screen.nv-no-labels .nav-labels { display: none; }
 .nv-hud { z-index: 3; }
 .nv-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .naval-screen button { font: inherit; color: inherit; line-height: 1.15; cursor: pointer; }
@@ -31,143 +33,196 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-hud button[aria-pressed=true] { border-color: #8cdee6; color: #c2f5fa; background: #203944; }
 .nv-hud button:disabled { opacity: .47; cursor: default; }
 .nv-top { position: absolute; inset: 12px 13px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.nv-top > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; text-shadow: 0 1px 5px #080a17; }
+.nv-top-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; text-shadow: 0 1px 5px #080a17; }
 .nv-overline,.nv-card small { font: 650 10px/1.3 var(--font-mono,ui-monospace),monospace; letter-spacing: .1em; text-transform: uppercase; color: #bad0df; }
-.nv-top strong { font-size: 18px; }
 .nv-mode { color: #a5f2ec; font-size: 12px; }
-.nv-cam,.nv-card { pointer-events: auto; }
+.nv-cam,.nv-card,.nv-decks,.nv-ring,.nv-pop { pointer-events: auto; }
 .nv-cam { display: flex; gap: 3px; }
 .nv-cam button { padding: 5px 10px; }
 .nv-card { background: var(--nv-panel); border: 1px solid var(--nv-edge); border-radius: 11px; box-shadow: 0 5px 18px #0305117a; }
 .nv-card h3 { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 650; color: #fcf7ff; text-transform: none; letter-spacing: .015em; }
-.nv-contacts,.nv-target { position: absolute; top: 49px; width: min(210px, 25%); padding: 10px 11px; }
-.nv-contacts { left: 13px; max-height: 36%; display: flex; flex-direction: column; }
-.nv-contacts header { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-.nv-contacts header button { font-size: 11px; padding: 4px 7px; color: var(--nv-cyan); }
-.nv-list { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
-.nv-target { right: 13px; width: min(185px, 23%); border-top: 2px solid #db8699; }
-.nv-target > span,.nv-own > span { display: block; margin: 4px 0; font-size: 12px; color: #d5dded; }
-.nv-contacts h3 { margin-bottom: 5px; }
-.nv-list button { width: 100%; display: grid; align-items: center; grid-template-columns: 16px 1fr; gap: 0 5px; text-align: left; margin-top: 4px; }
-.nv-contacts i { grid-row: span 2; font-style: normal; color: #ff9fae; font-size: 15px; }
-.nv-contacts .beacon i { color: #efd9a6; }
-.nv-contacts span { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.nv-contacts span small { margin-left: 4px; font-size: 8px; color: #b2a5bb; }
-.nv-contacts button b { grid-column: 2; font: 500 10px/1.2 ui-monospace,monospace; color: #cdc9dd; }
-.nv-bottom { position: absolute; inset: auto 13px 11px; display: flex; gap: 9px; align-items: flex-end; }
-.nv-own { width: clamp(140px,18%,195px); flex: none; padding: 10px 11px; border-top: 2px solid #8bdbe5; }
-.nv-ship-report { padding: 15px; color: #e7dcfb; }
-.nv-ship-report small,.nv-ship-report h4 { color: #9ed7e5; letter-spacing: .08em; }
-.nv-ship-report h3 { font-size: 20px; margin: 5px 0; }
-.nv-ship-report p { font-size: 12px; color: #b6afca; }
-.nv-side-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #877aa133; font-size: 12px; }
-.nv-stat { margin: 6px 0; display: grid; grid-template-columns: 35px 1fr auto; align-items: center; gap: 6px; font-size: 11px; }
+.nv-hud button.primary { border-color: #94e7ec; color: #172833; background: #a5e6ea; font-weight: 700; }
+.nv-hud button.primary:hover:enabled { background: #d2fbf8; color: #081322; }
+.nv-hud button.danger { border-color: #e88a9b88; color: #ffc2cc; }
+
+/* Ships list: folded by default, for ships outside the camera. */
+.nv-ships { flex-basis: 100%; width: max-content; max-width: 230px; padding: 3px; border-radius: 8px; }
+.nv-ships > button { border: 0; background: none; font-size: 11px; padding: 3px 7px; }
+.nv-list { display: grid; gap: 3px; padding: 3px; max-height: 40vh; overflow-y: auto; scrollbar-width: thin; }
+.nv-list button { display: grid; grid-template-columns: 16px 1fr; align-items: center; gap: 0 5px; text-align: left; font-size: 12px; }
+.nv-list i { font-style: normal; color: #ff9fae; }
+.nv-list .beacon i { color: #efd9a6; }
+.nv-list span small { display: block; font-size: 9px; color: #b2a5bb; letter-spacing: .04em; }
+.nv-list .hidden-contact { opacity: .55; }
+.nv-note { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); max-width: min(560px,60%); padding: 4px 12px; border-radius: 7px;
+  background: #0e1222cc; color: var(--nv-cyan); font-size: 12px; text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000; }
+
+/* Aiming a weapon: the banner and a crosshair over the ships. */
+.nv-aim { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px;
+  border-color: #f0718a; color: #ffe4ea; font-size: 13px; white-space: nowrap; }
+.nv-aim button { font-size: 11px; padding: 3px 8px; }
+.naval-screen.aiming .nv-map canvas,.naval-screen.aiming button.nav-marker { cursor: crosshair; }
+@container naval (max-width: 1150px) { .nv-aim { top: 68px; } }
+
+/* Sheet of the selected ship: the token HUD of the naval scene. */
+.nv-sel { position: absolute; left: 13px; bottom: 12px; width: 258px; max-height: calc(100% - 120px); overflow-y: auto; padding: 9px 11px; scrollbar-width: thin;
+  display: flex; flex-direction: column; gap: 5px; border-top: 2px solid #8bdbe5; }
+.nv-sel.hostile { border-top-color: #db8699; }
+.nv-sel.ally { border-top-color: #65d9df; }
+.nv-sel.beacon { border-top-color: #efd9a6; }
+.nv-sel header { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center; }
+.nv-sel header > :is(h3,input) { grid-column: 1 / -1; }
+.nv-hud .nv-edit-toggle { font-size: 10px; padding: 2px 8px; }
+.nv-name { font: 650 15px/1.25 inherit; color: #fcf7ff; background: #0d1020; border: 1px solid #8a84a75e; border-radius: 5px; padding: 3px 6px; width: 100%; box-sizing: border-box; }
+.nv-meta { font-size: 11.5px; color: #d5dded; }
+.nv-meta b { color: #fff; }
+.nv-stat { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 6px; font-size: 11px; }
 .nv-stat i { background: linear-gradient(to right,var(--ink) var(--fill),#42445a var(--fill)); height: 4px; border-radius: 2px; }
-.nv-stat b,.nv-arcs b { font: 600 11px/1.2 ui-monospace,monospace; }
-.nv-arcs { display: grid; grid-template-columns: repeat(2,1fr); margin-top: 6px; gap: 2px 6px; }
-.nv-arcs span { display:flex; align-items:center; justify-content: space-between; gap: 4px; color: #c2c4da; font-size: 10px; }
-.nv-dock { flex: 1; min-width: 0; max-width: 900px; margin-left: auto; padding: 8px 11px; }
-.nv-dock nav,.nv-options,.nv-drives,.nv-height,.nv-crew { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.nv-dock nav { border-bottom: 1px solid #a19abd3a; margin-bottom: 5px; padding-bottom: 5px; }
-.nv-dock nav button { padding: 4px 7px; font-size: 11px; }
-.nv-drives,.nv-crew { margin: 5px 0; }
-.nv-crew label { display: grid; font-size: 10px; gap: 2px; max-width: 130px; }
-.nv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.nv-row > div:first-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
-.nv-submit button { border-color: #94e7ec; color: #172833; background: #a5e6ea; font-weight: 700; }
-.nv-submit button:hover:enabled { background: #d2fbf8; color: #081322; }
-.nv-summary,.nv-muted { font-size: 11px; color: #ced1e5; }
-.nv-summary { margin: 4px 0; }
-.nv-options > button,.nv-drives button { font-size: 11px; padding: 4px 7px; }
-.nv-options .nv-options { border-left: 1px solid #77708b; padding-left: 6px; }
-.nv-payout { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px 8px; margin-top: 5px; color: #c7c9d6; font-size: 10px; }
-.nv-payout b { color: #cbf3ed; }
-.nv-payout span:last-child b { color: #f6b0bd; }
-.nv-height { margin-top: 4px; font-size: 10px; color: #c2c5d6; }
-.nv-height button { padding: 1px 6px; }
-.nv-feedback { margin-top: 3px; color: var(--nv-cyan); font-size: 11px; }
-.nv-feedback:empty { display: none; }
-.nv-dc { color: #c6bfd9; padding: 4px; }
-.nv-dc.is-current { color: #aef1ee; border-bottom: 1px solid currentColor; }
+.nv-stat b,.nv-arcs b,.nv-systems b { font: 600 11px/1.2 ui-monospace,monospace; }
+.nv-arcs,.nv-steps,.nv-systems { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; }
+.nv-systems:has(.nv-step) { grid-template-columns: 1fr; }
+.nv-arcs span,.nv-systems span { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #c2c4da; font-size: 10.5px; }
+.nv-systems span.down { color: #f6b0bd; }
+.nv-step { display: grid !important; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 2px; }
+.nv-step small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px !important; letter-spacing: .04em !important; }
+.nv-step b { min-width: 20px; text-align: center; }
+.nv-hud .nv-step button { padding: 0 6px; line-height: 18px; font-size: 13px; }
+.nv-row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.nv-row-btns small { margin-right: 3px; }
+.nv-row-btns button { font-size: 11px; padding: 3px 7px; }
+.nv-size { display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
+.nv-size vf-select { min-width: 0; width: 100%; }
+/* Scene elements (v2.73): type, look and a free scale, edited in place by the Keeper. */
+.nv-prop-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nv-scale { grid-column: 1 / -1; display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
+.nv-scale b { color: #fff; font-variant-numeric: tabular-nums; }
+.nv-scale-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
+.nv-scale input[type="range"] { width: 100%; accent-color: var(--nv-cyan); min-width: 0; }
+.nv-add-looks { display: flex; flex-wrap: wrap; gap: 6px; }
+.nv-add-scale-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.nv-add-scale-row input { width: 100%; }
+.nv-crew-head { display: flex; justify-content: space-between; align-items: center; }
+.nv-crew-head button { font-size: 10px; padding: 2px 6px; }
+.nv-crew-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; margin-top: 3px; }
+.nv-crew-grid span,.nv-crew-grid label { display: grid; font-size: 11px; color: #e7e3f3; min-width: 0; overflow-wrap: anywhere; }
+.nv-crew-grid i { font-style: normal; color: #a5f2ec; }
+.nv-tip { margin: 0; font-size: 11px; color: var(--nv-cyan); }
+.nv-back { align-self: flex-start; font-size: 11px; }
+
+/* Damage window of the Keeper. */
+.nv-damage { position: absolute; right: 13px; top: 54px; width: 262px; padding: 10px 12px; display: grid; gap: 6px; border-top: 2px solid #f6b0bd; }
+.nv-big { min-width: 34px; text-align: center; font: 700 18px/1 ui-monospace,monospace; color: #ffe0a0; }
+.nv-preview { margin: 0; font-size: 12px; color: #dcdcec; }
+.nv-preview b { color: #fff; }
+
+/* Action ring: touch an enemy ship, pick a weapon (as with 2D tokens). */
+.nv-ring { position: absolute; width: 0; height: 0; z-index: 30; }
+.nv-ring::before { content: ''; position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px dashed #ffffff40; }
+.nv-ring-core { position: absolute; transform: translate(-50%,-50%); font: 650 10px/1.2 var(--font-mono,ui-monospace),monospace; color: #ffd3db; white-space: nowrap; text-shadow: 0 1px 3px #000; letter-spacing: .06em; }
+.nv-hud .nv-ring-item { position: absolute; transform: translate(-50%,-50%); display: grid; gap: 1px; min-width: 104px; max-width: 150px; padding: 5px 9px; text-align: center;
+  border: 1px solid var(--ink,#8a84a7); border-radius: 18px; background: #161a2ef2; box-shadow: 0 4px 14px #000a; animation: nv-ring-in .16s ease-out both; }
+.nv-ring-item b { font-size: 12px; font-weight: 650; }
+.nv-ring-item small { font-size: 9.5px !important; color: #cfd6e6 !important; letter-spacing: .02em !important; text-transform: none !important; font-family: inherit !important; }
+.nv-hud .nv-ring-item.off { opacity: .5; border-style: dashed; }
+.nv-hud .nv-ring-item.cls { background: #241a36f2; border-color: #d8b4fe; box-shadow: 0 4px 14px #000a, inset 0 0 0 1px #d8b4fe55; }
+.nv-ring-item.cls b::before { content: '✦ '; color: #d8b4fe; }
+.nv-hud .nv-ring-close { position: absolute; transform: translate(-50%,-50%); top: 26px; left: 0; padding: 0 7px; border-radius: 50%; font-size: 14px; line-height: 20px; }
+@keyframes nv-ring-in { from { opacity: 0; scale: .7; } }
+@media (prefers-reduced-motion: reduce) { .nv-hud .nv-ring-item { animation: none; } }
+
+/* Card window: only for cards that ask for an option. */
+.nv-pop { position: absolute; z-index: 31; width: 300px; padding: 10px 12px; display: grid; gap: 6px; }
+.nv-pop header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.nv-pop header small { width: 100%; }
+.nv-roll { font: 650 11px/1.2 var(--font-mono,ui-monospace),monospace; color: #ffe0a0; }
+.nv-rule { margin: 0; max-height: 96px; overflow-y: auto; font-size: 11.5px; line-height: 1.35; color: #dcdcec; scrollbar-width: thin; }
+.nv-param { display: grid; gap: 3px; }
+.nv-param small { font-size: 9px !important; }
+.nv-options { display: flex; flex-wrap: wrap; gap: 3px; }
+.nv-options button { font-size: 11px; padding: 3px 7px; }
+.nv-why { font-size: 11px; color: #f6b0bd; }
+.nv-muted { font-size: 11px; color: #ced1e5; }
+
+/* Decks: a pile per crew seat; the fan opens on hover (as the 2D hand). */
+.nv-decks { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 10px; }
+.nv-deck { position: relative; }
+.nv-hud .nv-pile { position: relative; width: 82px; height: 108px; padding: 0 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px;
+  border: 0; background: none; border-radius: 8px; }
+.nv-hud .nv-pile:hover:enabled { background: none; }
+.nv-stack { position: absolute; inset: 0 10px 30px; }
+.nv-stack i { position: absolute; inset: 0; border-radius: 7px; border: 2px solid var(--ink); background: linear-gradient(160deg,#272a46,#141628); box-shadow: 0 4px 10px #0008; }
+.nv-stack i:nth-child(1) { transform: translate(-6px,5px) rotate(-7deg); }
+.nv-stack i:nth-child(2) { transform: translate(-3px,2px) rotate(-3deg); }
+.nv-deck.open .nv-stack i:last-child,.nv-pile:focus-visible .nv-stack i:last-child { box-shadow: 0 0 0 2px #fff4, 0 0 16px var(--ink); }
+.nv-pile b { position: relative; font: 700 10px/1.15 'Chakra Petch',system-ui,sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #f5f3ff; text-align: center; text-shadow: 0 1px 2px #000; }
+.nv-pile small { position: relative; font: 600 10px/1.2 ui-monospace,monospace; color: #e9d5ff; text-shadow: 0 1px 2px #000; }
+.nv-fan { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-end; padding: 0 8px 8px;
+  visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s ease, visibility 0s .12s; }
+.nv-deck.open .nv-fan,.nv-deck:has(.vf-card:focus-visible) .nv-fan { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .12s ease; }
+.nv-deck.open::after { content: ''; position: absolute; left: -12px; right: -12px; bottom: 100%; height: 14px; }
+.nv-hud .nv-fan .nv-hand-card { --w:112px; --h:157px; flex: none; position: relative; z-index: var(--i); border: 0; background: none; padding: 0; border-radius: 9px;
+  transition: transform .18s cubic-bezier(.2,.9,.3,1.1); }
+.nv-fan .nv-hand-card + .nv-hand-card { margin-left: -30px; }
+.nv-hud .nv-fan .nv-hand-card:hover,.nv-hud .nv-fan .nv-hand-card:focus-visible { transform: translateY(-14px) scale(1.04); z-index: 40; background: none; }
+.nv-decks > .nv-tip { padding: 7px 12px; }
+/* Panels moved by hand (v2.73): they keep their place and stay above the map. */
+.nv-hud .is-moved { z-index: 4; }
+.nv-hud .is-moving { cursor: grabbing; opacity: .92; transition: none !important; }
+.nv-hud :is(.nv-sel,.nv-ships,.nv-damage) header { cursor: grab; }
+
 .nav-marker { position: absolute; transform: translate(-50%,-100%); white-space: nowrap; padding: 3px 6px; font: 600 11px/1.25 ui-monospace,monospace; text-shadow: 0 1px 4px #080b15; color: #d7faff; background: #121926d9; border: 0; border-radius: 3px; }
 button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nav-marker.hostile { color: #ffb5c0; border-bottom: 1px solid #c57788; }
 .nav-marker.neutral { color: #f0dfb2; }
+.nav-marker.wreck { color: #b9aeb4; font-style: italic; }
 .nav-marker.arc,.nav-marker.altitude { font-size: 9px; transform: translate(-50%,0); color: #f1d69a; }
 .nav-marker.altitude { color: #a5f0ef; }
 .nav-marker.sector { color: #d4cedc; font-size: 9px; opacity: .78; }
-.nv-evade { color: #c8cbda; font-size: 10px; }
-@container naval (max-width: 720px) { .nv-evade,.nav-marker.sector { display: none; } }
 .nav-marker[hidden] { display: none; }
+.nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
+.nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
+.nv-map:has(.flight-controls:not([hidden])[data-dragging]:not([data-dragging=""])) ~ .nv-hud :is(.nv-card,.nv-decks) { opacity:.32; pointer-events:none; }
+
 @container naval (max-width: 1150px) {
   .nv-top { top: 34px; }
-  .nv-contacts,.nv-target { top: 70px; }
+  .nv-note { top: 68px; }
+  .nv-damage { top: 76px; }
 }
-@container naval (max-width: 720px) {
-  .nv-top { inset: 34px 7px auto; }
-  .nv-contacts,.nv-target { top: 65px; padding: 6px; }
-  .nv-contacts header button { padding: 3px 4px; font-size: 10px; }
-  .nv-contacts { left: 7px; width: 140px; }
-  .nv-target { right: 7px; width: 133px; }
-  .nv-target .nv-arcs,.nv-target .nv-stat { display: none; }
-  .nv-bottom { inset: auto 6px 5px; gap: 4px; flex-wrap: wrap; }
-  .nv-own { width: 100%; padding: 3px 7px; display:flex; gap: 7px; align-items:center; flex-wrap: wrap; }
-  .nv-own .nv-stat { min-width: 65px; margin: 0; }
-  .nv-own .nv-arcs,.nv-own > small { display: none; }
-  .nv-dock { width: 100%; padding: 5px 7px; }
-  .nv-cam button,.nv-options > button { padding: 3px 6px; }
-}
-@container naval (max-height: 540px) {
-  .nv-bottom { max-height: 50%; }
-  .nv-dock { overflow-y: auto; max-height: 100%; box-sizing: border-box; }
-  .nv-payout { font-size: 9px; }
-  .nv-target .nv-arcs { display: none; }
-}
-@container naval (max-width: 430px) {
-  .nv-top strong { font-size: 15px; }
-  .nv-overline { display: none; }
-  .nv-contacts,.nv-target { width: 115px; }
-  .nv-card h3 { font-size: 13px; }
-  .nv-own .nv-arcs,.nv-row small { display: none; }
-  .nv-payout { grid-template-columns: 1fr; }
-}
-
-.nv-contact-pilot { display:flex; align-items:center; gap:8px; margin:4px 0; color:var(--nv-cyan); font-size:11px; }
-.nv-contact-pilot vf-select { max-width:180px; }
-.nv-flight-tip { color:var(--nv-cyan); padding-left:6px; }
-.nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
-.nv-map:has(.flight-controls:not([hidden])[data-dragging]:not([data-dragging=""])) ~ .nv-hud .nv-card { opacity:.32; pointer-events:none; }
-
-.nv-maneuver-hand {
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:5px;
-  margin:5px 0;
-}
-.nv-hud .nv-maneuver-card {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  text-align:left;
-  min-height:64px;
-  gap:3px;
-  padding:5px;
-  background:#151927;
-}
-.nv-maneuver-art {
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background-size:300% 300%;
-  opacity:.45;
-}
-.nv-maneuver-name,.nv-maneuver-card small { text-shadow:0 1px 5px #000,0 1px 2px #000; }
-.nv-maneuver-name { font-size:11px; font-weight:700; overflow-wrap:anywhere; }
-.nv-hud .nv-maneuver-card[aria-pressed=true] { border-color:#ffe0a0; box-shadow:inset 0 0 0 1px #ffe0a0; }
 @container naval (max-width: 760px) {
-  .nv-maneuver-hand { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .nv-hud .nv-maneuver-card { min-height:38px; }
+  .nv-top { inset: 34px 7px auto; }
+  .nav-marker.sector { display: none; }
+  .nv-sel { left: 6px; bottom: 132px; width: 200px; max-height: 42%; }
+  .nv-decks { bottom: 6px; left: 6px; transform: none; gap: 4px; }
+  .nv-hud .nv-pile { width: 66px; height: 90px; }
+  .nv-hud .nv-fan .nv-hand-card { --w:96px; --h:135px; }
+  .nv-fan { left: 0; transform: none; }
+  .nv-damage { right: 6px; width: 220px; }
+  .nv-note { max-width: 90%; }
 }
+@container naval (max-height: 560px) {
+  .nv-sel { max-height: calc(100% - 90px); }
+  .nv-hud .nv-fan .nv-hand-card { --w:92px; --h:129px; }
+}
+
+/* «Añadir nave» (v2.72): book ship, name, model, size and mounts; or a scene element. */
+.nv-add-dialog .dossier-modal { width: min(640px, calc(100vw - 32px)); }
+.nv-add-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.nv-add-tabs button { flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #ffffff22; background: #ffffff08; color: inherit; cursor: pointer; font-weight: 600; }
+.nv-add-tabs button[aria-selected="true"] { border-color: #00f3ff88; background: #00f3ff1a; color: #bff9ff; }
+.nv-add-form { display: flex; flex-direction: column; gap: 10px; }
+.nv-add-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .nv-add-form .form-row { grid-template-columns: 1fr; } }
+.nv-add-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.nv-add-stat { padding: 5px 7px; border-radius: 6px; background: #ffffff0a; border: 1px solid #ffffff14; display: flex; flex-direction: column; }
+.nv-add-stat small { font-size: 10px; color: #9baec4; letter-spacing: .03em; }
+.nv-add-stat b { font-size: 15px; }
+.nv-add-scale { margin: 6px 0 0; font-size: 12px; color: #f5c542; }
+.nv-add-feature { margin: 4px 0 0; font-size: 12px; line-height: 1.4; }
+.nv-add-weapons { border: 1px solid #ffffff1a; border-radius: 8px; padding: 8px 10px; margin: 0; }
+.nv-add-weapons legend { font-size: 12px; font-weight: 600; padding: 0 4px; }
+.nv-add-weapons legend small { font-weight: 400; color: #9baec4; }
+.nv-add-weapons > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 520px) { .nv-add-weapons > div { grid-template-columns: 1fr; } }
+.nv-add-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.nv-add-prop { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px; border: 1px solid #ffffff1a; background: #ffffff08; cursor: pointer; }
+.nv-add-prop:has(input:checked) { border-color: #b9aeb4; background: #b9aeb41f; }

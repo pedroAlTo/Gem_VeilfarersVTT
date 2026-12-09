@@ -321,10 +321,12 @@ test('FTL keeps the destination and Pearl through failures, charging once on ent
 test('naval panel needs a selected crew member before it requests a roll', () => {
   const el = panel();
   store.state.starship.pearls = 2;
-  new StarshipManager(el);
+  const manager = new StarshipManager(el);
+  manager.page = 'record';
+  manager.render();
   let calls = 0;
   network.requestAction = async () => { calls++; };
-  el.querySelector('#ftl_jump_btn').click();
+  el.querySelector('[data-act="ftl"]').click();
   assert.equal(calls, 0);
   assert.equal(store.state.starship.pearls, 2);
 });

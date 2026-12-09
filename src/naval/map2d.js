@@ -1,5 +1,5 @@
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
-import { bandLabel } from './encounter.js';
+import { bandLabel, MODEL_TYPES, isProp } from './encounter.js';
 
 // Top-down renders of the same meshes, framed at the same scale and facing +X.
 const plans = {
@@ -7,9 +7,23 @@ const plans = {
   corvette: '/assets/space/crimson-skarrh-plan.webp',
   fighter: '/assets/space/fighter-plan.webp',
 };
+const SCENERY = { planet: 1.9, star: 1.7, moon: 1.05, nebula: 3 };
+const TONES = { beacon: '#e4d9ca', star: '#ffd27a', planet: '#9fc3ff', moon: '#c8c4cc', nebula: '#c59cff', belt: '#b9aeb4' };
 const outlines = {
   fighter: [[1.185,0],[.63,-.24],[.4,-.4],[.35,-.43],[.075,-.56],[-.115,-.85],[-.024,-.97],[-.24,-.92],[-.42,-.42],[-1.18,-.37],[-.98,-.28],[-.98,-.1],[-.82,0],[-.98,.1],[-.98,.28],[-1.18,.37],[-.42,.42],[-.24,.92],[-.024,.97],[-.115,.85],[.075,.56],[.35,.43],[.4,.4],[.63,.24]],
   freighter: [[1.60,-.16],[1.01,-.35],[.79,-.54],[-.74,-.61],[-1.26,-.53],[-1.59,-.47],[-1.59,.47],[-1.26,.53],[-.74,.61],[.79,.54],[1.01,.35],[1.60,.16]],
+  // Space debris left by a destroyed ship.
+  wreck: [[.62,-.08],[.3,-.34],[.08,-.18],[-.22,-.42],[-.6,-.22],[-.78,.06],[-.44,.18],[-.3,.44],[.06,.3],[.24,.46],[.5,.2]],
+  // Scene elements of the Keeper (v2.72): a destroyed ship, an asteroid, an asteroid field.
+  hulk: [[1.3,-.2],[.4,-.5],[.1,-.32],[-.5,-.62],[-1.1,-.4],[-.9,-.05],[-1.2,.3],[-.6,.58],[-.1,.36],[.5,.48],[1.0,.12]],
+  asteroid: [[.62,0],[.5,-.36],[.16,-.6],[-.24,-.54],[-.58,-.3],[-.66,.06],[-.48,.42],[-.1,.6],[.3,.52],[.56,.28]],
+  field: [[[.28,0],[.18,-.2],[-.06,-.24],[-.24,-.08],[-.18,.18],[.06,.24]],[[.92,-.38],[.8,-.52],[.64,-.44],[.66,-.26],[.82,-.24]],
+    [[-.6,-.5],[-.72,-.64],[-.9,-.56],[-.88,-.36],[-.7,-.34]],[[-.7,.52],[-.84,.4],[-.98,.5],[-.9,.68],[-.74,.68]],[[.5,.6],[.38,.48],[.24,.58],[.3,.76],[.46,.76]]],
+  // Scenery (v2.73): round bodies, a cloud of gas.
+  planet: Array.from({length:28},(_,i)=>[Math.cos(i*Math.PI/14)*1.8,Math.sin(i*Math.PI/14)*1.8]),
+  star: Array.from({length:28},(_,i)=>[Math.cos(i*Math.PI/14)*1.6,Math.sin(i*Math.PI/14)*1.6]),
+  moon: Array.from({length:20},(_,i)=>[Math.cos(i*Math.PI/10)*.95,Math.sin(i*Math.PI/10)*.95]),
+  nebula: Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,r=3.2+Math.sin(i*2.7)*.7+Math.cos(i*1.3)*.5;return [Math.cos(a)*r*1.3,Math.sin(a)*r];}),
   corvette: [[1.62,-.17],[.36,-.57],[-.68,-.75],[-1.34,-.51],[-1.18,-.18],[-1.31,0],[-1.18,.18],[-1.34,.51],[-.68,.75],[.36,.57],[1.62,.17],[.46,.29],[-.08,.42],[.34,.15],[.85,0],[.34,-.15],[-.08,-.42],[.46,-.29]],
 };
 
@@ -41,8 +55,17 @@ export function createMap2D(root, onPick) {
     ctx.lineWidth=1;ctx.strokeStyle='#a6a2c352';
     for (const r of boundaries) { ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke(); }
 
-    function marker(at,name,color,id,angle,kind,projected=false) {
-      const [x,y]=pos(at), unit=Math.max(11,Math.min(34,scale));
+    function marker(at,name,color,id,angle,kind,projected=false,size=1) {
+      const [x,y]=pos(at), unit=Math.max(11,Math.min(34,scale))*size;
+      if (kind==='belt') {
+        // The asteroid belt: a broad ring of rock around its centre.
+        const r=15*scale*size;
+        ctx.save();ctx.strokeStyle=color+'55';ctx.lineWidth=Math.max(6,3*scale*size);ctx.setLineDash([2,7]);
+        ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+        if(state.labels!==false){ctx.font='600 12px system-ui';ctx.fillStyle=color;ctx.fillText(name,x+6,y+r+14);}
+        if(id) hits.push({x,y,id,angle,kind,unit,ring:r});
+        return;
+      }
       ctx.save();ctx.translate(x,y);ctx.rotate(angle);
       ctx.strokeStyle=color;ctx.fillStyle=color+'44';
       const image=plan(kind);
@@ -52,22 +75,29 @@ export function createMap2D(root, onPick) {
         ctx.drawImage(image,-width/2,-height/2,width,height);
       } else {
         const shape=outlines[kind] || [[.19,0],[0,.22],[-.19,0],[0,-.22]];
-        ctx.beginPath();
-        shape.forEach(([px,py],i)=>i?ctx.lineTo(px*unit,py*unit):ctx.moveTo(px*unit,py*unit));
-        ctx.closePath();ctx.fill();ctx.stroke();
+        // A field is several rocks: a list of outlines.
+        for (const part of Array.isArray(shape[0][0]) ? shape : [shape]) {
+          ctx.beginPath();
+          part.forEach(([px,py],i)=>i?ctx.lineTo(px*unit,py*unit):ctx.moveTo(px*unit,py*unit));
+          ctx.closePath();ctx.fill();ctx.stroke();
+        }
       }
       ctx.restore();
-      ctx.font='600 12px system-ui';ctx.fillStyle=color;ctx.fillText(name,x+9,y-(image?unit*(kind==='fighter'?1.04:.78):12));
+      if(state.labels!==false) ctx.font='600 12px system-ui',ctx.fillStyle=color,ctx.fillText(name,x+9,y-(image?unit*(kind==='fighter'?1.04:.78):SCENERY[kind]?SCENERY[kind]*unit:12));
       if(id) hits.push({x,y,id,angle,kind,unit});
     }
     hits=[];
     const primary=points.get(n.contacts.find(c=>c.kind==='ship')?.id) || center;
-    marker(own,ship.name,'#83edfa',null,-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),'freighter');
+    // A cloaked ship (stealth) is a faint outline on the 2D view as well.
+    ctx.globalAlpha=n.stealth?.4:1;
+    marker(own,ship.name,'#83edfa',null,-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),MODEL_TYPES[ship.model]?.fallback || 'freighter');
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
+      ctx.globalAlpha=c.stealth?.4:1;
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':'#e4d9ca',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?c.model || 'corvette':'beacon');
+        shipContact?'#ffa1ae':TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
     }
+    ctx.globalAlpha=1;
     if (ghost) {
       const [x,y]=pos(own),[gx,gy]=pos(ghost);
       ctx.strokeStyle='#75f1fb';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(gx,gy);ctx.stroke();ctx.setLineDash([]);
@@ -77,12 +107,13 @@ export function createMap2D(root, onPick) {
 
   canvas.onclick=e=>{
     const r=canvas.getBoundingClientRect();
-    for (const {x,y,id,angle,kind,unit} of hits) {
+    for (const {x,y,id,angle,kind,unit,ring} of hits) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
       const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
-      const hit=kind==='beacon' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
-      if (hit) { onPick(id); break; }
+      const hit=ring ? Math.abs(Math.hypot(dx,dy)-ring)<Math.max(10,unit*.6) :
+        ['beacon','wreck','asteroid','field','hulk','planet','star','moon','nebula'].includes(kind) ? Math.hypot(dx,dy)<Math.max(28,(kind==='beacon'?0:SCENERY[kind]||1.1)*unit) : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
+      if (hit) { onPick(id,e); break; }
     }
   };
   const observer=new ResizeObserver(draw);observer.observe(root);

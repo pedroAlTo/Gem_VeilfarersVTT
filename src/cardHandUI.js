@@ -80,7 +80,7 @@ const badge = card => {
 // name band; and below, the rules on a white panel.
 export function cardFace(card, { large = false, summary = '' } = {}) {
   const art = card.art || { flag: '', band: '', layout: 'band' }, price = badge(card);
-  const footLeft = card.domain ? `${card.domain} · LV ${card.level}` : cardKindName(card.kind), footRight = card.kind === 'power' || card.kind === 'vault' ? `RC ${card.rc}` : '';
+  const footLeft = card.foot || (card.domain ? `${card.domain} · LV ${card.level}` : cardKindName(card.kind)), footRight = card.kind === 'power' || card.kind === 'vault' ? `RC ${card.rc}` : '';
   return `
     <span class="vf-card-frame ${card.reverse ? 'vf-path-reverse' : ''} layout-${e(art.layout)}" style="--card-color:${e(card.color)}">
       <span class="vf-card-head"><strong class="vf-card-title">${e(card.name)}</strong>${price ? `<span class="vf-card-badge ${price[0]}">${e(String(price[1]))}</span>` : ''}</span>

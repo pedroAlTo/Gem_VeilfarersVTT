@@ -63,3 +63,12 @@
    menu): it keeps its width, so the scene picker never runs over the round bar; the bar's
    participants scroll instead. */
 .header-hud:has(.round-tracker) .header-left { flex-shrink: 0 !important; min-width: max-content !important; }
+/* Ships of a naval scene (v2.72): a silhouette in place of the portrait. */
+.rt-ship-face { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rt-grey); background: #1a1420; color: #ffa1ae; flex-shrink: 0; }
+.rt-ship-face svg { width: 17px; height: 17px; }
+.rt-own .rt-ship-face { color: #7fe0d0; background: #10201f; }
+.rt-chip.is-pending .rt-ship-face { filter: grayscale(.7) brightness(.8); }
+.rt-chip.is-done .rt-ship-face { border-color: var(--rt-gold); color: var(--rt-gold); background: #2a2108; box-shadow: 0 0 8px #f5c54266; }
+.rt-chip.is-done.rt-ship .rt-name { color: var(--rt-gold); }
+.rt-chip.is-now .rt-ship-face { border: 2px solid #fff3c4; box-shadow: 0 0 0 3px #f5c54255, 0 0 12px #f5c542aa; }
+.rt-pop .rt-ship-face { width: 22px; height: 22px; display: inline-grid; margin-right: 6px; vertical-align: middle; }

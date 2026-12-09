@@ -1,10 +1,13 @@
 import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
+import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES } from './shipCatalog.js';
 
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
 // Nominal distances are labels for the miniature. Only the band resolves a rule.
 export const BAND_KM = [0.05, 3, 12, 80, 800];
-export const ROLES = { pilot: 'Piloto', gunner: 'Artillero', engineer: 'Ingeniero', sensors: 'Sensores' };
+// Stations of the Starship Sheet, in the order the Corebook runs them each round.
+export const ROLES = { captain: 'Capitán', pilot: 'Piloto', gunner: 'Artillero', gunner2: 'Artillero 2', engineer: 'Ingeniero', sensors: 'Sensores' };
+export const GUNNERS = ['gunner', 'gunner2'];
 export const ARCS = { fore: 'Proa', starboard: 'Estribor', aft: 'Popa', port: 'Babor' };
 export const DRIVES = { Cruise: { bonus: 0, heat: 0 }, Combat: { bonus: 1, heat: 1 }, Overdrive: { bonus: 2, heat: 3 } };
 export const MOVES = {
@@ -14,18 +17,41 @@ export const MOVES = {
   evade: { name: 'Patrón evasivo', step: 0, dc: 10, hit: 'Conserva la banda y gana +2 Evasión.' },
   flank: { name: 'Flanqueo', step: 0, dc: 15, hit: 'Ventaja al próximo disparo dirigido al arco declarado.' },
   broadside: { name: 'Andanada', step: 0, dc: 10, hit: 'Presenta Babor o Estribor. Ese arco queda expuesto.' },
+  disengage: { name: 'Desenganche', step: 1, dc: 10, hit: 'Abre una banda y rompe el contacto.' },
 };
-export const WEAPONS = {
-  plasma: { name: 'Light Plasma', qty: 2, sides: 10, flat: 0, maxBand: 1 },
-  slug: { name: 'Light Slug Cannon', qty: 2, sides: 8, flat: 0, maxBand: 2 },
-  pulse: { name: 'Pulse Cannon', qty: 2, sides: 8, flat: 1, maxBand: 1 },
-  missile: { name: 'Light Missile', qty: 3, sides: 6, flat: 1, maxBand: 2 },
-};
+// Movement is free: the pilot drags the ship. The roll decides whether the maneuver comes off,
+// against the DC the Keeper asks for (or the book's default for the maneuver).
+export const maneuverDC = (n, move, underFire = false) =>
+  Number.isInteger(n.maneuverDC) ? n.maneuverDC : move === 'evade' && underFire ? 15 : MOVES[move]?.dc ?? 10;
+// Ship weapons for enemy mounts: every weapon of the books with dice damage (Corebook ch. 17,
+// Rust & Steel ch. 13), keyed by catalog id. The first four ids are those the encounter used before.
+const dice = text => { const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || '')); return m && { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) }; };
+export const WEAPONS = Object.fromEntries(SHIP_WEAPONS.filter(w => dice(w.damage)).map(w =>
+  [w.id, { name: w.name, ...dice(w.damage), maxBand: BANDS.indexOf(w.range), minBand: Math.max(1, BANDS.indexOf(w.min)), family: w.family }]));
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
+const lower = value => String(value || '').trim().toLowerCase();
+export function parseDamage(text) {
+  const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || ''));
+  return m && +m[1] > 0 && +m[2] > 1 ? { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) } : null;
+}
+// The gunners' weapons are the rows of the Starship Sheet. A row without readable damage or
+// range takes the book's values for a weapon of that name; one with neither cannot fire.
+export function shipWeapons(ship) {
+  const rows = Array.isArray(ship?.weapons) && ship.weapons.length ? ship.weapons : FRIENDLY_WEAPONS.map(id => ({ name: WEAPONS[id].name }));
+  return rows.slice(0, 12).map((row, index) => {
+    // A row picked from the book carries its id; an older row is matched by name.
+    const book = (row.id && weaponById(row.id)) || weaponByName(row.name);
+    const dice = parseDamage(row.damage) || parseDamage(book?.damage);
+    const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.range;
+    const name = String(row.name || '').trim() || 'Arma ' + (index + 1);
+    return { index, name, arc: row.arc || '', tags: row.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
+      ...(dice && band ? { ...dice, maxBand: BANDS.indexOf(band), minBand: Math.max(1, BANDS.indexOf(book?.min)) } : {}), ready: !!(dice && band) };
+  });
+}
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
 export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
-export const inRange = (weapon, band) => BANDS.indexOf(band) >= 1 && BANDS.indexOf(band) <= weapon.maxBand;
+export const inRange = (weapon, band) => BANDS.indexOf(band) >= (weapon.minBand || 1) && BANDS.indexOf(band) <= weapon.maxBand;
 export const bandLabel = band => `${BAND_KM[BANDS.indexOf(band)]?.toLocaleString('es-ES')} km · ${band}`;
 export const crewEligible = (actor, mapId) => actor?.isPlayer === true && actor.mapId === mapId && !actor.hidden && !actor.inReserve && actor.actorType !== 'drone';
 // A player may own several tokens at the table and still occupies one naval station.
@@ -34,7 +60,7 @@ export function crewMember(actor) {
 }
 export function evasionSources(ship, naval, tokens) {
   const pilot = tokens.find(t => t.id === naval.crew.pilot);
-  const base = ship.tier === 1 ? 16 : ship.tier >= 4 ? 8 : 12;
+  const base = Number.isInteger(ship.evasionBase) ? ship.evasionBase : ship.tier === 1 ? 16 : ship.tier >= 4 ? 8 : 12;
   return { base, instinct: pilot?.traits?.instinct || 0, drive: DRIVES[naval.drive]?.bonus || 0, maneuver: naval.pilotEffect.evasion || 0 };
 }
 export function crewEvasion(ship, naval, tokens) {
@@ -79,52 +105,152 @@ export function createEncounter(tokens, mapId, selectedId) {
     seated.add(member);
     return true;
   });
-  const crew = { pilot: pilot?.id || '', gunner: rest[0]?.id || '', engineer: rest[1]?.id || '', sensors: rest[2]?.id || '' };
+  const crew = { captain: rest[3]?.id || '', pilot: pilot?.id || '', gunner: rest[0]?.id || '', gunner2: rest[4]?.id || '', engineer: rest[1]?.id || '', sensors: rest[2]?.id || '' };
   return {
-    version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '',
+    version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '', maneuverDC: null, commandDice: 0,
     contacts: [
       { id: 'skarrh', name: 'Crimson Skarrh', kind: 'ship', band: 'Standard', locked: false, visibleDamage: false, bearing: 0.24,
         privateShip: { hull: 22, maxHull: 22, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
           shieldArcs: { fore: 6, aft: 6, port: 6, starboard: 6, maxPerArc: 6 },
           systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: ['pulse', 'missile'], acted: {}, firedThisRound: false } },
       { id: 'beacon', name: 'Baliza', kind: 'beacon', band: 'Long', bearing: 2.36, locked: false, visibleDamage: false },
+      beltContact([]),
     ],
+    scenery: 1,
   };
 }
 // Whitelist both levels so a future Keeper-only field cannot enter a room snapshot.
-export function publicEncounter(n) {
+export function publicEncounter(scene) {
+  const n = withScenery(scene);
   const { version, revision, round, drive, heading, crew, spent, note } = n;
+  const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
   const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc };
+  if (n.explosion) extra.explosion = { revision: n.explosion.revision, id: n.explosion.id };
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
-    crew: Object.fromEntries(stations.map(id => [id,crew[id]])),
-    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, ...rest }) =>
-      ({ ...publicFlight(rest), id, name, kind, ...(model === 'fighter' ? { model } : {}), band, locked, visibleDamage, bearing })) };
+    crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
+    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, pinned, roundSpotlight, roundOut, ...rest }) =>
+      ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
+        ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+// Token sizes of the miniatures (fighter ×0.5 … space giant ×2.5), as in the ship sheet.
+export const SIZES = [0.5, 1, 1.5, 2, 2.5];
+// A wreck is the debris an enemy leaves at 0 Hull: fixed like a beacon, never a target.
+// Scene elements the Keeper places to build the scene (v2.72): space debris, a destroyed ship,
+// one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
+// v2.73: the asteroid belt (once a fixed backdrop) is one of them, plus nebulae, stars, planets and moons.
+export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
+  belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
+export const KINDS = ['ship', ...Object.keys(PROPS)];
+export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind);
+// A pinned scene element (v2.73, «bloquear elementos para evitar moverlos sin querer»): it can't be
+// dragged and the map ignores clicks on it (a ship behind it takes them). The list still opens it.
+export const isPinned = contact => isProp(contact) && contact.pinned === true;
+// The look of a star, a planet or a nebula (its colours and surface), chosen by the Keeper.
+export const PROP_LOOKS = {
+  star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
+  planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },
+  nebula: { violet: 'Violeta', blue: 'Azul', crimson: 'Carmesí', green: 'Esmeralda' },
+};
+export const validLook = (kind, look) => typeof look === 'string' && !!PROP_LOOKS[kind] && Object.hasOwn(PROP_LOOKS[kind], look);
+// Ships keep the token sizes of the sheet; a scene element scales freely (v2.73, «control de escala»).
+export const PROP_SCALE = { min: 0.2, max: 12, step: 0.1 };
+export const validSize = (kind, size) => Object.hasOwn(PROPS, kind)
+  ? Number.isFinite(size) && size >= PROP_SCALE.min && size <= PROP_SCALE.max : SIZES.includes(size);
+// The belt that surrounds every encounter. Scenes from before v2.73 drew it as a fixed backdrop: they
+// show it as a contact (withScenery) and store it on their first change (materializeScenery).
+function beltContact(contacts) {
+  return { id: contacts.some(c => c.id === 'belt') ? freeId(contacts, 'belt') : 'belt', name: PROPS.belt, kind: 'belt',
+    band: 'Standard', bearing: 0, locked: false, visibleDamage: false, pose: { x: 0, y: 0, z: 0, yaw: 0 } };
+}
+export function withScenery(n) {
+  if (!n || n.scenery || !Array.isArray(n.contacts) || n.contacts.length >= 64) return n;
+  return { ...n, contacts: [...n.contacts, beltContact(n.contacts)] };
+}
+export function materializeScenery(n) {
+  if (!n || n.scenery) return n;
+  if (n.contacts.length < 64) n.contacts.push(beltContact(n.contacts));
+  n.scenery = 1;
+  return n;
+}
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
 export function validEncounter(n) {
   if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
-      (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => short(n.crew[k])) ||
+      (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
+      !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
+      !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
+      !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
+        Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   const impact = n.impact;
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc))) return false;
+  if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return n.contacts.every(c => {
-    if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
-        (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
-        !BANDS.includes(c.band) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+    if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
+        (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
+        (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
+        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) ||
+        (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
       int(s.mountRating,3) && s.mountRating > 0 && obj(s.shieldArcs) && int(s.shieldArcs.maxPerArc,100) &&
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
-      Array.isArray(s.weapons) && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted);
+      Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&
+      (s.catalogId === undefined || short(s.catalogId));
   });
 }
+
+// «Añadir nave» (v2.72): a ship of the books (Corebook common hulls, Rust & Steel catalog) or a
+// custom one. Its numbers stay with the Keeper (privateShip); the table sees the name, the 3D
+// model of its type and its miniature size.
+const freeId = (contacts, base) => { let k = 1; while (contacts.some(c => c.id === base + '-' + k)) k++; return base + '-' + k; };
+const slug = text => String(text || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'nave';
+export function createShipContact(contacts, { catalogId, name, model, size, weapons, band, bearing } = {}) {
+  const book = shipById(catalogId);
+  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 22));
+  const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
+  const count = contacts.filter(c => c.kind === 'ship').length;
+  return {
+    id: freeId(contacts, slug(book?.id || name)), name: String(name || book?.name || 'Nave').trim().slice(0, 80) || 'Nave', kind: 'ship',
+    model: validModel(model) ? model : validModel(book?.model) ? book.model : 'corvette',
+    size: SIZES.includes(size) ? size : sizeForTier(tier),
+    band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
+    bearing: Number.isFinite(bearing) ? bearing : count ? freeBearing(contacts, band) : 0.24,
+    privateShip: { hull, maxHull: hull, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
+      mountRating: book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
+      systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
+      ...(book ? { catalogId: book.id } : {}) },
+  };
+}
+// Where a new miniature goes: the bearing farthest from every other contact on its band, so it does
+// not land on top of a ship (the Keeper then drags it where the scene needs it).
+// `within` limits the candidates to an arc of bearings ([from, to], radians).
+export function freeBearing(contacts, band = 'Standard', taken = null, within = [-Math.PI, Math.PI]) {
+  const near = taken || contacts.filter(c => !c.pose && (c.band === band || !BANDS.includes(band))).map(c => c.bearing);
+  const gap = a => near.reduce((min, b) => Math.min(min, Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))), Math.PI);
+  let best = 0, bestGap = -1;
+  for (let i = 0; i < 24; i++) { const a = -Math.PI + i * Math.PI / 12; if (a >= within[0] && a <= within[1] && gap(a) > bestGap + 1e-9) { best = a; bestGap = gap(a); } }
+  return best;
+}
+// A scene element the Keeper places (chatarra, nave destruida, asteroide, campo de asteroides, baliza).
+export function createPropContact(contacts, kind, { name, size, look, band, bearing } = {}) {
+  if (!Object.hasOwn(PROPS, kind)) throw new Error('Elemento de escena desconocido.');
+  const count = contacts.filter(c => c.kind === kind).length;
+  const fallbackLook = PROP_LOOKS[kind] && Object.keys(PROP_LOOKS[kind])[0];
+  return { id: freeId(contacts, kind), name: String(name || PROPS[kind] + (count ? ' ' + (count + 1) : '')).trim().slice(0, 80), kind,
+    ...(validSize(kind, size) ? { size: roundScale(size) } : {}), ...(fallbackLook ? { look: validLook(kind, look) ? look : fallbackLook } : {}),
+    band: BANDS.includes(band) ? band : 'Standard',
+    bearing: Number.isFinite(bearing) ? bearing : freeBearing(contacts, band), locked: false, visibleDamage: false };
+}
+export const roundScale = size => Math.round(size * 100) / 100;
+export { MODEL_TYPES };

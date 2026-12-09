@@ -7,6 +7,18 @@ export const sanitizeHTML = (html) =>
     FORBID_TAGS: ['iframe', 'object', 'embed', 'script'],
     FORBID_ATTR: ['srcdoc'],
   });
+// A panel that redraws itself (room sync, 3D scene) must not do it under an open vf-select: the
+// list would close before anything can be chosen. Returns true when the redraw has to wait; `redo`
+// then runs once the list closes, after its `change` event.
+export function deferWhileSelecting(root, redo) {
+  const open = root?.querySelector?.('vf-select > [aria-expanded="true"]');
+  if (!open) return false;
+  if (!root.__vfDeferred) {
+    root.__vfDeferred = true;
+    root.addEventListener('vf-close', () => setTimeout(() => { root.__vfDeferred = false; redo(); }), { once: true });
+  }
+  return true;
+}
 export const escapeHTML = (value) =>
   String(value ?? '').replace(
     /[&<>"']/g,
@@ -140,6 +152,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('vf-select')) {
       );
     }
     close() {
+      if (this.popup) this.dispatchEvent(new Event('vf-close', { bubbles: true }));
       this.popup?.remove();
       this.popup = null;
       this.trigger?.setAttribute('aria-expanded', 'false');

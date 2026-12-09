@@ -32,7 +32,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       }
       e.canMove=movable.includes(id);
       e.beacon=item.beacon;
+      e.wide=!!item.wide;
       e.canSelect=item.canSelect!==false;
+      e.bubble.scale.set(...item.scale);
       shields.paint(e.bubble,item);
       const changed=!samePose(e.pose,pose);
       if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) {
@@ -94,14 +96,18 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const p=handles.pointer(e), ray=handles.cast(p);
     const roots=new Map([...ships.values()].map(s=>[s.object,s]));
     for(const h of ray.intersectObjects([...roots.keys()],true)) {
-      if(h.object.name==='plume') continue;
+      // Glows, haloes and gas decorate: a ship behind them still takes the click.
+      if(h.object.name==='plume' || h.object.userData.noPick) continue;
       let node=h.object;
       while(node && !roots.has(node)) node=node.parent;
-      if(node) return roots.get(node);
+      // A pinned scene element lets the click through, to whatever is behind it.
+      if(node && roots.get(node).canSelect) return roots.get(node);
     }
     // A small minimum hit area for distant miniatures.
     let nearest, limit=17;
     for(const entry of ships.values()) {
+      // A belt's centre is empty space (often under a ship): it is picked by its rocks only.
+      if(entry.wide || !entry.canSelect) continue;
       if(Math.abs(entry.object.position.clone().project(camera()).z)>1) continue;
       const d=handles.screen(entry.object.position).distanceTo(p);
       if(d<limit){nearest=entry;limit=d;}
@@ -156,7 +162,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   }
   async function up(e) {
     if(!drag) {
-      if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id);
+      if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id,e);
       press=null;return;
     }
     if(drag.pointerId!==e.pointerId)return;
@@ -167,7 +173,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
-      if(samePose(pose,changed)) return;
+      // A press that didn't move the ship is a touch: it selects it or fires at it while aiming.
+      if(samePose(pose,changed)) { if(entry.canSelect) onPick(entry.id,e); return; }
       entry.pending=changed;
       // Replace the rotation ghost in place. Only translation waits at the origin.
       if(mode==='yaw') at(entry.object,changed);
@@ -181,7 +188,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         if(mode==='yaw') at(entry.object,entry.pose);
         invalidate();
       }
-    } else if(entry.canSelect) onPick(entry.id);
+    } else if(entry.canSelect) onPick(entry.id,e);
   }
   const opts={capture:true,signal:listeners.signal};
   root.addEventListener('pointerdown',pressShip,opts);

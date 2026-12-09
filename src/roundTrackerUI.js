@@ -8,17 +8,28 @@
 // into the round when the party sees them or they stand in the agro area.
 import './roundTracker.css';
 import { store } from './state.js';
-import { escapeHTML as e } from './ui.js';
+import { escapeHTML as e, notify } from './ui.js';
+import { network } from './networkManager.js';
 import { actorPortrait } from './tokenAvatars.js';
 import { nextSpotlightRound, keeperSpotlightPrice } from './combatState.js';
-import { roundRoster, roundRules, roundActivations, roundKeyOf, resetRoundState, roundEligible, inCurrentRound, roundTogglePatch, endOfRoundEffects, DEFAULT_ROUND_RULES } from './roundTracker.js';
+import { roundRoster, roundRules, roundActivations, roundKeyOf, resetRoundState, roundEligible, inCurrentRound, roundTogglePatch, endOfRoundEffects, roundShips, DEFAULT_ROUND_RULES } from './roundTracker.js';
 import { partyEyes } from './canvas/helpers.js';
 
 const isKeeper = () => store.state.userRole === 'keeper' && store.sessionRole !== 'player';
 const holdsTable = () => store.sessionRole !== 'player';
 const tokensById = ids => store.state.tokens.filter(t => ids.includes(t.id));
 
+// A ship of a naval scene (v2.72): a silhouette instead of a portrait; the crew's ship in teal.
+const SHIP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 L19 6 L22 12 L19 18 Z M8 12 L3 8 M8 12 L3 16" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+function shipChipHTML(entry, keeper) {
+  const own = entry.kind === 'own', name = own ? (store.state.starship?.name || entry.name) : entry.name;
+  const state = entry.now ? 'is-now' : entry.done ? 'is-done' : 'is-pending';
+  const status = own ? (entry.done ? 'toda la tripulación ha actuado' : 'la tripulación actúa en sus puestos') : entry.done ? 'ya ha actuado' : 'todavía no ha actuado';
+  return `<button type="button" class="rt-chip ${state} rt-${own ? 'own' : 'ship'}" data-rt-key="${e(entry.key)}" title="${e(name)} · ${status}${keeper && !own ? ' · clic derecho: opciones' : ''}" aria-label="${e(name)}, ${status}">
+    <span class="rt-face"><span class="rt-ship-face">${SHIP_ICON}</span></span><span class="rt-name">${e(name)}</span></button>`;
+}
 function chipHTML(entry, keeper, map) {
+  if (entry.kind === 'ship' || entry.kind === 'own') return shipChipHTML(entry, keeper);
   const t = entry.token, hidden = !keeper && !entry.seen;
   const name = hidden || (!keeper && t.hideName) ? '?????' : entry.name;
   const state = entry.down ? 'is-down' : entry.now ? 'is-now' : entry.done ? 'is-done' : 'is-pending';
@@ -38,7 +49,7 @@ export class RoundTrackerBar {
     this.root.addEventListener('contextmenu', event => this.onMenu(event));
     document.addEventListener('pointerdown', event => { if (this.pop && !this.pop.contains(event.target) && !event.target.closest?.('[data-rt-open]')) this.closePop(); }, true);
     store.subscribe((_, keys = []) => {
-      if (!keys.length || keys.some(k => ['tokens', 'maps', 'activeMapId', 'userRole', 'gmVision'].includes(k))) { this.render(); this.scheduleScan(); }
+      if (!keys.length || keys.some(k => ['tokens', 'maps', 'activeMapId', 'userRole', 'gmVision', 'starship'].includes(k))) { this.render(); this.scheduleScan(); }
     });
     this.render();
     this.scheduleScan();
@@ -48,7 +59,7 @@ export class RoundTrackerBar {
     const map = store.getActiveMap(), keeper = isKeeper();
     const roster = roundRoster(map, store.state.tokens);
     const effects = endOfRoundEffects(map, store.state.tokens, { forPlayers: !keeper });
-    const signature = JSON.stringify([keeper, effects, map?.id, roster.round, roster.done, roster.total, roster.entries.map(x => [x.key, x.name, x.done, x.doneCount, x.live, x.now, x.down, x.seen, x.dying, x.token.hideName, actorPortrait(x.token)])]);
+    const signature = JSON.stringify([keeper, effects, map?.id, roster.round, roster.done, roster.total, roster.entries.map(x => [x.key, x.name, x.done, x.doneCount, x.live, x.now, x.down, x.seen, x.dying, x.token?.hideName, x.token ? actorPortrait(x.token) : x.kind === 'own' ? store.state.starship?.name : x.model])]);
     if (signature === this.signature) return;
     this.signature = signature;
     this.roster = roster; this.effects = effects;
@@ -56,7 +67,7 @@ export class RoundTrackerBar {
     this.root.hidden = false;
     // Many in the round: portraits only (the name is in the tooltip), the one acting keeps its name.
     this.root.classList.toggle('is-compact', roster.entries.length > 5);
-    const pcs = roster.entries.filter(x => x.kind === 'pc'), foes = roster.entries.filter(x => x.kind === 'foe');
+    const pcs = roster.entries.filter(x => x.kind === 'pc' || x.kind === 'own'), foes = roster.entries.filter(x => x.kind === 'foe' || x.kind === 'ship');
     this.root.innerHTML = `<span class="rt-round" title="Ronda de Spotlight de esta escena"><b>RONDA</b><span>${roster.round}</span></span>
       <div class="rt-list">${pcs.map(x => chipHTML(x, keeper, map)).join('')}${pcs.length && foes.length ? '<span class="rt-sep" aria-hidden="true"></span>' : ''}${foes.map(x => chipHTML(x, keeper, map)).join('')}
       ${keeper ? '<button type="button" class="rt-add" data-rt-open="add" title="Añadir un token de la escena a la ronda" aria-label="Añadir a la ronda">+</button>' : ''}</div>
@@ -78,12 +89,22 @@ export class RoundTrackerBar {
     if (!chip) return;
     const entry = this.entry(chip.dataset.rtKey);
     if (!entry || (!isKeeper() && !entry.seen)) return;
+    if (entry.kind === 'ship' || entry.kind === 'own') { this.focusShip(entry); return; }
     this.focusToken(entry);
+  }
+  // A ship of the naval scene: the scene selects it (naval/screen.js listens).
+  focusShip(entry) { window.dispatchEvent(new CustomEvent('veil:naval-select', { detail: { id: entry.kind === 'own' ? 'own' : entry.contactId } })); }
+  // The Keeper's marks on a ship go through the naval scene's authority (one write, with its revision).
+  shipMark(contactId, mark) {
+    const map = store.getActiveMap(), n = map?.naval;
+    if (!n) return;
+    network.requestAction({ type: 'NAVAL_KEEPER', order: 'roundMark', mark, contactId, mapId: map.id, round: n.round, revision: n.revision })
+      .catch(error => notify(error.message, 'error'));
   }
 
   onMenu(event) {
     const chip = event.target.closest('[data-rt-key]');
-    if (!chip || !isKeeper()) return;
+    if (!chip || !isKeeper() || this.entry(chip.dataset.rtKey)?.kind === 'own') return;
     event.preventDefault();
     this.openPop('menu', chip, chip.dataset.rtKey);
   }
@@ -103,7 +124,20 @@ export class RoundTrackerBar {
     const pop = document.createElement('div');
     pop.className = 'rt-pop';
     pop.setAttribute('role', 'menu');
-    if (kind === 'menu') {
+    if (kind === 'menu' && this.entry(key)?.kind === 'ship') {
+      const entry = this.entry(key);
+      pop.innerHTML = `<div class="rt-pop-title">${e(entry.name)} · nave</div>
+        <button type="button" data-act="center">🎯 Seleccionar en la escena</button>
+        ${entry.done ? '<button type="button" data-act="pending">↺ Marcar como pendiente</button>' : '<button type="button" data-act="acted">✔ Marcar como ya actuado</button>'}
+        <hr><button type="button" data-act="out">⏏ Quitar de la ronda (huye o sale de rango)</button>
+        <p class="rt-pop-note">Actuar con ella (maniobra, disparo, sistemas) la marca sola.</p>`;
+      pop.onclick = event => {
+        const act = event.target.closest('[data-act]')?.dataset.act;
+        if (!act) return;
+        this.closePop();
+        if (act === 'center') this.focusShip(entry); else this.shipMark(entry.contactId, act);
+      };
+    } else if (kind === 'menu') {
       const entry = this.entry(key);
       if (!entry) return;
       const price = entry.kind === 'foe' ? keeperSpotlightPrice(map, store.state.tokens) : null;
@@ -124,8 +158,12 @@ export class RoundTrackerBar {
       };
     } else if (kind === 'add') {
       const outside = store.state.tokens.filter(t => roundEligible(t, map) && !inCurrentRound(t, map));
-      pop.innerHTML = `<div class="rt-pop-title">Añadir a la ronda</div>${outside.length ? outside.map(t => `<button type="button" data-add="${e(t.id)}"><img src="${e(actorPortrait(t))}" alt="">${e(t.name)}${t.hidden ? ' <small>(oculto)</small>' : ''}</button>`).join('') : '<p class="rt-pop-empty">Todos los tokens de la escena ya están en la ronda.</p>'}`;
+      const ships = roundShips(map).filter(c => c.roundOut);
+      pop.innerHTML = `<div class="rt-pop-title">Añadir a la ronda</div>${outside.length || ships.length ? outside.map(t => `<button type="button" data-add="${e(t.id)}"><img src="${e(actorPortrait(t))}" alt="">${e(t.name)}${t.hidden ? ' <small>(oculto)</small>' : ''}</button>`).join('') +
+        ships.map(c => `<button type="button" data-add-ship="${e(c.id)}"><span class="rt-ship-face">${SHIP_ICON}</span>${e(c.name)}</button>`).join('') : '<p class="rt-pop-empty">Todos los tokens de la escena ya están en la ronda.</p>'}`;
       pop.onclick = event => {
+        const ship = event.target.closest('[data-add-ship]')?.dataset.addShip;
+        if (ship) { this.closePop(); this.shipMark(ship, 'in'); return; }
         const id = event.target.closest('[data-add]')?.dataset.add;
         if (!id) return;
         this.closePop();

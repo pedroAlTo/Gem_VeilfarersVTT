@@ -157,13 +157,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Starship tab inside sidebar: its panel loads the first time the tab is opened (v2.65.2; the 3D
   // ship combat will hang from it too, and nobody needs it to enter the table).
   const shipPane = document.getElementById('tab_pane_ship');
-  if (shipPane) window.veilMountShip = () => (window.veilShipReady ??= import('./starshipManager.js').then(({ StarshipManager }) => new StarshipManager(shipPane)));
+  if (shipPane) window.veilMountShip = () => (window.veilShipReady ??= Promise.all([import('./starshipManager.js'), import('./starshipSheet.css')]).then(([{ StarshipManager }]) => new StarshipManager(shipPane)));
 
-  // PROJECT ARES — pestaña de combate espacial 3D (carga perezosa: three.js solo al abrir la pestaña)
-  const aresPane = document.getElementById('tab_pane_ares');
-  if (aresPane) window.veilMountAres = () => (window.veilAresReady ??= import('./spaceCombatUI.js')
-    .then(({ SpaceCombatUI }) => { window.veilSpaceCombat = new SpaceCombatUI(aresPane); })
-    .catch(error => { window.veilAresReady = null; console.warn('Space combat unavailable:', error); }));
+  // PROJECT ARES (combate 3D en la barra lateral) está desactivado: el combate naval se juega en la escena
+  // naval de la mesa. El código sigue en spaceCombatUI.js / spaceScene3d.js, sin cargarse.
 
   // Clocks tab inside sidebar
   const clocksPane = document.getElementById('tab_pane_clocks');
@@ -695,7 +692,6 @@ function setupSidebarTabNavigation() {
     sheet: document.getElementById('tab_pane_sheet'),
     clocks: document.getElementById('tab_pane_clocks'),
     ship: document.getElementById('tab_pane_ship'),
-    ares: document.getElementById('tab_pane_ares'),
     roster: document.getElementById('tab_pane_roster'),
     scenes: document.getElementById('tab_pane_scenes'),
     handouts: document.getElementById('tab_pane_handouts'),
@@ -762,7 +758,6 @@ function setupSidebarTabNavigation() {
       tab.classList.add('active');
       const targetKey = tab.dataset.tab;
       if (targetKey === 'ship') window.veilMountShip?.();
-      if (targetKey === 'ares') window.veilMountAres?.();
 
       Object.keys(panes).forEach(k => {
         if (panes[k]) {

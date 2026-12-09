@@ -45,6 +45,17 @@ export const acted = (token, map) => token.roundSpotlight === roundKeyOf(map);
 const baseName = name => String(name || '').replace(/\s*(?:#\s*)?\(?\d+\)?\s*$/, '').trim() || String(name || '');
 const groupKey = token => token.bestiaryMode === 'minion' ? 'minion:' + baseName(token.name).toLowerCase() : 'one:' + token.id;
 
+// Ships of a naval scene (v2.72, user request: «cada nave ha de aparecer en el control de ronda»).
+// The crew's ship opens the bar as a summary of its crew (the characters, who are the ones who act);
+// every other ship of the scene is in the round like an adversary: it has acted once the Keeper acts
+// with it (maneuver, fire, systems) or marks it, and the Keeper can take it out. Scene elements
+// (debris, asteroids, beacons) never take part.
+export const roundShips = map => (map?.naval?.contacts || []).filter(c => c.kind === 'ship' && !c.hidden);
+const shipEntry = (contact, map) => {
+  const done = contact.roundSpotlight === roundKeyOf(map);
+  return { kind: 'ship', key: 'ship:' + contact.id, contactId: contact.id, ids: [], token: null, name: contact.name, model: contact.model || 'corvette',
+    count: 1, live: 1, doneCount: done ? 1 : 0, done, down: false, now: false, seen: true, dying: false };
+};
 // Everybody in the round, in the order of the bar: characters first, then adversaries.
 export function roundRoster(map, tokens = []) {
   if (!map) return { entries: [], done: 0, total: 0, complete: false, round: 1 };
@@ -65,10 +76,15 @@ export function roundRoster(map, tokens = []) {
   };
   const groups = new Map();
   for (const foe of foes) { const key = groupKey(foe); groups.set(key, [...(groups.get(key) || []), foe]); }
-  const entries = [...heroes.map(t => entry('pc', [t])), ...[...groups.values()].map(list => entry('foe', list))];
+  const ships = roundShips(map).filter(c => !c.roundOut).map(c => shipEntry(c, map));
+  const own = map.naval ? [{ kind: 'own', key: 'ship:own', ids: heroes.map(t => t.id), token: null, name: map.naval.shipName || 'Nave de la tripulación', model: 'own',
+    count: 1, live: 1, doneCount: 0, done: heroes.length > 0 && heroes.every(t => acted(t, map)), down: false,
+    now: heroes.some(t => t.hasSpotlight || t.spotlight?.enabled), seen: true, dying: false }] : [];
+  const entries = [...own, ...heroes.map(t => entry('pc', [t])), ...[...groups.values()].map(list => entry('foe', list)), ...ships];
   const counted = [...heroes, ...foes.filter(t => !isDown(t))];
-  const done = counted.filter(t => acted(t, map)).length;
-  return { entries, done, total: counted.length, complete: counted.length > 0 && done === counted.length, round: map.spotlightRound || 1 };
+  const done = counted.filter(t => acted(t, map)).length + ships.filter(x => x.done).length;
+  const total = counted.length + ships.length;
+  return { entries, done, total, complete: total > 0 && done === total, round: map.spotlightRound || 1 };
 }
 export const roundComplete = (map, tokens) => roundRoster(map, tokens).complete;
 
@@ -138,7 +154,13 @@ export function resetRoundState(map, maps, tokens, mode = 'round') {
   const nextMaps = maps.map(m => {
     if (m.id !== map.id) return m;
     const { lastSpotlightId, ...rest } = m; // nobody holds the Spotlight now
-    return { ...rest, ...(combat ? { spotlightRound: 1, keeperBlock: null, keeperRound: null, keeperFree: false }
+    // The ships of a naval scene start over too (combat: every mark, also those taken out).
+    const naval = m.naval && { ...m.naval, contacts: m.naval.contacts.map(c => {
+      if (c.kind !== 'ship') return c;
+      const { roundSpotlight, roundOut, ...other } = c;
+      return combat ? other : roundSpotlight === key ? { ...other, ...(roundOut ? { roundOut } : {}) } : c;
+    }) };
+    return { ...rest, ...(naval ? { naval } : {}), ...(combat ? { spotlightRound: 1, keeperBlock: null, keeperRound: null, keeperFree: false }
       : { ...(m.keeperBlock === key ? { keeperBlock: null } : {}), ...(m.keeperRound === key ? { keeperRound: null } : {}) }) };
   });
   const nextTokens = tokens.map(t => {

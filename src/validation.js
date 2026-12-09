@@ -1,3 +1,4 @@
+import { validSheetFields } from './starshipSheetData.js';
 import { validFlight } from './naval/pose.js';
 import { frameById } from './tokenFrames.js';
 import { validLayout } from './tokenLayout.js';
@@ -173,6 +174,7 @@ export function validateCampaign(data) {
         Object.values(s.systems).every((n) => Number.isInteger(n) && finite(n, 0, 3)),
         'Invalid system Integrity.'
       );
+    assert(validSheetFields(s), 'Invalid starship sheet.');
     // PROJECT ARES — estado de combate espacial 3D (state.starship.combat).
     if (s.combat != null) {
       const c = s.combat;
