@@ -34,6 +34,9 @@ export function mountNavalScreen(viewport, store, network) {
   let camera='orbital', underFire=false, greater=false, useCommand=false;
   // The weapon picked in each sheet (crew ship «own», or an enemy's id) and the edge of the next attack.
   const armed={}; let edge='normal';
+  // The target of the crew's attack chosen in the sheet: a ship's id, 'map' (touch it on the map),
+  // or null to follow the ship last selected.
+  let shotAt=null;
   const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons'};
   let draft={id:'',raw:0,arc:'fore'}; // the Keeper's damage window
   let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',lastHud='',typing=false;
@@ -170,7 +173,15 @@ export function mountNavalScreen(viewport, store, network) {
   };
   // The sheet's weapons: the one picked, the edge, and «Atacar». The crew then touches the enemy
   // (as when aiming from the deck); an enemy ship fires straight at the crew's ship.
-  function weaponPanel(ctx,cards,sheet) {
+  // Ships the crew can fire at: hostile ships still in the fight (allies have a pilot).
+  const foes=ctx=>ctx.n.contacts.filter(c=>c.kind==='ship' && !c.pilotId && !(c.privateShip && c.privateShip.hull<=0));
+  function aimedAt(ctx) {
+    const list=foes(ctx);
+    if(shotAt==='map')return 'map';
+    if(list.some(c=>c.id===shotAt))return shotAt;
+    return list.some(c=>c.id===target)?target:list[0]?.id||'map';
+  }
+  function weaponPanel(ctx,cards,sheet,targets='') {
     if(!cards.length)return '';
     const pick=cards.find(c=>c.id===armed[sheet]) || cards.find(c=>c.ready&&canAct(ctx,c.role)) || cards[0];
     const ok=pick.ready&&canAct(ctx,pick.role), why=pick.ready?'No puedes actuar ahora':pick.why;
@@ -178,11 +189,17 @@ export function mountNavalScreen(viewport, store, network) {
     const edges=EDGES.map(([id,label])=>btn('edge',id,label,{active:edge===id,cls:'nv-edge-'+id})).join('');
     return `<div class="nv-weapons"><small>Armas${sheet==='own'&&cards[0]?.role?' · '+text(actorOf(ctx,pick.role)?.name?.split(' ')[0]||ROLES[pick.role]):''}</small>
       <div class="nv-weapon-list" role="group" aria-label="Arma">${list}</div>
-      <div class="nv-edge" role="group" aria-label="Ventaja">${edges}</div>
-      <div class="nv-row-btns">${btn('attack',sheet+'|'+pick.id,sheet==='own'?'🎯 Atacar':'Atacar a la tripulación',{cls:'primary',disabled:!ok,title:ok?(sheet==='own'?'Después toca la nave enemiga':'Dispara contra nuestra nave'):why})}${ok?'':`<span class="nv-why">${text(why)}</span>`}</div></div>`;
+      <div class="nv-edge" role="group" aria-label="Ventaja">${edges}</div>${targets}
+      <div class="nv-row-btns">${btn('attack',sheet+'|'+pick.id,sheet!=='own'?'Atacar':aimedAt(ctx)==='map'?'🎯 Atacar':'Atacar',{cls:'primary',disabled:!ok,title:ok?(sheet!=='own'?'Dispara contra nuestra nave':aimedAt(ctx)==='map'?'Después toca la nave enemiga':'Dispara contra el objetivo elegido'):why})}${ok?'':`<span class="nv-why">${text(why)}</span>`}</div></div>`;
   }
   // The crew's weapons as the sheet shows them: the shooter's, or (nobody of mine fires) the gunner's, off.
-  const crewWeapons=ctx=>{const own=weapons(ctx);return own.length?own:weaponCards({role:'gunner',ship:ctx.ship}).map(c=>({...c,role:'gunner',ready:false,why:c.why||'Dispara el Artillero'}));};
+  const crewWeapons=(ctx,contact)=>{const own=weapons(ctx,contact);return own.length?own:weaponCards({role:'gunner',ship:ctx.ship}).map(c=>({...c,role:'gunner',ready:false,why:c.why||'Dispara el Artillero'}));};
+  // The crew's attack: weapon, edge and target (a ship of the list, checked against its range, or the map).
+  function crewAttack(ctx) {
+    const at=aimedAt(ctx), contact=ctx.n.contacts.find(c=>c.id===at);
+    const chips=[...foes(ctx).map(c=>btn('shotAt',c.id,c.name+' · '+bandLabel(c.band),{active:at===c.id,cls:'nv-target'})),btn('shotAt','map','🎯 Tocar en el mapa',{active:at==='map',cls:'nv-target'})].join('');
+    return weaponPanel(ctx,crewWeapons(ctx,contact),'own',`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${chips}</div>`);
+  }
   function ownSheet(ctx,movable) {
     const {s,n,ship}=ctx, keeper=ctx.keeper&&editing, ev=evasionSources(ship,n,s.tokens);
     const crew=Object.entries(ROLES).map(([id,label])=>ctx.keeper&&crewOpen
@@ -194,7 +211,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${keeper?`<div class="nv-steps">${step('hull',ship.hull,{max:ship.maxHull,label:'Casco'})}${step('heat',ship.heat,{max:10000,label:'Calor'})}${step('evasion',ev.base,{min:1,max:40,label:'Evas. base'})}${step('mountRating',ship.mountRating||1,{min:1,max:3,label:'MR'})}</div>`
         :`${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}`}
       <span class="nv-meta" title="Base ${ev.base} · Instinct ${ev.instinct} · Motor ${ev.drive}${ev.maneuver?' · Maniobra '+ev.maneuver:''}">Evasión <b>${crewEvasion(ship,n,s.tokens)}</b>${keeper?'':` · MR ${ship.mountRating||1}`}${ship.visible?' · Visible':''}${n.stealth?' · Sigilo':''}${n.pilotEffect.exposed?' · '+ARCS[n.pilotEffect.exposed]+' expuesto':''}</span>
-      ${arcsView(ship.shieldArcs,keeper)}${systemsView(ship.systems,keeper)}${keeper?'':weaponPanel(ctx,crewWeapons(ctx),'own')}${keeper?drive+dc:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}
+      ${arcsView(ship.shieldArcs,keeper)}${systemsView(ship.systems,keeper)}${keeper?'':crewAttack(ctx)}${keeper?drive+dc:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}
       ${keeper?sizeSelect(ship.size):''}
       ${ctx.keeper?`<div class="nv-row-btns">${stealthBtn(n.stealth)}</div>`:''}
       <div class="nv-crew-list"><div class="nv-crew-head"><small>Tripulación</small>${ctx.keeper?btn('seats','',crewOpen?'Listo':'Asignar puestos',{active:crewOpen}):''}</div><div class="nv-crew-grid">${crew}</div></div>
@@ -226,7 +243,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${enemy&&edit?`<div class="nv-steps">${step('hull',enemy.hull,{max:enemy.maxHull,label:'Casco'})}${step('heat',enemy.heat,{max:10000,label:'Calor'})}${step('evasion',enemy.evasion,{min:1,max:40,label:'Evasión'})}${step('mountRating',enemy.mountRating,{min:1,max:3,label:'MR'})}</div>`
         :enemy?`${stat('Casco',enemy.hull,enemy.maxHull,'#f196a2')}${stat('Calor',enemy.heat,enemy.heatCap,'#d9a0d4')}<span class="nv-meta">Evasión <b>${enemy.evasion}</b> · MR ${enemy.mountRating}</span>`:''}
       ${enemy?arcsView(enemy.shieldArcs,edit)+systemsView(enemy.systems,edit):''}
-      ${enemy&&!edit&&enemy.hull>0?weaponPanel(ctx,seatCards(ctx,'keeper',c).filter(x=>x.weapon),c.id):''}
+      ${enemy&&!edit&&enemy.hull>0?weaponPanel(ctx,seatCards(ctx,'keeper',c).filter(x=>x.weapon),c.id,`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${btn('shotAt','own',ctx.ship.name,{active:true,cls:'nv-target',title:'Las naves enemigas disparan contra la nave de la tripulación'})}</div>`):''}
       ${edit&&c.kind==='ship'?sizeSelect(c.size)+`<label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>`:''}
       ${keeper&&!edit&&c.kind==='ship'?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}</div>`:''}
       ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
@@ -435,9 +452,11 @@ export function mountNavalScreen(viewport, store, network) {
   function attack(ref) {
     const i=ref.indexOf('|'), sheet=ref.slice(0,i), cardId=ref.slice(i+1), ctx=read(), shotEdge=edge;
     if(sheet==='own'){
-      const card=weapons(ctx).find(c=>c.id===cardId);
+      const at=aimedAt(ctx), contact=ctx.n.contacts.find(c=>c.id===at);
+      const card=weapons(ctx,contact).find(c=>c.id===cardId);
       if(!card?.ready || !canAct(ctx,card.role)){notify(card?.why||'No puedes disparar ahora','info');return;}
-      aim={role:card.role,cardId:card.id,contactId:'',name:card.name,edge:shotEdge};ring=null;pop=null;openDeck=null;
+      if(contact){target=contact.id;play(card,shotEdge);}
+      else{aim={role:card.role,cardId:card.id,contactId:'',name:card.name,edge:shotEdge};ring=null;pop=null;openDeck=null;}
     } else {
       const contact=ctx.n.contacts.find(c=>c.id===sheet), card=contact&&seatCards(ctx,'keeper',contact).find(c=>c.id===cardId);
       if(!card?.ready || !canAct(ctx,'keeper')){notify(card?.why||'No puedes disparar ahora','info');return;}
@@ -459,6 +478,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='aimCancel')aim=null;
     if(nav==='arm'){const i=value.indexOf('|');armed[value.slice(0,i)]=value.slice(i+1);}
     if(nav==='edge')edge=value;
+    if(nav==='shotAt' && value!=='own')shotAt=value;
     if(nav==='attack'){attack(value);return;}
     if(nav==='deck')openDeck=openDeck===value?null:value;
     if(nav==='select'){selected=value;ring=null;if(read().n.contacts.find(c=>c.id===value)?.kind==='ship')target=value;}
