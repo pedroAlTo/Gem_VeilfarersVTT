@@ -538,3 +538,25 @@ test('a Casco 0 la nave enemiga explota y deja chatarra espacial fija, que ya no
   const debris=current().contacts.find(c=>c.id===fighter.id);
   assert.equal(debris.kind,'wreck'); assert.equal(debris.size,0.5);
 });
+
+test('atacar desde la ficha como con un token 2D: arma, Normal / Ventaja / Desventaja y disparo', async () => {
+  const {store,current,run,command}=await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  // The crew's shot carries the chosen edge to the Duality roll.
+  const seen=[];
+  const roll=act=>{seen.push(act.options);return {total:30,dc:act.options.dc};};
+  for (const edge of [undefined,'normal','advantage','disadvantage']) {
+    resolveNavalAction(store,command('fire',{station:'gunner',weapon:0,...(edge?{edge}:{})}),roll,()=>5);
+    current().pending=[];
+  }
+  assert.deepEqual(seen.map(o=>[o.hasAdvantage,o.hasDisadvantage]),[[false,false],[false,false],[true,false],[false,true]]);
+  assert.throws(()=>resolveNavalAction(store,command('fire',{station:'gunner',weapon:0,edge:'doble'}),roll,()=>5),/Ventaja inválida/);
+  // The enemy's d20 adds or takes away the d6 rolled on the table.
+  const plain=run('enemyFire',{weapon:'pulse',faces:[10]});
+  assert.equal(plain.total,10); assert.equal(plain.advVal,0); assert.equal(plain.disadvVal,0);
+  const up=run('enemyFire',{weapon:'pulse',edge:'advantage',faces:[10,4]});
+  assert.equal(up.advVal,4); assert.equal(up.total,14);
+  const down=run('enemyFire',{weapon:'pulse',edge:'disadvantage',faces:[10,4]});
+  assert.equal(down.disadvVal,4); assert.equal(down.total,6);
+  assert.throws(()=>run('enemyFire',{weapon:'pulse',edge:'x',faces:[10]}),/Ventaja inválida/);
+});

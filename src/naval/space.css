@@ -90,6 +90,19 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .nv-row-btns small { margin-right: 3px; }
 .nv-row-btns button { font-size: 11px; padding: 3px 7px; }
+/* Weapons in the sheet: pick one, choose the edge and attack (as with a 2D token). */
+.nv-weapons { display: grid; gap: 4px; padding-top: 5px; border-top: 1px solid #8a84a740; }
+.nv-weapons > small { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
+.nv-weapon-list { display: grid; gap: 3px; }
+.nv-hud .nv-weapon { display: grid; justify-items: start; gap: 1px; padding: 4px 7px; text-align: left; }
+.nv-weapon b { font-size: 11.5px; font-weight: 650; }
+.nv-weapon small { font: 500 10px/1.2 ui-monospace,monospace; color: #c2c4da; }
+.nv-hud .nv-weapon[aria-pressed="true"] { border-color: #f0718a; box-shadow: inset 3px 0 0 #f0718a; }
+.nv-weapon.off { opacity: .55; }
+.nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+.nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
+.nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }
+.nv-edge .nv-edge-disadvantage[aria-pressed="true"] { border-color: #f0718a; color: #ffd2dc; }
 .nv-size { display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
 .nv-size vf-select { min-width: 0; width: 100%; }
 /* Scene elements (v2.73): type, look and a free scale, edited in place by the Keeper. */

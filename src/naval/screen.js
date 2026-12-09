@@ -20,6 +20,9 @@ const SIDES = { port: 'Babor', starboard: 'Estribor' };
 const ARC_SHORT = { fore: 'Proa', starboard: 'Estr.', aft: 'Popa', port: 'Babor' };
 const OVERCLOCK = ['Weapons', 'Drives', 'Shields', 'Sensors'];
 const DC_STEPS = [10, 12, 15, 20, 25];
+// Attack as with a 2D token (user request): pick the weapon, then Normal, Advantage or Disadvantage, and attack.
+const EDGES = [['disadvantage', 'Desventaja'], ['normal', 'Normal'], ['advantage', 'Ventaja']];
+const EDGE_LABEL = { advantage: 'con Ventaja', disadvantage: 'con Desventaja' };
 const LIST_ICON = { wreck: '✕', hulk: '⌧', asteroid: '●', field: '⁘', belt: '◌', nebula: '☁', star: '✹', planet: '◍', moon: '◐', beacon: '◇' };
 
 export function mountNavalScreen(viewport, store, network) {
@@ -29,6 +32,8 @@ export function mountNavalScreen(viewport, store, network) {
   const surface=root.querySelector('.nv-map'),hud=root.querySelector('.nv-hud'),live=root.querySelector('.nv-live');
   let selected='own', target='skarrh', ring=null, pop=null, aim=null, openDeck=null, deckTimer=0, listOpen=false, crewOpen=false, editing=false;
   let camera='orbital', underFire=false, greater=false, useCommand=false;
+  // The weapon picked in each sheet (crew ship «own», or an enemy's id) and the edge of the next attack.
+  const armed={}; let edge='normal';
   const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons'};
   let draft={id:'',raw:0,arc:'fore'}; // the Keeper's damage window
   let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',lastHud='',typing=false;
@@ -108,7 +113,7 @@ export function mountNavalScreen(viewport, store, network) {
     // A target out of range keeps the aim, so another ship can be touched (or Esc cancels).
     if (!card?.ready || !canAct(ctx,card.role)) { notify(card?.why||'No puedes disparar ahora','info'); refresh(); return; }
     aim=null;
-    play(card);
+    play(card,a.edge);
   }
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id,e) {
@@ -163,6 +168,21 @@ export function mountNavalScreen(viewport, store, network) {
     const players=ctx.s.players||[], current=tok.ownerId&&tok.ownerId!=='keeper'?tok.ownerId:'';
     return `<vf-select data-player="${text(tok.id)}" class="hud-select nv-player" aria-label="Jugador de ${text(tok.name)}" title="Jugador que controla a ${text(tok.name)}"><option value="" ${current?'':'selected'}>🎮 Sin jugador</option>${players.map(p=>`<option value="${text(p.id)}" ${p.id===current?'selected':''}>🎮 ${text(p.name)}</option>`).join('')}${current&&!players.some(p=>p.id===current)?'<option value="'+text(current)+'" selected disabled>🎮 Jugador desconectado</option>':''}</vf-select>`;
   };
+  // The sheet's weapons: the one picked, the edge, and «Atacar». The crew then touches the enemy
+  // (as when aiming from the deck); an enemy ship fires straight at the crew's ship.
+  function weaponPanel(ctx,cards,sheet) {
+    if(!cards.length)return '';
+    const pick=cards.find(c=>c.id===armed[sheet]) || cards.find(c=>c.ready&&canAct(ctx,c.role)) || cards[0];
+    const ok=pick.ready&&canAct(ctx,pick.role), why=pick.ready?'No puedes actuar ahora':pick.why;
+    const list=cards.map(c=>`<button type="button" data-nav="arm" data-value="${text(sheet+'|'+c.id)}" class="nv-weapon${c.ready?'':' off'}" aria-pressed="${c.id===pick.id}" title="${text(c.ready?c.text:c.why||'')}"><b>${text(c.name)}</b><small>${text([c.rollText,c.range].filter(Boolean).join(' · '))}</small></button>`).join('');
+    const edges=EDGES.map(([id,label])=>btn('edge',id,label,{active:edge===id,cls:'nv-edge-'+id})).join('');
+    return `<div class="nv-weapons"><small>Armas${sheet==='own'&&cards[0]?.role?' · '+text(actorOf(ctx,pick.role)?.name?.split(' ')[0]||ROLES[pick.role]):''}</small>
+      <div class="nv-weapon-list" role="group" aria-label="Arma">${list}</div>
+      <div class="nv-edge" role="group" aria-label="Ventaja">${edges}</div>
+      <div class="nv-row-btns">${btn('attack',sheet+'|'+pick.id,sheet==='own'?'🎯 Atacar':'Atacar a la tripulación',{cls:'primary',disabled:!ok,title:ok?(sheet==='own'?'Después toca la nave enemiga':'Dispara contra nuestra nave'):why})}${ok?'':`<span class="nv-why">${text(why)}</span>`}</div></div>`;
+  }
+  // The crew's weapons as the sheet shows them: the shooter's, or (nobody of mine fires) the gunner's, off.
+  const crewWeapons=ctx=>{const own=weapons(ctx);return own.length?own:weaponCards({role:'gunner',ship:ctx.ship}).map(c=>({...c,role:'gunner',ready:false,why:c.why||'Dispara el Artillero'}));};
   function ownSheet(ctx,movable) {
     const {s,n,ship}=ctx, keeper=ctx.keeper&&editing, ev=evasionSources(ship,n,s.tokens);
     const crew=Object.entries(ROLES).map(([id,label])=>ctx.keeper&&crewOpen
@@ -174,7 +194,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${keeper?`<div class="nv-steps">${step('hull',ship.hull,{max:ship.maxHull,label:'Casco'})}${step('heat',ship.heat,{max:10000,label:'Calor'})}${step('evasion',ev.base,{min:1,max:40,label:'Evas. base'})}${step('mountRating',ship.mountRating||1,{min:1,max:3,label:'MR'})}</div>`
         :`${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}`}
       <span class="nv-meta" title="Base ${ev.base} · Instinct ${ev.instinct} · Motor ${ev.drive}${ev.maneuver?' · Maniobra '+ev.maneuver:''}">Evasión <b>${crewEvasion(ship,n,s.tokens)}</b>${keeper?'':` · MR ${ship.mountRating||1}`}${ship.visible?' · Visible':''}${n.stealth?' · Sigilo':''}${n.pilotEffect.exposed?' · '+ARCS[n.pilotEffect.exposed]+' expuesto':''}</span>
-      ${arcsView(ship.shieldArcs,keeper)}${systemsView(ship.systems,keeper)}${keeper?drive+dc:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}
+      ${arcsView(ship.shieldArcs,keeper)}${systemsView(ship.systems,keeper)}${keeper?'':weaponPanel(ctx,crewWeapons(ctx),'own')}${keeper?drive+dc:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}
       ${keeper?sizeSelect(ship.size):''}
       ${ctx.keeper?`<div class="nv-row-btns">${stealthBtn(n.stealth)}</div>`:''}
       <div class="nv-crew-list"><div class="nv-crew-head"><small>Tripulación</small>${ctx.keeper?btn('seats','',crewOpen?'Listo':'Asignar puestos',{active:crewOpen}):''}</div><div class="nv-crew-grid">${crew}</div></div>
@@ -206,6 +226,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${enemy&&edit?`<div class="nv-steps">${step('hull',enemy.hull,{max:enemy.maxHull,label:'Casco'})}${step('heat',enemy.heat,{max:10000,label:'Calor'})}${step('evasion',enemy.evasion,{min:1,max:40,label:'Evasión'})}${step('mountRating',enemy.mountRating,{min:1,max:3,label:'MR'})}</div>`
         :enemy?`${stat('Casco',enemy.hull,enemy.maxHull,'#f196a2')}${stat('Calor',enemy.heat,enemy.heatCap,'#d9a0d4')}<span class="nv-meta">Evasión <b>${enemy.evasion}</b> · MR ${enemy.mountRating}</span>`:''}
       ${enemy?arcsView(enemy.shieldArcs,edit)+systemsView(enemy.systems,edit):''}
+      ${enemy&&!edit&&enemy.hull>0?weaponPanel(ctx,seatCards(ctx,'keeper',c).filter(x=>x.weapon),c.id):''}
       ${edit&&c.kind==='ship'?sizeSelect(c.size)+`<label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>`:''}
       ${keeper&&!edit&&c.kind==='ship'?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}</div>`:''}
       ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
@@ -314,7 +335,7 @@ export function mountNavalScreen(viewport, store, network) {
     const html=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
         <div class="nv-ships nv-card">${btn('list','',`Naves (${n.contacts.length}) ${listOpen?'▴':'▾'}`,{active:listOpen})}${list}</div></div>
       <div class="nv-cam">${btn('camera','orbital','Orbital',{active:camera==='orbital',disabled:fallback})}${btn('camera','top','Cenital',{active:camera==='top'})}${fallback?'':btn('camera','detail','Enfocar',{active:camera==='detail'})}${btn('labels','','Textos',{active:!labelsOff,title:'Mostrar u ocultar los textos de la escena (V)'})}</div></div>
-    ${aim?`<div class="nv-aim nv-card" role="status">🎯 <b>${text(aim.name)}</b> · toca ${aim.role==='keeper'?'la nave de la tripulación':'la nave enemiga'} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
+    ${aim?`<div class="nv-aim nv-card" role="status">🎯 <b>${text(aim.name)}</b>${aim.edge&&EDGE_LABEL[aim.edge]?' '+EDGE_LABEL[aim.edge]:''} · toca ${aim.role==='keeper'?'la nave de la tripulación':'la nave enemiga'} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
     <aside class="nv-sel nv-card ${sel?(sel.kind!=='ship'?'beacon':sel.pilotId?'ally':'hostile'):'own'}" aria-label="Ficha de la nave seleccionada">${sel?contactSheet(ctx,sel):ownSheet(ctx,movable)}${sel?btn('select','own','← Nuestra nave',{cls:'nv-back'}):''}</aside>
     ${damageWindow(ctx)}${deckHtml(ctx)}${ring?ringHtml(ctx):''}${pop?popover(ctx):''}`);
     // Nothing changed (another sync of the room): keep the HUD as it is, hover and all.
@@ -352,14 +373,19 @@ export function mountNavalScreen(viewport, store, network) {
       if(station && rolls){
         const contact=n.contacts.find(c=>c.id===payload.contactId);
         const groups=[{qty:1,sides:12,role:'Hope',theme:'vfHope'},{qty:1,sides:12,role:'Fear',theme:'vfFear'}];
-        if(ship.hull<=2 || ((GUNNERS.includes(station) || order==='fire') && (contact?.locked || n.pilotEffect.aim || n.pilotEffect.flankId===contact?.id))) groups.push({qty:1,sides:6,role:'Edge',theme:'vfNeutral'});
+        // The d6 of Advantage or Disadvantage (they cancel each other, as the rules do).
+        const adv=((GUNNERS.includes(station) || order==='fire') && (contact?.locked || n.pilotEffect.aim || n.pilotEffect.flankId===contact?.id)) || payload.edge==='advantage';
+        const dis=ship.hull<=2 || payload.edge==='disadvantage';
+        if(adv!==dis) groups.push({qty:1,sides:6,role:adv?'Advantage':'Disadvantage',theme:'vfNeutral'});
         const faces=await window.veilDiceRoller?.roll3D?.(groups,label||ROLES[station]);if(Array.isArray(faces))payload.faces=faces;
       }
       // The Keeper rolls an enemy ship's d20 in 3D too, with the d6 when it has the edge.
       if(!station && (order==='enemyMove' || order==='enemyFire')){
         const contact=n.contacts.find(c=>c.id===payload.contactId);
         const groups=[{qty:1,sides:20,role:'Attack',theme:'vfNeutral'}];
-        if(order==='enemyFire' && contact && n.pilotEffect.exposed && n.pilotEffect.exposed===arcFacing(n,'own',contact.id)) groups.push({qty:1,sides:6,role:'Advantage',theme:'vfNeutral'});
+        const adv=order==='enemyFire' && ((contact && n.pilotEffect.exposed && n.pilotEffect.exposed===arcFacing(n,'own',contact.id)) || payload.edge==='advantage');
+        const dis=order==='enemyFire' && payload.edge==='disadvantage';
+        if(adv!==dis) groups.push({qty:1,sides:6,role:adv?'Advantage':'Disadvantage',theme:'vfNeutral'});
         const faces=await window.veilDiceRoller?.roll3D?.(groups,(contact?.name||'')+' · '+label);if(Array.isArray(faces))payload.faces=faces;
       }
       if(disposed || store.getActiveMap()?.id!==map.id)return;
@@ -375,18 +401,19 @@ export function mountNavalScreen(viewport, store, network) {
     }catch(error){notify(error.message,'error');if(!disposed)live.textContent=error.message;}
     finally{busy=false;refresh();}
   }
-  function play(card) {
+  function play(card,shotEdge='normal') {
     const ctx=read();
     if(!card || !card.ready || !canAct(ctx,card.role))return;
     ring=null;pop=null;
-    const p=card.play, contactId=card.contactId||target;
-    if(card.role==='keeper'){send(p.order,{contactId,move:p.move,weapon:p.weapon},{label:card.name});return;}
+    const p=card.play, contactId=card.contactId||target, withEdge=card.weapon&&shotEdge!=='normal'?{edge:shotEdge}:{};
+    const label=card.name+(withEdge.edge?' · '+EDGE_LABEL[shotEdge]:'');
+    if(card.role==='keeper'){send(p.order,{contactId,move:p.move,weapon:p.weapon,...withEdge},{label});return;}
     if(p.order==='drive'){send('drive',{drive:p.drive},{station:card.role});return;}
-    const extra={...p,contactId,arc:card.params?.includes('side')?opt.side:opt.arc,from:opt.from,to:opt.to,underFire,command:useCommand&&!!card.rolls};
+    const extra={...p,...withEdge,contactId,arc:card.params?.includes('side')?opt.side:opt.arc,from:opt.from,to:opt.to,underFire,command:useCommand&&!!card.rolls};
     if(card.params?.includes('system')||card.params?.includes('repair'))extra.system=opt.system;
     if(card.params?.includes('overclock'))extra.system=opt.overclock;
     if(card.params?.includes('greater'))extra.greater=greater;
-    send(p.order,extra,{station:card.role,rolls:!!card.rolls || extra.command,label:card.name});
+    send(p.order,extra,{station:card.role,rolls:!!card.rolls || extra.command,label});
   }
   // Pressing a card: straight to the table, or a small window first when it asks for options.
   function choose(ref,point) {
@@ -404,6 +431,20 @@ export function mountNavalScreen(viewport, store, network) {
     }
     play(card);
   }
+  // «Atacar» in a sheet: the crew aims and touches the enemy; the Keeper's enemy fires at the crew.
+  function attack(ref) {
+    const i=ref.indexOf('|'), sheet=ref.slice(0,i), cardId=ref.slice(i+1), ctx=read(), shotEdge=edge;
+    if(sheet==='own'){
+      const card=weapons(ctx).find(c=>c.id===cardId);
+      if(!card?.ready || !canAct(ctx,card.role)){notify(card?.why||'No puedes disparar ahora','info');return;}
+      aim={role:card.role,cardId:card.id,contactId:'',name:card.name,edge:shotEdge};ring=null;pop=null;openDeck=null;
+    } else {
+      const contact=ctx.n.contacts.find(c=>c.id===sheet), card=contact&&seatCards(ctx,'keeper',contact).find(c=>c.id===cardId);
+      if(!card?.ready || !canAct(ctx,'keeper')){notify(card?.why||'No puedes disparar ahora','info');return;}
+      play(card,shotEdge);
+    }
+    edge='normal';refresh();
+  }
   function edit(button) {
     const stepper=button.closest('.nv-step'), field=stepper?.dataset.field, sub=stepper?.dataset.sub, value=Number(button.dataset.value);
     if(!field || !Number.isInteger(value))return;
@@ -416,6 +457,9 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='play'){play(findCard(read(),pop));return;}
     if(nav==='close'){ring=null;pop=null;useCommand=false;}
     if(nav==='aimCancel')aim=null;
+    if(nav==='arm'){const i=value.indexOf('|');armed[value.slice(0,i)]=value.slice(i+1);}
+    if(nav==='edge')edge=value;
+    if(nav==='attack'){attack(value);return;}
     if(nav==='deck')openDeck=openDeck===value?null:value;
     if(nav==='select'){selected=value;ring=null;if(read().n.contacts.find(c=>c.id===value)?.kind==='ship')target=value;}
     if(nav==='list')listOpen=!listOpen;
