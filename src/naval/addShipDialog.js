@@ -9,7 +9,7 @@ import { network } from '../networkManager.js';
 import { dossierDialog } from '../dossierDialog.js';
 import { escapeHTML as e, notify } from '../ui.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { SHIP_CATALOG, CATALOG_GROUPS, MODEL_TYPES, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById } from './shipCatalog.js';
+import { SHIP_CATALOG, CATALOG_GROUPS, MODEL_TYPES, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById, defaultSheetFor, MOUNT_RATINGS } from './shipCatalog.js';
 import { WEAPONS, PROPS, PROP_LOOKS, PROP_SCALE, BANDS } from './encounter.js';
 
 const keeper = () => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
@@ -31,10 +31,11 @@ export function weaponOptions(tier, selectedId = '') {
 }
 const sizeOptions = value => SHIP_SIZES.map(s => option(String(s.value), `${s.label} ×${s.value}`, s.value === value)).join('');
 const modelOptions = value => Object.entries(MODEL_TYPES).map(([id, m]) => option(id, m.label + (m.file || m.build ? '' : ' · modelo provisional'), id === value)).join('');
+const mrOptions = value => MOUNT_RATINGS.map(m => option(String(m.value), m.label, m.value === value)).join('');
 const bandOptions = value => BANDS.slice(1).map(b => option(b, b, b === value)).join('');
 
 function statsHTML(book) {
-  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 22, Armor 6 por arco, Evasion 12 y MR ×2 (corbeta estándar). El Keeper la ajusta luego desde su ficha en la escena.</p>';
+  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 22, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
   const scale = scaleOf(book.tier);
   const cell = (label, value) => `<div class="nv-add-stat"><small>${e(label)}</small><b>${e(String(value))}</b></div>`;
   return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
@@ -64,6 +65,7 @@ export function openAddShip({ tab = 'ship' } = {}) {
         <label class="dossier-field"><span>Modelo 3D</span><vf-select class="hud-select" data-f="model"></vf-select></label>
         <label class="dossier-field"><span>Tamaño en la mesa</span><vf-select class="hud-select" data-f="size"></vf-select></label>
       </div>
+      <label class="dossier-field" title="El daño de cada arma de la nave se multiplica por este valor. Por defecto, el del libro (o la escala del casco)."><span>Mount Rating</span><vf-select class="hud-select" data-f="mr"></vf-select></label>
       <fieldset class="nv-add-weapons"><legend>Armas montadas <small></small></legend><div></div></fieldset>
       <p class="dossier-error" role="alert"></p>
       <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Añadir nave</button></div>
@@ -82,19 +84,22 @@ export function openAddShip({ tab = 'ship' } = {}) {
     </form>`, 'nv-add-dialog');
   const $ = sel => modal.querySelector(sel);
   const field = name => modal.querySelector(`[data-f="${name}"]`);
-  let weapons = [];
+  let weapons = [], nameTouched = false, bookByHand = false;
   const showTab = id => {
     modal.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
     modal.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== id; });
   };
   modal.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   // Choosing a ship of the book fills everything: name, model, size, its weapons up to its hardpoints.
-  function applyBook() {
+  // A 3D model picked by hand is kept (the model's default sheet brought that ship).
+  function applyBook(keepModel = '') {
     const book = shipById(field('catalog').value);
-    const tier = book?.tier || 2, slots = book?.hardpoints || 2;
-    field('name').value = book?.name || 'Nave';
+    const tier = book?.tier || 2, slots = book?.hardpoints || 2, model = keepModel || book?.model || 'corvette';
+    if (!nameTouched) field('name').value = book?.name || 'Nave';
     // A vf-select keeps the last value picked by hand: set it as well as the options.
-    field('model').innerHTML = modelOptions(book?.model || 'corvette'); field('model').value = book?.model || 'corvette';
+    field('model').innerHTML = modelOptions(model); field('model').value = model;
+    const mr = book?.mr || mountRatingFor(tier);
+    field('mr').innerHTML = mrOptions(mr); field('mr').value = String(mr);
     field('size').innerHTML = sizeOptions(sizeForTier(tier)); field('size').value = String(sizeForTier(tier));
     $('.nv-add-book').innerHTML = statsHTML(book);
     const allowed = familiesFor(tier);
@@ -112,12 +117,18 @@ export function openAddShip({ tab = 'ship' } = {}) {
     $('[data-look-field]').hidden = !looks;
     if (looks) { const first = Object.keys(looks)[0]; field('propLook').innerHTML = Object.entries(looks).map(([id, label]) => option(id, label, id === first)).join(''); field('propLook').value = first; }
   }
-  modal.addEventListener('input', event => { if (event.target.dataset.f === 'propScale') field('propScaleOut').textContent = '×' + Number(event.target.value).toFixed(1); });
+  modal.addEventListener('input', event => { if (event.target.dataset.f === 'name') nameTouched = !!event.target.value.trim(); if (event.target.dataset.f === 'propScale') field('propScaleOut').textContent = '×' + Number(event.target.value).toFixed(1); });
   modal.addEventListener('change', event => {
     if (event.target.name === 'prop') { applyProp(); return; }
     const target = event.target.closest('[data-f], [data-weapon]');
     if (!target) return;
-    if (target.dataset.f === 'catalog') applyBook();
+    if (target.dataset.f === 'catalog') { bookByHand = true; applyBook(); }
+    // Choosing the 3D model brings its predefined sheet. A ship of the book picked by hand stays:
+    // then the model only changes its look.
+    if (target.dataset.f === 'model' && !bookByHand) {
+      const model = target.value, sheet = defaultSheetFor(model);
+      if (sheet && sheet.id !== field('catalog').value) { field('catalog').value = sheet.id; applyBook(model); }
+    }
     if (target.dataset.weapon !== undefined) { weapons[Number(target.dataset.weapon)] = target.value; renderWeapons(shipById(field('catalog').value)?.tier || 2); }
   });
   const send = async (form, payload) => {
@@ -137,8 +148,8 @@ export function openAddShip({ tab = 'ship' } = {}) {
     const name = field('name').value.trim();
     if (!name) { $('[data-pane="ship"] .dossier-error').textContent = 'Ponle un nombre.'; return; }
     const catalogId = field('catalog').value;
-    send(event.target, { order: 'addShip', ship: { ...(catalogId ? { catalogId } : {}), name, model: field('model').value, size: Number(field('size').value),
-      band: field('band').value, weapons: weapons.filter(Boolean) } });
+    send(event.target, { order: 'addShip', ship: { catalogId, name, model: field('model').value, size: Number(field('size').value),
+      band: field('band').value, weapons: weapons.filter(Boolean), mountRating: Number(field('mr').value) } });
   };
   $('[data-pane="prop"]').onsubmit = event => {
     event.preventDefault();

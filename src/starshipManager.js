@@ -16,7 +16,9 @@ import {
   applyClass, applyCatalog, shipEvasion, shipSheet,
 } from './starshipSheetData.js';
 import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, FAMILIES,
-  familiesFor, scaleOf, mountRatingFor, weaponById, moduleById, shipById } from './naval/shipCatalog.js';
+  familiesFor, scaleOf, mountRatingFor, weaponById, moduleById, shipById, MOUNT_RATINGS, validMountRating } from './naval/shipCatalog.js';
+// Where the Mount Rating comes from, when it is not the hull scale's: the book or the Keeper's choice.
+const mrNote = ship => { const book = shipById(ship.catalogId)?.mr, scale = mountRatingFor(ship.tier); return ship.mountRating === (book || scale) ? (book && book !== scale ? ' (según el libro)' : '') : ' (elegido a mano)'; };
 
 // Book selectors of the sheet (v2.72, user request: «añade selector para armas, componentes,
 // tripulación, class, etc.… Todos los selectores tienen datos de los libros»). vf-select has no
@@ -174,7 +176,8 @@ export class StarshipManager {
       <div class="ss-heat ${ship.heat > ship.heatCap ? 'is-over' : ''}"><b>${ship.heat}<small>/${ship.heatCap}</small></b><span>Heat</span><small>Cap</small>
         ${keeper ? `<div class="ss-step"><button type="button" data-act="heat" data-delta="-1" aria-label="−1 Heat">−</button><button type="button" data-act="heat" data-delta="1" aria-label="+1 Heat">+</button></div>` : ''}</div>
       <div class="ss-mr" title="Mount Rating: el daño de cada arma de la nave se multiplica por este valor (escala del casco, Corebook cap. 17)"><b>×${ship.mountRating}</b><span>Mount Rating</span>
-        <small>${esc(scaleOf(ship.tier).label)} · Tier ${ship.tier}</small><small>Daño de armas ×${ship.mountRating}${ship.mountRating !== mountRatingFor(ship.tier) ? ' (según el libro)' : ''}</small></div>
+        <small>${esc(scaleOf(ship.tier).label)} · Tier ${ship.tier}</small><small>Daño de armas ×${ship.mountRating}${mrNote(ship)}</small>
+        ${keeper ? `<div class="ss-mr-pick" role="group" aria-label="Mount Rating">${MOUNT_RATINGS.map(m => `<button type="button" data-act="mr" data-value="${m.value}" aria-pressed="${m.value === ship.mountRating}" title="${esc(m.label)}">×${m.value}</button>`).join('')}</div>` : ''}</div>
     </section>
     ${ship.feature ? `<p class="ss-feature"><b>${esc(ship.feature)}.</b> ${esc(ship.featureText)}</p>` : ''}
     ${critical || dying ? `<p class="ss-alert">${dying ? 'Hull 0 · Dying' : 'Critically Damaged · Disadvantage'}</p>` : ''}
@@ -361,6 +364,8 @@ export class StarshipManager {
     switch (act) {
       case 'hull': this.updateShip({ hull: Math.max(0, Math.min(ship.maxHull, ship.hull + d)) }); if (d < 0) audio.playExplosion(); return;
       case 'heat': return this.updateShip({ heat: Math.max(0, ship.heat + d) });
+      // Mount Rating chosen by the Keeper (×1–×3); the Tier or the book give the default.
+      case 'mr': { const mr = Number(button.dataset.value); return validMountRating(mr) && mr !== ship.mountRating ? this.updateShip({ mountRating: mr }) : undefined; }
       case 'arc': return this.updateShip({ shieldArcs: { ...ship.shieldArcs, [button.dataset.arc]: Math.max(0, ship.shieldArcs[button.dataset.arc] + d) } });
       case 'system': return this.updateShip({ systems: { ...ship.systems, [button.dataset.system]: Number(button.dataset.value) } });
       case 'drive': {

@@ -2279,12 +2279,18 @@ export const PAIRS = [
   ["CHATARRA ESPACIAL", "SPACE JUNK"], ["NAVE DESTRUIDA", "DESTROYED SHIP"], ["ASTEROIDE", "ASTEROID"], ["CAMPO DE ASTEROIDES", "ASTEROID FIELD"],
   ["CINTURÓN DE ASTEROIDES", "ASTEROID BELT"], ["NEBULOSA", "NEBULA"], ["ESTRELLA", "STAR"], ["PLANETA", "PLANET"], ["LUNA", "MOON"], ["BALIZA", "BEACON"], ["CONTACTO", "CONTACT"],
   // Modelos 3D de la escena naval (los nombres propios se quedan; el tipo de nave se traduce)
+  // Hull names of the books stay English in the Spanish table (only Spanish → English).
+  ...['Shuttle', 'Fighter', 'Gunboat', 'Courier ship', 'Mining skiff', 'Light freighter', 'Yacht', 'Science vessel', 'Heavy freighter',
+    'Corvette', 'Frigate', 'Destroyer', 'Carrier', 'Cruiser', 'Battleship', 'Platform'].map(w => [w, w]),
   ["Lanzadera", "Shuttle"], ["Caza", "Fighter"], ["Cañonera", "Gunboat"], ["Nave correo", "Courier ship"], ["Esquife minero", "Mining skiff"],
   ["Carguero ligero", "Light freighter"], ["Yate", "Yacht"], ["Nave científica", "Science vessel"], ["Carguero pesado", "Heavy freighter"],
   ["Corbeta", "Corvette"], ["Fragata", "Frigate"], ["Destructor", "Destroyer"], ["Portanaves", "Carrier"], ["Crucero", "Cruiser"],
   ["Acorazado", "Battleship"], ["Plataforma", "Platform"], ["Aurum-Striker (Casa Solari)", "Aurum-Striker (House Solari)"],
   ["Solaris-Gloria (Casa Solari)", "Solaris-Gloria (House Solari)"], ["Kryx-Titán (Flota Acorazada)", "Kryx-Titan (Armored Fleet)"],
   ["Estación Aguja-Celeste (humana)", "Aguja-Celeste Station (human)"],
+  ["Nave personalizada (sin datos del libro)", "Custom ship (no book data)"],
+  ["El daño de cada arma de la nave se multiplica por este valor. Por defecto, el del libro (o la escala del casco).", "Each of the ship's weapons multiplies its damage by this value. By default, the book's (or the hull scale's)."],
+  ["Sin datos del libro: la nave entra con Casco 22, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.", "No book data: the ship enters with Hull 22, Armor 6 per arc and Evasion 12 (a standard corvette), with the chosen Mount Rating. The Keeper adjusts it later from its sheet in the scene."],
   // Barra de rondas y reparto
   ["RONDA", "ROUND"], ["+ RONDA", "+ ROUND"], ["− RONDA", "− ROUND"], ["Nueva ronda ▸", "New round ▸"],
   ["Añadir a la ronda", "Add to the round"], ["Control de rondas", "Round control"], ["Reglas de entrada en la ronda", "Round entry rules"],
@@ -2569,10 +2575,13 @@ export const PATTERNS = [
   ["Fuera de alcance ({_a})", "Out of range ({_a})"],
   ["NAVE HOSTIL · {_m}", "HOSTILE SHIP · {_m}"], ["NAVE ALIADA · {_m}", "ALLIED SHIP · {_m}"], ["NAVE NEUTRAL · {_m}", "NEUTRAL SHIP · {_m}"],
   ["{_a}. Elige el arma y toca la nave enemiga: Finesse contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.", "{_a}. Choose the weapon and tap the enemy ship: Finesse against its Evasion; on a hit, the damage strikes the Armor Slots of the arc facing you first, then the Hull."],
+  // The English forms stay English (Starship Sheet: «Mount Rating», «Heat Cap», «Drive Modes»): the
+  // first pattern that matches wins, so these identities go before their Spanish pairs.
+  ...['Mount', 'Heat', 'Hull', 'Evasion', 'Port', 'Starboard', 'Stbd.', 'Fore', 'Aft', 'Weapon', 'Drive'].map(w => [`${w} {_a}`, `${w} {_a}`]),
   ["Motor {_a}", "Drive {_a}"], ["Base {_a} · Instinct {_b} · Motor {_c}", "Base {_a} · Instinct {_b} · Drive {_c}"],
   ["Casco {_n}", "Hull {_n}"], ["Calor {_n}", "Heat {_n}"], ["Evasión {_n}", "Evasion {_n}"], ["Babor {_n}", "Port {_n}"], ["Estribor {_n}", "Starboard {_n}"],
   ["Estr. {_n}", "Stbd. {_n}"], ["Proa {_n}", "Fore {_n}"], ["Popa {_n}", "Aft {_n}"], ["Arma {_n}", "Weapon {_n}"], ["Montura {_n}", "Mount {_n}"],
-  ["{_a} · daño de armas × MR {_b}", "{_a} · weapon damage × MR {_b}"], ["Daño de armas ×{_n} (según el libro)", "Weapon damage ×{_n} (per the book)"], ["Daño de armas ×{_n}", "Weapon damage ×{_n}"],
+  ["{_a} · daño de armas × MR {_b}", "{_a} · weapon damage × MR {_b}"], ["Daño de armas ×{_n} (según el libro)", "Weapon damage ×{_n} (per the book)"], ["Daño de armas ×{_n} (elegido a mano)", "Weapon damage ×{_n} (chosen by hand)"], ["Daño de armas ×{_n}", "Weapon damage ×{_n}"],
   ["· {_a} hardpoints · familias {_b}", "· {_a} hardpoints · families {_b}"], ["· familias: {_b}", "· families: {_b}"],
   ["Jugador de {_a}", "Player of {_a}"], ["Jugador que controla a {_a}", "Player controlling {_a}"],
   ["Sesión: {_a}", "Session: {_a}"],

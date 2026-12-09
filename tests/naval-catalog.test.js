@@ -2,7 +2,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { SHIP_CATALOG, SHIP_WEAPONS, MODEL_TYPES, mountRatingFor, familiesFor, shipById, validModel } from '../src/naval/shipCatalog.js';
+import { SHIP_CATALOG, SHIP_WEAPONS, MODEL_TYPES, mountRatingFor, familiesFor, shipById, validModel, MODEL_SHEETS, defaultSheetFor, validMountRating } from '../src/naval/shipCatalog.js';
 import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
 import { roundRoster, resetRoundState } from '../src/roundTracker.js';
 import { applyCatalog, shipSheet, validSheetFields } from '../src/starshipSheetData.js';
@@ -84,7 +84,28 @@ test('«Añadir nave» crea una nave del libro con su modelo, tamaño y armas, y
   const fired = run('enemyFire', { contactId: added.id, weapon: 'heavy-missile', faces: [20] });
   assert.ok(fired.navalOutcome);
   assert.throws(() => run('addShip', { ship: { name: 'x'.repeat(81) } }), /Nombre/);
+  // With only a 3D model, the ship takes that model's predefined sheet; '' is an explicit custom ship.
+  const added2 = order => { const { contactId } = run('addShip', order); return current().contacts.find(c => c.id === contactId); };
+  const kryx = added2({ ship: { name: 'Titán', model: 'kryx' } });
+  const heavy = shipById(MODEL_SHEETS.kryx);
+  assert.equal(kryx.model, 'kryx'); assert.equal(kryx.privateShip.catalogId, heavy.id);
+  assert.equal(kryx.privateShip.maxHull, heavy.hull); assert.equal(kryx.privateShip.mountRating, 3);
+  const bare = added2({ ship: { catalogId: '', name: 'Casco suelto', model: 'kryx' } });
+  assert.equal(bare.privateShip.catalogId, undefined); assert.equal(bare.privateShip.maxHull, 22);
+  // The Keeper chooses the Mount Rating, over the book's.
+  const light = added2({ ship: { catalogId: book.id, name: 'Ligera', mountRating: 1 } });
+  assert.equal(light.privateShip.mountRating, 1);
+  assert.throws(() => run('addShip', { ship: { name: 'Mala', mountRating: 4 } }), /MR/);
   assert.ok(validateCampaign({ ...store.state }) !== false);
+});
+
+test('cada modelo 3D tiene una ficha del libro por defecto', () => {
+  for (const model of Object.keys(MODEL_TYPES)) {
+    const sheet = defaultSheetFor(model);
+    assert.ok(sheet, model + ' sin ficha por defecto');
+    assert.ok(validMountRating(sheet.mr), model);
+  }
+  assert.equal(defaultSheetFor('nope'), null);
 });
 
 test('el Keeper coloca elementos de escena que solo él mueve y nunca son objetivo', async () => {
