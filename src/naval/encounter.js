@@ -133,6 +133,7 @@ export function publicEncounter(n) {
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
   const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc };
+  if (n.explosion) extra.explosion = { revision: n.explosion.revision, id: n.explosion.id };
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
@@ -143,6 +144,8 @@ export function publicEncounter(n) {
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 // Token sizes of the miniatures (fighter ×0.5 … space giant ×2.5), as in the ship sheet.
 export const SIZES = [0.5, 1, 1.5, 2, 2.5];
+// A wreck is the debris an enemy leaves at 0 Hull: fixed like a beacon, never a target.
+export const KINDS = ['ship', 'beacon', 'wreck'];
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
@@ -158,8 +161,9 @@ export function validEncounter(n) {
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   const impact = n.impact;
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc))) return false;
+  if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return n.contacts.every(c => {
-    if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
+    if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
         !BANDS.includes(c.band) || (c.size !== undefined && !SIZES.includes(c.size)) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;

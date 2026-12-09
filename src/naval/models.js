@@ -3,17 +3,20 @@ import { createHullMaterials } from './ships/materials.js';
 import { buildVagrantStar } from './ships/vagrantStar.js';
 import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
+import { buildWreck } from './ships/wreck.js';
 
 // Geometry, materials and the plating tile belong to this encounter. Contacts only own their transforms.
 export function createShipModels() {
   const { materials, dispose } = createHullMaterials();
   const freighter = buildVagrantStar(materials);
   const templates = new Map([['freighter',freighter.model]]);
+  let wreckMaterials = null;
   function contact(kind) {
     if (!templates.has(kind)) {
       let model;
       if (kind === 'fighter') model = buildFighter(materials);
       else if (kind === 'ship') model = buildCrimsonSkarrh(materials).model;
+      else if (kind === 'wreck') { const wreck = buildWreck(); model = wreck.model; wreckMaterials = wreck.dispose; }
       else model = new T.Mesh(new T.OctahedronGeometry(.25),materials.beacon);
       templates.set(kind,model);
     }
@@ -28,6 +31,7 @@ export function createShipModels() {
       for (const template of templates.values()) template.traverse(part => part.geometry?.dispose());
       freighter.outline.geometry.dispose();
       templates.clear();
+      wreckMaterials?.();
       dispose();
     },
   };

@@ -168,7 +168,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
-      if(samePose(pose,changed)) return;
+      // A press that didn't move the ship is a touch: it selects it or fires at it while aiming.
+      if(samePose(pose,changed)) { if(entry.canSelect) onPick(entry.id,e); return; }
       entry.pending=changed;
       // Replace the rotation ghost in place. Only translation waits at the origin.
       if(mode==='yaw') at(entry.object,changed);

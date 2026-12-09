@@ -86,8 +86,43 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const shell = new T.Mesh(new T.SphereGeometry(.42,16,12), new T.MeshBasicMaterial({color,transparent:true,opacity:.8,wireframe:true,depthWrite:false}));
     shell.position.copy(at); burst.add(shell); flashStarted = performance.now();
   }
+  // A destroyed ship: a fireball, a shock ring and sparks where the wreck now drifts.
+  const boom = new T.Group(), blastLight = new T.PointLight(0xff9a4a, 0, 9, 1.6);
+  scene.add(boom, blastLight);
+  let seenExplosion = null, boomStarted = null, sparks = [];
+  function explode(at, scale) {
+    disposeObjects(boom); boom.clear(); boom.position.fromArray(at); boom.scale.setScalar(scale);
+    const fire = new T.Mesh(new T.SphereGeometry(.5,20,14), new T.MeshBasicMaterial({color:0xffb25e,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+    const core = new T.Mesh(new T.SphereGeometry(.3,16,12), new T.MeshBasicMaterial({color:0xfff2c8,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+    const shock = new T.Mesh(new T.RingGeometry(.9,1.05,48), new T.MeshBasicMaterial({color:0xffd3a1,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false}));
+    shock.rotation.x = -Math.PI/2;
+    const count = 70, spread = new Float32Array(count*3);
+    sparks = Array.from({length:count},(_,i)=>{
+      const a = i*2.39996, up = ((i*37)%19)/19 - .35, speed = 2.2 + (i%7)*.5;
+      return new T.Vector3(Math.cos(a)*speed, up*speed*.7, Math.sin(a)*speed);
+    });
+    const dots = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(spread,3)),
+      new T.PointsMaterial({color:0xffc27a,size:.09,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+    blastLight.position.fromArray(at);
+    boom.add(fire, core, shock, dots);
+    boom.visible = true; boomStarted = performance.now();
+  }
+  function animateBoom() {
+    const age = Math.min(1, (performance.now() - boomStarted) / 1500);
+    const [fire, core, shock, dots] = boom.children, fade = 1 - age;
+    fire.scale.setScalar(.6 + Math.sqrt(age) * 3.1); fire.material.opacity = fade * fade;
+    core.scale.setScalar(1 + age * 2); core.material.opacity = Math.max(0, 1 - age * 2.6);
+    shock.scale.setScalar(.2 + age * 4.4); shock.material.opacity = fade * .85;
+    const spread = dots.geometry.attributes.position;
+    sparks.forEach((s,i) => spread.setXYZ(i, s.x*age, s.y*age, s.z*age));
+    spread.needsUpdate = true; dots.material.opacity = fade;
+    blastLight.intensity = 26 * Math.max(0, 1 - age * 1.8);
+    boom.visible = age < 1;
+    if (age < 1) invalidate(); else boomStarted = null;
+  }
   function render() {
     frame=0;if(gone || !data) return;
+    if (boomStarted !== null) animateBoom();
     if (flashStarted !== null) {
       const age = Math.min(1, (performance.now() - flashStarted) / 570);
       burst.visible = age < 1;
@@ -132,6 +167,10 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const impact = next.n.impact;
     if (initialized && impact && impact.revision !== seenImpact) { burst.visible=true; flash(impact); }
     seenImpact = impact?.revision ?? null;
+    const blast = next.n.explosion, wreck = blast && layout.points.get(blast.id);
+    if (initialized && wreck && blast.revision !== seenExplosion)
+      explode(wreck, sized(next.n.contacts.find(c=>c.id===blast.id)?.size));
+    seenExplosion = blast?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
@@ -155,8 +194,9 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       const k=sized(c.size);
       m.scale.setScalar(k);
       const radius = (kind==='fighter' ? 1.34 : 1.7)*k;
-      const beacon = c.kind === 'beacon';
-      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?'neutral':c.pilotId?'friendly':'hostile',c.id,beacon?.42:radius+.32);
+      // Beacons and wrecks stay put: no shields, no arcs and no flight handles.
+      const beacon = c.kind !== 'ship';
+      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,c.kind==='wreck'?'wreck':beacon?'neutral':c.pilotId?'friendly':'hostile',c.id,c.kind==='beacon'?.42:c.kind==='wreck'?.7*k:radius+.32);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,slots,highlight:active,
         enemy:!c.pilotId,scale:(kind==='fighter'?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);

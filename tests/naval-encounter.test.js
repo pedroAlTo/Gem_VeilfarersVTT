@@ -495,3 +495,31 @@ test('ataque básico: con Artillero dispara él; sin Artillero sentado, cualquie
   current().contacts[0].band='Long';
   assert.match(weaponCards({role:'pilot',ship:store.state.starship,contact:current().contacts[0]})[0].why,/Fuera de alcance/);
 });
+
+test('a Casco 0 la nave enemiga explota y deja chatarra espacial fija, que ya no es objetivo', async () => {
+  const {store,current,run,command}=await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  const enemy=current().contacts[0].privateShip;
+  enemy.hull=1; Object.keys(enemy.shieldArcs).forEach(a=>{ if(a!=='maxPerArc') enemy.shieldArcs[a]=0; });
+  run('assign',{type:'NAVAL_KEEPER',station:'gunner',assignment:''});
+  resolveNavalAction(store,command('fire',{station:'pilot',weapon:0}),()=>({total:30}),()=>6);
+  current().pending.push({...current().pending[0],id:'extra'});
+  run('applyDamage',{pendingId:current().pending[0].id});
+  const wreck=current().contacts[0];
+  assert.equal(wreck.kind,'wreck');
+  assert.equal(wreck.name,'Chatarra de Crimson Skarrh');
+  assert.equal(wreck.privateShip,undefined);
+  assert.equal(current().pending.length,0);
+  assert.equal(current().explosion.id,'skarrh');
+  assert.match(current().note,/Crimson Skarrh explota · queda chatarra espacial/);
+  assert.ok(validEncounter(current()));
+  assert.deepEqual(publicEncounter(current()).explosion,current().explosion);
+  assert.ok(!movableShips(store,current()).includes('skarrh'));
+  assert.throws(()=>run('fire',{station:'pilot',weapon:0}),/nave activa/);
+  // Dropping a fighter's Hull to 0 from its sheet does the same.
+  run('addFighter');
+  const fighter=current().contacts.find(c=>c.model==='fighter');
+  run('edit',{contactId:fighter.id,patch:{hull:0}});
+  const debris=current().contacts.find(c=>c.id===fighter.id);
+  assert.equal(debris.kind,'wreck'); assert.equal(debris.size,0.5);
+});

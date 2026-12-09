@@ -10,6 +10,8 @@ const plans = {
 const outlines = {
   fighter: [[1.185,0],[.63,-.24],[.4,-.4],[.35,-.43],[.075,-.56],[-.115,-.85],[-.024,-.97],[-.24,-.92],[-.42,-.42],[-1.18,-.37],[-.98,-.28],[-.98,-.1],[-.82,0],[-.98,.1],[-.98,.28],[-1.18,.37],[-.42,.42],[-.24,.92],[-.024,.97],[-.115,.85],[.075,.56],[.35,.43],[.4,.4],[.63,.24]],
   freighter: [[1.60,-.16],[1.01,-.35],[.79,-.54],[-.74,-.61],[-1.26,-.53],[-1.59,-.47],[-1.59,.47],[-1.26,.53],[-.74,.61],[.79,.54],[1.01,.35],[1.60,.16]],
+  // Space debris left by a destroyed ship.
+  wreck: [[.62,-.08],[.3,-.34],[.08,-.18],[-.22,-.42],[-.6,-.22],[-.78,.06],[-.44,.18],[-.3,.44],[.06,.3],[.24,.46],[.5,.2]],
   corvette: [[1.62,-.17],[.36,-.57],[-.68,-.75],[-1.34,-.51],[-1.18,-.18],[-1.31,0],[-1.18,.18],[-1.34,.51],[-.68,.75],[.36,.57],[1.62,.17],[.46,.29],[-.08,.42],[.34,.15],[.85,0],[.34,-.15],[-.08,-.42],[.46,-.29]],
 };
 
@@ -66,7 +68,7 @@ export function createMap2D(root, onPick) {
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':'#e4d9ca',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?c.model || 'corvette':'beacon');
+        shipContact?'#ffa1ae':c.kind==='wreck'?'#b9aeb4':'#e4d9ca',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?c.model || 'corvette':c.kind);
     }
     if (ghost) {
       const [x,y]=pos(own),[gx,gy]=pos(ghost);
@@ -81,7 +83,7 @@ export function createMap2D(root, onPick) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
       const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
-      const hit=kind==='beacon' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
+      const hit=kind==='beacon' || kind==='wreck' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
       if (hit) { onPick(id,e); break; }
     }
   };

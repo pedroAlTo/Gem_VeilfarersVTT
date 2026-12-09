@@ -193,6 +193,12 @@ function classTurn({ n, ship, action, actor, contact }) {
   if (contact?.kind === 'ship' && !contact.hidden) message += ' → ' + contact.name;
   return { message: actor.name + ' · ' + message, tokenPatch };
 }
+// The Keeper's 3D dice for an enemy roll: the d20 and, with an edge, the d6.
+function keeperDice(faces) {
+  const valid = Array.isArray(faces) && (faces.length === 1 || faces.length === 2) &&
+    Number.isInteger(faces[0]) && faces[0] >= 1 && faces[0] <= 20 && (faces.length === 1 || Number.isInteger(faces[1]) && faces[1] >= 1 && faces[1] <= 6);
+  return valid ? { forcedD20: faces[0], forcedD6: faces[1] ?? null } : {};
+}
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   if (action.order === 'addFighter') {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
@@ -243,7 +249,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(has(MOVES, action.move), 'Maniobra inválida.');
     // The Keeper flies the miniature by hand; the roll only says whether the maneuver comes off.
     const dc = maneuverDC(n, action.move);
-    const result = rollAdversaryCheck({ actorName: contact.name, dc, modifier: 1 });
+    const result = rollAdversaryCheck({ actorName: contact.name, traitName: MOVES[action.move].name, dc, modifier: 1, ...keeperDice(action.faces) });
     const success = result.isCritical || result.total >= dc;
     // An evasive maneuver sheds the crew's pending Sensor Lock on that ship.
     if (success && contact.locked && ['open', 'evade', 'disengage'].includes(action.move)) {
@@ -253,21 +259,21 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
         if (escape.isCritical || escape.total >= 15) contact.locked = false;
       }
     }
-    return { message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
+    return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
   }
   demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
   const weapon = WEAPONS[action.weapon];
   demand(inRange(weapon,contact.band), 'Montura enemiga fuera de alcance.');
   const arc = arcFacing(n, 'own', contact.id);
   const defense = crewEvasion(ship,n,store.state.tokens);
-  const result = rollAdversaryCheck({ actorName: contact.name, dc: defense, modifier: ship.visible ? 2 : 0,
-    hasAdvantage: n.pilotEffect.exposed === arc });
+  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: ship.visible ? 2 : 0,
+    hasAdvantage: n.pilotEffect.exposed === arc, ...keeperDice(action.faces) });
   enemy.firedThisRound = true;
-  if (!result.isCritical && result.total < defense) return { message: contact.name + ' · disparo fallido' };
+  if (!result.isCritical && result.total < defense) return { result, message: contact.name + ' · disparo fallido' };
   n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc };
   const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
   queueDamage(n, { source: contact.id, target: 'own', arc, raw, label: contact.name + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
-  return { message: contact.name + ' · impacto en ' + ARCS[arc] + ' · el Keeper resuelve el daño' };
+  return { result, message: contact.name + ' · impacto en ' + ARCS[arc] + ' · el Keeper resuelve el daño' };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
@@ -286,8 +292,22 @@ function settleDamage({ n, ship, action }) {
   const hit = applyImpact(target, arc, raw);
   const detail = ARCS[arc] + ' · ' + hit.absorbed + ' absorbidos · −' + hit.lost + ' Casco';
   if (own) return { message: 'Impacto en ' + detail };
+  if (target.hull === 0) return { message: wreck(n, contact), privateNote: entry.label + ' · ' + raw + ' en ' + detail };
   if (hit.lost > 0) contact.visibleDamage = true;
   return { message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote: entry.label + ' · ' + raw + ' en ' + detail + ' · Casco ' + target.hull + '/' + target.maxHull };
+}
+
+// At 0 Hull an enemy explodes and leaves space debris where it was: a fixed marker that can't be
+// targeted, moved or flown. Its hits still waiting in the Keeper's window are dropped.
+export function wreck(n, contact) {
+  const name = contact.name;
+  if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
+  Object.assign(contact, { kind: 'wreck', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
+  for (const key of ['privateShip', 'model', 'pilotId']) delete contact[key];
+  n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
+  if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
+  n.explosion = { revision: n.revision + 1, id: contact.id };
+  return name + ' explota · queda chatarra espacial';
 }
 
 // The Keeper edits any ship from its sheet, as with a token: name, size, Hull, Heat, arcs,
@@ -332,6 +352,7 @@ function editShip({ n, ship, contact, action }) {
     }
   }
   demand(changes.length, 'Nada que cambiar.');
+  if (!own && target?.hull === 0) return { message: wreck(n, contact), privateNote: contact.name + ' · ' + changes.join(' · ') };
   const name = own ? ship.name : contact.name;
   // Numbers of a hostile ship stay with the Keeper.
   return own ? { message: name + ' · ' + changes.join(' · ') } : { message: name + ' · editada', privateNote: name + ' · ' + changes.join(' · ') };
@@ -389,7 +410,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (ship.systems['Sensor Array'] === 0) n.contacts.forEach(c => { c.locked = false; });
   const roll = turn.result;
   // An attack keeps the enemy's Evasion hidden.
-  const attack = action.type === 'NAVAL_STATION' && (GUNNERS.includes(action.station) || action.order === 'fire');
+  const attack = action.type === 'NAVAL_STATION' ? GUNNERS.includes(action.station) || action.order === 'fire' : action.order === 'enemyFire';
   const comparison = roll && !attack ? ' / DC ' + roll.dc : '';
   n.note = turn.message + (roll ? ' · ' + roll.total + comparison : '');
   n.revision++;
@@ -400,6 +421,8 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (turn.privateNote) store.addLog({ sender: 'Keeper', type: 'NAVAL', visibility: 'keeper', title: turn.privateNote, details: '' });
   const result = { ...turn.result, navalOutcome: turn.message };
   if (turn.contactId) result.contactId = turn.contactId;
+  // The table's roll banner says whether it came off without giving away an attack's Evasion.
+  if (roll && Number.isFinite(roll.dc)) result.navalHit = !!roll.isCritical || roll.total >= roll.dc;
   if (attack) delete result.dc;
   return result;
 }

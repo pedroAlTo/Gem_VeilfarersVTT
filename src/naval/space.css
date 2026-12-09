@@ -159,6 +159,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nav-marker.hostile { color: #ffb5c0; border-bottom: 1px solid #c57788; }
 .nav-marker.neutral { color: #f0dfb2; }
+.nav-marker.wreck { color: #b9aeb4; font-style: italic; }
 .nav-marker.arc,.nav-marker.altitude { font-size: 9px; transform: translate(-50%,0); color: #f1d69a; }
 .nav-marker.altitude { color: #a5f0ef; }
 .nav-marker.sector { color: #d4cedc; font-size: 9px; opacity: .78; }
