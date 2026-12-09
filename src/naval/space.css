@@ -265,3 +265,7 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-add-prop { position: relative; }
 .nv-add-prop input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .nv-add-prop:has(input:focus-visible) { outline: 2px solid #b0efff; outline-offset: 2px; }
+/* Mount Rating in the edit sheet: ×1 ×2 ×3, the book's value underlined. */
+.nv-mr button { min-width: 30px; }
+.nv-mr button.nv-book { text-decoration: underline dotted; text-underline-offset: 3px; }
+.nv-mr .nv-mr-note { margin-left: 4px; opacity: .7; }

@@ -2581,7 +2581,7 @@ export const PATTERNS = [
   ["Motor {_a}", "Drive {_a}"], ["Base {_a} · Instinct {_b} · Motor {_c}", "Base {_a} · Instinct {_b} · Drive {_c}"],
   ["Casco {_n}", "Hull {_n}"], ["Calor {_n}", "Heat {_n}"], ["Evasión {_n}", "Evasion {_n}"], ["Babor {_n}", "Port {_n}"], ["Estribor {_n}", "Starboard {_n}"],
   ["Estr. {_n}", "Stbd. {_n}"], ["Proa {_n}", "Fore {_n}"], ["Popa {_n}", "Aft {_n}"], ["Arma {_n}", "Weapon {_n}"], ["Montura {_n}", "Mount {_n}"],
-  ["{_a} · daño de armas × MR {_b}", "{_a} · weapon damage × MR {_b}"], ["Daño de armas ×{_n} (según el libro)", "Weapon damage ×{_n} (per the book)"], ["Daño de armas ×{_n} (elegido a mano)", "Weapon damage ×{_n} (chosen by hand)"], ["Daño de armas ×{_n}", "Weapon damage ×{_n}"],
+  ["{_a} · daño de armas × MR {_b}", "{_a} · weapon damage × MR {_b}"], ["Daño de armas ×{_n} (según el libro)", "Weapon damage ×{_n} (per the book)"], ["Daño de armas ×{_n} (elegido a mano)", "Weapon damage ×{_n} (chosen by hand)"], ["Daño de armas ×{_n}", "Weapon damage ×{_n}"], ["{_a} · según el libro", "{_a} · per the book"], ["libro ×{_n}", "book ×{_n}"],
   ["· {_a} hardpoints · familias {_b}", "· {_a} hardpoints · families {_b}"], ["· familias: {_b}", "· families: {_b}"],
   ["Jugador de {_a}", "Player of {_a}"], ["Jugador que controla a {_a}", "Player controlling {_a}"],
   ["Sesión: {_a}", "Session: {_a}"],

@@ -7,6 +7,7 @@ import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MOD
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
 import { arcFacing, bandBetween } from './formation.js';
+import { MOUNT_RATINGS, shipById, mountRatingFor } from './shipCatalog.js';
 
 // The naval scene plays like the 2D table (user request): touch a ship to see its sheet (the
 // Keeper edits it there), touch an enemy to open the action ring, and keep the rest of each
@@ -20,6 +21,8 @@ const SIDES = { port: 'Babor', starboard: 'Estribor' };
 const ARC_SHORT = { fore: 'Proa', starboard: 'Estr.', aft: 'Popa', port: 'Babor' };
 const OVERCLOCK = ['Weapons', 'Drives', 'Shields', 'Sensors'];
 const DC_STEPS = [10, 12, 15, 20, 25];
+// The Mount Rating the book gives a ship: its hull's value, else its Tier's scale (Corebook ch. 17).
+const bookMR = ship => { const book=shipById(ship?.catalogId); return book ? book.mr||mountRatingFor(book.tier) : Number.isInteger(ship?.tier) ? mountRatingFor(ship.tier) : 0; };
 // Attack as with a 2D token (user request): pick the weapon, then Normal, Advantage or Disadvantage, and attack.
 const EDGES = [['disadvantage', 'Desventaja'], ['normal', 'Normal'], ['advantage', 'Ventaja']];
 const EDGE_LABEL = { advantage: 'con Ventaja', disadvantage: 'con Desventaja' };
@@ -162,6 +165,10 @@ export function mountNavalScreen(viewport, store, network) {
 
   // --- Sheet of the selected ship (the token HUD of the naval scene) ---
   const step=(field,value,{min=0,max=99,label=field,sub=''}={})=>`<span class="nv-step" data-field="${field}"${sub?` data-sub="${text(sub)}"`:''}><small>${text(label)}</small>${btn('edit',value-1,'−',{disabled:busy||value<=min,title:label+' −1'})}<b>${value}</b>${btn('edit',value+1,'+',{disabled:busy||value>=max,title:label+' +1'})}</span>`;
+  // Mount Rating (×1 Small Craft, ×2 Standard Vessel, ×3 Capital Vessel): chosen with one touch;
+  // the book's value is marked.
+  const mrPick=ship=>{const book=bookMR(ship), now=ship.mountRating||1;
+    return `<div class="nv-row-btns nv-mr" role="group" aria-label="Mount Rating"><small>Mount Rating</small>${MOUNT_RATINGS.map(m=>btn('mr',m.value,'×'+m.value,{active:now===m.value,disabled:busy,cls:book===m.value?'nv-book':'',title:m.label+(book===m.value?' · según el libro':'')})).join('')}${book&&book!==now?`<small class="nv-mr-note">libro ×${book}</small>`:''}</div>`;};
   const arcsView=(slots,edit)=>`<div class="nv-arcs">${Object.entries(ARCS).map(([id,label])=>edit?step('arcs',slots[id],{max:100,label:ARC_SHORT[id],sub:id}):`<span>${label}<b>${slots[id]}/${slots.maxPerArc}</b></span>`).join('')}</div>`;
   // The compact sheet lists only the damaged systems; the Keeper's edit view, all of them.
   const systemsView=(systems,edit)=>{
@@ -263,7 +270,7 @@ export function mountNavalScreen(viewport, store, network) {
     const drive=`<div class="nv-row-btns"><small>Motor</small>${Object.keys(DRIVES).map(id=>btn('drive',id,id,{active:n.drive===id,disabled:busy||ctx.paused||n.drive===id})).join('')}</div>`;
     const dc=keeper?`<div class="nv-row-btns"><small>DC maniobra</small>${btn('dc','','Carta',{active:!Number.isInteger(n.maneuverDC),disabled:busy})}${DC_STEPS.map(v=>btn('dc',v,v,{active:n.maneuverDC===v,disabled:busy})).join('')}</div>`:'';
     return `<header><small>NAVE DE LA TRIPULACIÓN</small>${ctx.keeper?editToggle():''}${nameField(ship.name)}</header>
-      ${keeper?`<div class="nv-steps">${step('hull',ship.hull,{max:ship.maxHull,label:'Casco'})}${step('heat',ship.heat,{max:10000,label:'Calor'})}${step('evasion',ev.base,{min:1,max:40,label:'Evas. base'})}${step('mountRating',ship.mountRating||1,{min:1,max:3,label:'MR'})}</div>`
+      ${keeper?`<div class="nv-steps">${step('hull',ship.hull,{max:ship.maxHull,label:'Casco'})}${step('heat',ship.heat,{max:10000,label:'Calor'})}${step('evasion',ev.base,{min:1,max:40,label:'Evas. base'})}</div>${mrPick(ship)}`
         :`${stat('Casco',ship.hull,ship.maxHull,'#78edfa')}${stat('Calor',ship.heat,ship.heatCap,'#dfa2ce')}`}
       <span class="nv-meta" title="Base ${ev.base} · Instinct ${ev.instinct} · Motor ${ev.drive}${ev.maneuver?' · Maniobra '+ev.maneuver:''}">Evasión <b>${crewEvasion(ship,n,s.tokens)}</b>${keeper?'':` · MR ${ship.mountRating||1}`}${ship.visible?' · Visible':''}${n.stealth?' · Sigilo':''}${n.pilotEffect.exposed?' · '+ARCS[n.pilotEffect.exposed]+' expuesto':''}</span>
       ${arcsView(ship.shieldArcs,keeper)}${systemsView(ship.systems,keeper)}${keeper?'':crewAttack(ctx)}${keeper?drive+dc:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}
@@ -306,7 +313,7 @@ export function mountNavalScreen(viewport, store, network) {
     const kind=c.kind==='ship'?'NAVE '+SHIP_SIDES[sideOf(c)].toUpperCase()+(MODEL_TYPES[c.model]?' · '+MODEL_TYPES[c.model].label.toUpperCase():''):(PROPS[c.kind]||'Contacto').toUpperCase();
     return `<header><small>${text(kind)}</small>${keeper?editToggle():''}${nameField(c.name)}</header>
       <span class="nv-meta">${text(tags)}</span>
-      ${enemy&&edit?`<div class="nv-steps">${step('hull',enemy.hull,{max:enemy.maxHull,label:'Casco'})}${step('heat',enemy.heat,{max:10000,label:'Calor'})}${step('evasion',enemy.evasion,{min:1,max:40,label:'Evasión'})}${step('mountRating',enemy.mountRating,{min:1,max:3,label:'MR'})}</div>`
+      ${enemy&&edit?`<div class="nv-steps">${step('hull',enemy.hull,{max:enemy.maxHull,label:'Casco'})}${step('heat',enemy.heat,{max:10000,label:'Calor'})}${step('evasion',enemy.evasion,{min:1,max:40,label:'Evasión'})}</div>${mrPick(enemy)}`
         :enemy?`${stat('Casco',enemy.hull,enemy.maxHull,'#f196a2')}${stat('Calor',enemy.heat,enemy.heatCap,'#d9a0d4')}<span class="nv-meta">Evasión <b>${enemy.evasion}</b> · MR ${enemy.mountRating}</span>`:''}
       ${enemy?arcsView(enemy.shieldArcs,edit)+systemsView(enemy.systems,edit):''}
       ${enemy&&!edit&&enemy.hull>0?enemyAttack(ctx,c):''}
@@ -568,6 +575,8 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='camera'){camera=value;view?.camera(camera);}
     if(nav==='labels'){toggleLabels();return;}
     if(nav==='edit'){edit(b);return;}
+    if(nav==='mr'){const ctx=read(),mr=Number(value),now=selected==='own'?ctx.ship:ctx.n.contacts.find(c=>c.id===selected)?.privateShip;
+      if(now && (now.mountRating||1)!==mr)send('edit',{contactId:selected,patch:{mountRating:mr}});return;}
     if(nav==='scale'){send('edit',{contactId:selected,patch:{size:Number(value)}});return;}
     if(nav==='pin'){send('edit',{contactId:selected,patch:{pinned:value==='on'}});return;}
     if(nav==='stealth'){send('edit',{contactId:selected,patch:{stealth:value==='on'}});return;}

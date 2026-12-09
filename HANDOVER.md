@@ -304,7 +304,7 @@
   - El modelo «Correo» pasa a llamarse «Nave correo», porque «Correo» ya era «Email» en el diccionario.
   - **Al añadir texto de interfaz nuevo:** añadir su par y ejecutar `npm run test:i18n`.
 - **Mount Rating a elegir y fichas del libro por defecto (petición del usuario):**
-  - **Elegir el MR:** se elige ×1, ×2 o ×3 en tres sitios: la ventana «Añadir nave», la Starship Sheet (botones del Keeper bajo «Mount Rating») y la ficha naval en modo edición (paso MR).
+  - **Elegir el MR:** se elige ×1, ×2 o ×3 en tres sitios: la ventana «Añadir nave», la Starship Sheet (botones del Keeper bajo «Mount Rating») y la ficha naval en modo edición (fila «Mount Rating ×1 ×2 ×3», con el valor del libro subrayado y una nota «libro ×N» si se elige otro). El usuario no encontraba el antiguo paso «MR − N +» entre Casco y Calor: no volver a meterlo ahí.
   - **Valor por defecto:** el del libro o el de la escala del casco. La Starship Sheet indica «(según el libro)» o «(elegido a mano)».
   - **Ficha del libro por modelo:** cada modelo 3D tiene una ficha del libro por defecto (`MODEL_SHEETS` / `defaultSheetFor` en `shipCatalog.js`). Kryx-Titán → Heavy Cruiser; Aguja-Celeste → Mining Platform; Predador-V → Blockade Runner; Krill-Acantis → Raider; Aurum-Striker → Solari Sunlance; Solaris-Gloria → Solari Daybreak.
   - **En «Añadir nave»:** elegir un modelo carga su ficha, salvo que el Keeper haya elegido a mano otra nave del libro. El nombre escrito a mano se conserva.
