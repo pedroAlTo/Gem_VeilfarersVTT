@@ -1,6 +1,6 @@
 import { movableShips, flightCommand } from './flight.js';
 import './space.css';
-import { escapeHTML as esc, sanitizeHTML, notify } from '../ui.js';
+import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '../ui.js';
 import { cardFace } from '../cardHandUI.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
 import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, bandLabel, crewEvasion, evasionSources, crewEligible, publicEncounter } from './encounter.js';
@@ -84,6 +84,7 @@ export function mountNavalScreen(viewport, store, network) {
     const movable=movableShips(store,n);
     const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,ship.size,role,target,arc,keeper]);
     if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role,target,arc,keeper });}
+    if(deferWhileSelecting(hud,refresh))return; // the 3D view is up to date; the HUD waits for the open list
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const evasion=evasionSources(ship,n,s.tokens);
     const enemy=role==='keeper', enemyShip=keeper && contact?.privateShip;

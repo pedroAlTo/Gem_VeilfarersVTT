@@ -1,4 +1,4 @@
-import { sanitizeHTML, escapeHTML as esc, notify } from './ui.js';
+import { sanitizeHTML, escapeHTML as esc, notify, deferWhileSelecting } from './ui.js';
 // src/starshipManager.js
 // The Starship tab: the Veilfarers Starship Sheet (two printed pages) as an editable panel.
 // Every printed rule line comes from starshipSheetData.js; the Keeper edits, players read and roll.
@@ -76,6 +76,7 @@ export class StarshipManager {
   }
 
   render() {
+    if (deferWhileSelecting(this.container, () => this.render())) return;
     const state = store.getState();
     const ship = shipSheet(state.starship);
     const keeper = this.keeper, encounter = store.getActiveMap()?.naval;
