@@ -4,9 +4,10 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
-import { ARCS, bandLabel } from './encounter.js';
+import { ARCS, SIZES, bandLabel } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
+const sized = size => SIZES.includes(size) ? size : 1;
 function trace(points, color, opacity, dashed = false) {
   const opt = { color, transparent: true, opacity, depthWrite:false };
   const mat = dashed ? new T.LineDashedMaterial({ ...opt,dashSize:.18,gapSize:.13 }) : new T.LineBasicMaterial(opt);
@@ -134,10 +135,13 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
+    // Token size set by the Keeper (fighter ×0.5 … space giant ×2.5): model, shields and labels.
+    const ownSize=sized(next.ship.size);
+    own.scale.setScalar(ownSize);
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
-      scale:[2.04,.94,1.34],highlight,exposed:[next.n.pilotEffect.exposed]}];
-    label(next.ship.name,own.position,'ally',null,2.14);
-    arcs('own',own,2.06,next.ship.shieldArcs,highlight);
+      scale:[2.04,.94,1.34].map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
+    label(next.ship.name,own.position,'ally',null,2.14*ownSize);
+    arcs('own',own,2.06*ownSize,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
       let m=contacts.get(c.id);
@@ -147,12 +151,14 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
         m=models.contact(kind);m.userData.contact=c.id;m.userData.kind=kind;contacts.set(c.id,m);ships.add(m);
       }
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
-      const active=next.role==='gunner' && next.target===c.id ? next.arc : null;
-      const radius = kind==='fighter' ? 1.34 : 1.7;
+      const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
+      const k=sized(c.size);
+      m.scale.setScalar(k);
+      const radius = (kind==='fighter' ? 1.34 : 1.7)*k;
       const beacon = c.kind === 'beacon';
       label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?'neutral':c.pilotId?'friendly':'hostile',c.id,beacon?.42:radius+.32);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,slots,highlight:active,
-        enemy:!c.pilotId,scale:kind==='fighter'?[1.38,.71,1.23]:[1.82,.94,1.31]});
+        enemy:!c.pilotId,scale:(kind==='fighter'?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
     flight.sync(items,next.movable || []);

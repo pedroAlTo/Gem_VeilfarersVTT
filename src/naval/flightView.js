@@ -33,6 +33,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       e.canMove=movable.includes(id);
       e.beacon=item.beacon;
       e.canSelect=item.canSelect!==false;
+      e.bubble.scale.set(...item.scale);
       shields.paint(e.bubble,item);
       const changed=!samePose(e.pose,pose);
       if(e.pending && (changed || e.seq!==item.seq || !e.canMove)) {

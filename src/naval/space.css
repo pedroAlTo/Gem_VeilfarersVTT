@@ -66,7 +66,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-stat b,.nv-arcs b { font: 600 11px/1.2 ui-monospace,monospace; }
 .nv-arcs { display: grid; grid-template-columns: repeat(2,1fr); margin-top: 6px; gap: 2px 6px; }
 .nv-arcs span { display:flex; align-items:center; justify-content: space-between; gap: 4px; color: #c2c4da; font-size: 10px; }
-.nv-dock { flex: 1; min-width: 0; max-width: 900px; margin-left: auto; padding: 8px 11px; }
+.nv-dock { flex: 1; min-width: 0; max-width: 1120px; margin-left: auto; padding: 8px 11px; }
 .nv-dock nav,.nv-options,.nv-drives,.nv-height,.nv-crew { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .nv-dock nav { border-bottom: 1px solid #a19abd3a; margin-bottom: 5px; padding-bottom: 5px; }
 .nv-dock nav button { padding: 4px 7px; font-size: 11px; }
@@ -138,36 +138,39 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nav-marker.friendly { color:#b0faff; border-bottom:1px solid #65d9df; }
 .nv-map:has(.flight-controls:not([hidden])[data-dragging]:not([data-dragging=""])) ~ .nv-hud .nv-card { opacity:.32; pointer-events:none; }
 
-.nv-maneuver-hand {
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:5px;
-  margin:5px 0;
-}
-.nv-hud .nv-maneuver-card {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  text-align:left;
-  min-height:64px;
-  gap:3px;
-  padding:5px;
-  background:#151927;
-}
-.nv-maneuver-art {
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background-size:300% 300%;
-  opacity:.45;
-}
-.nv-maneuver-name,.nv-maneuver-card small { text-shadow:0 1px 5px #000,0 1px 2px #000; }
-.nv-maneuver-name { font-size:11px; font-weight:700; overflow-wrap:anywhere; }
-.nv-hud .nv-maneuver-card[aria-pressed=true] { border-color:#ffe0a0; box-shadow:inset 0 0 0 1px #ffe0a0; }
+/* Station hand: the table's card face, overlapped like the tactical hand; the picked card rises. */
+.nv-table { display:flex; align-items:flex-end; gap:10px; margin-top:4px; }
+.nv-hand { flex:1; min-width:0; display:flex; align-items:flex-end; overflow-x:auto; overflow-y:hidden; padding:18px 4px 2px; scrollbar-width:thin; }
+.nv-hud .nv-hand .nv-hand-card { --w:112px; --h:157px; flex:none; position:relative; z-index:var(--i); border:0; background:none; padding:0; border-radius:9px; cursor:pointer;
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.1); }
+.nv-hand .nv-hand-card + .nv-hand-card { margin-left:-34px; }
+.nv-hud .nv-hand .nv-hand-card:hover, .nv-hud .nv-hand .nv-hand-card:focus-visible { transform:translateY(-12px); z-index:40; background:none; }
+.nv-hud .nv-hand .nv-hand-card[aria-pressed=true] { transform:translateY(-16px); z-index:50; background:none; }
+.nv-hand .nv-hand-card[aria-pressed=true] .vf-card-frame { box-shadow:0 14px 30px #000b, 0 0 0 2px #ffe0a0, 0 0 22px #ffe0a080; }
+.nv-hand-empty { flex:1; padding:12px 4px; color:#c8cbda; font-size:12px; }
+.nv-play { flex:none; width:min(280px,42%); display:flex; flex-direction:column; gap:5px; padding:8px 10px; border:1px solid #a19abd3a; border-radius:9px; background:#0d1020b8; }
+.nv-play-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.nv-play-head small { width:100%; }
+.nv-roll { font:650 11px/1.2 var(--font-mono,ui-monospace),monospace; color:#ffe0a0; }
+.nv-rule { margin:0; max-height:84px; overflow-y:auto; font-size:11.5px; line-height:1.35; color:#dcdcec; scrollbar-width:thin; }
+.nv-param { display:grid; gap:3px; }
+.nv-param small { font:650 9px/1.2 var(--font-mono,ui-monospace),monospace; letter-spacing:.08em; text-transform:uppercase; color:#9fb6c8; }
+.nv-submit { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.nv-why { font-size:11px; color:#f6b0bd; }
+.nv-keeper { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:2px 0 4px; padding-bottom:5px; border-bottom:1px solid #a19abd3a; }
+.nv-keeper > span { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
+.nv-keeper small { margin-right:3px; font:650 9px/1.2 var(--font-mono,ui-monospace),monospace; letter-spacing:.08em; text-transform:uppercase; color:#d8b4fe; }
+.nv-keeper button { font-size:11px; padding:3px 7px; }
+.nv-keeper > button { margin-left:auto; border-color:#d8b4fe; color:#f3e8ff; }
+.nv-size { display:grid; gap:3px; margin-top:6px; font-size:11px; color:var(--nv-cyan); }
+.nv-size vf-select { min-width:0; width:100%; }
 @container naval (max-width: 760px) {
-  .nv-maneuver-hand { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .nv-hud .nv-maneuver-card { min-height:38px; }
+  .nv-table { flex-direction:column; align-items:stretch; }
+  .nv-play { width:auto; }
+  .nv-hud .nv-hand .nv-hand-card { --w:96px; --h:135px; }
+  .nv-hand .nv-hand-card + .nv-hand-card { margin-left:-30px; }
+}
+@container naval (max-height: 620px) {
+  .nv-hud .nv-hand .nv-hand-card { --w:92px; --h:129px; }
+  .nv-rule { max-height:52px; }
 }

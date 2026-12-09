@@ -5,7 +5,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, validEncounter } from '../src/naval/encounter.js';
+import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
 
@@ -94,12 +94,15 @@ test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y 
   assert.throws(()=>run('act',{station:'pilot',move:'aggressive'}), /motor/);
   run('drive',{drive:'Combat'});
   assert.equal(store.state.starship.heat,1); assert.equal(crewEvasion(store.state.starship,current(),tokens),15);
-  assert.throws(()=>run('act',{station:'gunner',weapon:'plasma'}), /alcance/);
+  assert.throws(()=>run('act',{station:'gunner',weapon:0}), /alcance/);
   const roll=run('act',{station:'pilot',move:'aggressive',faces:[8,4]});
-  assert.equal(roll.total,15); assert.equal(current().contacts[0].band,'Engagement');
+  // Free flight: the maneuver does not move the ship; the pilot drags it into Engagement.
+  assert.equal(roll.total,15); assert.equal(current().contacts[0].band,'Standard');
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  assert.equal(current().contacts[0].band,'Engagement');
   assert.equal(crewEvasion(store.state.starship,current(),tokens),14);
   assert.throws(()=>run('act',{station:'pilot',move:'aggressive'}), /Spotlight/);
-  const shot=resolveNavalAction(store,command('act',{station:'gunner',weapon:'plasma'}), act => {
+  const shot=resolveNavalAction(store,command('act',{station:'gunner',weapon:0}), act => {
     assert.equal(act.options.customMod,1); return {total:16,dc:act.options.dc};
   },()=>7);
   assert.equal(shot.dc,undefined);
@@ -117,7 +120,7 @@ test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y 
   assert.equal(current().drive,null); assert.deepEqual(current().spent,{});
   assert.equal(current().round,2); assert.equal(current().contacts[0].locked,true);
   run('drive',{drive:'Cruise'});
-  const attack=run('act',{station:'gunner',weapon:'plasma',faces:[9,4,5]});
+  const attack=run('act',{station:'gunner',weapon:0,faces:[9,4,5]});
   assert.equal(attack.advVal,5); assert.equal(current().contacts[0].locked,false);
 });
 
@@ -150,7 +153,7 @@ test('el Keeper aplica las órdenes del puesto asignado y un invitado reconectad
     return messages.find(m=>m.type==='ACTION_RESULT' && m.requestId===requestId);
   };
   run('drive',{drive:'Combat'});
-  const denied=await submit(command('act',{station:'gunner',weapon:'plasma'}));
+  const denied=await submit(command('act',{station:'gunner',weapon:0}));
   assert.ok(denied.error);
   const keeperOrder=await submit(command('round',{actorId:tokens[0].id}));
   assert.ok(keeperOrder.error);
@@ -162,7 +165,7 @@ test('el Keeper aplica las órdenes del puesto asignado y un invitado reconectad
   host.members.set('wire-b',{id:'Maren'});
   const reconnect=host.snapshotFor('wire-b');
   assert.equal(reconnect.claimedTokenId,tokens[0].id);
-  assert.equal(reconnect.maps[0].naval.contacts[0].band,'Engagement');
+  assert.equal(reconnect.maps[0].naval.contacts[0].band,'Standard');
   assert.equal(reconnect.maps[0].naval.spent.pilot,tokens[0].id);
   assert.equal(reconnect.maps[0].naval.contacts[0].privateShip,undefined);
   clearTimeout(host.syncTimer);
@@ -191,11 +194,12 @@ test('la sesión guarda el enemigo entero y los invitados reciben una proyecció
   const network=new NetworkManager({stateStore:store});
   run('drive',{drive:'Combat'});
   run('act',{station:'pilot',move:'aggressive',faces:[9,3]});
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
   current().contacts[0].privateShip.evasion=37;
   current().contacts.push({...current().contacts[1],id:'hidden-contact',name:'SECRET CONTACT',hidden:true});
   current().pilotEffect.privateFutureField='SECRET VALUE';
   const broadcasts=[];network.broadcast=message=>broadcasts.push(message);
-  const reply=await network.performAction(command('act',{station:'gunner',weapon:'plasma',faces:[1,1]}));
+  const reply=await network.performAction(command('act',{station:'gunner',weapon:0,faces:[1,1]}));
   const guest=network.snapshotFor(tokens[0].ownerId);
   assert.doesNotThrow(()=>validateCampaign(guest));
   assert.ok(validEncounter(current()) && validEncounter(guest.maps[0].naval));
@@ -234,9 +238,9 @@ test('vuelo libre conserva el resto del tablero, recalcula las bandas 3D y persi
   assert.deepEqual(layoutEncounter(current(),'beacon').own,[-3,7,-0]);
   run('drive',{drive:'Combat'});
   run('act',{station:'pilot',move:'aggressive',faces:[10,8]});
-  assert.equal(current().contacts[0].band,'Engagement');
+  assert.equal(current().contacts[0].band,'Standard');
   assert.equal(current().spent.pilot,tokens[0].id);
-  assert.equal(current().flightSeq,4);
+  assert.equal(current().flightSeq,3);
   assert.deepEqual(current().contacts[1].pose,poses.get('beacon'));
 });
 
@@ -314,4 +318,67 @@ test('ARES usa los mismos permisos y la misma altura sin modificar la escena nav
   assert.equal(current().pose,undefined);
   assert.equal(current().revision,0);
   assert.doesNotThrow(()=>validateCampaign(store.serializeCampaign()));
+});
+
+test('puestos de la ficha: Capitán con dados de mando, Artillero 2, DC pedida por el Keeper y Ingeniería completa', async () => {
+  const {store,current,run,command,tokens,id}=await table();
+  assert.deepEqual(Object.keys(current().crew),['captain','pilot','gunner','gunner2','engineer','sensors']);
+  const old=structuredClone(current()); delete old.crew.captain; delete old.crew.gunner2; delete old.maneuverDC; delete old.commandDice;
+  assert.ok(validEncounter(old));
+  const captain=createActor({name:'Iria',ownerId:'Iria',characterClass:'Engineer',traits:{presence:2}},id);
+  store.state.tokens.push(captain);
+  run('assign',{type:'NAVAL_KEEPER',station:'captain',assignment:captain.id});
+  // The Keeper asks for the maneuver DC; the roll does not move the ship.
+  run('dc',{dc:15});
+  assert.throws(()=>run('dc',{dc:99}),/inválida/);
+  run('drive',{drive:'Cruise'});
+  const roll=run('act',{station:'pilot',move:'close',faces:[10,4]});
+  assert.equal(roll.dc,15); assert.equal(current().contacts[0].band,'Standard');
+  assert.match(current().note,/mueve la nave una banda/);
+  run('command',{station:'captain'});
+  assert.equal(current().commandDice,2);
+  assert.equal(store.state.tokens.find(t=>t.id===captain.id).stress.current,1);
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  let mod;
+  resolveNavalAction(store,command('act',{station:'gunner',weapon:1,command:true}),act=>{mod=act.options.customMod;return {total:5,dc:act.options.dc};},()=>4);
+  assert.equal(mod,4); assert.equal(current().commandDice,1);
+  assert.throws(()=>run('cool',{station:'engineer',command:true}),/no tira dados/);
+  run('reinforce',{station:'engineer',arc:'port'});
+  assert.equal(store.state.starship.shieldArcs.port,6); assert.equal(store.state.starship.heat,2);
+  run('round');
+  assert.equal(current().maneuverDC,null); assert.equal(current().commandDice,0);
+  run('drive',{drive:'Cruise'});
+  store.state.starship.systems['Sensor Array']=0;
+  assert.throws(()=>run('repair',{station:'engineer',system:'Weapons'}),/fuera de servicio/);
+  run('repair',{station:'engineer',system:'Sensor Array',faces:[7,7]});
+  assert.equal(store.state.starship.systems['Sensor Array'],3);
+});
+
+test('acción de clase, armas de la ficha y tamaño de la miniatura', async () => {
+  const {store,current,run,id}=await table();
+  const engineer=store.state.tokens.find(t=>t.id===current().crew.engineer);
+  store.updateToken(engineer.id,{characterClass:'Engineer'});
+  run('drive',{drive:'Cruise'});
+  assert.throws(()=>run('class',{station:'engineer',system:'Nope'}),/sobrecargas/);
+  run('class',{station:'engineer',system:'Weapons'});
+  assert.equal(store.state.starship.heat,2);
+  assert.equal(store.state.tokens.find(t=>t.id===engineer.id).stress.current,1);
+  assert.equal(current().spent.engineer,engineer.id);
+  run('round');
+  assert.equal(store.state.starship.systems.Weapons,2);
+  const weapons=shipWeapons({weapons:[{name:'Light Missile'},{name:'Rail',damage:'3d6 + 2',range:'long'},{name:'Broken',damage:'lots'}]});
+  assert.deepEqual(weapons.map(w=>[w.damage,w.range,w.ready]),[['3d6+1','Standard',true],['3d6+2','Long',true],['','',false]]);
+  assert.equal(shipWeapons({}).length,2);
+  run('size',{size:2.5});
+  assert.equal(current().contacts[0].size,2.5);
+  assert.equal(publicEncounter(current()).contacts[0].size,2.5);
+  assert.throws(()=>run('size',{size:3}),/Tamaño/);
+  current().contacts[0].size=7; assert.equal(validEncounter(current()),false);
+  const { stationCards } = await import('../src/naval/stationCards.js');
+  const n=current(); n.drive=null;
+  assert.deepEqual(stationCards({role:'pilot',n,ship:store.state.starship,contact:n.contacts[0]}).map(c=>c.id),['drive:Cruise','drive:Combat','drive:Overdrive']);
+  const gunner=store.state.tokens.find(t=>t.id===n.crew.gunner);
+  assert.equal(stationCards({role:'gunner2',n:{...n,drive:'Cruise'},ship:store.state.starship,actor:gunner,contact:n.contacts[0]}).length,store.state.starship.weapons.length);
+  assert.ok(stationCards({role:'engineer',n,ship:store.state.starship,actor:store.state.tokens.find(t=>t.id===engineer.id),contact:n.contacts[0]}).some(c=>c.id==='class'));
+  void id;
 });

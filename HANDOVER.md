@@ -177,6 +177,30 @@
 
 ---
 
+## 15. Combate Naval: Ficha de Nave Real, Vuelo Libre y Cartas de Puesto (rama `feat/naval-cards`)
+- **ARES 3D desactivado:** la pestaña ARES no se monta. `spaceCombatUI.js` y `spaceScene3d.js` siguen en el repositorio pero no se cargan.
+- **Panel Nave = Starship Sheet:** la pestaña Nave reproduce la ficha oficial (`VeilFarers_Starship_Sheet.pdf`) en dos páginas, Combate y Registro. Los valores salen de la ficha (`src/starshipSheetData.js`). Sin textos inventados.
+- **Tamaño de las naves como tokens 2D:** el Keeper define el tamaño de cada miniatura: Caza ×0.5, Nave estándar ×1, Carguero grande ×1.5, Crucero estelar ×2, Gigante espacial ×2.5.
+  - Nave propia: selector en la cabecera de la ficha.
+  - Contactos: selector en el panel Objetivo.
+  - El tamaño escala el modelo 3D, la burbuja de escudos y las etiquetas.
+- **Manejo 3D intacto:** mover, rotar y elevar naves con los asideros es decisión cerrada del usuario («ahora mismo es perfecto»). No cambiarlo.
+- **Movimiento libre:** las maniobras ya no mueven la nave.
+  - La tirada decide si la maniobra sale bien. El piloto (o el Keeper con sus naves) arrastra la miniatura.
+  - Las bandas se recalculan solas por distancia.
+  - El Keeper fija la DC de maniobra desde la barra del Keeper (Carta, 10, 12, 15, 20, 25). Esa DC vale hasta que la cambia o se cierra la ronda.
+- **Acciones como cartas:** cada puesto de la ficha juega su mano con la cara de carta de la mesa (`cardFace`): Capitán, Piloto, Artillero, Artillero 2, Ingeniero y Sensores.
+  - **Capitán:** Dados de mando.
+  - **Piloto:** motor y maniobras.
+  - **Artilleros:** un arma por fila de la ficha.
+  - **Ingeniero:** las seis operaciones de escudos y Calor, más Reparar.
+  - **Sensores:** Sensor Lock.
+  - **Todos:** la acción de clase de su personaje.
+  - **Keeper:** tiene la mano de la nave enemiga seleccionada.
+- **Reglas:** las del Corebook (cap. 17). Las diferencias entre la ficha y el libro (DC de Sensor Lock, evasiones de clase, Proficiency frente a Mount Rating) están pendientes de que el usuario decida. Mientras tanto el motor usa el libro.
+
+---
+
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.

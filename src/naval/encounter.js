@@ -4,7 +4,9 @@ import { fighterProfile } from './fighterProfile.js';
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
 // Nominal distances are labels for the miniature. Only the band resolves a rule.
 export const BAND_KM = [0.05, 3, 12, 80, 800];
-export const ROLES = { pilot: 'Piloto', gunner: 'Artillero', engineer: 'Ingeniero', sensors: 'Sensores' };
+// Stations of the Starship Sheet, in the order the Corebook runs them each round.
+export const ROLES = { captain: 'Capitán', pilot: 'Piloto', gunner: 'Artillero', gunner2: 'Artillero 2', engineer: 'Ingeniero', sensors: 'Sensores' };
+export const GUNNERS = ['gunner', 'gunner2'];
 export const ARCS = { fore: 'Proa', starboard: 'Estribor', aft: 'Popa', port: 'Babor' };
 export const DRIVES = { Cruise: { bonus: 0, heat: 0 }, Combat: { bonus: 1, heat: 1 }, Overdrive: { bonus: 2, heat: 3 } };
 export const MOVES = {
@@ -14,7 +16,12 @@ export const MOVES = {
   evade: { name: 'Patrón evasivo', step: 0, dc: 10, hit: 'Conserva la banda y gana +2 Evasión.' },
   flank: { name: 'Flanqueo', step: 0, dc: 15, hit: 'Ventaja al próximo disparo dirigido al arco declarado.' },
   broadside: { name: 'Andanada', step: 0, dc: 10, hit: 'Presenta Babor o Estribor. Ese arco queda expuesto.' },
+  disengage: { name: 'Desenganche', step: 1, dc: 10, hit: 'Abre una banda y rompe el contacto.' },
 };
+// Movement is free: the pilot drags the ship. The roll decides whether the maneuver comes off,
+// against the DC the Keeper asks for (or the book's default for the maneuver).
+export const maneuverDC = (n, move, underFire = false) =>
+  Number.isInteger(n.maneuverDC) ? n.maneuverDC : move === 'evade' && underFire ? 15 : MOVES[move]?.dc ?? 10;
 export const WEAPONS = {
   plasma: { name: 'Light Plasma', qty: 2, sides: 10, flat: 0, maxBand: 1 },
   slug: { name: 'Light Slug Cannon', qty: 2, sides: 8, flat: 0, maxBand: 2 },
@@ -22,6 +29,34 @@ export const WEAPONS = {
   missile: { name: 'Light Missile', qty: 3, sides: 6, flat: 1, maxBand: 2 },
 };
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
+// Corebook ship weapon tables (Light, Medium, Heavy): the fallback when a sheet row leaves
+// damage or range empty.
+const BOOK_WEAPONS = [
+  ['Pulse Cannon', '2d8+1', 'Engagement'], ['Light Plasma', '2d10', 'Engagement'], ['Light Missile', '3d6+1', 'Standard'],
+  ['Point Defense', '1d8', 'Engagement'], ['Light Slug Cannon', '2d8', 'Standard'],
+  ['Plasma Cannon', '3d10+2', 'Standard'], ['Disruptor Cannon', '2d8', 'Engagement'], ['Heavy Missile', '4d8+2', 'Long'],
+  ['Particle Lance', '3d10', 'Standard'], ['Medium Slug Cannon', '3d10', 'Standard'],
+  ['Mass Driver', '5d10+3', 'Long'], ['Heavy Plasma Lance', '4d12+2', 'Long'], ['Singularity Cannon', '4d12', 'Standard'],
+  ['Capital Missile', '6d8+4', 'Extreme'], ['Spinal Weapon', '6d12', 'Long'],
+];
+const lower = value => String(value || '').trim().toLowerCase();
+export function parseDamage(text) {
+  const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || ''));
+  return m && +m[1] > 0 && +m[2] > 1 ? { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) } : null;
+}
+// The gunners' weapons are the rows of the Starship Sheet. A row without readable damage or
+// range takes the book's values for a weapon of that name; one with neither cannot fire.
+export function shipWeapons(ship) {
+  const rows = Array.isArray(ship?.weapons) && ship.weapons.length ? ship.weapons : FRIENDLY_WEAPONS.map(id => ({ name: WEAPONS[id].name }));
+  return rows.slice(0, 12).map((row, index) => {
+    const book = BOOK_WEAPONS.find(([name]) => lower(name) === lower(row.name));
+    const dice = parseDamage(row.damage) || parseDamage(book?.[1]);
+    const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.[2];
+    const name = String(row.name || '').trim() || 'Arma ' + (index + 1);
+    return { index, name, arc: row.arc || '', tags: row.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
+      ...(dice && band ? { ...dice, maxBand: BANDS.indexOf(band) } : {}), ready: !!(dice && band) };
+  });
+}
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
 export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
@@ -34,7 +69,7 @@ export function crewMember(actor) {
 }
 export function evasionSources(ship, naval, tokens) {
   const pilot = tokens.find(t => t.id === naval.crew.pilot);
-  const base = ship.tier === 1 ? 16 : ship.tier >= 4 ? 8 : 12;
+  const base = Number.isInteger(ship.evasionBase) ? ship.evasionBase : ship.tier === 1 ? 16 : ship.tier >= 4 ? 8 : 12;
   return { base, instinct: pilot?.traits?.instinct || 0, drive: DRIVES[naval.drive]?.bonus || 0, maneuver: naval.pilotEffect.evasion || 0 };
 }
 export function crewEvasion(ship, naval, tokens) {
@@ -79,9 +114,9 @@ export function createEncounter(tokens, mapId, selectedId) {
     seated.add(member);
     return true;
   });
-  const crew = { pilot: pilot?.id || '', gunner: rest[0]?.id || '', engineer: rest[1]?.id || '', sensors: rest[2]?.id || '' };
+  const crew = { captain: rest[3]?.id || '', pilot: pilot?.id || '', gunner: rest[0]?.id || '', gunner2: rest[4]?.id || '', engineer: rest[1]?.id || '', sensors: rest[2]?.id || '' };
   return {
-    version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '',
+    version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '', maneuverDC: null, commandDice: 0,
     contacts: [
       { id: 'skarrh', name: 'Crimson Skarrh', kind: 'ship', band: 'Standard', locked: false, visibleDamage: false, bearing: 0.24,
         privateShip: { hull: 22, maxHull: 22, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
@@ -94,23 +129,28 @@ export function createEncounter(tokens, mapId, selectedId) {
 // Whitelist both levels so a future Keeper-only field cannot enter a room snapshot.
 export function publicEncounter(n) {
   const { version, revision, round, drive, heading, crew, spent, note } = n;
+  const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
   const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc };
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
-    crew: Object.fromEntries(stations.map(id => [id,crew[id]])),
-    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, ...rest }) =>
-      ({ ...publicFlight(rest), id, name, kind, ...(model === 'fighter' ? { model } : {}), band, locked, visibleDamage, bearing })) };
+    crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
+    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra,
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, ...rest }) =>
+      ({ ...publicFlight(rest), id, name, kind, ...(model === 'fighter' ? { model } : {}), ...(SIZES.includes(size) ? { size } : {}), band, locked, visibleDamage, bearing })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+// Token sizes of the miniatures (fighter ×0.5 … space giant ×2.5), as in the ship sheet.
+export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
 export function validEncounter(n) {
   if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
-      (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => short(n.crew[k])) ||
+      (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
+      !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
+      !(n.overclock === undefined || short(n.overclock)) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
@@ -119,7 +159,7 @@ export function validEncounter(n) {
   return n.contacts.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !['ship','beacon'].includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || c.model !== 'fighter')) ||
-        !BANDS.includes(c.band) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+        !BANDS.includes(c.band) || (c.size !== undefined && !SIZES.includes(c.size)) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
