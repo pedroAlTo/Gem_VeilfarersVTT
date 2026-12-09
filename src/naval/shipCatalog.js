@@ -34,6 +34,7 @@ export const MODEL_TYPES = {
   hauler: { label: 'Carguero pesado', fallback: 'freighter', file: null },
   corvette: { label: 'Corbeta', fallback: 'corvette', file: null },
   krill: { label: 'Krill-Acantis (Kryllian)', fallback: 'corvette', build: 'krill', file: null },
+  predator: { label: 'Predador-V (Ailurean)', fallback: 'corvette', build: 'predator', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },

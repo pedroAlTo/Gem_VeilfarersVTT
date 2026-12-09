@@ -317,3 +317,18 @@ test('la Krill-Acantis kryllian tiene modelo propio con silueta y escudo de corb
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('el Predador-V ailurean tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.predator.fallback, 'corvette');
+  assert.ok(validModel('predator'));
+  assert.equal(fleet.key('predator'), 'predator');
+  const model = fleet.contact('predator');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Fast assault hull with swept wings: corvette length, broad span, low profile.
+  assert.ok(size.x > 3 && size.x < 4, String(size.x));
+  assert.ok(size.x > size.z * 2 && size.z > size.y * 1.2, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});

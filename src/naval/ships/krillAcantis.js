@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder } from './geometry.js';
+import { HullBuilder, slab, panel } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -14,27 +14,6 @@ const visor = glass(0xd08a1c), amber = lamp(0xffb43c), ember = lamp(0xff9a2e);
 const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 14, 10).translate(...at));
 // A disc whose axis runs port–starboard: the hydraulic joints seen in elevation.
 const disc = (b, finish, at, r, depth) => b.add(finish, new T.CylinderGeometry(r, r, depth, 18).rotateX(Math.PI/2).translate(...at));
-
-// A flat part with thickness, drawn as an outline in (along, across) and laid flat
-// (across → ±Z), then tilted and placed. The outline may be mirrored freely.
-function slab(b, finish, outline, thickness, at, tilt = [0,0,0]) {
-  const shape = new T.Shape(outline.map(([u,v]) => new T.Vector2(u,v)));
-  const geometry = new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
-  geometry.rotateX(Math.PI/2).translate(0, thickness/2, 0);
-  geometry.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...tilt)));
-  geometry.translate(...at);
-  geometry.deleteAttribute('uv');
-  b.add(finish, geometry);
-}
-
-// A thin two-faced plate between four corners.
-function panel(b, finish, corners, thickness = .01) {
-  const [a, c, d] = corners.map(p => new T.Vector3(...p));
-  const n = c.clone().sub(a).cross(d.clone().sub(a)).normalize();
-  for (const s of [1,-1]) {
-    b.plate(finish, corners.map(p => new T.Vector3(...p).addScaledVector(n, s*thickness/2).toArray()), n.clone().multiplyScalar(s).toArray());
-  }
-}
 
 // A serrated claw: outer curve to the tip, teeth back along the inner edge.
 function claw(length, width, teeth, side) {
