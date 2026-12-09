@@ -165,6 +165,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-fan .nv-hand-card + .nv-hand-card { margin-left: -30px; }
 .nv-hud .nv-fan .nv-hand-card:hover,.nv-hud .nv-fan .nv-hand-card:focus-visible { transform: translateY(-14px) scale(1.04); z-index: 40; background: none; }
 .nv-decks > .nv-tip { padding: 7px 12px; }
+/* Panels moved by hand (v2.73): they keep their place and stay above the map. */
+.nv-hud .is-moved { z-index: 4; }
+.nv-hud .is-moving { cursor: grabbing; opacity: .92; transition: none !important; }
+.nv-hud :is(.nv-sel,.nv-ships,.nv-damage) header { cursor: grab; }
 
 .nav-marker { position: absolute; transform: translate(-50%,-100%); white-space: nowrap; padding: 3px 6px; font: 600 11px/1.25 ui-monospace,monospace; text-shadow: 0 1px 4px #080b15; color: #d7faff; background: #121926d9; border: 0; border-radius: 3px; }
 button.nav-marker { pointer-events: auto; font-size: 11px; }

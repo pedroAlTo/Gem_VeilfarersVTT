@@ -466,6 +466,15 @@ export function mountNavalScreen(viewport, store, network) {
   };
   window.addEventListener('keydown',onLabels,true);
   // The round control at the top selects a ship of the scene (v2.72).
+  // Movable panels (v2.73, user: «permite mover los paneles de sitio»): the selected ship's sheet, the
+  // list of ships, the crew's decks and the Keeper's damage window move by pressing and dragging,
+  // as the 2D table's character bar and deck do. Each place is remembered in this browser;
+  // Alt + double click puts a panel back.
+  import('../movablePanel.js').then(({ makeMovable })=>{
+    if(disposed)return;
+    for(const [name,sel] of [['naval-sheet','.nv-sel'],['naval-ships','.nv-ships'],['naval-decks','.nv-decks'],['naval-damage','.nv-damage']])
+      makeMovable(()=>hud.querySelector(sel),name,{area:root,root:hud});
+  }).catch(()=>{});
   const onSelect=e=>{const id=e.detail?.id;if(id!=='own' && !read().n.contacts.some(c=>c.id===id))return;selected=id;ring=null;pop=null;if(id!=='own')target=id;refresh();};
   window.addEventListener('veil:naval-select',onSelect);
   const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId'].includes(k)))refresh();});
