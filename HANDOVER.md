@@ -310,6 +310,13 @@
   - **En «Añadir nave»:** elegir un modelo carga su ficha, salvo que el Keeper haya elegido a mano otra nave del libro. El nombre escrito a mano se conserva.
   - **Al crear la nave:** una nave creada sin nave del libro toma la ficha de su modelo. Solo `catalogId: ''` («Nave personalizada») entra sin datos del libro.
   - **Idioma:** las formas inglesas de la ficha (Mount Rating, Heat Cap, Drive Modes, nombres de casco) tienen una identidad antes de su par en español. Corrige «Montura Rating» y «Calor Cap» en español, que había introducido el barrido anterior.
+- **Combate naval 3D: seleccionar no apunta (decisión del usuario, dic. 2026).** El usuario se quejó: «whenever I select a token it automatically tries to target something», «el ataque se queda muy sticky». Esta decisión sustituye a la del §15 «Atacar = tocar la nave enemiga».
+  - **Tocar una nave solo la selecciona.** No abre el anillo ni dibuja la línea de objetivo con su alcance.
+  - **Preparar un ataque** (`intent` en `screen.js`): se prepara al elegir un arma, un objetivo o Ventaja/Desventaja en la ficha de la nave seleccionada. Solo entonces el mapa marca el objetivo con «en alcance» / «fuera de alcance».
+  - **Mientras se prepara:** tocar otra nave la hace objetivo y abre el anillo con los ataques de la nave que dispara.
+  - **Jugadores:** tocar otra vez la nave enemiga ya seleccionada abre el anillo de ataques de la tripulación. Es el atajo de dos toques, ahora a propósito.
+  - **Deshacer:** la misma arma otra vez la deselecciona. Lo mismo en el mazo («🎯» deja de apuntar) y con «🎯 Atacar» / «Tocar en el mapa». Esc, tocar el vacío o disparar terminan la preparación.
+  - **Esc:** `flightView.js` ya no se queda con la tecla cuando hay una nave tocada en el mapa. Por eso Esc no cancelaba el ataque.
 
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.

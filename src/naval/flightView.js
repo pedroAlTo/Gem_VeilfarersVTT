@@ -203,7 +203,11 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(drag?.pointerId===e.pointerId)cancel();
   },opts);
   window.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && (drag||selected)){stop(e);cancel();selected=null;invalidate();}
+    // Esc stops a drag here; otherwise it also reaches the scene (a ring, an aim, an attack being
+    // prepared), so it is not swallowed just because a ship was touched.
+    if(e.key!=='Escape')return;
+    if(drag){stop(e);cancel();}
+    if(selected){selected=null;invalidate();}
   },opts);
   // Only the window losing focus: in the capture phase every element's blur reaches here too
   // (the Attack button losing focus when the map is touched would drop that touch).
