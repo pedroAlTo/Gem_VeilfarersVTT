@@ -26,7 +26,7 @@ export const MODEL_TYPES = {
   fighter: { label: 'Caza', fallback: 'fighter', file: null },
   aurum: { label: 'Aurum-Striker (Casa Solari)', fallback: 'fighter', build: 'aurum', file: null },
   gunship: { label: 'Cañonera', fallback: 'fighter', file: null },
-  courier: { label: 'Correo', fallback: 'fighter', file: null },
+  courier: { label: 'Nave correo', fallback: 'fighter', file: null },
   mining: { label: 'Esquife minero', fallback: 'fighter', file: null },
   freighter: { label: 'Carguero ligero', fallback: 'freighter', file: null },
   yacht: { label: 'Yate', fallback: 'freighter', file: null },

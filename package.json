@@ -17,6 +17,7 @@
     "build:hearts": "node scripts/build-hearts-campaign.mjs",
     "test:clicks": "node scripts/click-budget.mjs",
     "test:visual": "node scripts/visual-fog.mjs",
+    "test:i18n": "node scripts/i18n-sweep.mjs",
     "test:rooms": "firebase emulators:exec --only firestore --project demo-veilfarers-vtt \"node --test tests/rooms.integration.js\""
   },
   "dependencies": {

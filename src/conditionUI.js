@@ -5,13 +5,19 @@ import { escapeHTML as esc } from './ui.js';
 import { LIFE_STATES } from './combatState.js';
 import { renderLifeControls } from './lifeControls.js';
 import { damageNames } from './damageProtection.js';
+import { currentLanguage } from './i18n.js';
 import { CONDITIONS, CAMPAIGN_STATES, CONDITION_SOURCE, conditionDefinition, conditionIcon, normalizeConditions, isSpecial, specialState, SPECIAL_MAX } from './conditions.js';
+
+// The Spanish table name with the Corebook term beside it; in English the Corebook term alone.
+const shownLabel = def => currentLanguage() === 'en' && !def.special ? def.name : def.label;
+const fullName = def => currentLanguage() === 'en' || def.special ? shownLabel(def) : `${def.label} (${def.name})`;
+const termTag = def => currentLanguage() === 'en' ? '' : `<small>${esc(def.name)}</small>`;
 
 export function conditionBadges(token) {
   return normalizeConditions(token.conditions).map(name => {
     const def = conditionDefinition(name);
-    const title = def ? `${def.label} (${def.name}) — ${def.rule}` : name;
-    return `<span class="condition-badge" title="${esc(title)}" data-tooltip="${esc(title)}">${conditionIcon(name)}${esc(def?.label || name)}</span>`;
+    const title = def ? `${fullName(def)} — ${def.rule}` : name;
+    return `<span class="condition-badge" title="${esc(title)}" data-tooltip="${esc(title)}">${conditionIcon(name)}${esc(def ? shownLabel(def) : name)}</span>`;
   }).join('');
 }
 
@@ -22,11 +28,11 @@ export function openConditions(tokenId) {
   const modal = dossierDialog('Condiciones y Estados · ' + token().name, `
     <p class="dossier-muted">Marcadores tácticos y estados de campaña. Sus efectos y duración se resuelven en la mesa conforme a las reglas canónicas del Corebook y Rust & Steel.</p>
     <h4 class="dossier-label" style="margin: 8px 0 4px 0; color: #38bdf8;">⚡ CONDICIONES TÁCTICAS DE COMBATE (18)</h4>
-    <div class="condition-picker">${CONDITIONS.map(c => `<button type="button" class="condition-choice" data-condition="${esc(c.name)}" title="${esc(c.label)} (${esc(c.name)}): ${esc(c.rule)}" aria-pressed="false">${conditionIcon(c.name)}<span>${esc(c.label)}<small>${esc(c.name)}</small></span></button>`).join('')}</div>
+    <div class="condition-picker">${CONDITIONS.map(c => `<button type="button" class="condition-choice" data-condition="${esc(c.name)}" title="${esc(fullName(c))}: ${esc(c.rule)}" aria-pressed="false">${conditionIcon(c.name)}<span>${esc(shownLabel(c))}${termTag(c)}</span></button>`).join('')}</div>
     
     <div class="condition-fear-source" data-fear-source hidden></div>
     <h4 class="dossier-label" style="margin: 12px 0 4px 0; color: #fbbf24;">💀 ESTADOS DE PERSONAJE Y CAMPAÑA</h4>
-    <div class="condition-picker">${CAMPAIGN_STATES.map(c => `<button type="button" class="condition-choice" data-condition="${esc(c.name)}" title="${esc(c.label)} (${esc(c.name)}): ${esc(c.rule)}" aria-pressed="false" style="border-color: rgba(251, 191, 36, 0.3);">${conditionIcon(c.name)}<span style="color: #fde68a;">${esc(c.label)}<small>${esc(c.name)}</small></span></button>`).join('')}</div>
+    <div class="condition-picker">${CAMPAIGN_STATES.map(c => `<button type="button" class="condition-choice" data-condition="${esc(c.name)}" title="${esc(fullName(c))}: ${esc(c.rule)}" aria-pressed="false" style="border-color: rgba(251, 191, 36, 0.3);">${conditionIcon(c.name)}<span style="color: #fde68a;">${esc(shownLabel(c))}${termTag(c)}</span></button>`).join('')}</div>
 
     <div data-life-controls></div>
     <details><summary>Resistencias e inmunidades activas</summary>
@@ -41,7 +47,7 @@ export function openConditions(tokenId) {
   const error = message => { modal.querySelector('.dossier-error').textContent = message; };
   const explain = name => {
     const c = conditionDefinition(name);
-    modal.querySelector('[data-rule-title]').textContent = c ? c.label + ' · ' + c.name : name;
+    modal.querySelector('[data-rule-title]').textContent = c ? (currentLanguage() === 'en' || c.special ? shownLabel(c) : c.label + ' · ' + c.name) : name;
     modal.querySelector('[data-rule]').textContent = c?.rule || 'Marcador propio: consulta su efecto con el Keeper.';
   };
   const pending = new Set();

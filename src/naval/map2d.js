@@ -1,5 +1,8 @@
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
 import { bandLabel, MODEL_TYPES, isProp, sideOf } from './encounter.js';
+import { translate } from '../i18n.js';
+// Drawn on the canvas, out of reach of the page's translation layer.
+const say = text => translate(text) ?? text;
 // Ships by side (v2.74): hostile red, allied cyan, neutral sand.
 const SIDE_TONES = { hostile: '#ffa1ae', ally: '#8ff0f6', neutral: '#f0dfb2' };
 
@@ -108,7 +111,7 @@ export function createMap2D(root, onPick) {
       ctx.beginPath();ctx.arc(tx,ty,r,0,Math.PI*2);ctx.stroke();
       for (let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(tx+Math.cos(a)*(r+4),ty+Math.sin(a)*(r+4));ctx.lineTo(tx+Math.cos(a)*(r+12),ty+Math.sin(a)*(r+12));ctx.stroke();}
       ctx.setLineDash([7,5]);ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);ctx.stroke();
-      if(state.labels!==false){ctx.setLineDash([]);ctx.globalAlpha=1;ctx.font='700 11px system-ui';ctx.fillStyle=tone;ctx.fillText(aimed.inRange===true?'◎ EN ALCANCE':aimed.inRange===false?'✕ FUERA DE ALCANCE':'◎ OBJETIVO',tx+r+6,ty+r);}
+      if(state.labels!==false){ctx.setLineDash([]);ctx.globalAlpha=1;ctx.font='700 11px system-ui';ctx.fillStyle=tone;ctx.fillText(say(aimed.inRange===true?'◎ EN ALCANCE':aimed.inRange===false?'✕ FUERA DE ALCANCE':'◎ OBJETIVO'),tx+r+6,ty+r);}
       ctx.restore();
     }
     if (ghost) {

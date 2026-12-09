@@ -296,6 +296,13 @@
   - **Escena naval** (`screen.js`): tocar el espacio vacío, escenario o la propia nave cancela. Una nave fuera de alcance mantiene la puntería, para poder tocar otra.
   - Los avisos lo dicen: «tocar fuera o Esc cancela».
   - `flightView.js` solo atiende al `blur` de la ventana. Antes, en fase de captura, cualquier botón que perdía el foco descartaba el toque.
+- **Idioma estabilizado (petición del usuario, dic. 2026):** `npm run test:i18n` (`scripts/i18n-sweep.mjs`) recorre las pantallas en un navegador real, en ES y en EN. Lista los textos de interfaz que siguen en el otro idioma y falla si hay alguno.
+  - Primera pasada: 85 textos en español en la mesa en inglés. Ahora quedan 0 en cada idioma. La mayoría eran de la escena naval, la barra de rondas, el reparto y la ventana de Estados.
+  - **Términos de la ficha oficial de nave** (Hull, Heat, Pilot, Port…): tienen un par idéntico antes de su par en español. Así el español se traduce al inglés, pero el inglés de la Starship Sheet nunca se convierte al español.
+  - **Estados:** en inglés, la ventana muestra el nombre del Corebook (Bleeding). En español sigue mostrando «Sangrado» con «Bleeding» debajo.
+  - El script trata como contenido, y no como interfaz, la campaña (arcos), el bestiario, las ancestries y el texto de regla de las condiciones.
+  - El modelo «Correo» pasa a llamarse «Nave correo», porque «Correo» ya era «Email» en el diccionario.
+  - **Al añadir texto de interfaz nuevo:** añadir su par y ejecutar `npm run test:i18n`.
 
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
