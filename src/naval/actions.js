@@ -3,6 +3,7 @@ import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
 import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { arcFacing } from './formation.js';
 
 // Engineer operations of the Corebook (Shields and Heat, System damage).
 export const ENGINEER_OPS = { reinforce: 'Reforzar arco', reroute: 'Redirigir escudos', boost: 'Refuerzo de emergencia', cool: 'Enfriar sistemas', compensate: 'Compensar', vent: 'Ventilar', repair: 'Reparar sistema' };
@@ -18,11 +19,20 @@ function recover(ship) {
   ship.firedThisRound = false;
   ship.visible = false;
 }
+// The drive mode stays engaged from round to round (its Heat is charged as each round opens).
+// Switching it is free at any time and marks the new mode's Heat at once.
 function announceDrive(n, ship, mode) {
-  demand(!n.drive && has(DRIVES, mode), 'El motor ya se ha anunciado o el modo es inválido.');
+  demand(has(DRIVES, mode), 'Modo de motor inválido.');
+  demand(n.drive !== mode, 'Ese motor ya está activo.');
   n.drive = mode;
   heat(ship, DRIVES[mode].heat);
-  return 'Motor ' + mode;
+  return 'Motor ' + mode + (DRIVES[mode].heat ? ' · +' + DRIVES[mode].heat + ' Calor' : '');
+}
+const driveBonus = n => DRIVES[n.drive]?.bonus || 0;
+// A hit waits for the Keeper (as with tokens on the 2D table): the damage window shows what the
+// shields absorb and the Hull lost, and the Keeper adjusts, applies or cancels it.
+function queueDamage(n, entry) {
+  n.pending = [...(n.pending || []), { id: 'dmg-' + (n.revision + 1) + '-' + (n.pending?.length || 0), ...entry }].slice(-12);
 }
 function rollDamage(weapon, rating, critical, npc, randomDie) {
   const qty = weapon.qty * (critical && !npc ? 2 : 1);
@@ -36,19 +46,18 @@ function pilotTurn({ n, ship, contact, action, check }) {
   if (action.move === 'flank') demand(activeShip(contact), 'Elige la nave que flanqueas.');
   if (action.move === 'broadside') demand(['port','starboard'].includes(action.arc), 'La andanada requiere Babor o Estribor.');
   const dc = maneuverDC(n, action.move, action.underFire);
-  const result = check('instinct', dc, DRIVES[n.drive].bonus);
+  const result = check('instinct', dc, driveBonus(n));
   n.pilotEffect = n.pilotEffect.aim ? { aim: true } : {}; // critical aim lasts until the next shot
   let message = move.name;
   if (result.isCritical || result.total >= dc) {
-    // Free flight: the ship is not moved for the pilot. A maneuver that changes the range tells
-    // the crew to drag the miniature one band.
+    // Free flight: anyone aboard moves the ship. The maneuver gives only its tactical effect.
     n.heading = action.arc;
     if (action.move === 'aggressive') Object.assign(n.pilotEffect, { evasion: -1, attack: 1 });
     if (action.move === 'evade') n.pilotEffect.evasion = 2;
     if (action.move === 'broadside') n.pilotEffect.exposed = action.arc;
     if (action.move === 'flank') { n.pilotEffect.flankId = contact.id; n.pilotEffect.flankArc = action.arc; }
     if (result.isCritical) n.pilotEffect.aim = true;
-    message += ' · éxito' + (move.step ? ' · mueve la nave una banda' : '');
+    message += ' · éxito';
   } else if (result.dominance === 'Fear') {
     heat(ship, 1);
     if (n.drive === 'Overdrive') {
@@ -128,23 +137,24 @@ function crewTurn(ctx) {
     return { result, message: contact.name + (contact.locked ? ' · Sensor Lock' : ' · sin fijación') };
   }
   const weapon = shipWeapons(ship)[action.weapon];
-  demand(GUNNERS.includes(action.station) && weapon?.ready && has(ARCS, action.arc), 'Selecciona montura y arco del objetivo.');
+  demand(GUNNERS.includes(action.station) && weapon?.ready, 'Selecciona una montura de la ficha.');
   demand(ship.systems.Weapons > 0, 'El sistema de armas está fuera de servicio.');
   const target = contact.privateShip;
   demand(inRange(weapon, contact.band), 'Arma fuera de alcance.');
-  const flank = n.pilotEffect.flankId === contact.id && n.pilotEffect.flankArc === action.arc;
+  // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
+  const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
+  const arc = flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own');
   const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, contact.locked || n.pilotEffect.aim || flank, true);
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
-  let message = weapon.name + (hit ? ' · impacto en ' : ' · fallo contra ') + contact.name;
+  const message = weapon.name + (hit ? ' · impacto en ' + ARCS[arc] + ' de ' : ' · fallo contra ') + contact.name;
   if (hit) {
     const raw = rollDamage(weapon, ship.mountRating, result.isCritical, false, randomDie);
-    const impact = applyImpact(target, action.arc, raw);
-    if (impact.lost > 0) contact.visibleDamage = true;
-    n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc: action.arc };
-    return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño · ' + impact.absorbed + ' absorbidos · Casco ' + target.hull + '/' + target.maxHull };
+    queueDamage(n, { source: 'own', target: contact.id, arc, raw, label: weapon.name + (result.isCritical ? ' · crítico' : '') });
+    n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc };
+    return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño en ' + ARCS[arc] + ' · pendiente del Keeper' };
   }
   return { result, message };
 }
@@ -155,7 +165,7 @@ function captainTurn({ n, actor }) {
   return { message: 'Dados de mando · ' + dice + 'd6 para la tripulación', tokenPatch: markStress(actor) };
 }
 // A class action replaces the station's action: it pays its cost and the Keeper rules the effect.
-function classTurn({ n, ship, action, actor }) {
+function classTurn({ n, ship, action, actor, contact }) {
   const entry = classActionFor(actor);
   demand(entry, 'La clase de ' + actor.name + ' no tiene acción naval.');
   let tokenPatch = markStress(actor), message = entry.name;
@@ -169,6 +179,7 @@ function classTurn({ n, ship, action, actor }) {
     tokenPatch = spendHope(actor, tokenPatch);
     if (entry.cls === 'Pilot') message += ' · versión mayor';
   }
+  if (contact?.kind === 'ship' && !contact.hidden) message += ' → ' + contact.name;
   return { message: actor.name + ' · ' + message, tokenPatch };
 }
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
@@ -186,12 +197,12 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     return { message: contact.name + ' · Piloto · ' + (actor?.name || 'Sin asignar') };
   }
   if (action.order === 'assign') {
-    demand(has(ROLES, action.station) && !n.spent[action.station], 'Ese puesto ya actuó.');
+    demand(has(ROLES, action.station), 'Puesto desconocido.');
     const actor = store.state.tokens.find(t => t.id === action.assignment);
     demand(action.assignment === '' || crewEligible(actor, store.state.activeMapId), 'Selecciona un personaje de la escena.');
     if (actor) {
+      // One seat per player: moving them frees their previous station.
       const sameMember = id => crewMember(store.state.tokens.find(t => t.id === id)) === crewMember(actor);
-      demand(!Object.values(n.spent).some(sameMember), 'Este tripulante ya actuó.');
       for (const role of Object.keys(ROLES)) if (sameMember(n.crew[role])) n.crew[role] = '';
     }
     n.crew[action.station] = action.assignment;
@@ -208,19 +219,20 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     contact.size = action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
-  demand(!!n.drive && contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona la nave enemiga y anuncia el motor.');
+  if (action.order === 'edit') return editShip({ n, ship, contact, action });
+  if (action.order === 'applyDamage' || action.order === 'cancelDamage') return settleDamage({ n, ship, action });
+  // The Keeper acts with an enemy ship whenever the fiction calls for it, as with adversary tokens.
+  demand(contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave enemiga activa.');
   const enemy = contact.privateShip;
   if (action.order === 'enemyCool') {
-    demand(!enemy.acted.system, 'La nave ya usó su acción de sistema.');
-    heat(enemy,-3); enemy.acted.system = true;
+    heat(enemy,-3);
     return { message: contact.name + ' · sistemas' };
   }
   if (action.order === 'enemyMove') {
-    demand(!enemy.acted.pilot && has(MOVES, action.move), 'La nave ya maniobró o la maniobra es inválida.');
+    demand(has(MOVES, action.move), 'Maniobra inválida.');
     // The Keeper flies the miniature by hand; the roll only says whether the maneuver comes off.
     const dc = maneuverDC(n, action.move);
     const result = rollAdversaryCheck({ actorName: contact.name, dc, modifier: 1 });
-    enemy.acted.pilot = true;
     const success = result.isCritical || result.total >= dc;
     // An evasive maneuver sheds the crew's pending Sensor Lock on that ship.
     if (success && contact.locked && ['open', 'evade', 'disengage'].includes(action.move)) {
@@ -232,18 +244,86 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     }
     return { message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
   }
-  demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon) && has(ARCS, action.arc), 'Orden de nave desconocida.');
-  demand(!enemy.acted[action.weapon], 'La montura ya disparó esta ronda.');
+  demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
   const weapon = WEAPONS[action.weapon];
   demand(inRange(weapon,contact.band), 'Montura enemiga fuera de alcance.');
+  const arc = arcFacing(n, 'own', contact.id);
   const defense = crewEvasion(ship,n,store.state.tokens);
   const result = rollAdversaryCheck({ actorName: contact.name, dc: defense, modifier: ship.visible ? 2 : 0,
-    hasAdvantage: n.pilotEffect.exposed === action.arc });
-  enemy.acted[action.weapon] = true; enemy.firedThisRound = true;
+    hasAdvantage: n.pilotEffect.exposed === arc });
+  enemy.firedThisRound = true;
   if (!result.isCritical && result.total < defense) return { message: contact.name + ' · disparo fallido' };
-  n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc: action.arc };
-  const hit = applyImpact(ship,action.arc,rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie));
-  return { message: 'Impacto en ' + ARCS[action.arc] + ' · ' + hit.absorbed + ' absorbidos · −' + hit.lost + ' Casco' };
+  n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc };
+  const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
+  queueDamage(n, { source: contact.id, target: 'own', arc, raw, label: contact.name + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
+  return { message: contact.name + ' · impacto en ' + ARCS[arc] };
+}
+
+// The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
+function settleDamage({ n, ship, action }) {
+  const entry = (n.pending || []).find(p => p.id === action.pendingId);
+  demand(entry, 'Ese daño ya se resolvió.');
+  n.pending = n.pending.filter(p => p !== entry);
+  const own = entry.target === 'own', contact = !own && n.contacts.find(c => c.id === entry.target);
+  const name = own ? ship.name : contact?.name || 'Nave';
+  if (action.order === 'cancelDamage') return { message: 'Daño cancelado · ' + name, privateNote: entry.label + ' · cancelado' };
+  const target = own ? ship : contact?.privateShip;
+  demand(target, 'La nave ya no está en la escena.');
+  const raw = action.raw === undefined ? entry.raw : action.raw;
+  demand(int(raw, 999), 'Daño inválido.');
+  const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
+  const hit = applyImpact(target, arc, raw);
+  const detail = ARCS[arc] + ' · ' + hit.absorbed + ' absorbidos · −' + hit.lost + ' Casco';
+  if (own) return { message: 'Impacto en ' + detail };
+  if (hit.lost > 0) contact.visibleDamage = true;
+  return { message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote: entry.label + ' · ' + raw + ' en ' + detail + ' · Casco ' + target.hull + '/' + target.maxHull };
+}
+
+// The Keeper edits any ship from its sheet, as with a token: name, size, Hull, Heat, arcs,
+// Evasion, Mount Rating and systems; contacts can also be hidden or removed.
+const int = (value, max, min = 0) => Number.isInteger(value) && value >= min && value <= max;
+function editShip({ n, ship, contact, action }) {
+  const p = action.patch, own = action.contactId === 'own';
+  demand(p && typeof p === 'object' && !Array.isArray(p), 'Cambio inválido.');
+  demand(own || contact, 'Selecciona una nave.');
+  const target = own ? ship : contact.privateShip, changes = [];
+  if (p.name !== undefined) {
+    const name = typeof p.name === 'string' ? p.name.trim() : '';
+    demand(name && name.length <= 60, 'Nombre inválido.');
+    if (own) ship.name = name; else contact.name = name;
+    changes.push('nombre');
+  }
+  if (p.size !== undefined) {
+    demand(SIZES.includes(p.size), 'Tamaño de nave inválido.');
+    if (own) ship.size = p.size; else { demand(contact.kind === 'ship', 'Tamaño de nave inválido.'); contact.size = p.size; }
+    changes.push('tamaño ×' + p.size);
+  }
+  if (!own && p.hidden !== undefined) { contact.hidden = p.hidden === true; contact.locked = contact.locked && !contact.hidden; changes.push(contact.hidden ? 'oculta' : 'visible'); }
+  if (!own && p.remove === true) {
+    demand(n.contacts.length > 1, 'La escena necesita al menos un contacto.');
+    n.contacts = n.contacts.filter(c => c !== contact);
+    n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
+    return { message: contact.name + ' · retirada de la escena' };
+  }
+  if (target) {
+    if (p.maxHull !== undefined) { demand(int(p.maxHull, 10000, 1), 'Casco máximo inválido.'); target.maxHull = p.maxHull; target.hull = Math.min(target.hull, p.maxHull); changes.push('Casco máx.'); }
+    if (p.hull !== undefined) { demand(int(p.hull, target.maxHull), 'Casco inválido.'); target.hull = p.hull; changes.push('Casco ' + p.hull); }
+    if (p.heat !== undefined) { demand(int(p.heat, 10000), 'Calor inválido.'); Object.assign(target, own ? shipWithChanges(target, { heat: p.heat }) : { heat: p.heat }); changes.push('Calor ' + p.heat); }
+    if (p.evasion !== undefined) { demand(int(p.evasion, 40, 1), 'Evasión inválida.'); if (own) target.evasionBase = p.evasion; else target.evasion = p.evasion; changes.push('Evasión ' + p.evasion); }
+    if (p.mountRating !== undefined) { demand(int(p.mountRating, 3, 1), 'MR inválido.'); target.mountRating = p.mountRating; changes.push('MR ' + p.mountRating); }
+    if (p.arcs !== undefined) {
+      demand(p.arcs && Object.entries(p.arcs).every(([arc, v]) => has(ARCS, arc) && int(v, 100)), 'Escudos inválidos.');
+      Object.assign(target.shieldArcs, p.arcs); changes.push('escudos');
+    }
+    if (p.systems !== undefined) {
+      demand(p.systems && Object.entries(p.systems).every(([key, v]) => has(target.systems || {}, key) && int(v, 3)), 'Sistemas inválidos.');
+      Object.assign(target.systems, p.systems); changes.push('sistemas');
+    }
+  }
+  demand(changes.length, 'Nada que cambiar.');
+  const name = own ? ship.name : contact.name;
+  // Numbers of a hostile ship stay with the Keeper.
+  return own ? { message: name + ' · ' + changes.join(' · ') } : { message: name + ' · editada', privateNote: name + ' · ' + changes.join(' · ') };
 }
 
 // Commands carry the scene and its last seen revision. An old click or a retry cannot spend a second Spotlight.
@@ -264,10 +344,10 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
     if (store.sessionRole === 'local' && !keeper(store)) demand(store.canEditToken(actor.id), 'Elige tu personaje asignado.');
     requireActive(actor);
     demand(ship.hull > 0, 'La nave está Dying.');
-    demand(!n.spent[action.station] && !Object.values(n.spent).some(id => crewMember(store.state.tokens.find(t => t.id === id)) === crewMember(actor)),  'Spotlight usado en esta ronda.');
+    // No turn order and no lock: the Keeper hands the Spotlight around as on the 2D table, and
+    // each action pays its own cost (Heat, Stress, Hope) as it is used.
     if (action.order === 'drive' && action.station === 'pilot') turn = { message: announceDrive(n, ship, action.drive) };
     else {
-      demand(!!n.drive, 'Anuncia el modo de motor al inicio de la ronda.');
       // A Command Die (d6) from the Captain's pool joins the station's next roll.
       let commandDie = 0;
       if (action.command === true) { demand(n.commandDice > 0, 'No quedan dados de mando.'); n.commandDice--; commandDie = randomDie(6); }
@@ -322,9 +402,12 @@ export function closeNavalRound(store) {
   recover(ship);
   if (ship.compensated) heat(ship, -1);
   if (n.overclock && has(ship.systems, n.overclock)) ship.systems[n.overclock] = Math.max(0, ship.systems[n.overclock] - 1);
-  for (const c of n.contacts) if (c.privateShip) { recover(c.privateShip); c.privateShip.acted = {}; }
-  n.round++; n.revision++; n.spent = {}; n.drive = null; n.maneuverDC = null; n.commandDice = 0; delete n.overclock;
-  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco';
+  for (const c of n.contacts) if (c.privateShip) recover(c.privateShip);
+  // The drive stays engaged and charges its Heat for the new round.
+  const driveHeat = DRIVES[n.drive]?.heat || 0;
+  if (driveHeat) heat(ship, driveHeat);
+  n.round++; n.revision++; n.spent = {}; n.commandDice = 0; delete n.overclock;
+  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '');
   store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
   return true;
 }

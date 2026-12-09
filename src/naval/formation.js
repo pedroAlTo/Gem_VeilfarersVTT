@@ -77,3 +77,14 @@ export function flyToBand(n, contact, band, ownMoves, arc, ares = false) {
   if (arc) pose.yaw = headingYaw(worldPoint(pose),worldPoint(anchor),arc) % (2*Math.PI);
   place(n,item,pose,ares);
 }
+
+// The shield arc of `targetId` that faces `sourceId` on the table: the arc a shot from there hits
+// (Corebook: an attack strikes the arc it comes from). Model noses face +X, starboard +Z.
+export function arcFacing(n, targetId, sourceId) {
+  const poses = flightPoses(n), target = poses.get(targetId), source = poses.get(sourceId);
+  if (!target || !source) return 'fore';
+  const [tx,,tz] = worldPoint(target), [sx,,sz] = worldPoint(source);
+  const bearing = Math.atan2(sz - tz, sx - tx);
+  const index = ((Math.round((target.yaw + bearing) / (Math.PI / 2)) % 4) + 4) % 4;
+  return ['fore','starboard','aft','port'][index];
+}

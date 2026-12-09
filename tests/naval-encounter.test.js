@@ -90,26 +90,36 @@ test('solo el Keeper despliega cazas y la campaña mantiene cada uno independien
   assert.equal(validEncounter(restored.current()),false);
 });
 
-test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y regeneración', async () => {
+test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco automático y daño que aplica el Keeper', async () => {
   const {current,run,store,tokens,command} = await table();
-  assert.throws(()=>run('act',{station:'pilot',move:'aggressive'}), /motor/);
   run('drive',{drive:'Combat'});
+  assert.throws(()=>run('drive',{drive:'Combat'}), /activo/);
   assert.equal(store.state.starship.heat,1); assert.equal(crewEvasion(store.state.starship,current(),tokens),15);
   assert.throws(()=>run('act',{station:'gunner',weapon:0}), /alcance/);
   const roll=run('act',{station:'pilot',move:'aggressive',faces:[8,4]});
-  // Free flight: the maneuver does not move the ship; the pilot drags it into Engagement.
+  // Free flight: the maneuver does not move the ship; anyone aboard drags it into Engagement.
   assert.equal(roll.total,15); assert.equal(current().contacts[0].band,'Standard');
   performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
   assert.equal(current().contacts[0].band,'Engagement');
   assert.equal(crewEvasion(store.state.starship,current(),tokens),14);
-  assert.throws(()=>run('act',{station:'pilot',move:'aggressive'}), /Spotlight/);
-  const shot=resolveNavalAction(store,command('act',{station:'gunner',weapon:0}), act => {
+  const shot=resolveNavalAction(store,command('act',{station:'gunner',weapon:0,arc:'aft'}), act => {
     assert.equal(act.options.customMod,1); return {total:16,dc:act.options.dc};
   },()=>7);
   assert.equal(shot.dc,undefined);
+  // The arc comes from the table (the Skarrh shows its bow to the crew), not from the order.
+  const [pending]=current().pending;
+  assert.deepEqual([pending.arc,pending.raw,pending.target],['fore',28,'skarrh']);
+  assert.equal(current().contacts[0].privateShip.hull,22);
+  assert.match(current().note,/Proa/);
+  run('applyDamage',{pendingId:pending.id});
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0);
   assert.equal(current().contacts[0].privateShip.hull,18);
   assert.equal(current().contacts[0].visibleDamage,true);
+  assert.deepEqual(current().pending,[]);
+  assert.throws(()=>run('applyDamage',{pendingId:pending.id}),/resolvió/);
+  // A second action in the same round is allowed: the Keeper hands the Spotlight around.
+  run('act',{station:'pilot',move:'evade',faces:[9,2]});
+  assert.equal(current().pilotEffect.evasion,2);
   run('cool',{station:'engineer'}); assert.equal(store.state.starship.heat,0);
   const sensor=store.state.tokens.find(t=>t.id===current().crew.sensors);
   store.updateToken(sensor.id,{pendingCheckBonus:7,pendingAdvantage:true});
@@ -118,14 +128,53 @@ test('la ronda del ejemplo resuelve motor, maniobra, escudos, casco, sensores y 
   assert.equal(store.state.tokens.find(t=>t.id===sensor.id).pendingCheckBonus,7);
   nextSpotlightRound(store);
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,2);
-  assert.equal(current().drive,null); assert.deepEqual(current().spent,{});
+  // The drive stays engaged and charges its Heat as the round opens.
+  assert.equal(current().drive,'Combat'); assert.equal(store.state.starship.heat,1); assert.deepEqual(current().spent,{});
   assert.equal(current().round,2); assert.equal(current().contacts[0].locked,true);
-  run('drive',{drive:'Cruise'});
   const attack=run('act',{station:'gunner',weapon:0,faces:[9,4,5]});
   assert.equal(attack.advVal,5); assert.equal(current().contacts[0].locked,false);
 });
 
-test('el puesto no se puede gastar dos veces, tampoco con un segundo token del jugador', async () => {
+test('el Keeper dispara con la nave enemiga al arco que mira hacia ella y ajusta o cancela el daño', async () => {
+  const {current,run,store} = await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:Math.PI}),store);
+  const before=structuredClone(store.state.starship);
+  let fired;
+  for (let i=0;i<40 && !fired;i++) { run('enemyFire',{weapon:'pulse'}); fired=current().pending?.[0]; }
+  assert.ok(fired, 'el Skarrh acierta alguna vez');
+  // yaw π: the nose looks away from the Skarrh, so the shot lands on the stern.
+  assert.equal(fired.arc,'aft'); assert.equal(fired.target,'own');
+  assert.deepEqual(store.state.starship.shieldArcs,before.shieldArcs);
+  run('applyDamage',{pendingId:fired.id,raw:3,arc:'port'});
+  assert.equal(store.state.starship.shieldArcs.port,before.shieldArcs.port-3);
+  assert.equal(store.state.starship.hull,before.hull);
+  current().pending=[{...fired,id:'dmg-x'}];
+  run('cancelDamage',{pendingId:'dmg-x'});
+  assert.deepEqual(current().pending,[]);
+});
+
+test('el Keeper edita cualquier nave desde su ficha', async () => {
+  const {current,run,store,tokens} = await table();
+  run('edit',{contactId:'skarrh',patch:{name:'Skarrh II',hull:10,heat:4,evasion:14,mountRating:3,size:2,arcs:{fore:1},systems:{Weapons:0}}});
+  const skarrh=current().contacts[0], enemy=skarrh.privateShip;
+  assert.deepEqual([skarrh.name,skarrh.size,enemy.hull,enemy.heat,enemy.evasion,enemy.mountRating,enemy.shieldArcs.fore,enemy.systems.Weapons],['Skarrh II',2,10,4,14,3,1,0]);
+  assert.doesNotMatch(current().note,/10|14/);
+  run('edit',{contactId:'own',patch:{name:'Aurora',hull:5,evasion:13,size:1.5,arcs:{aft:2}}});
+  const ship=store.state.starship;
+  assert.deepEqual([ship.name,ship.hull,ship.evasionBase,ship.size,ship.shieldArcs.aft],['Aurora',5,13,1.5,2]);
+  assert.equal(crewEvasion(ship,current(),tokens),13+2);
+  for (const patch of [{hull:999},{mountRating:4},{size:3},{arcs:{nose:1}},{systems:{Warp:1}},{name:''},{}]) assert.throws(()=>run('edit',{contactId:'skarrh',patch}));
+  run('edit',{contactId:'beacon',patch:{hidden:true}});
+  assert.equal(publicEncounter(current()).contacts.some(c=>c.id==='beacon'),false);
+  run('edit',{contactId:'beacon',patch:{remove:true}});
+  assert.deepEqual(current().contacts.map(c=>c.id),['skarrh']);
+  assert.throws(()=>run('edit',{contactId:'skarrh',patch:{remove:true}}),/al menos/);
+  store.state.userRole='player';
+  assert.throws(()=>run('edit',{contactId:'skarrh',patch:{hull:1}}),/Keeper/);
+  assert.ok(validEncounter(current()));
+});
+
+test('una orden repetida no se aplica dos veces, la pausa bloquea y el Keeper reasigna puestos cuando quiere', async () => {
   const {store,command,current,run,tokens,id}=await table();
   const second=createActor({name:'Aliado',ownerId:'Maren'},id);
   store.state.tokens.push(second);
@@ -135,7 +184,9 @@ test('el puesto no se puede gastar dos veces, tampoco con un segundo token del j
   const pending=command('act',{station:'pilot',move:'aggressive',faces:[9,3]});
   performGameAction(pending,store);
   assert.throws(()=>performGameAction(pending,store),/escena o la ronda/);
-  assert.throws(()=>run('assign',{type:'NAVAL_KEEPER',station:'sensors',assignment:second.id}),/ya actuó/);
+  // One seat per player: seating Maren's second token frees the Pilot station.
+  run('assign',{type:'NAVAL_KEEPER',station:'sensors',assignment:second.id});
+  assert.equal(current().crew.sensors,second.id); assert.equal(current().crew.pilot,'');
   store.state.roomPaused=true;
   assert.throws(()=>run('cool',{station:'engineer'}),/pausa/);
   assert.equal(current().spent.engineer,undefined);
@@ -264,7 +315,9 @@ test('dos pilotos pueden soltar a la vez, sin mover balizas ni saltarse la pausa
   performGameAction(a,store);
   assert.throws(()=>performGameAction(a,store));
   store.state.claimedTokenId=tokens[1].id;
-  assert.deepEqual(movableShips(store,current()),['fighter-1']);
+  // Anyone aboard moves the crew's ship; a fighter still answers only to its pilot.
+  assert.deepEqual(movableShips(store,current()),['own','fighter-1']);
+  assert.equal(flightCommand(store,current(),'naval','own',destination).actorId,tokens[1].id);
   performGameAction(b,store);
   assert.equal(current().contacts[2].band,'Adjacent');
   store.state.userRole='keeper';
@@ -335,7 +388,7 @@ test('puestos de la ficha: Capitán con dados de mando, Artillero 2, DC pedida p
   run('drive',{drive:'Cruise'});
   const roll=run('act',{station:'pilot',move:'close',faces:[10,4]});
   assert.equal(roll.dc,15); assert.equal(current().contacts[0].band,'Standard');
-  assert.match(current().note,/mueve la nave una banda/);
+  assert.match(current().note,/Cerrar distancia · éxito/);
   run('command',{station:'captain'});
   assert.equal(current().commandDice,2);
   assert.equal(store.state.tokens.find(t=>t.id===captain.id).stress.current,1);
@@ -347,8 +400,7 @@ test('puestos de la ficha: Capitán con dados de mando, Artillero 2, DC pedida p
   run('reinforce',{station:'engineer',arc:'port'});
   assert.equal(store.state.starship.shieldArcs.port,6); assert.equal(store.state.starship.heat,2);
   nextSpotlightRound(store);
-  assert.equal(current().maneuverDC,null); assert.equal(current().commandDice,0);
-  run('drive',{drive:'Cruise'});
+  assert.equal(current().maneuverDC,15); assert.equal(current().commandDice,0);
   store.state.starship.systems['Sensor Array']=0;
   assert.throws(()=>run('repair',{station:'engineer',system:'Weapons'}),/fuera de servicio/);
   run('repair',{station:'engineer',system:'Sensor Array',faces:[7,7]});
@@ -377,7 +429,12 @@ test('acción de clase, armas de la ficha y tamaño de la miniatura', async () =
   current().contacts[0].size=7; assert.equal(validEncounter(current()),false);
   const { stationCards } = await import('../src/naval/stationCards.js');
   const n=current(); n.drive=null;
-  assert.deepEqual(stationCards({role:'pilot',n,ship:store.state.starship,contact:n.contacts[0]}).map(c=>c.id),['drive:Cruise','drive:Combat','drive:Overdrive']);
+  const pilotHand=stationCards({role:'pilot',n,ship:store.state.starship,contact:n.contacts[0]});
+  assert.deepEqual(pilotHand.map(c=>c.id),['drive:Cruise','drive:Combat','drive:Overdrive','move:aggressive','move:evade','move:flank','move:broadside','move:disengage']);
+  assert.ok(pilotHand.every(c=>c.ready));
+  assert.equal(stationCards({role:'pilot',n:{...n,drive:'Combat'},ship:store.state.starship}).find(c=>c.id==='drive:Combat').ready,false);
+  // Targeted cards (weapons, lock) go to the action ring; the rest stay in the deck.
+  assert.ok(stationCards({role:'sensors',n,ship:store.state.starship,contact:n.contacts[0]})[0].target);
   const gunner=store.state.tokens.find(t=>t.id===n.crew.gunner);
   assert.equal(stationCards({role:'gunner2',n:{...n,drive:'Cruise'},ship:store.state.starship,actor:gunner,contact:n.contacts[0]}).length,store.state.starship.weapons.length);
   assert.ok(stationCards({role:'engineer',n,ship:store.state.starship,actor:store.state.tokens.find(t=>t.id===engineer.id),contact:n.contacts[0]}).some(c=>c.id==='class'));
