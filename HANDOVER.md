@@ -177,27 +177,23 @@
 
 ---
 
-## 15. Combate Naval: Ficha de Nave Real, Vuelo Libre y Cartas de Puesto (rama `feat/naval-cards`)
+## 15. Combate Naval: Ficha de Nave Real, Vuelo Libre y Combate como con Tokens 2D (rama `feat/naval-cards`)
 - **ARES 3D desactivado:** la pestaña ARES no se monta. `spaceCombatUI.js` y `spaceScene3d.js` siguen en el repositorio pero no se cargan.
 - **Panel Nave = Starship Sheet:** la pestaña Nave reproduce la ficha oficial (`VeilFarers_Starship_Sheet.pdf`) en dos páginas, Combate y Registro. Los valores salen de la ficha (`src/starshipSheetData.js`). Sin textos inventados.
-- **Tamaño de las naves como tokens 2D:** el Keeper define el tamaño de cada miniatura: Caza ×0.5, Nave estándar ×1, Carguero grande ×1.5, Crucero estelar ×2, Gigante espacial ×2.5.
-  - Nave propia: selector en la cabecera de la ficha.
-  - Contactos: selector en el panel Objetivo.
-  - El tamaño escala el modelo 3D, la burbuja de escudos y las etiquetas.
+- **Tamaño de las naves como tokens 2D:** el Keeper define el tamaño de cada miniatura: Caza ×0.5, Nave estándar ×1, Carguero grande ×1.5, Crucero estelar ×2, Gigante espacial ×2.5. Se cambia desde la ficha de la nave seleccionada («Editar»). El tamaño escala el modelo 3D, la burbuja de escudos y las etiquetas.
 - **Manejo 3D intacto:** mover, rotar y elevar naves con los asideros es decisión cerrada del usuario («ahora mismo es perfecto»). No cambiarlo.
-- **Movimiento libre:** las maniobras ya no mueven la nave.
-  - La tirada decide si la maniobra sale bien. El piloto (o el Keeper con sus naves) arrastra la miniatura.
-  - Las bandas se recalculan solas por distancia.
-  - El Keeper fija la DC de maniobra desde la barra del Keeper (Carta, 10, 12, 15, 20, 25). Esa DC vale hasta que la cambia o se cierra la ronda.
-- **Una mano por tripulante (corrección del usuario):** no hay pestañas por puesto. Cada jugador ve solo la mano de su personaje, con la cara de carta de la mesa (`cardFace`): las cartas de su puesto más la acción de **su clase**. Ejemplo: un Pilot sentado de Capitán juega Dados de mando y Thread the Needle; un Scoundrel juega Cut the Cord.
-  - Cartas de cada puesto:
-    - Capitán: Dados de mando.
-    - Piloto: motor y maniobras.
-    - Artilleros: un arma por fila de la ficha.
-    - Ingeniero: las seis operaciones y Reparar.
-    - Sensores: Sensor Lock.
-  - El Keeper elige de quién ver la mano (o la de la nave enemiga) y asigna los puestos con «Asignar puestos».
-- **Sin control de ronda propio:** la ronda naval se cierra con el control de ronda de la cabecera («Nueva ronda ▸» o el fin automático). En ese momento se regeneran escudos y Calor y se reinician puestos, motor, DC pedida y Dados de mando. No hay «Cerrar ronda» ni contador de ronda en el HUD naval.
+- **Combate tan simple como con tokens 2D (petición del usuario, decisión cerrada):**
+  - **Seleccionar una nave = ver su ficha**, como la barra de un token: Casco, Calor, Evasión, MR, escudos por arco, sistemas dañados, motor y tripulación. No hay paneles fijos de Contactos, Objetivo ni Nave; solo una lista plegable «Naves» para las que quedan fuera de cámara.
+  - **El Keeper edita cualquier nave** desde su ficha («Editar»): nombre, Casco, Calor, Evasión, MR, escudos, sistemas, tamaño, piloto, ocultar o retirar. En la nave propia también asigna los puestos, el motor y la DC de maniobra.
+  - **Atacar = tocar la nave enemiga y elegir arma** (anillo de acciones, 2 clics). El anillo muestra las armas del artillero (con el motivo si no llega), Sensor Lock, Flanqueo y la acción de clase que apunta a una nave. El Keeper ataca igual: selecciona la nave enemiga, toca la nuestra y elige montura.
+  - **El arco no se elige:** el disparo golpea el arco que mira hacia el atacante, según la posición de las naves en la mesa. Flanqueo lo manda al arco declarado con Ventaja.
+  - **El daño pasa por la ventana del Keeper** (como en 2D): muestra lo que absorben los escudos y el Casco perdido; el Keeper ajusta daño o arco, aplica o cancela. Los números de las naves enemigas nunca llegan a los jugadores.
+  - **Mazos pequeños en lugar del panel de cartas:** una pila por puesto (las cartas que no apuntan a nadie: motor, maniobras, Ingeniería, Dados de mando, clase). Al pasar el ratón se abre el abanico; un clic juega la carta. Solo las cartas con opciones (arco a reforzar, sistema, costado…) abren una ventanita.
+- **Actuar cuando se quiera (decisión del usuario):** no hay bloqueo de «Spotlight usado» ni de «Anuncia el motor». El Keeper reparte el Spotlight como en la mesa 2D y puede actuar en medio. Cada acción paga su propio coste al usarse (Calor, Stress, Hope); no hay Calor extra por repetir.
+- **El motor se mantiene:** el modo elegido sigue de una ronda a otra y cobra su Calor al empezar cada ronda. Cambiarlo es libre y marca al momento el Calor del modo nuevo.
+- **Cualquiera mueve la nave (decisión del usuario):** cualquier tripulante de la escena arrastra la nave de la tripulación. El movimiento es siempre libre; las maniobras del Piloto solo dan su efecto táctico (Aproximación agresiva, Patrón evasivo, Flanqueo, Andanada, Desenganche). Los cazas siguen respondiendo solo a su piloto.
+- **Una mano por tripulante:** cada jugador ve solo las cartas de su personaje: las de su puesto más la acción de **su clase** (un Pilot sentado de Capitán juega Dados de mando y Thread the Needle). El Keeper ve las de todos los puestos y las de la nave enemiga seleccionada.
+- **Sin control de ronda propio:** la ronda naval se cierra con el control de ronda de la cabecera («Nueva ronda ▸» o el fin automático): se regeneran escudos y Calor, se cobra el motor y se pierden los Dados de mando sobrantes. La DC de maniobra que pide el Keeper se mantiene hasta que la cambia.
 - **Reglas: manda el Corebook** (decisión del usuario):
   - Clases de casco con Evasión base y Mount Rating por escala.
   - Sensor Lock: Adjacent 5, Engagement 10, Standard 15, Long 20, Extreme 25.

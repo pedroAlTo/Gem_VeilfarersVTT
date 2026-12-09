@@ -440,3 +440,23 @@ test('acción de clase, armas de la ficha y tamaño de la miniatura', async () =
   assert.ok(stationCards({role:'engineer',n,ship:store.state.starship,actor:store.state.tokens.find(t=>t.id===engineer.id),contact:n.contacts[0]}).some(c=>c.id==='class'));
   void id;
 });
+
+test('presupuesto de clics: disparar son 2 (tocar al enemigo y elegir arma), sin ventana ni arco que elegir', async () => {
+  const {store,current}=await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  const { stationCards, keeperCards } = await import('../src/naval/stationCards.js');
+  const n=current(), contact=n.contacts[0], ship=store.state.starship;
+  const gunner=store.state.tokens.find(t=>t.id===n.crew.gunner);
+  // The ring holds the targeted cards; a weapon in range plays straight away (no options to pick).
+  const ring=stationCards({role:'gunner',n,ship,actor:gunner,contact}).filter(c=>c.target);
+  const shot=ring.find(c=>c.ready);
+  assert.ok(shot && shot.id.startsWith('weapon:'));
+  assert.deepEqual(shot.params||[],[]);
+  // Nothing in any hand waits for the drive or for a turn order.
+  for (const role of ['captain','pilot','gunner','engineer','sensors']) {
+    for (const c of stationCards({role,n:{...n,drive:null},ship,actor:gunner,contact})) assert.doesNotMatch(c.why||'',/motor|Spotlight/i);
+  }
+  // The Keeper fires the same way: enemy selected, touch the crew's ship, pick the mount.
+  const enemyShot=keeperCards({n,contact}).filter(c=>c.target).find(c=>c.ready);
+  assert.ok(enemyShot); assert.deepEqual(enemyShot.params||[],[]);
+});

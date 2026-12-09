@@ -116,7 +116,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   }
   function label(copy,position,kind,id,lift=0,anchor) {
     const node=document.createElement(id?'button':'span');node.className='nav-marker '+kind;
-    node.textContent=copy;if(id){node.type='button';node.onclick=()=>onPick(id);}
+    node.textContent=copy;if(id){node.type='button';node.onclick=e=>onPick(id,e);}
     labels.append(node);bindings.push([node,position,lift,anchor]);
   }
   function arcs(id,body,radius,info,active) {

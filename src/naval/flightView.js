@@ -157,7 +157,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   }
   async function up(e) {
     if(!drag) {
-      if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id);
+      if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id,e);
       press=null;return;
     }
     if(drag.pointerId!==e.pointerId)return;
@@ -182,7 +182,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         if(mode==='yaw') at(entry.object,entry.pose);
         invalidate();
       }
-    } else if(entry.canSelect) onPick(entry.id);
+    } else if(entry.canSelect) onPick(entry.id,e);
   }
   const opts={capture:true,signal:listeners.signal};
   root.addEventListener('pointerdown',pressShip,opts);

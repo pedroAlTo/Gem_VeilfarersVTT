@@ -82,7 +82,7 @@ export function createMap2D(root, onPick) {
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
       const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
       const hit=kind==='beacon' ? Math.hypot(dx,dy)<28 : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
-      if (hit) { onPick(id); break; }
+      if (hit) { onPick(id,e); break; }
     }
   };
   const observer=new ResizeObserver(draw);observer.observe(root);
