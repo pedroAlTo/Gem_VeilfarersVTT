@@ -69,6 +69,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
   display: flex; flex-direction: column; gap: 5px; border-top: 2px solid #8bdbe5; }
 .nv-sel.hostile { border-top-color: #db8699; }
 .nv-sel.ally { border-top-color: #65d9df; }
+.nv-sel.neutral { border-top-color: #e6cf95; }
 .nv-sel.beacon { border-top-color: #efd9a6; }
 .nv-sel header { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center; }
 .nv-sel header > :is(h3,input) { grid-column: 1 / -1; }
@@ -106,6 +107,14 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-hud .nv-target.in[aria-pressed="true"] { border-color: #6ff0a4; color: #d6ffe4; background: #1d3a2b; }
 .nv-hud .nv-target.out[aria-pressed="true"] { border-color: #ff6b7d; color: #ffe4ea; background: #3a2030; }
 .nv-hud .nv-target.out:not([aria-pressed="true"]) { color: #e5b9c1; }
+/* The side of each target ship (v2.74): a mark on the left of its chip. */
+.nv-hud .nv-target.nv-side-hostile { box-shadow: inset 3px 0 0 #db8699; }
+.nv-hud .nv-target.nv-side-ally { box-shadow: inset 3px 0 0 #65d9df; }
+.nv-hud .nv-target.nv-side-neutral { box-shadow: inset 3px 0 0 #e6cf95; }
+.nv-hud .nv-target.nv-side-crew { box-shadow: inset 3px 0 0 #83edfa; }
+.nv-hud button.nv-side-hostile[aria-pressed="true"] { border-color: #db8699; color: #ffe0e6; background: #3a2030; }
+.nv-hud button.nv-side-ally[aria-pressed="true"] { border-color: #65d9df; color: #d8fdff; background: #173a3e; }
+.nv-hud button.nv-side-neutral[aria-pressed="true"] { border-color: #e6cf95; color: #fff3d0; background: #3a3220; }
 .nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
 .nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
 .nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }

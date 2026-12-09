@@ -255,6 +255,22 @@
 
 ---
 
+- **Todas las naves atacan a todas, con bando (v2.74):** a veces los enemigos están en conflicto entre ellos y otras naves PNJ están del lado de la tripulación.
+  - **Bando de cada nave:** campo `side` del contacto: `hostile` | `ally` | `neutral`, solo en naves.
+    - Sin marcar, una nave con piloto es aliada y las demás, hostiles (`sideOf` en `encounter.js`).
+    - El Keeper lo cambia en «Editar» de la ficha (fila «Bando»). La orden es `edit` con `{side}` y va sola.
+    - Los jugadores lo ven: `publicEncounter` lo publica.
+    - La cabecera dice «NAVE HOSTIL / ALIADA / NEUTRAL». El color sigue al bando en la ficha, en las etiquetas 3D y en el mapa 2D (rojo, cian, arena).
+    - Al quedar en chatarra, la nave pierde el bando.
+  - **Naves del Keeper:** `enemyFire` acepta `targetId`. Sin él dispara a la nave de la tripulación, como antes. Con él, a cualquier otra nave activa y no oculta, nunca a sí misma.
+    - El alcance se mide entre las dos naves con `bandBetween` (`formation.js`): la tripulación usa la banda de cada contacto; dos contactos miden la mesa entre ellos.
+    - Contra otro contacto se tira contra su Evasión, en el arco que mira hacia el tirador. No se aplica el +2 de «Visible» ni el arco expuesto de la tripulación.
+    - El daño pasa por la ventana del Keeper como siempre (`queueDamage` con `target` = id del contacto).
+  - **Ficha de una nave del Keeper:** el «Objetivo» lista la nave de la tripulación y todas las demás naves. Cada una lleva su bando, su banda desde el tirador y si el arma llega.
+    - Por defecto, una hostil apunta a la tripulación y una aliada o neutral, a la primera hostil.
+    - También vale «🎯 Tocar en el mapa», o, con la nave seleccionada, tocar otra nave en el mapa (abre el anillo de sus ataques contra ella).
+  - **Tripulación:** puede disparar a cualquier nave, también a aliadas y neutrales, eligiéndolas en «Objetivo». Las hostiles van primero.
+    - Por defecto apunta solo a hostiles. Seleccionar una aliada no la marca como objetivo.
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.

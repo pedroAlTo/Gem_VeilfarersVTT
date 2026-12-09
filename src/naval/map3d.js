@@ -6,7 +6,7 @@ import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, bandLabel, MODEL_TYPES } from './encounter.js';
+import { ARCS, bandLabel, MODEL_TYPES, sideOf } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
@@ -239,7 +239,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
       const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
-      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
+      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
       const pick=c.pinned?null:c.id;
@@ -248,7 +248,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
-        enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
+        enemy:sideOf(c)==='hostile',scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
     for (const item of items) if (!item.beacon && item.scale) shells.set(item.id, { object: item.object, scale: item.scale });

@@ -1,5 +1,7 @@
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
-import { bandLabel, MODEL_TYPES, isProp } from './encounter.js';
+import { bandLabel, MODEL_TYPES, isProp, sideOf } from './encounter.js';
+// Ships by side (v2.74): hostile red, allied cyan, neutral sand.
+const SIDE_TONES = { hostile: '#ffa1ae', ally: '#8ff0f6', neutral: '#f0dfb2' };
 
 // Top-down renders of the same meshes, framed at the same scale and facing +X.
 const plans = {
@@ -95,7 +97,7 @@ export function createMap2D(root, onPick) {
       const shipContact=c.kind==='ship';
       ctx.globalAlpha=c.stealth?.4:1;
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
+        shipContact?SIDE_TONES[sideOf(c)]:TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
     }
     ctx.globalAlpha=1;
     // The target of the attack being prepared: a ring and a line of fire, green in range, red out of it.
