@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
+import { createWeaponFx } from './weaponFx.js';
 import { ARCS, bandLabel, MODEL_TYPES } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
@@ -79,19 +80,17 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     }
     invalidate();
   }
-  const burst = new T.Group();
-  scene.add(burst);
-  let seenImpact = null, flashStarted = null;
+  // Shots: a laser beam, a cluster of missiles, a plasma bolt or tracers, by the weapon fired.
+  // Shots land on the shield bubble as it is drawn: each ship's ellipsoid, turned with the ship.
+  const shots = createWeaponFx(scene), shells = new Map();
+  let seenImpact = null;
   function flash(impact) {
-    const start = layout.points.get(impact.source), end = layout.points.get(impact.target);
-    if (!start || !end) return;
-    disposeObjects(burst); burst.clear();
-    const color = impact.target === 'own' ? 0xff889e : 0x8bf4ff;
-    const direction = v(start).sub(v(end)).normalize();
-    const at = v(end).addScaledVector(direction, 1.1);
-    burst.add(trace([v(start),at],color,1));
-    const shell = new T.Mesh(new T.SphereGeometry(.42,16,12), new T.MeshBasicMaterial({color,transparent:true,opacity:.8,wireframe:true,depthWrite:false}));
-    shell.position.copy(at); burst.add(shell); flashStarted = performance.now();
+    const at = id => { const s = shells.get(id); if (!s) return layout.points.has(id) ? v(layout.points.get(id)) : null; s.object.updateWorldMatrix(true, false); return s.object.getWorldPosition(new T.Vector3()); };
+    const from = at(impact.source), to = at(impact.target), target = shells.get(impact.target);
+    if (!from || !to) return;
+    const shell = target && { quaternion: target.object.getWorldQuaternion(new T.Quaternion()), scale: v(target.scale) };
+    shots.play({ from, to, fx: impact.fx, hit: impact.hit !== false, crew: impact.source === 'own', seed: impact.revision, shell });
+    invalidate();
   }
   // A destroyed ship: a fireball, a shock ring and sparks where the wreck now drifts.
   const boom = new T.Group(), blastLight = new T.PointLight(0xff9a4a, 0, 9, 1.6);
@@ -130,13 +129,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   function render() {
     frame=0;if(gone || !data) return;
     if (boomStarted !== null) animateBoom();
-    if (flashStarted !== null) {
-      const age = Math.min(1, (performance.now() - flashStarted) / 570);
-      burst.visible = age < 1;
-      burst.children.forEach(part => { part.material.opacity = 1 - age; });
-      if (burst.children[1]) burst.children[1].scale.setScalar(.4 + age * 2);
-      if (age < 1) invalidate(); else flashStarted = null;
-    }
+    if (shots.active && shots.tick()) invalidate();
     flight.tick();
     if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
@@ -173,7 +166,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const initialized = !!data;
     data=next;layout=layoutEncounter(next.n,next.target);
     const impact = next.n.impact;
-    if (initialized && impact && impact.revision !== seenImpact) { burst.visible=true; flash(impact); }
+    if (initialized && impact && impact.revision !== seenImpact) flash(impact);
     seenImpact = impact?.revision ?? null;
     const blast = next.n.explosion, wreck = blast && layout.points.get(blast.id);
     if (initialized && wreck && blast.revision !== seenExplosion)
@@ -193,6 +186,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     cloak.apply(ownBody, next.n.stealth === true);
     const ownSize=sized(next.ship.size);
     own.scale.setScalar(ownSize);
+    shells.clear();
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
       scale:[2.04,.94,1.34].map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
     label(next.ship.name+(next.n.stealth?' · SIGILO':''),own.position,'ally',null,2.14*ownSize);
@@ -226,6 +220,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
         enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
+    for (const item of items) if (!item.beacon && item.scale) shells.set(item.id, { object: item.object, scale: item.scale });
     flight.sync(items,next.movable || []);
     const [x,,z]=layout.center;
     boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
@@ -238,5 +233,5 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
     dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
-      scene.remove(ships);cloak.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
+      scene.remove(ships);cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

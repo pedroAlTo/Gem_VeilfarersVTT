@@ -493,6 +493,11 @@ test('ataque básico: con Artillero dispara él; sin Artillero sentado, cualquie
   assert.equal(shot.dc,undefined);
   assert.match(current().note,/impacto en Proa de Crimson Skarrh · el Keeper resuelve el daño/);
   assert.doesNotMatch(current().note,/DC/);
+  // The shot is drawn on the table as its kind of weapon (the first mount is the Light Plasma).
+  assert.deepEqual([current().impact.fx, current().impact.hit], ['plasma', undefined]);
+  const miss=resolveNavalAction(store,command('fire',{station:'pilot',weapon:0}),act=>({total:1,dc:act.options.dc}),()=>5);
+  assert.ok(miss); assert.equal(current().impact.hit,false); // a miss is seen too, passing beside the target
+  assert.equal(current().pending.length,1);
   assert.equal(current().pending.length,1);
   const { weaponCards } = await import('../src/naval/stationCards.js');
   // Picked from the deck (no target yet) a weapon is ready to aim; the range is checked on the ship touched.

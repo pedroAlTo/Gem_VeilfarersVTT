@@ -2,8 +2,9 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing } from './formation.js';
+import { weaponById } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
 
@@ -164,10 +165,11 @@ function fireTurn(ctx) {
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
   const message = weapon.name + (hit ? ' · impacto en ' + ARCS[arc] + ' de ' + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
+  // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
+  n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
     const raw = rollDamage(weapon, ship.mountRating, result.isCritical, false, randomDie);
     queueDamage(n, { source: 'own', target: contact.id, arc, raw, label: weapon.name + (result.isCritical ? ' · crítico' : '') });
-    n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc };
     return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño en ' + ARCS[arc] + ' · pendiente del Keeper' };
   }
   return { result, message };
@@ -317,8 +319,12 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: ship.visible ? 2 : 0,
     hasAdvantage: n.pilotEffect.exposed === arc, ...keeperDice(action.faces) });
   enemy.firedThisRound = true;
-  if (!result.isCritical && result.total < defense) return { result, message: contact.name + ' · disparo fallido' };
-  n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc };
+  const fx = weaponFx(weaponById(action.weapon) || weapon);
+  if (!result.isCritical && result.total < defense) {
+    n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc, fx, hit: false };
+    return { result, message: contact.name + ' · disparo fallido' };
+  }
+  n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc, fx };
   const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
   queueDamage(n, { source: contact.id, target: 'own', arc, raw, label: contact.name + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
   return { result, message: contact.name + ' · impacto en ' + ARCS[arc] + ' · el Keeper resuelve el daño' };

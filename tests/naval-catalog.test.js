@@ -271,3 +271,20 @@ test('cada tipo de casco y cada elemento de escena tiene modelo 3D (provisional 
   assert.ok(Math.max(...radii) - Math.min(...radii) > .3);
   assert.ok(fleet.contact('field').children.length >= 10);
 });
+
+test('cada arma se ve en la mesa como lo que es: láser, misiles, plasma o trazadoras', async () => {
+  const { weaponFx, WEAPON_FX } = await import('../src/naval/encounter.js');
+  const { SHIP_WEAPONS } = await import('../src/naval/shipCatalog.js');
+  const fx = name => weaponFx(SHIP_WEAPONS.find(w => w.name === name));
+  assert.deepEqual(['Pulse Laser', 'Particle Lance', 'Beam Cannon', 'Light Missile', 'Torpedo Launcher', 'Light Plasma', 'Heavy Plasma Lance', 'Mass Driver', 'Light Railgun'].map(fx),
+    ['laser', 'laser', 'laser', 'missile', 'missile', 'plasma', 'plasma', 'kinetic', 'kinetic']);
+  assert.ok(SHIP_WEAPONS.every(w => WEAPON_FX.includes(weaponFx(w))));
+  // The point where a shot meets a ship's shield bubble (an ellipsoid turned with the ship).
+  const T = await import('three');
+  const { shellHit } = await import('../src/naval/weaponFx.js');
+  const shell = { center: new T.Vector3(10, 0, 0), quaternion: new T.Quaternion(), scale: new T.Vector3(2, 1, 1.3) };
+  const front = shellHit(new T.Vector3(0, 0, 0), shell);
+  assert.ok(front.at.distanceTo(new T.Vector3(8, 0, 0)) < 1e-6 && front.normal.distanceTo(new T.Vector3(-1, 0, 0)) < 1e-6);
+  shell.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2); // turned: the narrow side faces the shot
+  assert.ok(Math.abs(shellHit(new T.Vector3(0, 0, 0), shell).at.x - 8.7) < 1e-6);
+});
