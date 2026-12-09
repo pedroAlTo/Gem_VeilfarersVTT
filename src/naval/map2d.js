@@ -72,7 +72,7 @@ export function createMap2D(root, onPick) {
     }
     hits=[];
     const primary=points.get(n.contacts.find(c=>c.kind==='ship')?.id) || center;
-    marker(own,ship.name,'#83edfa',null,-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),'freighter');
+    marker(own,ship.name,'#83edfa',null,-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),MODEL_TYPES[ship.model]?.fallback || 'freighter');
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),

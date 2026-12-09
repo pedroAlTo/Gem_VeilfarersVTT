@@ -2,8 +2,9 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, PROPS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing } from './formation.js';
+import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
 
 // Engineer operations of the Corebook (Shields and Heat, System damage).
@@ -200,6 +201,13 @@ function keeperDice(faces) {
     Number.isInteger(faces[0]) && faces[0] >= 1 && faces[0] <= 20 && (faces.length === 1 || Number.isInteger(faces[1]) && faces[1] >= 1 && faces[1] <= 6);
   return valid ? { forcedD20: faces[0], forcedD6: faces[1] ?? null } : {};
 }
+// Where a new miniature goes on the table: the free bearing seen from the crew's ship, with every
+// contact where it stands now (a moved ship included).
+function openBearing(n) {
+  const { points, own } = layoutEncounter(n);
+  const taken = n.contacts.map(c => points.get(c.id)).filter(Boolean).map(p => Math.atan2(-(p[2] - own[2]), p[0] - own[0]));
+  return freeBearing(n.contacts, 'Standard', taken);
+}
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   if (action.order === 'addFighter') {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
@@ -213,7 +221,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     const spec = action.ship && typeof action.ship === 'object' ? action.ship : {};
     demand(spec.name === undefined || (typeof spec.name === 'string' && spec.name.length <= 80), 'Nombre de nave inválido.');
     demand(spec.weapons === undefined || (Array.isArray(spec.weapons) && spec.weapons.length <= 12), 'Armas inválidas.');
-    const added = createShipContact(n.contacts, spec);
+    const added = createShipContact(n.contacts, { ...spec, bearing: openBearing(n) });
     n.contacts.push(added);
     return { message: added.name + ' entra en escena · ' + added.band, contactId: added.id };
   }
@@ -222,7 +230,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
     demand(has(PROPS, action.prop), 'Elemento de escena desconocido.');
     demand(action.name === undefined || (typeof action.name === 'string' && action.name.length <= 80), 'Nombre inválido.');
-    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size });
+    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size, bearing: openBearing(n) });
     n.contacts.push(added);
     return { message: added.name + ' · elemento de escena', contactId: added.id };
   }

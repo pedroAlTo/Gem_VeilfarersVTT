@@ -53,7 +53,9 @@ export function asteroidTexture(size = 256, seed = 11) {
   const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   if (!canvas) return null;
   canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d'), image = ctx.createImageData(size, size), px = image.data;
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return null; // no 2D canvas (tests, very old browsers): plain rock colour
+  const image = ctx.createImageData(size, size), px = image.data;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     // Sampled on a torus so the texture tiles without a seam.
     const a = x / size * Math.PI * 2, b = y / size * Math.PI * 2;
@@ -99,7 +101,7 @@ export function createRockKit() {
 // The Keeper's props. A single asteroid about the size of a corvette; a field of a dozen rocks.
 export function buildAsteroid(kit) {
   const model = new T.Group(), body = new T.Mesh(kit.shapes[0], kit.rock);
-  body.scale.setScalar(1.25); body.rotation.set(.4, .9, .2);
+  body.scale.setScalar(.85); body.rotation.set(.4, .9, .2);
   model.add(body); model.name = 'asteroid';
   return model;
 }

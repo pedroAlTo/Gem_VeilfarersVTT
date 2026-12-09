@@ -178,7 +178,7 @@ export function validEncounter(n) {
 // model of its type and its miniature size.
 const freeId = (contacts, base) => { let k = 1; while (contacts.some(c => c.id === base + '-' + k)) k++; return base + '-' + k; };
 const slug = text => String(text || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'nave';
-export function createShipContact(contacts, { catalogId, name, model, size, weapons, band } = {}) {
+export function createShipContact(contacts, { catalogId, name, model, size, weapons, band, bearing } = {}) {
   const book = shipById(catalogId);
   const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 22));
   const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
@@ -188,19 +188,28 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
     model: validModel(model) ? model : validModel(book?.model) ? book.model : 'corvette',
     size: SIZES.includes(size) ? size : sizeForTier(tier),
     band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
-    bearing: 0.24 + count * Math.PI * (3 - Math.sqrt(5)) / 2,
+    bearing: Number.isFinite(bearing) ? bearing : count ? freeBearing(contacts, band) : 0.24,
     privateShip: { hull, maxHull: hull, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
       mountRating: book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
       systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
       ...(book ? { catalogId: book.id } : {}) },
   };
 }
+// Where a new miniature goes: the bearing farthest from every other contact on its band, so it does
+// not land on top of a ship (the Keeper then drags it where the scene needs it).
+export function freeBearing(contacts, band = 'Standard', taken = null) {
+  const near = taken || contacts.filter(c => !c.pose && (c.band === band || !BANDS.includes(band))).map(c => c.bearing);
+  const gap = a => near.reduce((min, b) => Math.min(min, Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))), Math.PI);
+  let best = 0, bestGap = -1;
+  for (let i = 0; i < 24; i++) { const a = -Math.PI + i * Math.PI / 12; if (gap(a) > bestGap + 1e-9) { best = a; bestGap = gap(a); } }
+  return best;
+}
 // A scene element the Keeper places (chatarra, nave destruida, asteroide, campo de asteroides, baliza).
-export function createPropContact(contacts, kind, { name, size, band } = {}) {
+export function createPropContact(contacts, kind, { name, size, band, bearing } = {}) {
   if (!Object.hasOwn(PROPS, kind)) throw new Error('Elemento de escena desconocido.');
   const count = contacts.filter(c => c.kind === kind).length;
   return { id: freeId(contacts, kind), name: String(name || PROPS[kind] + (count ? ' ' + (count + 1) : '')).trim().slice(0, 80), kind,
     ...(SIZES.includes(size) ? { size } : {}), band: BANDS.includes(band) ? band : 'Standard',
-    bearing: -0.9 + count * 0.7 + Object.keys(PROPS).indexOf(kind) * 0.45, locked: false, visibleDamage: false };
+    bearing: Number.isFinite(bearing) ? bearing : freeBearing(contacts, band), locked: false, visibleDamage: false };
 }
 export { MODEL_TYPES };

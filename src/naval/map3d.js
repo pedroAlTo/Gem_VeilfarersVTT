@@ -27,7 +27,11 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   root.prepend(renderer.domElement);
   // A hull type's glTF arriving later swaps the provisional miniatures in place.
   const models = createShipModels(() => { if (data) update(data); });
-  const { own } = models;
+  // The crew's ship: a holder that keeps its place in the scene while its hull model can change
+  // (the 3D model chosen on the Starship Sheet, v2.72).
+  const own = new T.Group();
+  let ownKey = 'freighter', ownBody = models.own;
+  own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
   scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
@@ -183,6 +187,13 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
     // Token size set by the Keeper (fighter ×0.5 … space giant ×2.5): model, shields and labels.
+    const ownKind = MODEL_TYPES[next.ship.model] ? next.ship.model : 'freighter', nextOwnKey = models.key(ownKind);
+    if (nextOwnKey !== ownKey) {
+      own.remove(ownBody);
+      ownBody = nextOwnKey === 'freighter' ? models.own : models.contact(ownKind);
+      const plume = ownBody.getObjectByName('plume'); if (plume && ownBody !== models.own) plume.visible = false;
+      own.add(ownBody); ownKey = nextOwnKey;
+    }
     const ownSize=sized(next.ship.size);
     own.scale.setScalar(ownSize);
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,

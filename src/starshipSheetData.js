@@ -1,3 +1,4 @@
+import { shipById, mountRatingFor, validModel } from './naval/shipCatalog.js';
 // The Veilfarers Starship Sheet (two pages) as data: every value and line here is printed on the
 // sheet the user supplied (VeilFarers_Starship_Sheet.pdf). The panel in starshipManager.js draws it.
 
@@ -141,6 +142,13 @@ export function shipSheet(ship = {}) {
     compensated: str(ship.compensated),
     quirks: { positive: [0, 1].map(i => str(ship.quirks?.positive?.[i])), negative: [0, 1].map(i => str(ship.quirks?.negative?.[i])) },
     modules: Array.isArray(ship.modules) ? ship.modules : [],
+    // Book data of the hull (v2.72): Mount Rating comes from the Tier's scale unless the book says otherwise.
+    catalogId: str(ship.catalogId),
+    mountRating: Number.isInteger(ship.mountRating) && ship.mountRating >= 1 && ship.mountRating <= 3 ? ship.mountRating : mountRatingFor(tier),
+    hardpoints: Number.isInteger(ship.hardpoints) ? ship.hardpoints : ({ 1: 2, 2: 3, 3: 5 }[tier] || 7),
+    systemSlots: Number.isInteger(ship.systemSlots) ? ship.systemSlots : ({ 1: 2, 2: 3, 3: 5, 4: 7 }[tier] || 10),
+    feature: str(ship.feature), featureText: str(ship.featureText, LONG),
+    model: validModel(ship.model) ? ship.model : 'freighter',
     cargo: str(ship.cargo, LONG),
     crewNotes: str(ship.crewNotes, LONG),
     notes: str(ship.notes, LONG),
@@ -161,20 +169,39 @@ export function applyClass(ship, classId) {
   return next;
 }
 
+// A hull of the books (Corebook common hulls, Rust & Steel catalog) fills the whole sheet: Tier,
+// Hull, Armor Slots per arc, Heat Cap, base Evasion, Mount Rating, hardpoints, module slots, its
+// feature and its 3D model. Damage already taken stays (Hull and arcs never rise above the new max).
+export function applyCatalog(ship, catalogId) {
+  const book = shipById(catalogId);
+  if (!book) return { ...ship, catalogId: '' };
+  const slots = book.armor;
+  return {
+    ...ship, catalogId: book.id, hullClass: book.name, tier: book.tier,
+    maxHull: book.hull, hull: Math.min(ship.hull ?? book.hull, book.hull),
+    shieldArcs: Object.fromEntries([...ARC_IDS.map(a => [a, Math.min(ship.shieldArcs?.[a] ?? slots, slots)]), ['maxPerArc', slots]]),
+    heatCap: book.heat, evasionBase: book.evasion, mountRating: book.mr || mountRatingFor(book.tier),
+    hardpoints: book.hardpoints, systemSlots: book.systemSlots, feature: book.feature || '', featureText: book.featureText || '',
+    ...(validModel(book.model) ? { model: book.model } : {}),
+  };
+}
 export const shipEvasion = (ship, instinct = 0) => (Number.isFinite(ship.evasionBase) ? ship.evasionBase : fallbackEvasionBase(ship.tier)) + (Number(instinct) || 0);
 
 const short = (x, max = TEXT) => typeof x === 'string' && x.length <= max;
 const row = (x, keys) => x && typeof x === 'object' && !Array.isArray(x) && keys.every(k => x[k] === undefined || short(x[k]));
 // Validation of the sheet's own fields (validation.js already checks hull, heat, arcs and systems).
 export function validSheetFields(s) {
-  return ['hullClass', 'registry', 'captain', 'homePort', 'lockedTarget', 'compensated'].every(k => s[k] === undefined || short(s[k])) &&
-    ['cargo', 'crewNotes', 'notes'].every(k => s[k] === undefined || short(s[k], LONG)) &&
+  const count = (x, max) => x === undefined || (Number.isInteger(x) && x >= 0 && x <= max);
+  return ['hullClass', 'registry', 'captain', 'homePort', 'lockedTarget', 'compensated', 'catalogId', 'feature'].every(k => s[k] === undefined || short(s[k])) &&
+    ['cargo', 'crewNotes', 'notes', 'featureText'].every(k => s[k] === undefined || short(s[k], LONG)) &&
+    count(s.hardpoints, 30) && count(s.systemSlots, 30) && (s.model === undefined || validModel(s.model)) &&
+    (s.mountRating === undefined || (Number.isInteger(s.mountRating) && s.mountRating >= 1 && s.mountRating <= 3)) &&
     (s.evasionBase === undefined || (Number.isInteger(s.evasionBase) && s.evasionBase >= 0 && s.evasionBase <= 100)) &&
     (s.driveMode === undefined || DRIVE_MODES.some(mode => mode.id === s.driveMode)) &&
     (s.size === undefined || validShipSize(s.size)) &&
     (s.lockSpent === undefined || typeof s.lockSpent === 'boolean') &&
     (s.stations === undefined || row(s.stations, Object.keys(s.stations)) && Object.keys(s.stations).every(k => STATIONS.some(st => st.id === k))) &&
-    (s.weapons === undefined || Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => row(w, ['name', 'arc', 'range', 'damage', 'tags']))) &&
-    (s.modules === undefined || Array.isArray(s.modules) && s.modules.length <= 16 && s.modules.every(m => row(m, ['name', 'slots', 'type', 'status']))) &&
+    (s.weapons === undefined || Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => row(w, ['id', 'name', 'arc', 'range', 'damage', 'tags']))) &&
+    (s.modules === undefined || Array.isArray(s.modules) && s.modules.length <= 16 && s.modules.every(m => row(m, ['id', 'name', 'slots', 'type', 'status']))) &&
     (s.quirks === undefined || ['positive', 'negative'].every(k => Array.isArray(s.quirks[k]) && s.quirks[k].length <= 2 && s.quirks[k].every(q => short(q))));
 }

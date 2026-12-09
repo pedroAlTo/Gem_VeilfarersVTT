@@ -81,17 +81,17 @@
 .ss-pip.heat.is-on { background: var(--ss-heat); }
 button.ss-pip { cursor: pointer; }
 /* Vitals: Evasion hexagon, Hull ring, Heat. */
-.ss-vitals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ss-hex, .ss-ring, .ss-heat {
+.ss-vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.ss-hex, .ss-ring, .ss-heat, .ss-mr {
   display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 116px; padding: 8px 4px;
   border: 1px solid var(--ss-line); border-radius: 8px; background: var(--ss-panel); text-align: center;
 }
-.ss-hex b, .ss-ring b, .ss-heat b { font: 800 26px/1 var(--font-hud, sans-serif); }
+.ss-hex b, .ss-ring b, .ss-heat b, .ss-mr b { font: 800 26px/1 var(--font-hud, sans-serif); }
 .ss-hex b small, .ss-ring b small, .ss-heat b small { font-size: 13px; }
-.ss-hex > span, .ss-ring > span, .ss-heat > span {
+.ss-hex > span, .ss-ring > span, .ss-heat > span, .ss-mr > span {
   padding: 1px 10px; border-radius: 999px; background: #2b3a4a; font: 800 10px var(--font-hud, sans-serif); letter-spacing: .18em; text-transform: uppercase;
 }
-.ss-hex > small, .ss-ring > small, .ss-heat > small { font-size: 9.5px; }
+.ss-hex > small, .ss-ring > small, .ss-heat > small, .ss-mr > small { font-size: 9.5px; }
 .ss-hex b { color: var(--ss-accent); }
 .ss-dial {
   display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
@@ -193,7 +193,7 @@ button.ss-pip { cursor: pointer; }
 .ss-op-do vf-select, .ss-damage vf-select { flex: 1 1 96px; }
 .ss-weapons { display: grid; gap: 6px; }
 .ss-weapon { display: grid; gap: 3px; padding: 5px 6px; border: 1px solid #6f8aa024; border-radius: 5px; }
-.ss-weapon-name { display: grid; grid-template-columns: 1fr 22px; gap: 4px; align-items: center; }
+.ss-weapon-name { display: grid; grid-template-columns: minmax(0, 1fr) auto 22px; gap: 4px; align-items: center; }
 .ss-weapon-stats { display: grid; grid-template-columns: .8fr 1fr .8fr 1.3fr; gap: 3px; }
 
 .starship-sheet, .starship-sheet > *, .ss-box > *, .ss-table > * { min-width: 0; }
@@ -207,3 +207,18 @@ button.ss-pip { cursor: pointer; }
 .ss-silhouette { overflow: hidden; }
 .ss-sil-port { left: 26px; }
 .ss-sil-starboard { right: 26px; }
+
+/* Book selectors and Mount Rating (v2.72). */
+.ss-mr b { color: #f5c542; }
+.ss-mr > span { white-space: nowrap; letter-spacing: .08em; }
+.ss-feature { margin: 0; padding: 6px 10px; border: 1px solid #f5c54255; border-radius: 6px; background: #f5c5420d; font-size: 11.5px; line-height: 1.4; }
+.ss-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+.ss-mount { margin: 0; font-size: 11.5px; color: var(--ss-dim); }
+.ss-mount b { color: var(--ss-ink); }
+.ss-mount b.is-over { color: var(--ss-danger); }
+.ss-module { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--ss-line); border-radius: 6px; }
+.ss-weapon-name vf-select:first-child { flex: 1; min-width: 0; }
+.ss-arc-select { width: 110px; flex-shrink: 0; }
+.ss-weapon-book { font-size: 11px; color: var(--ss-dim); line-height: 1.35; }
+.ss-weapon-book b { color: var(--ss-accent); }
+.ss-quirk-text { display: block; grid-column: 1 / -1; font-size: 10.5px; }

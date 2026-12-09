@@ -13,8 +13,17 @@ import {
   ARC_IDS, ARC_LABELS, ARC_NOTE, CLASS_ACTIONS, CLASS_ACTIONS_NOTE, CLASS_NOTE, DRIVE_MODES, ENGINEERING, ENGINEERING_NOTE,
   HEAT_NOTE, HULL_BANDS, HULL_NOTE, HULL_STATES, MANEUVERS, MANEUVER_NOTE, MODULES_NOTE, MODULE_SLOTS, MOVE_NOTE,
   QUIRKS_NOTE, RANGE_BANDS, SENSOR_LOCK, SHIP_CLASSES, SHIP_SIZES, STATIONS, SYSTEMS, SYSTEMS_NOTE, WEAPONS_NOTE,
-  applyClass, shipEvasion, shipSheet,
+  applyClass, applyCatalog, shipEvasion, shipSheet,
 } from './starshipSheetData.js';
+import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, FAMILIES,
+  familiesFor, scaleOf, mountRatingFor, weaponById, moduleById, shipById } from './naval/shipCatalog.js';
+
+// Book selectors of the sheet (v2.72, user request: «añade selector para armas, componentes,
+// tripulación, class, etc.… Todos los selectores tienen datos de los libros»). vf-select has no
+// option groups: a disabled line names each group. «Personalizada» keeps the free-text fields.
+const opt = (value, label, selected = false, disabled = false) => `<option value="${esc(value)}"${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}>${esc(label)}</option>`;
+const groupLine = label => opt('group:' + label, '── ' + label + ' ──', false, true);
+const CUSTOM = 'custom';
 
 const pips = (filled, total, cls = '') => Array.from({ length: total }, (_, i) =>
   `<i class="ss-pip ${cls} ${i < filled ? 'is-on' : ''}"></i>`).join('');
@@ -75,6 +84,52 @@ export class StarshipManager {
       : `<b>${value}</b>`;
   }
 
+  // Class / Frame: a hull of the books fills the sheet; «Personalizada» leaves the name to write.
+  classField(ship) {
+    if (!this.keeper) return `<span class="ss-value" data-no-i18n>${esc(ship.hullClass) || '—'}</span>`;
+    const book = shipById(ship.catalogId);
+    const select = `<vf-select class="hud-select" data-ship-catalog aria-label="Nave del libro">${opt(CUSTOM, 'Personalizada', !book)}${CATALOG_GROUPS.map(group =>
+      groupLine(group) + SHIP_CATALOG.filter(x => x.group === group).map(x => opt(x.id, `${x.name} · T${x.tier}`, x.id === book?.id)).join('')).join('')}</vf-select>`;
+    return book ? select : `<span class="ss-pair">${select}${this.text('hullClass', ship.hullClass, { label: 'Class / Frame' })}</span>`;
+  }
+
+  // Captain: a member of the crew, the same seat as the Captain station.
+  captainField(ship, crew) {
+    if (!this.keeper) return `<span class="ss-value" data-no-i18n>${esc(ship.captain) || '—'}</span>`;
+    const current = crew.find(t => t.id === ship.stations.captain) || crew.find(t => t.name === ship.captain);
+    return `<vf-select class="hud-select" data-ship-captain aria-label="Captain">${opt('', '—', !current)}${crew.map(t => opt(t.id, t.name, t.id === current?.id)).join('')}</vf-select>`;
+  }
+
+  // A weapon row: the book's weapon (damage, range and tags filled in) and its mount arc.
+  weaponRow(w, i, ship) {
+    const book = weaponById(w.id) || SHIP_WEAPONS.find(x => x.name.toLowerCase() === String(w.name || '').trim().toLowerCase());
+    const allowed = familiesFor(ship.tier);
+    const options = opt(CUSTOM, 'Personalizada', !book) + FAMILIES.map(family => {
+      const list = SHIP_WEAPONS.filter(x => x.family === family);
+      return list.length ? groupLine(family + (allowed.includes(family) ? '' : ' · no cabe en este Tier')) + list.map(x => opt(x.id, `${x.name} · ${x.damage || 'especial'} · ${x.range}`, x.id === book?.id, !allowed.includes(family) && x.id !== book?.id)).join('') : '';
+    }).join('');
+    const arcs = MOUNT_ARCS.map(a => opt(a, a, a === w.arc)).join('');
+    const stats = book ? `<span class="ss-weapon-book"><b>${esc(book.damage || '—')}</b> · ${esc(book.range)}${book.min && book.min !== 'Engagement' ? ' (mín. ' + esc(book.min) + ')' : ''} · ${esc(book.tags || '')} · <small>${esc(book.family)} · ${esc(book.source)}${book.hardpoints > 1 ? ' · ' + book.hardpoints + ' hardpoints' : ''}</small></span>`
+      : `<div class="ss-weapon-stats">${[['range', 'Range'], ['damage', 'Damage'], ['tags', 'Tags']].map(([k, label]) => this.cell(`weapons.${i}.${k}`, w[k], label)).join('')}</div>`;
+    return `<div class="ss-weapon"><div class="ss-weapon-name"><vf-select class="hud-select" data-ship-weapon="${i}" aria-label="Arma ${i + 1}">${options}</vf-select>
+        <vf-select class="hud-select ss-arc-select" data-ship-text="weapons.${i}.arc" aria-label="Arco">${opt('', 'Arco', !w.arc)}${arcs}</vf-select>
+        <button type="button" class="ss-x" data-act="remove" data-list="weapons" data-index="${i}" aria-label="Quitar arma">×</button></div>
+      ${book ? '' : this.cell(`weapons.${i}.name`, w.name, 'Name')}${stats}</div>`;
+  }
+
+  // A module row: the book's module (type, slots and effect) and its status.
+  moduleRow(m, i) {
+    const book = moduleById(m.id) || SHIP_MODULES.find(x => x.name.toLowerCase() === String(m.name || '').trim().toLowerCase());
+    const types = [...new Set(SHIP_MODULES.map(x => x.type))];
+    const options = opt(CUSTOM, 'Personalizado', !book) + types.map(type => groupLine(type) + SHIP_MODULES.filter(x => x.type === type).map(x => opt(x.id, `${x.name} · ${x.slots} slot${x.slots === 1 ? '' : 's'}`, x.id === book?.id)).join('')).join('');
+    const status = MODULE_STATUS.map(x => opt(x, x, x === (m.status || 'Online'))).join('');
+    return `<div class="ss-module"><div class="ss-weapon-name"><vf-select class="hud-select" data-ship-module="${i}" aria-label="Módulo ${i + 1}">${options}</vf-select>
+        <vf-select class="hud-select ss-arc-select" data-ship-text="modules.${i}.status" aria-label="Estado">${status}</vf-select>
+        <button type="button" class="ss-x" data-act="remove" data-list="modules" data-index="${i}" aria-label="Quitar módulo">×</button></div>
+      ${book ? `<span class="ss-weapon-book"><b>${esc(book.type)}</b> · ${book.slots} slot${book.slots === 1 ? '' : 's'} · ${esc(book.effect)} <small>· ${esc(book.source)}</small></span>`
+        : `<div class="ss-weapon-stats">${this.cell(`modules.${i}.name`, m.name, 'Module')}${this.cell(`modules.${i}.slots`, m.slots, 'Slots')}${this.cell(`modules.${i}.type`, m.type, 'Type')}</div>`}</div>`;
+  }
+
   render() {
     if (deferWhileSelecting(this.container, () => this.render())) return;
     const state = store.getState();
@@ -88,9 +143,12 @@ export class StarshipManager {
       <div class="ss-brand"><b>VEILFARERS</b><small>STARSHIP SHEET</small></div>
       <div class="ss-tier"><span>Tier</span>${this.number('tier', ship.tier, 5, 'Tier')}</div>
       <label class="ss-field ss-wide"><small>Ship Name</small>${this.text('name', ship.name, { label: 'Ship Name' })}</label>
-      <label class="ss-field"><small>Class / Frame</small>${this.text('hullClass', ship.hullClass, { label: 'Class / Frame' })}</label>
+      <label class="ss-field ss-wide"><small>Class / Frame · nave del libro</small>${this.classField(ship)}</label>
       <label class="ss-field"><small>Registry / Transponder</small>${this.text('registry', ship.registry, { label: 'Registry / Transponder' })}</label>
-      <label class="ss-field"><small>Captain</small>${this.text('captain', ship.captain, { label: 'Captain' })}</label>
+      <label class="ss-field"><small>Captain</small>${this.captainField(ship, crew)}</label>
+      <label class="ss-field"><small>Modelo 3D</small>${keeper
+        ? `<vf-select class="hud-select" data-ship-model aria-label="Modelo 3D">${Object.entries(MODEL_TYPES).map(([id, m]) => opt(id, m.label + (m.file ? '' : ' · provisional'), id === ship.model)).join('')}</vf-select>`
+        : `<span class="ss-value">${esc(MODEL_TYPES[ship.model]?.label || '—')}</span>`}</label>
       <label class="ss-field"><small>Home Port</small>${this.text('homePort', ship.homePort, { label: 'Home Port' })}</label>
       <label class="ss-field"><small>Tamaño en la mesa</small>${keeper
         ? `<vf-select class="hud-select" data-ship-size aria-label="Tamaño en la mesa">${SHIP_SIZES.map(z => `<option value="${z.value}" ${z.value === ship.size ? 'selected' : ''}>${z.label} ×${String(z.value).replace('.', ',')}</option>`).join('')}</vf-select>`
@@ -99,8 +157,7 @@ export class StarshipManager {
     <nav class="ss-pages" role="tablist">
       <button type="button" role="tab" data-page="combat" aria-selected="${this.page === 'combat'}">Combate</button>
       <button type="button" role="tab" data-page="record" aria-selected="${this.page === 'record'}">Registro</button>
-    </nav>
-    ${keeper ? '<button type="button" data-act="create-naval" class="hud-btn hud-btn-primary ss-create">Crear escena de combate espacial</button>' : ''}`;
+    </nav>`;
     this.container.innerHTML = sanitizeHTML(`<div class="starship-sheet">${header}${this.page === 'record'
       ? this.recordPage(ship, crew) : this.combatPage(ship, { evasion, instinct, crew, byId, encounter })}</div>`);
   }
@@ -116,7 +173,10 @@ export class StarshipManager {
         ${keeper ? `<div class="ss-step"><button type="button" data-act="hull" data-delta="-1" aria-label="−1 Hull">−</button><button type="button" data-act="hull" data-delta="1" aria-label="+1 Hull">+</button></div>` : ''}</div>
       <div class="ss-heat ${ship.heat > ship.heatCap ? 'is-over' : ''}"><b>${ship.heat}<small>/${ship.heatCap}</small></b><span>Heat</span><small>Cap</small>
         ${keeper ? `<div class="ss-step"><button type="button" data-act="heat" data-delta="-1" aria-label="−1 Heat">−</button><button type="button" data-act="heat" data-delta="1" aria-label="+1 Heat">+</button></div>` : ''}</div>
+      <div class="ss-mr" title="Mount Rating: el daño de cada arma de la nave se multiplica por este valor (escala del casco, Corebook cap. 17)"><b>×${ship.mountRating}</b><span>Mount Rating</span>
+        <small>${esc(scaleOf(ship.tier).label)} · Tier ${ship.tier}</small><small>Daño de armas ×${ship.mountRating}${ship.mountRating !== mountRatingFor(ship.tier) ? ' (según el libro)' : ''}</small></div>
     </section>
+    ${ship.feature ? `<p class="ss-feature"><b>${esc(ship.feature)}.</b> ${esc(ship.featureText)}</p>` : ''}
     ${critical || dying ? `<p class="ss-alert">${dying ? 'Hull 0 · Dying' : 'Critically Damaged · Disadvantage'}</p>` : ''}
     ${ship.visible ? '<p class="ss-alert is-heat">Visible · +2 to be hit</p>' : ''}`;
 
@@ -154,13 +214,12 @@ export class StarshipManager {
           : `<span class="ss-value" data-no-i18n>${esc(who?.name || '—')}</span>`}</div>`; }).join('')}
       ${encounter ? '<p class="ss-note">En la escena naval los puestos se asignan sobre el mapa.</p>' : ''}</section>`;
 
+    const mounts = ship.weapons.reduce((sum, w) => sum + (weaponById(w.id)?.hardpoints || 1), 0);
     const weapons = `<section class="ss-box">${title('Ship Weapons')}
-      <div class="ss-weapons">${ship.weapons.map((w, i) => keeper
-        ? `<div class="ss-weapon"><div class="ss-weapon-name">${this.cell(`weapons.${i}.name`, w.name, 'Name')}<button type="button" class="ss-x" data-act="remove" data-list="weapons" data-index="${i}" aria-label="Quitar arma">×</button></div>
-          <div class="ss-weapon-stats">${[['arc', 'Arc'], ['range', 'Range'], ['damage', 'Damage'], ['tags', 'Tags']].map(([k, label]) => this.cell(`weapons.${i}.${k}`, w[k], label)).join('')}</div></div>`
+      <p class="ss-mount"><b>Mount Rating ×${ship.mountRating}</b> · ${esc(scaleOf(ship.tier).label)} · Hardpoints <b class="${mounts > ship.hardpoints ? 'is-over' : ''}">${mounts}/${ship.hardpoints}</b> · familias: ${esc(familiesFor(ship.tier).join(', '))}</p>
+      <div class="ss-weapons">${ship.weapons.map((w, i) => keeper ? this.weaponRow(w, i, ship)
         : `<div class="ss-weapon"><b data-no-i18n>${esc(w.name || '—')}</b><small data-no-i18n>${['arc', 'range', 'damage', 'tags'].map(k => esc(w[k] || '')).filter(Boolean).join(' · ')}</small></div>`).join('')}</div>
-      ${keeper ? '<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="weapons">+ Arma</button>' : ''}
-      <div class="ss-row"><span class="ss-mini">Mount Rating ×${this.number('mountRating', ship.mountRating ?? 2, 3, 'Mount Rating')}</span></div>
+      ${keeper ? `<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="weapons" ${ship.weapons.length >= 12 ? 'disabled' : ''}>+ Arma</button>` : ''}
       ${note(WEAPONS_NOTE)}</section>`;
 
     const lock = `<section class="ss-box">${title('Sensor Lock')}<p class="ss-rule">${rule(SENSOR_LOCK.intro)}</p>
@@ -203,17 +262,23 @@ export class StarshipManager {
         <path d="M60 30 L74 80 L60 72 L46 80 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 40 L66 70 L60 66 L54 70 Z" fill="none" stroke="currentColor"/></svg>
       </div>${note('Shield arc diagram — mark Armor Slot damage per arc (Fore / Aft / Port / Stbd)')}</section>`;
 
-    const quirk = (kind, i) => `<div class="ss-quirk"><b class="ss-chip">${kind === 'positive' ? 'Positive' : 'Negative'}</b>${this.text(`quirks.${kind}.${i}`, ship.quirks[kind][i], { label: kind })}</div>`;
+    // A quirk of the Corebook d10 tables, or written by hand.
+    const quirk = (kind, i) => {
+      const value = ship.quirks[kind][i], book = QUIRKS[kind].find(([name]) => name === value);
+      const picker = keeper ? `<vf-select class="hud-select" data-ship-quirk="${kind}.${i}" aria-label="Quirk">${opt('', '—', !value)}${QUIRKS[kind].map(([name, effect], n) => opt(name, `${n + 1}. ${name}`, name === value)).join('')}${opt(CUSTOM, 'Personalizado…', !!value && !book)}</vf-select>` : '';
+      return `<div class="ss-quirk"><b class="ss-chip">${kind === 'positive' ? 'Positive' : 'Negative'}</b>${keeper ? picker : `<span class="ss-value" data-no-i18n>${esc(value) || '—'}</span>`}
+        ${keeper && value && !book ? this.text(`quirks.${kind}.${i}`, value, { label: kind }) : ''}${book ? `<small class="ss-quirk-text">${esc(book[1])}</small>` : ''}</div>`;
+    };
     const quirks = `<section class="ss-box">${title('Ship Quirks')}${note(QUIRKS_NOTE)}${[0, 1].map(i => quirk('positive', i)).join('')}${[0, 1].map(i => quirk('negative', i)).join('')}</section>`;
 
-    const used = ship.modules.reduce((sum, m) => sum + (parseInt(m.slots, 10) || 0), 0);
+    const used = ship.modules.reduce((sum, m) => sum + (moduleById(m.id)?.slots ?? (parseInt(m.slots, 10) || 0)), 0);
     const modules = `<section class="ss-box">${title('Modular Systems')}
       <div class="ss-slots"><small>Installation Slots</small>${MODULE_SLOTS.map(([tier, n]) => `<div class="${String(ship.tier) === tier.slice(-1) ? 'is-current' : ''}"><small>${tier}</small><b>${n}</b></div>`).join('')}</div>
-      <div class="ss-table ss-modules"><span>Module</span><span>Slots</span><span>Type</span><span>Status</span><span></span>
-      ${ship.modules.map((m, i) => ['name', 'slots', 'type', 'status'].map(k => `<span>${this.text(`modules.${i}.${k}`, m[k] || '', { label: k, size: 'is-cell' })}</span>`).join('') +
-        `<span>${keeper ? `<button type="button" class="ss-x" data-act="remove" data-list="modules" data-index="${i}" aria-label="Quitar módulo">×</button>` : ''}</span>`).join('')}</div>
-      ${keeper ? '<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="modules">+ Módulo</button>' : ''}
-      ${used ? `<p class="ss-note">Slots used: ${used}</p>` : ''}${note(MODULES_NOTE)}</section>`;
+      <p class="ss-mount">Slots usados <b class="${used > ship.systemSlots ? 'is-over' : ''}">${used}/${ship.systemSlots}</b></p>
+      <div class="ss-weapons">${ship.modules.map((m, i) => keeper ? this.moduleRow(m, i)
+        : `<div class="ss-weapon"><b data-no-i18n>${esc(m.name || '—')}</b><small data-no-i18n>${['slots', 'type', 'status'].map(k => esc(String(m[k] ?? ''))).filter(Boolean).join(' · ')}</small></div>`).join('')}</div>
+      ${keeper ? `<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="modules" ${ship.modules.length >= 16 ? 'disabled' : ''}>+ Módulo</button>` : ''}
+      ${note(MODULES_NOTE)}</section>`;
 
     const classes = `<section class="ss-box">${title('Ship Classes')}
       <div class="ss-table ss-classes-table"><span>Class</span><span>Tier</span><span>Hull</span><span>Slots/Arc</span><span>Heat</span><span>Evasion</span><span>MR</span>
@@ -241,9 +306,33 @@ export class StarshipManager {
   }
 
   onChange(event) {
-    const el = event.target.closest('[data-ship-text],[data-ship-int],[data-ship-bool],[data-ship-size]');
+    const el = event.target.closest('[data-ship-text],[data-ship-int],[data-ship-bool],[data-ship-size],[data-ship-catalog],[data-ship-captain],[data-ship-model],[data-ship-weapon],[data-ship-module],[data-ship-quirk]');
     if (!el || !this.keeper) return;
     if (el.hasAttribute('data-ship-size')) return this.updateShip({ size: Number(el.value) });
+    if (el.hasAttribute('data-ship-model')) return this.updateShip({ model: el.value });
+    if (el.hasAttribute('data-ship-catalog')) {
+      const current = shipSheet(store.state.starship);
+      return this.updateShip(el.value === CUSTOM ? { catalogId: '' } : applyCatalog(current, el.value));
+    }
+    if (el.hasAttribute('data-ship-captain')) {
+      const current = shipSheet(store.state.starship), who = store.state.tokens.find(t => t.id === el.value);
+      return this.updateShip({ captain: who?.name || '', stations: { ...current.stations, captain: who?.id || '' } });
+    }
+    if (el.dataset.shipWeapon !== undefined || el.dataset.shipModule !== undefined) {
+      const current = shipSheet(store.state.starship), weapon = el.dataset.shipWeapon !== undefined, list = weapon ? 'weapons' : 'modules';
+      const i = Number(weapon ? el.dataset.shipWeapon : el.dataset.shipModule), rows = [...current[list]], old = rows[i] || {};
+      const book = weapon ? weaponById(el.value) : moduleById(el.value);
+      rows[i] = !book ? { ...old, id: '' } : weapon
+        ? { id: book.id, name: book.name, arc: old.arc || '', range: book.range, damage: book.damage, tags: book.tags }
+        : { id: book.id, name: book.name, slots: String(book.slots), type: book.type, status: old.status || 'Online' };
+      return this.updateShip({ [list]: rows });
+    }
+    if (el.dataset.shipQuirk) {
+      const current = shipSheet(store.state.starship), [kind, i] = el.dataset.shipQuirk.split('.');
+      const quirks = { positive: [...current.quirks.positive], negative: [...current.quirks.negative] };
+      quirks[kind][Number(i)] = el.value === CUSTOM ? 'Personalizado' : el.value;
+      return this.updateShip({ quirks });
+    }
     const ship = shipSheet(store.state.starship), patch = {};
     const root = { ...ship };
     if (el.dataset.shipBool) return this.updateShip({ [el.dataset.shipBool]: el.checked });
@@ -252,6 +341,8 @@ export class StarshipManager {
       if (!Number.isFinite(value) || value < 0 || value > Number(el.dataset.max)) { notify('Valor fuera de rango.', 'error'); return this.render(); }
       setPath(root, el.dataset.shipInt, value);
       if (el.dataset.shipInt === 'maxHull') root.hull = Math.min(root.hull, value);
+      // Mount Rating follows the hull's scale when the Tier changes (Small ×1 · Standard ×2 · Capital ×3).
+      if (el.dataset.shipInt === 'tier') root.mountRating = mountRatingFor(value);
       if (el.dataset.shipInt === 'shieldArcs.maxPerArc') ARC_IDS.forEach(arc => { root.shieldArcs[arc] = Math.min(root.shieldArcs[arc], value); });
     } else setPath(root, el.dataset.shipText, String(el.value).slice(0, el.maxLength > 0 ? el.maxLength : 200));
     for (const key of Object.keys(root)) if (root[key] !== ship[key]) patch[key] = root[key];
@@ -268,7 +359,6 @@ export class StarshipManager {
     const playerActs = ['maneuver', 'ftl', 'class-action'];
     if (!this.keeper && !playerActs.includes(act)) return;
     switch (act) {
-      case 'create-naval': return this.createNaval(button);
       case 'hull': this.updateShip({ hull: Math.max(0, Math.min(ship.maxHull, ship.hull + d)) }); if (d < 0) audio.playExplosion(); return;
       case 'heat': return this.updateShip({ heat: Math.max(0, ship.heat + d) });
       case 'arc': return this.updateShip({ shieldArcs: { ...ship.shieldArcs, [button.dataset.arc]: Math.max(0, ship.shieldArcs[button.dataset.arc] + d) } });
@@ -377,14 +467,6 @@ export class StarshipManager {
       window.veilDiceRoller?.showResult(result);
       notify(result.jumpOutcome);
     } catch (e) { notify(e.message, 'error'); } finally { if (button.isConnected) button.disabled = false; }
-  }
-
-  async createNaval(button) {
-    button.disabled = true;
-    try {
-      const { createNavalScene } = await import('./naval/createScene.js');
-      if (button.isConnected) createNavalScene();
-    } catch (error) { notify(error.message, 'error'); } finally { button.disabled = false; }
   }
 
   updateShip(partial) {
