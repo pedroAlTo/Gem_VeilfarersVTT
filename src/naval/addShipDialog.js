@@ -30,7 +30,7 @@ export function weaponOptions(tier, selectedId = '') {
   }).join('');
 }
 const sizeOptions = value => SHIP_SIZES.map(s => option(String(s.value), `${s.label} ×${s.value}`, s.value === value)).join('');
-const modelOptions = value => Object.entries(MODEL_TYPES).map(([id, m]) => option(id, m.label + (m.file ? '' : ' · modelo provisional'), id === value)).join('');
+const modelOptions = value => Object.entries(MODEL_TYPES).map(([id, m]) => option(id, m.label + (m.file || m.build ? '' : ' · modelo provisional'), id === value)).join('');
 const bandOptions = value => BANDS.slice(1).map(b => option(b, b, b === value)).join('');
 
 function statsHTML(book) {

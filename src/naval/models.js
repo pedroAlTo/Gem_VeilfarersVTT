@@ -3,6 +3,7 @@ import { createHullMaterials } from './ships/materials.js';
 import { buildVagrantStar } from './ships/vagrantStar.js';
 import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
+import { buildAurumStriker } from './ships/aurumStriker.js';
 import { buildWreck, buildHulk } from './ships/wreck.js';
 import { createRockKit, buildAsteroid, buildAsteroidField, buildBelt } from './ships/asteroid.js';
 import { buildStar, buildPlanet, buildMoon, buildNebula } from './ships/celestial.js';
@@ -25,6 +26,7 @@ export function createShipModels(onLoaded = () => {}) {
   const built = kind => {
     if (kind === 'freighter') return freighter.model;
     if (kind === 'fighter') return buildFighter(materials);
+    if (kind === 'aurum') return buildAurumStriker(materials);
     if (kind === 'corvette' || kind === 'ship') return buildCrimsonSkarrh(materials).model;
     if (kind === 'wreck') { const wreck = buildWreck(); cleanups.push(wreck.dispose); return wreck.model; }
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }
@@ -60,7 +62,7 @@ export function createShipModels(onLoaded = () => {}) {
     }).catch(error => console.warn('Modelo 3D no disponible, se usa el provisional:', type, error?.message || error));
   }
   // What a contact draws: a hull type (its glTF, or its provisional model), a scene element, a beacon.
-  const resolve = kind => MODEL_TYPES[kind] ? (loaded.get(kind) ? kind + '@glb' : MODEL_TYPES[kind].fallback) : kind;
+  const resolve = kind => MODEL_TYPES[kind] ? (loaded.get(kind) ? kind + '@glb' : MODEL_TYPES[kind].build || MODEL_TYPES[kind].fallback) : kind;
   function contact(kind) {
     if (MODEL_TYPES[kind]) load(kind);
     const glb = MODEL_TYPES[kind] && loaded.get(kind);

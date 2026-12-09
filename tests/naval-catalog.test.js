@@ -263,7 +263,7 @@ test('cada tipo de casco y cada elemento de escena tiene modelo 3D (provisional 
     const model = fleet.contact(kind);
     const size = new Box3().setFromObject(model).getSize(new Vector3());
     assert.ok(size.x > .3 && Number.isFinite(size.x), kind);
-    if (MODEL_TYPES[kind]) assert.equal(fleet.key(kind), MODEL_TYPES[kind].fallback);
+    if (MODEL_TYPES[kind]) assert.equal(fleet.key(kind), MODEL_TYPES[kind].build || MODEL_TYPES[kind].fallback);
   }
   // The asteroid is lumpy rock: its vertices are not all at the same distance.
   const rock = fleet.contact('asteroid').children[0].geometry.attributes.position;
@@ -287,4 +287,19 @@ test('cada arma se ve en la mesa como lo que es: láser, misiles, plasma o traza
   assert.ok(front.at.distanceTo(new T.Vector3(8, 0, 0)) < 1e-6 && front.normal.distanceTo(new T.Vector3(-1, 0, 0)) < 1e-6);
   shell.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2); // turned: the narrow side faces the shot
   assert.ok(Math.abs(shellHit(new T.Vector3(0, 0, 0), shell).at.x - 8.7) < 1e-6);
+});
+
+test('el Aurum-Striker tiene modelo propio y conserva la silueta y el escudo de caza', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.aurum.fallback, 'fighter');
+  assert.ok(validModel('aurum'));
+  assert.equal(fleet.key('aurum'), 'aurum');
+  const model = fleet.contact('aurum');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Slender interceptor: a little longer than the fighter, much longer than wide or tall.
+  assert.ok(size.x > 2 && size.x < 3, String(size.x));
+  assert.ok(size.x > size.z * 1.5 && size.x > size.y * 4);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
