@@ -2,8 +2,9 @@ import { actorPortrait } from './tokenAvatars.js';
 import { openCharacterImport } from './characterManager.js';
 import { dossierDialog } from './dossierDialog.js';
 import { openDroneConsole } from './droneUI.js';
-import { sanitizeHTML, escapeHTML, notify, confirmAction } from './ui.js';
+import { sanitizeHTML, escapeHTML, notify, confirmAction, deferWhileSelecting } from './ui.js';
 import { isDrone } from './tokenPermissions.js';
+import { droneControllerLimit } from './drones.js';
 // src/rosterManager.js
 // Operative Roster and NPC/Adversary Manager
 
@@ -15,8 +16,8 @@ export class RosterManager {
     this.container = containerElement;
     this.render();
     store.subscribe((state, keys) => {
-      if (keys.includes('tokens') || keys.includes('selectedTokenId') || keys.includes('userRole') || keys.includes('activeMapId')) {
-        this.render();
+      if (['tokens', 'selectedTokenId', 'userRole', 'activeMapId', 'players'].some(k => keys.includes(k))) {
+        if (!deferWhileSelecting(this.container, () => this.render())) this.render();
       }
     });
   }
@@ -68,8 +69,10 @@ export class RosterManager {
                       ${tok.hidden ? '👁️‍🗨️' : '👁️'}
                     </button>
                     <button class="hud-btn hud-btn-xs send-reserve-btn" data-id="${tok.id}" title="Mover a Reserva (Quitar del mapa)">📦</button>
+                    <button class="hud-btn hud-btn-xs open-sheet-btn" data-id="${tok.id}" title="Abrir la ventana del token (ficha, controles y ajustes)">📄</button>
                   ` : ''}
                 </div>
+                ${controlRow(tok, isKeeper, state.players || [])}
               </div>
             `;
           }).join('')}
@@ -109,6 +112,7 @@ export class RosterManager {
                       <button class="hud-btn hud-btn-xs hud-btn-danger delete-reserve-btn" data-id="${tok.id}" title="Eliminar definitivamente de la campaña">🗑️</button>
                     ` : ''}
                   </div>
+                  ${controlRow(tok, isKeeper, state.players || [])}
                 </div>
               `;
             }).join('')}
@@ -131,7 +135,7 @@ export class RosterManager {
     // Select & focus token
     this.container.querySelectorAll('.roster-tokens-list:not(.roster-reserve-list) .roster-token-card').forEach(card => {
       card.onclick = (e) => {
-        if (e.target.closest('.focus-token-btn') || e.target.closest('.toggle-hide-btn') || e.target.closest('.send-reserve-btn')) return;
+        if (e.target.closest('.focus-token-btn, .toggle-hide-btn, .send-reserve-btn, .open-sheet-btn, .roster-control')) return;
         const tokId = card.dataset.id;
         store.update({ selectedTokenId: tokId });
       };
@@ -140,7 +144,7 @@ export class RosterManager {
     // Clicking reserve token card opens character sheet
     this.container.querySelectorAll('.reserve-token-card').forEach(card => {
       card.onclick = (e) => {
-        if (e.target.closest('.deploy-reserve-btn') || e.target.closest('.delete-reserve-btn')) return;
+        if (e.target.closest('.deploy-reserve-btn, .delete-reserve-btn, .roster-control')) return;
         const tokId = card.dataset.id;
         const tok = store.getState().tokens.find(t => t.id === tokId);
         if (tok && window.veilTokenHUD) {
@@ -216,6 +220,35 @@ export class RosterManager {
 
     if (isKeeper) {
       this.container.querySelector('#import_actors_btn').onclick = openCharacterImport;
+      // Assign a player to a character straight from its card (HANDOVER §1): one player per
+      // character; a drone with Neural Network Control opens the shared-control window instead.
+      this.container.querySelectorAll('.roster-control-select').forEach(select => {
+        select.onchange = () => {
+          const tok = store.getState().tokens.find(t => t.id === select.dataset.id);
+          if (!tok) return;
+          try {
+            store.assignTokenControllers(tok.id, select.value ? [select.value] : []);
+            const player = (store.getState().players || []).find(p => p.id === select.value);
+            notify(player ? `🎮 ${player.name} controla a «${tok.name}».` : `🎮 «${tok.name}» queda sin jugador (solo Keeper).`);
+          } catch (error) { notify(error.message, 'error'); this.render(); }
+        };
+      });
+      // The token window (dossier: sheet, controls, token settings) from the card, also where the
+      // map shows no tokens (naval combat).
+      this.container.querySelectorAll('.open-sheet-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const tok = store.getState().tokens.find(t => t.id === btn.dataset.id);
+          if (tok) window.veilTokenHUD?.openCharacterSheetModal(tok);
+        };
+      });
+      this.container.querySelectorAll('.roster-control-open').forEach(btn => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const { openTokenControl } = await import('./sessionLobby.js');
+          openTokenControl(btn.dataset.id);
+        };
+      });
       // Toggle visibility
       this.container.querySelectorAll('.toggle-hide-btn').forEach(btn => {
         btn.onclick = (e) => {
@@ -284,6 +317,23 @@ export class RosterManager {
       } catch (err) { modal.querySelector('.dossier-error').textContent = err.message; }
     };
   }
+}
+
+// Who controls a token, as a line of its Roster card. The Keeper picks the player right there; the
+// players only read it. A shared drone (Neural Network Control) has several, so it gets a button.
+function controlRow(tok, isKeeper, players) {
+  const drone = isDrone(tok), ids = drone ? (tok.controllerIds || []) : (tok.ownerId && tok.ownerId !== 'keeper' ? [tok.ownerId] : []);
+  const nameOf = id => players.find(p => p.id === id)?.name || 'Jugador desconectado';
+  if (!isKeeper) return ids.length ? `<div class="roster-control" title="Jugador asignado">🎮 ${escapeHTML(ids.map(nameOf).join(', '))}</div>` : '';
+  if (drone && droneControllerLimit(tok) > 1) {
+    const label = ids.length ? ids.map(nameOf).join(', ') : 'Sin jugadores';
+    return `<div class="roster-control"><button type="button" class="hud-btn hud-btn-xs roster-control-open" data-id="${tok.id}" title="Asignar jugadores al dron (control compartido)">🎮 ${escapeHTML(label)}</button></div>`;
+  }
+  const current = ids[0] || '';
+  const options = [`<option value="" ${current ? '' : 'selected'}>Sin jugador (Keeper)</option>`,
+    ...players.map(p => `<option value="${escapeHTML(p.id)}" ${p.id === current ? 'selected' : ''}>${escapeHTML(p.name)}</option>`),
+    ...(current && !players.some(p => p.id === current) ? [`<option value="${escapeHTML(current)}" selected disabled>Jugador desconectado</option>`] : [])];
+  return `<label class="roster-control" title="${players.length ? 'Asignar un jugador a este personaje' : 'Los jugadores aparecen aquí al unirse a la sesión'}"><span aria-hidden="true">🎮</span><vf-select class="hud-select roster-control-select" data-id="${tok.id}" aria-label="Jugador de ${escapeHTML(tok.name)}">${options.join('')}</vf-select></label>`;
 }
 
 // Fase 3: Modal automático para reclamar personaje al entrar a la sesión

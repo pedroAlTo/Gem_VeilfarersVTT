@@ -11,6 +11,8 @@
 - **Comportamiento en la mesa:**
   - El jugador entra directamente a la mesa táctica. Si no tiene un personaje vinculado, entra en modo espectador/jugador sin token asignado.
   - **El Keeper puede asignarle cualquier token** de la escena o la tripulación directamente desde el Roster, el Keeper HUD o el menú de Salas.
+  - **Roster (petición del usuario):** cada tarjeta muestra el jugador que la controla; el Keeper lo cambia ahí mismo con un desplegable (un jugador por personaje; un dron con Neural Network Control abre la ventana de control compartido). El botón 📄 abre la ventana del token (ficha, controles y ajustes) sin buscarlo en el mapa. Los jugadores solo ven quién lo controla.
+  - **Combate naval:** al «Asignar puestos», bajo cada puesto ocupado hay un desplegable 🎮 con el jugador de ese personaje (lo mismo que en el Roster), porque en la escena naval los personajes no están en el mapa.
   - En cuanto el Keeper le asigna un token, el cliente del jugador recibe la asignación en tiempo real, se centra la cámara en su token y se despliega su HUD de jugador.
 - **Prohibiciones estrictas:**
   - **CERO bloqueos:** NUNCA bloquear el botón de entrada a la mesa con `alert()` o validaciones que exijan tener un personaje seleccionado (`lobbyGateway.js`, `roomUI.js`, `sessionLobby.js`).

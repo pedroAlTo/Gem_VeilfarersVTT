@@ -154,10 +154,17 @@ export function mountNavalScreen(viewport, store, network) {
   const nameField=(name)=>editing?`<input class="nv-name" data-name value="${text(name)}" maxlength="60" aria-label="Nombre de la nave">`:`<h3>${text(name)}</h3>`;
   const sizeSelect=value=>`<label class="nv-size">Tamaño<vf-select class="hud-select" data-size>${SIZES.map(v=>`<option value="${v}" ${(value||1)===v?'selected':''}>${text(SIZE_LABELS[v])} ×${v}</option>`).join('')}</vf-select></label>`;
   const tokenOptions=(ctx,current,empty)=>`<option value="">${empty}</option>${ctx.s.tokens.filter(t=>crewEligible(t,ctx.s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${current===t.id?'selected':''}>${text(t.name)}</option>`).join('')}`;
+  // The player who controls the seated character, chosen right here (as in the Roster): in naval
+  // combat the characters are not on the table to be opened from the map.
+  const playerSelect=(ctx,tokenId)=>{
+    const tok=tokenId&&ctx.s.tokens.find(t=>t.id===tokenId); if(!tok)return '';
+    const players=ctx.s.players||[], current=tok.ownerId&&tok.ownerId!=='keeper'?tok.ownerId:'';
+    return `<vf-select data-player="${text(tok.id)}" class="hud-select nv-player" aria-label="Jugador de ${text(tok.name)}" title="Jugador que controla a ${text(tok.name)}"><option value="" ${current?'':'selected'}>🎮 Sin jugador</option>${players.map(p=>`<option value="${text(p.id)}" ${p.id===current?'selected':''}>🎮 ${text(p.name)}</option>`).join('')}${current&&!players.some(p=>p.id===current)?'<option value="'+text(current)+'" selected disabled>🎮 Jugador desconectado</option>':''}</vf-select>`;
+  };
   function ownSheet(ctx,movable) {
     const {s,n,ship}=ctx, keeper=ctx.keeper&&editing, ev=evasionSources(ship,n,s.tokens);
     const crew=Object.entries(ROLES).map(([id,label])=>ctx.keeper&&crewOpen
-      ?`<label>${label}<vf-select data-seat="${id}" class="hud-select">${tokenOptions(ctx,n.crew[id],'Sin asignar')}</vf-select></label>`
+      ?`<label>${label}<vf-select data-seat="${id}" class="hud-select">${tokenOptions(ctx,n.crew[id],'Sin asignar')}</vf-select>${playerSelect(ctx,n.crew[id])}</label>`
       :`<span><small>${label}</small>${text(s.tokens.find(t=>t.id===n.crew[id])?.name||'—')}${n.spent[id]?' <i title="Ya actuó esta ronda">✓</i>':''}</span>`).join('');
     const drive=`<div class="nv-row-btns"><small>Motor</small>${Object.keys(DRIVES).map(id=>btn('drive',id,id,{active:n.drive===id,disabled:busy||ctx.paused||n.drive===id})).join('')}</div>`;
     const dc=keeper?`<div class="nv-row-btns"><small>DC maniobra</small>${btn('dc','','Carta',{active:!Number.isInteger(n.maneuverDC),disabled:busy})}${DC_STEPS.map(v=>btn('dc',v,v,{active:n.maneuverDC===v,disabled:busy})).join('')}</div>`:'';
@@ -446,6 +453,8 @@ export function mountNavalScreen(viewport, store, network) {
     if(prop){send('edit',{contactId:selected,patch:{[prop.dataset.prop]:prop.value}});return;}
     if(e.target.closest('[data-size]')){send('edit',{contactId:selected,patch:{size:Number(e.target.closest('[data-size]').value)}});return;}
     if(e.target.matches('[data-name]')){const name=e.target.value.trim();if(name)send('edit',{contactId:selected,patch:{name}});return;}
+    const player=e.target.closest('[data-player]');
+    if(player){const tok=store.state.tokens.find(t=>t.id===player.dataset.player);try{store.assignTokenControllers(player.dataset.player,player.value?[player.value]:[]);const p=(store.state.players||[]).find(x=>x.id===player.value);notify(p?`🎮 ${p.name} controla a «${tok?.name}».`:`🎮 «${tok?.name}» queda sin jugador (solo Keeper).`);}catch(error){notify(error.message,'error');}return;}
     const seat=e.target.closest('[data-seat]');
     if(seat?.dataset.seat==='contact')send('assignPilot',{contactId:selected,assignment:seat.value});
     else if(seat)send('assign',{station:seat.dataset.seat,assignment:seat.value});
@@ -477,7 +486,7 @@ export function mountNavalScreen(viewport, store, network) {
   }).catch(()=>{});
   const onSelect=e=>{const id=e.detail?.id;if(id!=='own' && !read().n.contacts.some(c=>c.id===id))return;selected=id;ring=null;pop=null;if(id!=='own')target=id;refresh();};
   window.addEventListener('veil:naval-select',onSelect);
-  const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId'].includes(k)))refresh();});
+  const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId','players'].includes(k)))refresh();});
   refresh();
   import('./map3d.js').then(({createMap3D})=>{
     if(disposed)return;

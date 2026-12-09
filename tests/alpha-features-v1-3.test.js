@@ -751,3 +751,35 @@ test('player can enter session without preselected character; keeper assigns tok
 
 
 
+
+test('roster: the Keeper assigns a player to a character from its card; players only read who controls it', () => {
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const base = structuredClone(store.state.tokens[0] || {});
+  store.update({
+    userRole: 'keeper',
+    players: [{ id: 'p_ana', name: 'Ana' }, { id: 'p_bo', name: 'Bo' }],
+    tokens: [{ ...base, id: 'tok_roster', name: 'Harker', isPlayer: true, actorType: 'player', mapId: store.state.activeMapId, inReserve: false, hidden: false, ownerId: '', controllerIds: [] }]
+  });
+  new RosterManager(container);
+  const select = container.querySelector('.roster-control-select[data-id="tok_roster"]');
+  assert.ok(select, 'the Keeper sees a player picker on the card');
+  assert.deepEqual([...select.querySelectorAll('option')].map(o => o.textContent), ['Sin jugador (Keeper)', 'Ana', 'Bo']);
+  select.value = 'p_bo';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  let tok = store.state.tokens.find(t => t.id === 'tok_roster');
+  assert.equal(tok.ownerId, 'p_bo'); assert.deepEqual(tok.controllerIds, ['p_bo']);
+
+  const again = container.querySelector('.roster-control-select[data-id="tok_roster"]');
+  again.value = '';
+  again.dispatchEvent(new Event('change', { bubbles: true }));
+  tok = store.state.tokens.find(t => t.id === 'tok_roster');
+  assert.equal(tok.ownerId, ''); assert.deepEqual(tok.controllerIds, []);
+
+  store.assignTokenControllers('tok_roster', ['p_ana']);
+  store.update({ userRole: 'player' });
+  assert.equal(container.querySelector('.roster-control-select'), null, 'players cannot reassign');
+  assert.match(container.querySelector('.roster-control').textContent, /Ana/);
+  store.update({ userRole: 'keeper' });
+  container.remove();
+});
