@@ -241,6 +241,11 @@
   - Grand drive doors, hangar de cazas ventral, aleta de radiadores, rejillas receptoras de energía, baterías de bombardeo ventrales y quilla de combate dorada.
   - Clúster de cuatro grandes góndolas más un motor central.
   - Tipo de casco `gloria` («Solaris-Gloria (Casa Solari)»), `fallback: 'corvette'`. Es la miniatura más larga (≈4,8).
+- **Nada de controles nativos del navegador en la UI (decisión del usuario):** ni barras de scroll, ni desplegables, ni botones, radios o deslizadores con el aspecto del navegador.
+  - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. Los paneles navales con scroll (`.nv-sel`, `.nv-list`, `.nv-rule`) usan ese carril, que sigue al panel cuando se arrastra.
+  - **Desplegables:** `vf-select`.
+  - **Radios de «Añadir elemento»:** quedan invisibles; la tarjeta entera es la opción y conserva el foco de teclado.
+  - **Deslizadores:** con estilo propio también en Firefox (`::-moz-range-thumb`).
 - **Anillo de acciones sin parpadeo:** el HUD naval no se redibuja si nada cambió (las sincronizaciones de la sala llegan a menudo) y las opciones del anillo solo animan su entrada al abrirse.
 - **Un modelo 3D por tipo de casco (preparado):** cada nave del catálogo tiene un tipo (`MODEL_TYPES`). Mientras no hay archivo, se dibuja un modelo provisional (caza, carguero o corbeta). Para añadir el de un tipo: copiar el `.glb` en `public/assets/space/models/` y poner su nombre en `file` (convenciones en el `README.md` de esa carpeta). La escena lo carga y sustituye el provisional sola.
 - **Reglas: manda el Corebook** (decisión del usuario):

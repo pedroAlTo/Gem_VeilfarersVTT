@@ -164,7 +164,9 @@ export function initOrbitalUI() {
 function initScrollRails() {
   const installed = new WeakSet();
   const install = () =>
-    document.querySelectorAll('.sidebar-tab-content-area,.veil-modal-body').forEach((el) => {
+    // The naval scene's panels too (user: no browser chrome in the UI): the ship sheet, the list of
+    // ships and a card's rules text.
+    document.querySelectorAll('.sidebar-tab-content-area,.veil-modal-body,.nv-sel,.nv-list,.nv-rule').forEach((el) => {
       if (installed.has(el)) return;
       installed.add(el);
       const rail = document.createElement('div'),
@@ -178,6 +180,7 @@ function initScrollRails() {
         if (!el.isConnected) {
           rail.remove();
           observer.disconnect();
+          moved.disconnect();
           return;
         }
         const r = el.getBoundingClientRect();
@@ -197,6 +200,9 @@ function initScrollRails() {
       };
       const observer = new ResizeObserver(update);
       observer.observe(el);
+      // A panel dragged to another place (movable panels write its style) takes its rail along.
+      const moved = new MutationObserver(update);
+      moved.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
       el.addEventListener('scroll', update, { passive: true });
       window.addEventListener('resize', update);
       let startY, startScroll;
