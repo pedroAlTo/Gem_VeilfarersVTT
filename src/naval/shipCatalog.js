@@ -24,6 +24,7 @@ export const familiesFor = tier => ({ 1: ['Light'], 2: ['Light', 'Medium'], 3: [
 export const MODEL_TYPES = {
   shuttle: { label: 'Lanzadera', fallback: 'fighter', file: null },
   fighter: { label: 'Caza', fallback: 'fighter', file: null },
+  aurum: { label: 'Aurum-Striker (Casa Solari)', fallback: 'fighter', build: 'aurum', file: null },
   gunship: { label: 'Cañonera', fallback: 'fighter', file: null },
   courier: { label: 'Correo', fallback: 'fighter', file: null },
   mining: { label: 'Esquife minero', fallback: 'fighter', file: null },
@@ -32,6 +33,7 @@ export const MODEL_TYPES = {
   science: { label: 'Nave científica', fallback: 'freighter', file: null },
   hauler: { label: 'Carguero pesado', fallback: 'freighter', file: null },
   corvette: { label: 'Corbeta', fallback: 'corvette', file: null },
+  krill: { label: 'Krill-Acantis (Kryllian)', fallback: 'corvette', build: 'krill', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },
