@@ -347,3 +347,18 @@ test('el destructor Solaris-Gloria de la Casa Solari tiene modelo propio con sil
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('el crucero pesado Kryx-Titán de la flota acorazada tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.kryx.fallback, 'corvette');
+  assert.ok(validModel('kryx'));
+  assert.equal(fleet.key('kryx'), 'kryx');
+  const model = fleet.contact('kryx');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Heavy cruiser: long, broad and deep, the citadel and its masts above the hull.
+  assert.ok(size.x > 4.2 && size.x < 5.2, String(size.x));
+  assert.ok(size.x > size.z * 3.5 && size.y > size.z * .8, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});

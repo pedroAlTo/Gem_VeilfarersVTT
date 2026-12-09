@@ -241,6 +241,14 @@
   - Grand drive doors, hangar de cazas ventral, aleta de radiadores, rejillas receptoras de energía, baterías de bombardeo ventrales y quilla de combate dorada.
   - Clúster de cuatro grandes góndolas más un motor central.
   - Tipo de casco `gloria` («Solaris-Gloria (Casa Solari)»), `fallback: 'corvette'`. Es la miniatura más larga (≈4,8).
+- **Crucero pesado Kryx-Titán (Flota Acorazada Kryx)**, a partir del plano del usuario (`src/naval/ships/kryxTitan.js`). Arquitectura industrial militar pesada: gris cañón con óxido y remates rojos.
+  - Proa de asalto acorazada en dos cuñas (la superior y la quilla de asalto, más larga) con la batería espinal de tres cañones en la ranura entre ellas.
+  - Baterías de cañones cinéticos pesados en el eje (dos en la proa, dos en el talle) y torretas menores en los hombros de la ciudadela.
+  - Blindaje compuesto escalonado en collares, placas hexagonales en los flancos, paneles en X a media eslora y franjas de peligro en la cubierta.
+  - Ciudadela de mando reforzada (ventanas rojas, mástiles), silos de misiles pesados 2 × 2 y el núcleo de perla cuántica blindado en cada costado.
+  - Tren de anclaje pesado, torretas de defensa ventral y rejillas de disipación térmica en el vientre.
+  - Seis propulsores industriales en tándem (tres de ancho, dos de alto) con carenado y panel rojo.
+  - Tipo de casco `kryx` («Kryx-Titán (Flota Acorazada)»), `fallback: 'corvette'`.
 - **Nada de controles nativos del navegador en la UI (decisión del usuario):** ni barras de scroll, ni desplegables, ni botones, radios o deslizadores con el aspecto del navegador.
   - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. Los paneles navales con scroll (`.nv-sel`, `.nv-list`, `.nv-rule`) usan ese carril, que sigue al panel cuando se arrastra.
   - **Desplegables:** `vf-select`.

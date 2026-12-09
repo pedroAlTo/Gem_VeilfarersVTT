@@ -40,6 +40,7 @@ export const MODEL_TYPES = {
   gloria: { label: 'Solaris-Gloria (Casa Solari)', fallback: 'corvette', build: 'gloria', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },
   cruiser: { label: 'Crucero', fallback: 'corvette', file: null },
+  kryx: { label: 'Kryx-Titán (Flota Acorazada)', fallback: 'corvette', build: 'kryx', file: null },
   dreadnought: { label: 'Acorazado', fallback: 'corvette', file: null },
   platform: { label: 'Plataforma', fallback: 'freighter', file: null },
 };
