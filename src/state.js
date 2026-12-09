@@ -137,7 +137,15 @@ class StateStore {
           port: 4,
           starboard: 4,
           maxPerArc: 4
-        }
+        },
+        // Starship Sheet fields. The Vagrant Star is the Corebook's worked example (ch. 17):
+        // Base Evasion 12, Light Plasma and Light Slug Cannon.
+        evasionBase: 12,
+        driveMode: 'Cruise',
+        weapons: [
+          { name: 'Light Plasma', arc: '', range: 'Engagement', damage: '2d10', tags: 'Energy, Plasma' },
+          { name: 'Light Slug Cannon', arc: '', range: 'Standard', damage: '2d8', tags: 'Kinetic' }
+        ]
       }
     };
 

@@ -1,409 +1,395 @@
 import { sanitizeHTML, escapeHTML as esc, notify } from './ui.js';
 // src/starshipManager.js
-// Starship Naval Combat HUD & Tactical Station (Veilfarers Canon 12.06 Chapter 17)
+// The Starship tab: the Veilfarers Starship Sheet (two printed pages) as an editable panel.
+// Every printed rule line comes from starshipSheetData.js; the Keeper edits, players read and roll.
 
 import { store } from './state.js';
 import { network } from './networkManager.js';
 import { nextSpotlightRound, roundKey } from './combatState.js';
 import { shipWithChanges } from './starshipJump.js';
 import { audio } from './audioEngine.js';
-import { crewEvasion, ROLES } from './naval/encounter.js';
+import { crewEvasion, hullLoss } from './naval/encounter.js';
+import {
+  ARC_IDS, ARC_LABELS, ARC_NOTE, CLASS_ACTIONS, CLASS_ACTIONS_NOTE, CLASS_NOTE, DRIVE_MODES, ENGINEERING, ENGINEERING_NOTE,
+  HEAT_NOTE, HULL_BANDS, HULL_NOTE, HULL_STATES, MANEUVERS, MANEUVER_NOTE, MODULES_NOTE, MODULE_SLOTS, MOVE_NOTE,
+  QUIRKS_NOTE, RANGE_BANDS, SENSOR_LOCK, SHIP_CLASSES, SHIP_SIZES, STATIONS, SYSTEMS, SYSTEMS_NOTE, WEAPONS_NOTE,
+  applyClass, shipEvasion, shipSheet,
+} from './starshipSheetData.js';
+
+const pips = (filled, total, cls = '') => Array.from({ length: total }, (_, i) =>
+  `<i class="ss-pip ${cls} ${i < filled ? 'is-on' : ''}"></i>`).join('');
+const title = text => `<h4 class="ss-title"><span>${text}</span></h4>`;
+const note = text => `<p class="ss-note" data-no-i18n>${esc(text)}</p>`;
+// Rule text from the printed sheet keeps its English rule terms, like the cards.
+const rule = text => `<span data-no-i18n>${esc(text)}</span>`;
+
+function setPath(target, path, value) {
+  const keys = path.split('.');
+  let node = target;
+  keys.slice(0, -1).forEach((key, i) => {
+    const next = keys[i + 1];
+    node[key] = Array.isArray(node[key]) ? [...node[key]] : node[key] && typeof node[key] === 'object' ? { ...node[key] } :
+      /^\d+$/.test(next) ? [] : {};
+    node = node[key];
+  });
+  node[keys.at(-1)] = value;
+}
 
 export class StarshipManager {
   constructor(containerElement) {
     this.container = containerElement;
+    this.page = 'combat';
+    this.container.addEventListener('click', event => this.onClick(event));
+    this.container.addEventListener('change', event => this.onChange(event));
     this.render();
     store.subscribe((state, keys) => {
-      if (keys.includes('starship') || keys.includes('userRole') || keys.includes('activeMapId') || (keys.includes('tokens') && store.getActiveMap()?.naval)) {
-        this.render();
-      }
+      const shipKeys = ['starship', 'userRole', 'activeMapId', 'maps'];
+      if (keys.some(key => shipKeys.includes(key))) return this.render();
+      // Tokens move all the time: only the pilot's Instinct and the crew list matter here,
+      // and a field being edited must not lose its text.
+      if (keys.includes('tokens') && !this.container.contains(document.activeElement)) this.render();
     });
+  }
+
+  get keeper() { return store.state.userRole === 'keeper' && store.sessionRole !== 'player'; }
+
+  crew() {
+    const seen = new Set();
+    return store.state.tokens.filter(t => t.isPlayer && t.actorType !== 'drone' && !seen.has(t.id) && seen.add(t.id));
+  }
+
+  text(path, value, { label = '', long = false, size = '' } = {}) {
+    if (!this.keeper) return `<span class="ss-value" data-no-i18n>${esc(value) || '—'}</span>`;
+    const attrs = `data-ship-text="${path}" aria-label="${esc(label)}" maxlength="${long ? 4000 : 200}"`;
+    return long ? `<textarea class="hud-input ss-area" ${attrs}>${esc(value)}</textarea>` :
+      `<input class="hud-input ss-input ${size}" ${attrs} value="${esc(value)}">`;
+  }
+
+  // A labelled field for list rows (weapons, modules): the label is the placeholder.
+  cell(path, value, label) {
+    return `<input class="hud-input ss-input is-cell" data-ship-text="${path}" placeholder="${label}" aria-label="${label}" maxlength="200" value="${esc(value || '')}">`;
+  }
+
+  number(path, value, max, label) {
+    return this.keeper ? `<input class="hud-input ss-num" type="number" min="0" max="${max}" data-ship-int="${path}" data-max="${max}" aria-label="${esc(label)}" value="${value}">`
+      : `<b>${value}</b>`;
   }
 
   render() {
     const state = store.getState();
-    const ship = state.starship || {
-      name: 'USC Vagrant Star',
-      hullClass: 'Light Freighter (Tier 2)',
-      tier: 2,
-      hull: 14,
-      maxHull: 14,
-      evasion: 14,
-      mountRating: 2,
-      heat: 0,
-      heatCap: 10,
-      rangeBand: 'Engagement',
-      pearls: 3,
-      shieldArcs: {
-        fore: 4,
-        aft: 4,
-        port: 4,
-        starboard: 4,
-        maxPerArc: 4
-      }
-    };
-    const isKeeper = state.userRole === 'keeper' && store.sessionRole !== 'player';
-    const encounter = store.getActiveMap()?.naval;
-    if (encounter) {
-      const seats = Object.entries(ROLES).map(([station, label]) => {
-        const character = state.tokens.find(t => t.id === encounter.crew[station]);
-        return '<div class="nv-side-row"><span>' + label + '</span><b>' + esc(character?.name || 'Sin asignar') + '</b></div>';
-      }).join('');
-      this.container.innerHTML = sanitizeHTML('<section class="nv-ship-report"><small>NAVE</small><h3>' + esc(ship.name) +
-        '</h3><p>' + esc(ship.hullClass) + '</p><div class="nv-side-row"><span>Evasión</span><b>' +
-        crewEvasion(ship,encounter,state.tokens) + '</b></div><div class="nv-side-row"><span>Mount Rating</span><b>×' + ship.mountRating +
-        '</b></div><h4>Tripulación</h4>' + seats + '<h4>Sistemas</h4>' + Object.entries(ship.systems || {}).map(([system,value]) =>
-          '<div class="nv-side-row"><span>' + esc(system) + '</span><b>' + Number(value) + '/3</b></div>').join('') +
-        '<p>Los puestos y el turno enemigo se gestionan en el mapa.</p></section>');
-      return;
-    }
-
-    const hullPct = Math.max(0, Math.min(100, (ship.hull / ship.maxHull) * 100));
-    const heatPct = Math.max(0, Math.min(100, (ship.heat / ship.heatCap) * 100));
-
-    this.container.innerHTML = sanitizeHTML(`
-      <div class="starship-sidebar-content">
-        <div class="sidebar-header-row">
-          <span class="sidebar-title">STARSHIP TACTICAL HUB // [${ship.name.toUpperCase()}]</span>
-          <span class="badge badge-cyan">${ship.hullClass}</span>
-        </div>
-
-        ${isKeeper ? '<button data-create-naval class="hud-btn hud-btn-primary">Crear escena de combate espacial 3D</button>' : ''}
-        <div class="ship-instruments">
-          ${[{label:'HULL',value:ship.hull,max:ship.maxHull,color:'#78cfdf'},{label:'HEAT',value:ship.heat,max:ship.heatCap,color:'#c885c1'},{label:'PEARLS',value:ship.pearls,max:Math.max(3,ship.pearls),color:'#8fa4e7'}].map(m=>`<div class="instrument"><div class="instrument-ring" style="--value:${Math.min(100,m.value/m.max*100)};--ring:${m.color}"><div class="instrument-value">${m.value}<small>/ ${m.max}</small></div></div><span>${m.label}</span></div>`).join('')}
-        </div>
-        ${!isKeeper?'<p class="field-help">Ship systems are managed by the Keeper. Select your character to roll a station check.</p>':''}
-        <!-- Hull Points & Range Band -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px; border-color: rgba(0, 243, 255, 0.3);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <span style="font-family: var(--font-hud); font-size: 11px; font-weight: 700; color: #fff;">HULL INTEGRITY</span>
-            <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 900; color: ${hullPct > 50 ? 'var(--emerald-success)' : hullPct > 25 ? 'var(--amber-warn)' : 'var(--danger-glow)'};">
-              ${ship.hull} / ${ship.maxHull}
-            </span>
-          </div>
-          <div class="tok-qb-hp-bar" style="height: 6px; margin-bottom: 8px;">
-            <div class="tok-qb-hp-fill" style="width: ${hullPct}%; background: ${hullPct > 50 ? 'var(--emerald-success)' : hullPct > 25 ? 'var(--amber-warn)' : 'var(--danger-glow)'};"></div>
-          </div>
-
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; gap: 4px;">
-              <button class="hud-btn hud-btn-xs hud-btn-danger" id="ship_hull_minus">-1 HULL</button>
-              <button class="hud-btn hud-btn-xs hud-btn-primary" id="ship_hull_plus">+1 HULL</button>
-            </div>
-            <div style="font-size: 10px; color: var(--text-dim);">
-              EVASION: <span style="color: #fff; font-weight: 700;">${ship.evasion}</span> | MR: <span style="color: var(--cyan-pearl); font-weight: 700;">×${ship.mountRating}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Range Band Selector -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px;">
-          <div style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: var(--cyan-pearl); margin-bottom: 6px; text-transform: uppercase;">
-            TACTICAL RANGE BAND (CHAPTER 17)
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;">
-            ${['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'].map(band => `
-              <button class="hud-btn hud-btn-xs range-band-btn ${ship.rangeBand === band ? 'active hud-btn-primary' : ''}" data-band="${band}" style="padding: 4px 2px; font-size: 9px;">
-                ${band}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Shield Arcs (4 Compass Points) -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: var(--cyan-pearl);">SHIELD ARCS // ABSORPTION</span>
-            <button class="hud-btn hud-btn-xs hud-btn-secondary" id="regen_shields_btn" title="End of Round: Regenerate 2 Slots per Arc">END ROUND</button>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            ${['fore', 'aft', 'port', 'starboard'].map(arc => {
-              const cur = ship.shieldArcs[arc];
-              const max = ship.shieldArcs.maxPerArc;
-              return `
-                <div style="background: rgba(10, 16, 28, 0.7); border: 1px solid rgba(0, 243, 255, 0.2); padding: 6px 8px; border-radius: 4px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 4px;">
-                    <span style="text-transform: uppercase; font-weight: 700; color: #fff;">${arc}</span>
-                    <span style="color: var(--cyan-pearl); font-weight: 700;">${cur} / ${max}</span>
-                  </div>
-                  <div style="display: flex; gap: 3px; margin-bottom: 6px;">
-                    ${Array.from({ length: max }, (_, i) => `
-                      <span class="pip pip-armor ${i < cur ? 'active' : ''}" style="width: 14px; height: 6px; border-radius: 1px;"></span>
-                    `).join('')}
-                  </div>
-                  <button class="hud-btn hud-btn-xs reinforce-arc-btn" data-arc="${arc}" style="width: 100%; font-size: 8px;">REINFORCE (+2 HEAT)</button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <!-- Thermal Core & Heat Management -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px; border-color: ${ship.heat >= 8 ? 'var(--danger-glow)' : 'rgba(245, 158, 11, 0.3)'};">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <span style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: var(--amber-warn);">THERMAL CORE HEAT</span>
-            <span style="font-family: var(--font-mono); font-size: 12px; font-weight: 900; color: ${ship.heat >= 8 ? 'var(--danger-glow)' : 'var(--amber-warn)'};">
-              ${ship.heat} / ${ship.heatCap}
-            </span>
-          </div>
-          <div class="tok-qb-hp-bar" style="height: 6px; margin-bottom: 8px;">
-            <div class="tok-qb-hp-fill" style="width: ${heatPct}%; background: ${ship.heat >= 8 ? 'var(--danger-glow)' : 'var(--amber-warn)'};"></div>
-          </div>
-
-          <div style="display: flex; gap: 6px;">
-            <button class="hud-btn hud-btn-xs hud-btn-secondary" id="cool_systems_btn" style="flex: 1;">COOL (-3 HEAT)</button>
-            <button class="hud-btn hud-btn-xs hud-btn-danger" id="vent_core_btn" style="flex: 1;" title="Dump 5 Heat; Ship becomes Visible for 1 round">VENT CORE (-5)</button>
-          </div>
-        </div>
-
-        <div class="glass-panel" style="padding:14px;margin-bottom:14px">
-          <span class="sidebar-title">SYSTEM INTEGRITY</span>
-          ${Object.entries(ship.systems||{}).map(([name,value])=>`<div class="system-row"><span>${name}</span><span>${value}/3 <button class="hud-btn system-repair" data-system="${name}" title="Keeper adjustment: restore 1 Integrity after resolving repair">+</button></span></div>`).join('')}
-          ${ship.heatCheckPending?'<button class="hud-btn hud-btn-danger" id="resolve_overheat">Resolve overheat · Pilot DC 15</button>':''}
-          <label class="hud-checkbox-label" style="margin-top:12px"><input type="checkbox" id="ship_fired" ${ship.firedThisRound?'checked':''} /> Weapons fired this round</label>
-          <p class="field-help">${ship.visible?'VISIBLE · +2 to incoming attack rolls.':'Signature stable.'}</p>
-        </div>
-        <div class="glass-panel" style="padding:14px;margin-bottom:14px">
-          <span class="sidebar-title">INCOMING NAVAL DAMAGE</span>
-          <p class="field-help">Enter final damage after Mount Rating. Shields absorb points before Hull conversion. Core Ch.17.</p>
-          <div class="naval-damage-form"><input id="naval_raw" class="hud-input" type="number" min="0" value="0" aria-label="Incoming naval damage" /><vf-select id="naval_arc" class="hud-select">${['fore','aft','port','starboard'].map(a=>`<option value="${a}">${a}</option>`).join('')}</vf-select>
-          <vf-select id="naval_system" class="hud-select"><option value="">No declared system</option>${Object.keys(ship.systems||{}).map(n=>`<option value="${n}">${n}</option>`).join('')}</vf-select>
-          <label class="hud-checkbox-label"><input type="checkbox" id="naval_critical" /> Critical hit</label></div>
-          <button class="hud-btn hud-btn-danger" id="apply_naval_damage">Apply to this ship</button>
-        </div>
-        <!-- FTL Emergency Jump -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px; border-color: rgba(168, 85, 247, 0.4);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: #c084fc;">QUANTUM PEARLS</span>
-            <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 900; color: #e9d5ff;">✦ ${ship.pearls} REMAINING</span>
-          </div>
-          ${ship.jump ? '<p>' + esc(ship.jump.destination) + ' · ' + (ship.jump.phase === 'transit' ? 'En tránsito' : 'Solución lista') + '</p>' :
-            '<label>Destino FTL <input id="ftl_destination" class="hud-input" maxlength="120"></label><label class="hud-checkbox-label"><input type="checkbox" id="ftl_under_fire"> Bajo fuego · DC 15</label>'}
-          ${ship.jump?.phase !== 'transit' ? '<button class="hud-btn" id="ftl_jump_btn">' + (ship.jump ? 'Iniciar salto · Instinct DC 10' : 'Calcular ruta · Knowledge') + '</button>' : ''}
-          ${ship.jump && isKeeper ? '<button class="hud-btn" id="ftl_clear">' + (ship.jump.phase === 'transit' ? 'Finalizar tránsito' : 'Descartar solución') + '</button>' : ''}
-        </div>
-
-        <!-- Pilot Maneuvers -->
-        <div class="glass-panel" style="padding: 10px; margin-bottom: 12px;">
-          <div style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: var(--cyan-pearl); margin-bottom: 6px;">
-            PILOT MANEUVERS (INSTINCT / PILOT)
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
-            <button class="hud-btn hud-btn-xs maneuver-btn" data-name="Close Range" data-dc="10" data-heat="0">Close Range (DC 10)</button>
-            <button class="hud-btn hud-btn-xs maneuver-btn" data-name="Evasive Pattern" data-dc="10" data-heat="0">Evasive (DC 10, +2)</button>
-            <button class="hud-btn hud-btn-xs maneuver-btn" data-name="Flanking Run" data-dc="15" data-heat="0">Flank Arc (DC 15)</button>
-            <button class="hud-btn hud-btn-xs maneuver-btn" data-name="Disengage" data-dc="10" data-heat="0">Disengage (DC 10)</button>
-          </div>
-        </div>
-
-        <!-- Class Actions in Naval Combat -->
-        <div class="glass-panel" style="padding: 10px;">
-          <div style="font-family: var(--font-hud); font-size: 10px; font-weight: 700; color: var(--amber-warn); margin-bottom: 6px;">
-            CREW ACTIONS IN NAVAL COMBAT (CH. 17)
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
-            <button class="hud-btn hud-btn-xs class-action-btn" data-title="Soldier: Fire Discipline" data-desc="Enemy arc counts as 2 Slots lower, and first Hull hit adds character Proficiency. Cost: 1 Stress.">
-              Soldier: Fire Discipline (1 Stress)
-            </button>
-            <button class="hud-btn hud-btn-xs class-action-btn" data-title="Pilot: Thread the Needle" data-desc="Cancels enemy advantage or maneuvers to any arc bypassing shield regeneration. Cost: 1 Stress.">
-              Pilot: Thread the Needle (1 Stress)
-            </button>
-            <button class="hud-btn hud-btn-xs class-action-btn" data-title="Engineer: Overclock Systems" data-desc="Weapons fire twice or Drives move 2 bands or Shields absorb half damage. Cost: 1 Stress + 2 Heat.">
-              Engineer: Overclock (1 Stress + 2 Heat)
-            </button>
-            <button class="hud-btn hud-btn-xs class-action-btn" data-title="Scholar: Read the Enemy" data-desc="Reveals enemy's lowest arc, internal heat status, or weapon weak point. Crew gains Advantage. Cost: 1 Stress.">
-              Scholar: Read the Enemy (1 Stress)
-            </button>
-            <button class="hud-btn hud-btn-xs class-action-btn" data-title="Mystic: Veil-Sight" data-desc="Foresee adversary attack vector, deal 2d8 Neural directly into enemy cockpit, or restore 1 system Integrity. Cost: 1 Stress + 1 Hope.">
-              Mystic: Veil-Sight (1 Stress + 1 Hope)
-            </button>
-          </div>
-        </div>
-      </div>
-    `);
-
-    this.container.querySelector('[data-create-naval]')?.addEventListener('click', async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        const { createNavalScene } = await import('./naval/createScene.js');
-        if (button.isConnected) createNavalScene();
-      } catch (error) { notify(error.message, 'error'); }
-      finally { button.disabled = false; }
-    });
-    this.attachEvents(ship);
-    if(store.sessionRole==='player')this.container.querySelectorAll('button:not(.maneuver-btn):not(#ftl_jump_btn),input:not(#ftl_destination):not(#ftl_under_fire),vf-select').forEach(el=>el.disabled=true);
+    const ship = shipSheet(state.starship);
+    const keeper = this.keeper, encounter = store.getActiveMap()?.naval;
+    const crew = this.crew(), byId = id => state.tokens.find(t => t.id === id);
+    const pilot = byId(ship.stations.pilot);
+    const instinct = pilot?.traits?.instinct || 0;
+    const evasion = encounter ? crewEvasion(ship, encounter, state.tokens) : shipEvasion(ship, instinct);
+    const header = `<header class="ss-head">
+      <div class="ss-brand"><b>VEILFARERS</b><small>STARSHIP SHEET</small></div>
+      <div class="ss-tier"><span>Tier</span>${this.number('tier', ship.tier, 5, 'Tier')}</div>
+      <label class="ss-field ss-wide"><small>Ship Name</small>${this.text('name', ship.name, { label: 'Ship Name' })}</label>
+      <label class="ss-field"><small>Class / Frame</small>${this.text('hullClass', ship.hullClass, { label: 'Class / Frame' })}</label>
+      <label class="ss-field"><small>Registry / Transponder</small>${this.text('registry', ship.registry, { label: 'Registry / Transponder' })}</label>
+      <label class="ss-field"><small>Captain</small>${this.text('captain', ship.captain, { label: 'Captain' })}</label>
+      <label class="ss-field"><small>Home Port</small>${this.text('homePort', ship.homePort, { label: 'Home Port' })}</label>
+      <label class="ss-field"><small>Tamaño en la mesa</small>${keeper
+        ? `<vf-select class="hud-select" data-ship-size aria-label="Tamaño en la mesa">${SHIP_SIZES.map(z => `<option value="${z.value}" ${z.value === ship.size ? 'selected' : ''}>${z.label} ×${String(z.value).replace('.', ',')}</option>`).join('')}</vf-select>`
+        : `<span class="ss-value">${SHIP_SIZES.find(z => z.value === ship.size).label} ×${String(ship.size).replace('.', ',')}</span>`}</label>
+    </header>
+    <nav class="ss-pages" role="tablist">
+      <button type="button" role="tab" data-page="combat" aria-selected="${this.page === 'combat'}">Combate</button>
+      <button type="button" role="tab" data-page="record" aria-selected="${this.page === 'record'}">Registro</button>
+    </nav>
+    ${keeper ? '<button type="button" data-act="create-naval" class="hud-btn hud-btn-primary ss-create">Crear escena de combate espacial</button>' : ''}`;
+    this.container.innerHTML = sanitizeHTML(`<div class="starship-sheet">${header}${this.page === 'record'
+      ? this.recordPage(ship, crew) : this.combatPage(ship, { evasion, instinct, crew, byId, encounter })}</div>`);
   }
 
-  attachEvents(ship) {
-    // Hull + / -
-    const hullPlus = this.container.querySelector('#ship_hull_plus');
-    const hullMinus = this.container.querySelector('#ship_hull_minus');
-    if (hullPlus) {
-      hullPlus.onclick = () => {
-        const next = Math.min(ship.maxHull, ship.hull + 1);
-        this.updateShip({ hull: next });
-      };
-    }
-    if (hullMinus) {
-      hullMinus.onclick = () => {
-        const next = Math.max(0, ship.hull - 1);
-        this.updateShip({ hull: next });
-        audio.playExplosion();
-      };
-    }
+  combatPage(ship, { evasion, instinct, crew, byId, encounter }) {
+    const keeper = this.keeper;
+    const critical = ship.hull > 0 && ship.hull <= 2, dying = ship.hull === 0;
+    const vitals = `<section class="ss-vitals">
+      <div class="ss-hex"><b>${evasion}</b><span>Evasion</span><small>${encounter ? 'Escena naval' : `Base ${ship.evasionBase} + Pilot ${instinct >= 0 ? '+' : ''}${instinct}`}</small>
+        ${keeper ? `<label class="ss-mini">Base ${this.number('evasionBase', ship.evasionBase, 100, 'Base Evasion')}</label>` : ''}</div>
+      <div class="ss-ring ${critical ? 'is-critical' : ''} ${dying ? 'is-dying' : ''}">
+        <div class="ss-dial" style="--fill:${Math.min(100, ship.hull / Math.max(1, ship.maxHull) * 100)}%"><b>${ship.hull}<small>/${ship.maxHull}</small></b></div><span>Hull</span><small>Integrity · Max</small>
+        ${keeper ? `<div class="ss-step"><button type="button" data-act="hull" data-delta="-1" aria-label="−1 Hull">−</button><button type="button" data-act="hull" data-delta="1" aria-label="+1 Hull">+</button></div>` : ''}</div>
+      <div class="ss-heat ${ship.heat > ship.heatCap ? 'is-over' : ''}"><b>${ship.heat}<small>/${ship.heatCap}</small></b><span>Heat</span><small>Cap</small>
+        ${keeper ? `<div class="ss-step"><button type="button" data-act="heat" data-delta="-1" aria-label="−1 Heat">−</button><button type="button" data-act="heat" data-delta="1" aria-label="+1 Heat">+</button></div>` : ''}</div>
+    </section>
+    ${critical || dying ? `<p class="ss-alert">${dying ? 'Hull 0 · Dying' : 'Critically Damaged · Disadvantage'}</p>` : ''}
+    ${ship.visible ? '<p class="ss-alert is-heat">Visible · +2 to be hit</p>' : ''}`;
 
-    // Range band clicks
-    this.container.querySelectorAll('.range-band-btn').forEach(btn => {
-      btn.onclick = () => {
-        const band = btn.dataset.band;
-        this.updateShip({ rangeBand: band });
-        store.addLog({
-          sender: ship.name,
-          type: 'SHIP_MOVE',
-          title: `Naval Range Adjusted: [${band.toUpperCase()}]`,
-          details: `Tactical engagement distance set to ${band}.`
-        });
-        audio.playLaserShot();
-      };
-    });
+    const arcs = `<section class="ss-box">${title('Shield Arcs — Armor Slots')}
+      <div class="ss-arcs">${ARC_IDS.map(arc => `<div class="ss-arc"><b>${ARC_LABELS[arc]}</b>
+        <span class="ss-arc-count">${ship.shieldArcs[arc]}<small>/${ship.shieldArcs.maxPerArc}</small></span>
+        <div class="ss-pips">${pips(ship.shieldArcs[arc], Math.max(ship.shieldArcs.maxPerArc, ship.shieldArcs[arc]), 'hex')}</div>
+        ${keeper ? `<div class="ss-step"><button type="button" data-act="arc" data-arc="${arc}" data-delta="-1" aria-label="−1 ${arc}">−</button><button type="button" data-act="arc" data-arc="${arc}" data-delta="1" aria-label="+1 ${arc}">+</button></div>` : ''}</div>`).join('')}</div>
+      ${keeper ? `<label class="ss-mini">Max Slots ${this.number('shieldArcs.maxPerArc', ship.shieldArcs.maxPerArc, 100, 'Max Slots')}</label>` : ''}
+      ${note(ARC_NOTE)}</section>`;
 
-    // Reinforce Arc
-    this.container.querySelectorAll('.reinforce-arc-btn').forEach(btn => {
-      btn.onclick = () => {
-        const arc = btn.dataset.arc;
-        const curSlots = ship.shieldArcs[arc];
-        const nextHeat = ship.heat + 2;
-        const updatedArcs = { ...ship.shieldArcs, [arc]: curSlots + 2 };
-        this.updateShip({ shieldArcs: updatedArcs, heat: nextHeat });
-        store.addLog({
-          sender: ship.name,
-          type: 'ENGINEER_ACTION',
-          title: `Reinforced ${arc.toUpperCase()} Shield Arc`,
-          details: `Armor Slots +2 (Now ${curSlots + 2}). Core heat increased +2 (Now ${nextHeat}/${ship.heatCap}).`
-        });
-        audio.playSparkle();
-      };
-    });
+    const damage = `<section class="ss-box">${title('Damage & Hull')}${note(HULL_NOTE)}
+      <ol class="ss-bands">${HULL_BANDS.map((band, i) => `<li style="--step:${i}"><b>${band.range}</b><small>${band.label}</small></li>`).join('')}</ol>
+      <div class="ss-track"><span>Hull</span><div class="ss-pips">${pips(ship.hull, ship.maxHull, 'hex')}</div></div>
+      <div class="ss-track"><span>Heat</span><div class="ss-pips">${pips(ship.heat, Math.max(ship.heatCap, ship.heat), 'hex heat')}</div><em>${esc(HEAT_NOTE)}</em></div>
+      ${keeper ? `<div class="ss-row"><label class="ss-mini">Max Hull ${this.number('maxHull', ship.maxHull, 10000, 'Max Hull')}</label><label class="ss-mini">Heat Cap ${this.number('heatCap', ship.heatCap, 10000, 'Heat Cap')}</label></div>` : ''}
+      ${note(HULL_STATES)}
+      ${keeper ? `<div class="ss-damage"><small>Daño entrante (tras Mount Rating)</small>
+        <input id="naval_raw" class="hud-input ss-num" type="number" min="0" value="0" aria-label="Daño naval entrante">
+        <vf-select id="naval_arc" class="hud-select">${ARC_IDS.map(a => `<option value="${a}">${ARC_LABELS[a]}</option>`).join('')}</vf-select>
+        <vf-select id="naval_system" class="hud-select"><option value="">Sin sistema declarado</option>${SYSTEMS.map(s => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join('')}</vf-select>
+        <label class="hud-checkbox-label"><input type="checkbox" id="naval_critical"> Crítico</label>
+        <button type="button" class="hud-btn hud-btn-danger" data-act="damage">Aplicar a esta nave</button></div>` : ''}</section>`;
 
-    // Regen Shields (End of Round)
-    const regenBtn = this.container.querySelector('#regen_shields_btn');
-    if (regenBtn) {
-      regenBtn.onclick = () => {
-        if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') return;
-        nextSpotlightRound(store);
-        const nextArcs = {
-          fore: Math.min(ship.shieldArcs.maxPerArc, ship.shieldArcs.fore + 2),
-          aft: Math.min(ship.shieldArcs.maxPerArc, ship.shieldArcs.aft + 2),
-          port: Math.min(ship.shieldArcs.maxPerArc, ship.shieldArcs.port + 2),
-          starboard: Math.min(ship.shieldArcs.maxPerArc, ship.shieldArcs.starboard + 2),
-          maxPerArc: ship.shieldArcs.maxPerArc
-        };
-        const nextHeat = Math.max(0, ship.heat - (ship.firedThisRound ? 0 : 1));
-        this.updateShip({ shieldArcs: nextArcs, heat: nextHeat, firedThisRound:false, visible:false });
-        store.addLog({
-          sender: ship.name,
-          type: 'ROUND_RESET',
-          title: `End of Starship Round: Shields Regenerated`,
-          details: `All shield arcs restored up to +2 Armor Slots. ${ship.firedThisRound?'No passive cooling: weapons fired.':'Core heat dissipated by 1.'}`
-        });
-        audio.playClockTick();
-      };
-    }
+    const systems = `<section class="ss-box">${title('Systems')}${note(SYSTEMS_NOTE)}
+      ${SYSTEMS.map(({ key, label }) => { const value = ship.systems?.[key] ?? 3; return `<div class="ss-system ${value === 0 ? 'is-off' : ''}"><span data-no-i18n>${esc(label)}</span>
+        <div class="ss-pips">${[1, 2, 3].map(n => keeper ? `<button type="button" class="ss-pip hex ${n <= value ? 'is-on' : ''}" data-act="system" data-system="${esc(key)}" data-value="${n === value ? n - 1 : n}" aria-label="${esc(label)} ${n}"></button>` : `<i class="ss-pip hex ${n <= value ? 'is-on' : ''}"></i>`).join('')}</div>
+        <small>${value === 0 ? 'offline' : ship.compensated === key ? 'Compensate' : ''}</small></div>`; }).join('')}
+      ${ship.heatCheckPending ? '<button type="button" class="hud-btn hud-btn-danger" data-act="overheat">Resolver sobrecalentamiento · Pilot DC 15</button>' : ''}
+      ${keeper ? `<label class="hud-checkbox-label"><input type="checkbox" data-ship-bool="firedThisRound" ${ship.firedThisRound ? 'checked' : ''}> Weapons fired this round</label>` : ''}</section>`;
 
-    // Cool Systems
-    const coolBtn = this.container.querySelector('#cool_systems_btn');
-    if (coolBtn) {
-      coolBtn.onclick = () => {
-        const nextHeat = Math.max(0, ship.heat - 3);
-        this.updateShip({ heat: nextHeat });
-        store.addLog({
-          sender: ship.name,
-          type: 'ENGINEER_ACTION',
-          title: `Engineer: Cool Systems (-3 Heat)`,
-          details: `Core thermal stress dissipated. Current Heat: ${nextHeat}/${ship.heatCap}.`
-        });
-        audio.playClockTick();
-      };
-    }
+    const stations = `<section class="ss-box">${title('Stations')}
+      ${STATIONS.map(st => { const who = byId(ship.stations[st.id]); return `<div class="ss-station"><b class="ss-chip">${st.label}</b><small>${st.trait}</small>
+        ${keeper ? `<vf-select class="hud-select" data-ship-text="stations.${st.id}" aria-label="${st.label}"><option value="">—</option>${crew.map(t => `<option value="${esc(t.id)}" ${t.id === ship.stations[st.id] ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</vf-select>`
+          : `<span class="ss-value" data-no-i18n>${esc(who?.name || '—')}</span>`}</div>`; }).join('')}
+      ${encounter ? '<p class="ss-note">En la escena naval los puestos se asignan sobre el mapa.</p>' : ''}</section>`;
 
-    // Vent Core
-    const ventBtn = this.container.querySelector('#vent_core_btn');
-    if (ventBtn) {
-      ventBtn.onclick = () => {
-        const nextHeat = Math.max(0, ship.heat - 5);
-        this.updateShip({ heat: nextHeat, visible:true });
-        store.addLog({
-          sender: ship.name,
-          type: 'ENGINEER_ACTION',
-          title: `⚠️ EMERGENCY CORE VENT (-5 Heat)`,
-          details: `Dumped 5 thermal units! Ship radiant signature is flared (VISIBLE: +2 to enemy hit rolls for 1 round).`
-        });
-        audio.playExplosion();
-      };
-    }
+    const weapons = `<section class="ss-box">${title('Ship Weapons')}
+      <div class="ss-weapons">${ship.weapons.map((w, i) => keeper
+        ? `<div class="ss-weapon"><div class="ss-weapon-name">${this.cell(`weapons.${i}.name`, w.name, 'Name')}<button type="button" class="ss-x" data-act="remove" data-list="weapons" data-index="${i}" aria-label="Quitar arma">×</button></div>
+          <div class="ss-weapon-stats">${[['arc', 'Arc'], ['range', 'Range'], ['damage', 'Damage'], ['tags', 'Tags']].map(([k, label]) => this.cell(`weapons.${i}.${k}`, w[k], label)).join('')}</div></div>`
+        : `<div class="ss-weapon"><b data-no-i18n>${esc(w.name || '—')}</b><small data-no-i18n>${['arc', 'range', 'damage', 'tags'].map(k => esc(w[k] || '')).filter(Boolean).join(' · ')}</small></div>`).join('')}</div>
+      ${keeper ? '<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="weapons">+ Arma</button>' : ''}
+      <div class="ss-row"><span class="ss-mini">Mount Rating ×${this.number('mountRating', ship.mountRating ?? 2, 3, 'Mount Rating')}</span></div>
+      ${note(WEAPONS_NOTE)}</section>`;
 
-    const jumpBtn = this.container.querySelector('#ftl_jump_btn');
-    if (jumpBtn) jumpBtn.onclick = async () => {
-      const actor = store.getSelectedToken();
-      if (!actor || !store.canEditToken(actor.id)) { notify('Selecciona el tripulante que actúa en este Spotlight.', 'error'); return; }
-      jumpBtn.disabled = true;
-      try {
-        const result = await network.requestAction({ type: 'FTL', actorId: actor.id, turn: roundKey(store.getActiveMap()), step: ship.jump ? 'initiate' : 'calculate',
-          solutionId: ship.jump?.id, destination: this.container.querySelector('#ftl_destination')?.value,
-          underFire: !!this.container.querySelector('#ftl_under_fire')?.checked });
-        window.veilDiceRoller?.showResult(result);
-        notify(result.jumpOutcome);
-      } catch (e) { notify(e.message, 'error'); } finally { if (jumpBtn.isConnected) jumpBtn.disabled = false; }
+    const lock = `<section class="ss-box">${title('Sensor Lock')}<p class="ss-rule">${rule(SENSOR_LOCK.intro)}</p>
+      <div class="ss-dcs">${SENSOR_LOCK.dcs.map(([band, dc]) => `<div><small>${band}</small><b>${dc}</b></div>`).join('')}</div>${note(SENSOR_LOCK.footnote)}
+      <p class="ss-rule">${rule(SENSOR_LOCK.success)}</p>
+      <div class="ss-row"><label class="ss-field ss-grow"><small>Locked Target</small>${this.text('lockedTarget', ship.lockedTarget, { label: 'Locked Target' })}</label>
+        <label class="hud-checkbox-label">${keeper ? `<input type="checkbox" data-ship-bool="lockSpent" ${ship.lockSpent ? 'checked' : ''}>` : ship.lockSpent ? '✓' : '○'} Lock Spent</label></div>
+      <details class="ss-more"><summary>Breaking a lock</summary><p class="ss-rule">${rule(SENSOR_LOCK.breaking)}</p></details></section>`;
+
+    const drive = `<section class="ss-box">${title('Drive Modes')}<div class="ss-drives">${DRIVE_MODES.map(mode =>
+      `<button type="button" class="ss-drive" data-act="drive" data-mode="${mode.id}" aria-pressed="${ship.driveMode === mode.id}" ${keeper ? '' : 'disabled'}><b>${mode.id}</b>${rule(mode.text)}</button>`).join('')}</div></section>`;
+
+    const arcOptions = selected => ARC_IDS.map(a => `<option value="${a}" ${a === selected ? 'selected' : ''}>${ARC_LABELS[a]}</option>`).join('');
+    const params = {
+      reinforce: `<vf-select class="hud-select" data-param="arc">${arcOptions('fore')}</vf-select>`,
+      reroute: `<vf-select class="hud-select" data-param="from">${arcOptions('aft')}</vf-select>→<vf-select class="hud-select" data-param="to">${arcOptions('fore')}</vf-select>`,
+      compensate: `<vf-select class="hud-select" data-param="system">${SYSTEMS.map(s => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join('')}</vf-select>`,
     };
-    const clear = this.container.querySelector('#ftl_clear');
-    if (clear) clear.onclick = () => this.updateShip({ jump: null });
+    const engineering = `<section class="ss-box">${title('Engineering')}<div class="ss-eng">${ENGINEERING.map(op =>
+      `<div class="ss-op"><div><b>${op.name}</b>${op.cost ? ` <small>(${op.cost})</small>` : ''} — ${rule(op.text)}</div>
+        ${keeper ? `<div class="ss-op-do">${params[op.id] || ''}<button type="button" class="hud-btn hud-btn-xs" data-act="engineer" data-op="${op.id}">Aplicar</button></div>` : ''}</div>`).join('')}</div>
+      ${note(ENGINEERING_NOTE)}
+      ${keeper ? '<button type="button" class="hud-btn hud-btn-secondary" data-act="end-round" title="Regenerate 2 per arc; idle Heat −1">Fin de ronda naval</button>' : ''}</section>`;
 
-    // Use the same canonical check and the selected pilot's real Instinct.
-    this.container.querySelectorAll('.maneuver-btn').forEach(btn=>{
-      btn.onclick=async()=>{
-        const actor=store.getSelectedToken();if(!actor){notify('Select the pilot first.');return;}
-        try{const result=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:Number(btn.dataset.dc)}});window.veilDiceRoller?.showResult(result);notify(`${btn.dataset.name}: ${result.outcomeTitle}. Resolve the printed maneuver effect (Core Ch.17).`);}
-        catch(e){notify(e.message,'error');}
-      };
-    });
+    const classActions = `<section class="ss-box">${title('Class Actions in Ship Combat')}${note(CLASS_ACTIONS_NOTE)}
+      <ul class="ss-classes">${CLASS_ACTIONS.map(a => `<li><button type="button" class="ss-link" data-act="class-action" data-name="${esc(a.cls + ' · ' + a.name)}" data-text="${esc(a.text)}"><b>${a.cls} · ${a.name}</b>${a.cost ? ` (${a.cost})` : ''}</button> — ${rule(a.text)}</li>`).join('')}</ul></section>`;
 
-    const fired=this.container.querySelector('#ship_fired');if(fired)fired.onchange=()=>this.updateShip({firedThisRound:fired.checked});
-    this.container.querySelectorAll('.system-repair').forEach(btn=>btn.onclick=()=>{const s=store.state.starship;this.updateShip({systems:{...s.systems,[btn.dataset.system]:Math.min(3,(s.systems[btn.dataset.system]||0)+1)}});});
-    const overheat=this.container.querySelector('#resolve_overheat');if(overheat)overheat.onclick=async()=>{
-      if(store.sessionRole==='player'){notify('The Keeper resolves ship damage.');return;}
-      const actor=store.getSelectedToken();if(!actor){notify('Select the pilot first.');return;}
-      try{const r=await network.requestAction({type:'CHECK',actorId:actor.id,options:{traitId:'instinct',dc:15}});const s=store.state.starship,systems={...s.systems};if(!r.isCritical&&r.total<15)systems['Primary Drive']=Math.max(0,(systems['Primary Drive']||0)-1);this.updateShip({systems,heatCheckPending:false});window.veilDiceRoller?.showResult(r);}catch(e){notify(e.message,'error');}
-    };
-    const damage=this.container.querySelector('#apply_naval_damage');if(damage)damage.onclick=()=>{
-      const raw=Number(this.container.querySelector('#naval_raw').value);if(!Number.isFinite(raw)||raw<0||raw>100000){notify('Enter a valid damage total.');return;}
-      const arc=this.container.querySelector('#naval_arc').value,system=this.container.querySelector('#naval_system').value,critical=this.container.querySelector('#naval_critical').checked;
-      const s=store.state.starship,left=Math.max(0,raw-s.shieldArcs[arc]);const loss=left===0?0:left<=5?1:left<=12?2:left<=20?3:left<=30?4:5+Math.floor((left-30)/10);
-      const systems={...s.systems};if(critical&&loss>0&&system in systems)systems[system]=Math.max(0,systems[system]-1);
-      this.updateShip({shieldArcs:{...s.shieldArcs,[arc]:Math.max(0,s.shieldArcs[arc]-raw)},hull:Math.max(0,s.hull-loss),systems});notify(`Naval hit · ${loss} Hull lost.`);
-    };
+    return vitals + arcs + damage + systems + stations + weapons + lock + drive + engineering + classActions;
+  }
 
-    // Class Action Buttons
-    this.container.querySelectorAll('.class-action-btn').forEach(btn => {
-      btn.onclick = () => {
-        const title = btn.dataset.title;
-        const desc = btn.dataset.desc;
-        store.addLog({
-          sender: ship.name,
-          type: 'CLASS_ACTION',
-          title: `Naval Crew Action: [${title}]`,
-          details: desc
-        });
-        audio.playSparkle();
-      };
-    });
+  recordPage(ship) {
+    const keeper = this.keeper;
+    const arcPips = arc => `<div class="ss-sil-pips ss-sil-${arc}">${pips(ship.shieldArcs[arc], ship.shieldArcs.maxPerArc, 'hex')}</div>`;
+    const silhouette = `<section class="ss-box">${title('Ship Silhouette')}<div class="ss-silhouette">
+      <span class="ss-sil-label is-fore">Fore</span><span class="ss-sil-label is-aft">Aft</span><span class="ss-sil-label is-port">Port</span><span class="ss-sil-label is-stbd">Stbd</span>
+      ${ARC_IDS.map(arcPips).join('')}
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-dasharray="3 4" opacity=".4"/>
+        ${[[-38, 38], [52, 128], [142, 218], [232, 308]].map(([a, b]) => { const p = d => [60 + 38 * Math.sin(d * Math.PI / 180), 60 - 38 * Math.cos(d * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
+          return `<path d="M ${p(a)} A 38 38 0 0 1 ${p(b)}" fill="none" stroke="currentColor" stroke-width="5"/>`; }).join('')}
+        <path d="M60 30 L74 80 L60 72 L46 80 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 40 L66 70 L60 66 L54 70 Z" fill="none" stroke="currentColor"/></svg>
+      </div>${note('Shield arc diagram — mark Armor Slot damage per arc (Fore / Aft / Port / Stbd)')}</section>`;
+
+    const quirk = (kind, i) => `<div class="ss-quirk"><b class="ss-chip">${kind === 'positive' ? 'Positive' : 'Negative'}</b>${this.text(`quirks.${kind}.${i}`, ship.quirks[kind][i], { label: kind })}</div>`;
+    const quirks = `<section class="ss-box">${title('Ship Quirks')}${note(QUIRKS_NOTE)}${[0, 1].map(i => quirk('positive', i)).join('')}${[0, 1].map(i => quirk('negative', i)).join('')}</section>`;
+
+    const used = ship.modules.reduce((sum, m) => sum + (parseInt(m.slots, 10) || 0), 0);
+    const modules = `<section class="ss-box">${title('Modular Systems')}
+      <div class="ss-slots"><small>Installation Slots</small>${MODULE_SLOTS.map(([tier, n]) => `<div class="${String(ship.tier) === tier.slice(-1) ? 'is-current' : ''}"><small>${tier}</small><b>${n}</b></div>`).join('')}</div>
+      <div class="ss-table ss-modules"><span>Module</span><span>Slots</span><span>Type</span><span>Status</span><span></span>
+      ${ship.modules.map((m, i) => ['name', 'slots', 'type', 'status'].map(k => `<span>${this.text(`modules.${i}.${k}`, m[k] || '', { label: k, size: 'is-cell' })}</span>`).join('') +
+        `<span>${keeper ? `<button type="button" class="ss-x" data-act="remove" data-list="modules" data-index="${i}" aria-label="Quitar módulo">×</button>` : ''}</span>`).join('')}</div>
+      ${keeper ? '<button type="button" class="hud-btn hud-btn-xs" data-act="add" data-list="modules">+ Módulo</button>' : ''}
+      ${used ? `<p class="ss-note">Slots used: ${used}</p>` : ''}${note(MODULES_NOTE)}</section>`;
+
+    const classes = `<section class="ss-box">${title('Ship Classes')}
+      <div class="ss-table ss-classes-table"><span>Class</span><span>Tier</span><span>Hull</span><span>Slots/Arc</span><span>Heat</span><span>Evasion</span>
+      ${SHIP_CLASSES.map(c => `<span>${keeper ? `<button type="button" class="ss-link" data-act="class" data-class="${c.id}" title="Aplicar a la nave">${c.name}</button>` : c.name}</span><span>${c.tier}</span>
+        <span>${c.hull}${c.plus ? '+' : ''}</span><span>${c.slots ?? '—'}${c.plus ? '+' : ''}</span><span>${c.heat ?? '—'}${c.plus ? '+' : ''}</span><span>${c.evasion ?? '—'}</span>`).join('')}</div>
+      ${note(CLASS_NOTE)}${keeper ? '<p class="ss-note">Pulsa una clase para aplicar sus valores a la nave.</p>' : ''}</section>`;
+
+    const cargo = `<section class="ss-box">${title('Cargo Hold')}${this.text('cargo', ship.cargo, { label: 'Cargo Hold', long: true })}</section>`;
+
+    const ranges = `<section class="ss-box">${title('Range & Maneuvers')}
+      <div class="ss-ranges">${RANGE_BANDS.map(b => `<button type="button" class="ss-range" data-act="band" data-band="${b.id}" aria-pressed="${ship.rangeBand === b.id}" ${keeper ? '' : 'disabled'}><b>${b.id}</b><small>${b.text}</small></button>`).join('')}</div>
+      ${note(MOVE_NOTE)}
+      <ul class="ss-maneuvers" data-no-i18n>${MANEUVERS.map(m => `<li><b>${m.name}</b> — ${rule(m.text)}${m.ftl ? '' : ` <button type="button" class="hud-btn hud-btn-xs" data-act="maneuver" data-name="${esc(m.name)}" data-dc="${m.dc}">Instinct DC ${m.dc}</button>`}</li>`).join('')}</ul>
+      ${note(MANEUVER_NOTE)}
+      <div class="ss-ftl"><b>Quantum Pearls ✦ ${ship.pearls}</b>
+        ${ship.jump ? `<p>${esc(ship.jump.destination)} · ${ship.jump.phase === 'transit' ? 'En tránsito' : 'Solución lista'}</p>` :
+          '<label class="ss-field"><small>Destino FTL</small><input id="ftl_destination" class="hud-input" maxlength="120"></label><label class="hud-checkbox-label"><input type="checkbox" id="ftl_under_fire"> Bajo fuego · DC 15</label>'}
+        ${ship.jump?.phase !== 'transit' ? `<button type="button" class="hud-btn" data-act="ftl">${ship.jump ? 'Iniciar salto · Instinct DC 10' : 'Calcular ruta · Knowledge'}</button>` : ''}
+        ${ship.jump && keeper ? `<button type="button" class="hud-btn" data-act="ftl-clear">${ship.jump.phase === 'transit' ? 'Finalizar tránsito' : 'Descartar solución'}</button>` : ''}
+        ${keeper ? `<label class="ss-mini">Pearls ${this.number('pearls', ship.pearls, 10000, 'Pearls')}</label>` : ''}</div></section>`;
+
+    const crew = `<section class="ss-box">${title('Crew & Passengers')}${this.text('crewNotes', ship.crewNotes, { label: 'Crew & Passengers', long: true })}</section>`;
+    const notes = `<section class="ss-box">${title('Notes')}${this.text('notes', ship.notes, { label: 'Notes', long: true })}</section>`;
+    return silhouette + quirks + modules + classes + cargo + ranges + crew + notes;
+  }
+
+  onChange(event) {
+    const el = event.target.closest('[data-ship-text],[data-ship-int],[data-ship-bool],[data-ship-size]');
+    if (!el || !this.keeper) return;
+    if (el.hasAttribute('data-ship-size')) return this.updateShip({ size: Number(el.value) });
+    const ship = shipSheet(store.state.starship), patch = {};
+    const root = { ...ship };
+    if (el.dataset.shipBool) return this.updateShip({ [el.dataset.shipBool]: el.checked });
+    if (el.dataset.shipInt) {
+      const value = Math.round(Number(el.value));
+      if (!Number.isFinite(value) || value < 0 || value > Number(el.dataset.max)) { notify('Valor fuera de rango.', 'error'); return this.render(); }
+      setPath(root, el.dataset.shipInt, value);
+      if (el.dataset.shipInt === 'maxHull') root.hull = Math.min(root.hull, value);
+      if (el.dataset.shipInt === 'shieldArcs.maxPerArc') ARC_IDS.forEach(arc => { root.shieldArcs[arc] = Math.min(root.shieldArcs[arc], value); });
+    } else setPath(root, el.dataset.shipText, String(el.value).slice(0, el.maxLength > 0 ? el.maxLength : 200));
+    for (const key of Object.keys(root)) if (root[key] !== ship[key]) patch[key] = root[key];
+    if (Object.keys(patch).length) this.updateShip(patch);
+  }
+
+  onClick(event) {
+    const page = event.target.closest('[data-page]');
+    if (page) { this.page = page.dataset.page; this.render(); return; }
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled) return;
+    const ship = shipSheet(store.state.starship), act = button.dataset.act, d = Number(button.dataset.delta);
+    const log = (type, titleText, details) => store.addLog({ sender: ship.name, type, title: titleText, details });
+    const playerActs = ['maneuver', 'ftl', 'class-action'];
+    if (!this.keeper && !playerActs.includes(act)) return;
+    switch (act) {
+      case 'create-naval': return this.createNaval(button);
+      case 'hull': this.updateShip({ hull: Math.max(0, Math.min(ship.maxHull, ship.hull + d)) }); if (d < 0) audio.playExplosion(); return;
+      case 'heat': return this.updateShip({ heat: Math.max(0, ship.heat + d) });
+      case 'arc': return this.updateShip({ shieldArcs: { ...ship.shieldArcs, [button.dataset.arc]: Math.max(0, ship.shieldArcs[button.dataset.arc] + d) } });
+      case 'system': return this.updateShip({ systems: { ...ship.systems, [button.dataset.system]: Number(button.dataset.value) } });
+      case 'drive': {
+        const mode = button.dataset.mode, heat = { Cruise: 0, Combat: 1, Overdrive: 3 }[mode];
+        if (mode === ship.driveMode) return;
+        this.updateShip({ driveMode: mode, heat: ship.heat + heat });
+        return log('ENGINEER_ACTION', `Drive Mode: ${mode}`, heat ? `+${heat} Heat (${ship.heat + heat}/${ship.heatCap}).` : 'No Heat.');
+      }
+      case 'band':
+        this.updateShip({ rangeBand: button.dataset.band });
+        return log('SHIP_MOVE', `Range band: ${button.dataset.band}`, '');
+      case 'class': return this.updateShip(applyClass(ship, button.dataset.class));
+      case 'add': return this.updateShip({ [button.dataset.list]: [...ship[button.dataset.list], {}] });
+      case 'remove': return this.updateShip({ [button.dataset.list]: ship[button.dataset.list].filter((_, i) => i !== Number(button.dataset.index)) });
+      case 'engineer': return this.engineer(ship, button.dataset.op, button.closest('.ss-op'), log);
+      case 'end-round': return this.endRound(ship, log);
+      case 'damage': return this.damage(ship);
+      case 'overheat': return this.overheat();
+      case 'maneuver': return this.maneuver(button);
+      case 'ftl': return this.ftl(ship, button);
+      case 'ftl-clear': return this.updateShip({ jump: null });
+      case 'class-action':
+        log('CLASS_ACTION', `Naval class action: ${button.dataset.name}`, button.dataset.text);
+        return audio.playSparkle();
+    }
+  }
+
+  engineer(ship, op, row, log) {
+    const param = name => row.querySelector(`[data-param="${name}"]`)?.value;
+    const arcs = { ...ship.shieldArcs };
+    let patch, detail;
+    if (op === 'reinforce') { const arc = param('arc'); arcs[arc] += 2; patch = { shieldArcs: arcs, heat: ship.heat + 2 }; detail = `${ARC_LABELS[arc]} +2 Slots · +2 Heat`; }
+    if (op === 'reroute') {
+      const from = param('from'), to = param('to'), moved = Math.min(2, arcs[from]);
+      if (from === to || !moved) { notify('Elige dos arcos distintos con Slots.', 'error'); return; }
+      arcs[from] -= moved; arcs[to] += moved; patch = { shieldArcs: arcs }; detail = `${ARC_LABELS[from]} → ${ARC_LABELS[to]} · ${moved} Slots`;
+    }
+    if (op === 'boost') {
+      ARC_IDS.forEach(arc => { arcs[arc] = Math.max(arcs[arc], arcs.maxPerArc); });
+      patch = { shieldArcs: arcs, heat: 0, systems: Object.fromEntries(Object.entries(ship.systems).map(([k, v]) => [k, Math.max(0, v - 1)])) };
+      detail = `Heat ${ship.heat} → 0 · all arcs restored · systems −1 Integrity`;
+    }
+    if (op === 'cool') { patch = { heat: Math.max(0, ship.heat - 3) }; detail = `Heat ${ship.heat} → ${patch.heat}`; }
+    if (op === 'compensate') { patch = { compensated: param('system') }; detail = `${param('system')}: −1 Heat / round`; }
+    if (op === 'vent') { patch = { heat: Math.max(0, ship.heat - 5), visible: true }; detail = `Heat ${ship.heat} → ${patch.heat} · Visible 1 round`; }
+    if (!patch) return;
+    this.updateShip(patch);
+    log('ENGINEER_ACTION', `Engineer: ${ENGINEERING.find(e => e.id === op).name}`, detail);
+    audio.playSparkle();
+  }
+
+  endRound(ship, log) {
+    nextSpotlightRound(store);
+    const arcs = { ...ship.shieldArcs };
+    ARC_IDS.forEach(arc => { arcs[arc] = Math.min(arcs.maxPerArc, arcs[arc] + 2); });
+    const cooled = (ship.firedThisRound ? 0 : 1) + (ship.compensated ? 1 : 0);
+    this.updateShip({ shieldArcs: arcs, heat: Math.max(0, ship.heat - cooled), firedThisRound: false, visible: false, lockSpent: false });
+    log('ROUND_RESET', 'End of ship round', `Arcs +2 (max ${arcs.maxPerArc}) · Heat −${cooled}.`);
+    audio.playClockTick();
+  }
+
+  damage(ship) {
+    const raw = Number(this.container.querySelector('#naval_raw').value);
+    if (!Number.isFinite(raw) || raw < 0 || raw > 100000) { notify('Introduce un daño válido.', 'error'); return; }
+    const arc = this.container.querySelector('#naval_arc').value, system = this.container.querySelector('#naval_system').value;
+    const critical = this.container.querySelector('#naval_critical').checked;
+    const loss = hullLoss(Math.max(0, raw - ship.shieldArcs[arc]));
+    const systems = { ...ship.systems };
+    if (critical && loss > 0 && system in systems) systems[system] = Math.max(0, systems[system] - 1);
+    this.updateShip({ shieldArcs: { ...ship.shieldArcs, [arc]: Math.max(0, ship.shieldArcs[arc] - raw) }, hull: Math.max(0, ship.hull - loss), systems });
+    notify(`Impacto naval · −${loss} Hull.`);
+  }
+
+  async overheat() {
+    const actor = store.getSelectedToken();
+    if (!actor) { notify('Selecciona primero al piloto.'); return; }
+    try {
+      const r = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: 15 } });
+      const systems = { ...store.state.starship.systems };
+      if (!r.isCritical && r.total < 15) systems['Primary Drive'] = Math.max(0, (systems['Primary Drive'] || 0) - 1);
+      this.updateShip({ systems, heatCheckPending: false });
+      window.veilDiceRoller?.showResult(r);
+    } catch (e) { notify(e.message, 'error'); }
+  }
+
+  async maneuver(button) {
+    const actor = store.getSelectedToken();
+    if (!actor) { notify('Selecciona primero al piloto.'); return; }
+    try {
+      const result = await network.requestAction({ type: 'CHECK', actorId: actor.id, options: { traitId: 'instinct', dc: Number(button.dataset.dc) } });
+      window.veilDiceRoller?.showResult(result);
+      notify(`${button.dataset.name}: ${result.outcomeTitle}.`);
+    } catch (e) { notify(e.message, 'error'); }
+  }
+
+  async ftl(ship, button) {
+    const actor = store.getSelectedToken();
+    if (!actor || !store.canEditToken(actor.id)) { notify('Selecciona el tripulante que actúa en este Spotlight.', 'error'); return; }
+    button.disabled = true;
+    try {
+      const result = await network.requestAction({ type: 'FTL', actorId: actor.id, turn: roundKey(store.getActiveMap()), step: ship.jump ? 'initiate' : 'calculate',
+        solutionId: ship.jump?.id, destination: this.container.querySelector('#ftl_destination')?.value,
+        underFire: !!this.container.querySelector('#ftl_under_fire')?.checked });
+      window.veilDiceRoller?.showResult(result);
+      notify(result.jumpOutcome);
+    } catch (e) { notify(e.message, 'error'); } finally { if (button.isConnected) button.disabled = false; }
+  }
+
+  async createNaval(button) {
+    button.disabled = true;
+    try {
+      const { createNavalScene } = await import('./naval/createScene.js');
+      if (button.isConnected) createNavalScene();
+    } catch (error) { notify(error.message, 'error'); } finally { button.disabled = false; }
   }
 
   updateShip(partial) {
-    if(store.sessionRole==='player'){notify('Ship systems are managed by the Keeper.');return;}
+    if (store.sessionRole === 'player') { notify('La nave la gestiona el Keeper.'); return; }
     const cur = store.state.starship, updated = shipWithChanges(cur, partial);
-    if (!cur.heatCheckPending && updated.heatCheckPending) notify('Heat cap exceeded: every system loses 1 Integrity. Select the pilot and resolve Instinct DC 15.', 'error');
-    store._beforeTacticalMutation('Update starship');store.update({starship:updated});network.broadcast({type:'STARSHIP_UPDATE',starship:updated});
+    if (!cur.heatCheckPending && updated.heatCheckPending) notify('Heat por encima del Cap: cada sistema pierde 1 Integrity. Selecciona al piloto y resuelve Instinct DC 15.', 'error');
+    store._beforeTacticalMutation('Update starship'); store.update({ starship: updated }); network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
   }
 }

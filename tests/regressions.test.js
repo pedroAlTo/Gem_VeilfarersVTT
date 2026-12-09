@@ -516,10 +516,10 @@ test('naval end-of-round cooling is conditional on firing', () => {
   store.state.starship.heat = 5;
   store.state.starship.firedThisRound = true;
   new StarshipManager(el);
-  el.querySelector('#regen_shields_btn').click();
+  el.querySelector('[data-act="end-round"]').click();
   assert.equal(store.state.starship.heat, 5);
   assert.equal(store.state.starship.firedThisRound, false);
-  el.querySelector('#regen_shields_btn').click();
+  el.querySelector('[data-act="end-round"]').click();
   assert.equal(store.state.starship.heat, 4);
   el.remove();
 });
@@ -531,7 +531,7 @@ test('naval shields absorb first, then Hull and declared system damage', () => {
   el.querySelector('#naval_arc').value = 'fore';
   el.querySelector('#naval_system').value = 'Weapons';
   el.querySelector('#naval_critical').checked = true;
-  el.querySelector('#apply_naval_damage').click();
+  el.querySelector('[data-act="damage"]').click();
   assert.equal(store.state.starship.shieldArcs.fore, 0);
   assert.equal(store.state.starship.hull, 12);
   assert.equal(store.state.starship.systems.Weapons, 2);

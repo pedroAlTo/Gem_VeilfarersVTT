@@ -1,0 +1,177 @@
+// The Veilfarers Starship Sheet (two pages) as data: every value and line here is printed on the
+// sheet the user supplied (VeilFarers_Starship_Sheet.pdf). The panel in starshipManager.js draws it.
+
+export const ARC_IDS = ['fore', 'aft', 'port', 'starboard'];
+export const ARC_LABELS = { fore: 'Fore', aft: 'Aft', port: 'Port', starboard: 'Stbd' };
+
+// Ship Classes table (page 2). null = printed as "—".
+export const SHIP_CLASSES = [
+  { id: 'courier', name: 'Courier / Shuttle', tier: '2', hull: 10, slots: 3, heat: 8, evasion: 12 },
+  { id: 'hauler', name: 'Cargo Hauler', tier: '2–3', hull: 14, slots: 4, heat: 10, evasion: 10 },
+  { id: 'merchant', name: 'Armed Merchant', tier: '3', hull: 18, slots: null, heat: null, evasion: null },
+  { id: 'corvette', name: 'Corvette', tier: '3', hull: 22, slots: 6, heat: 12, evasion: 11 },
+  { id: 'frigate', name: 'Frigate', tier: '4', hull: 30, slots: 9, heat: 16, evasion: 9 },
+  { id: 'heavy-frigate', name: 'Heavy Frigate', tier: '4–5', hull: 40, slots: 12, heat: 20, evasion: 8 },
+  { id: 'light-cruiser', name: 'Light Cruiser', tier: '5', hull: 60, slots: 16, heat: 24, evasion: 7, plus: true },
+];
+// Size of a ship token on the table, chosen by the Keeper like a 2D token's size (user decision,
+// 9 Dec 2026): it suggests the real scale without following it, so a fighter stays visible next to a
+// giant. A standard ship (a Corvette, 3–5 crew) is ×1.
+export const SHIP_SIZES = [
+  { value: .5, label: 'Caza' }, { value: 1, label: 'Nave estándar' }, { value: 1.5, label: 'Carguero grande' },
+  { value: 2, label: 'Crucero estelar' }, { value: 2.5, label: 'Gigante espacial' },
+];
+export const validShipSize = value => SHIP_SIZES.some(size => size.value === value);
+export const CLASS_NOTE = 'Pilot adds +1 Evasion per +1 Instinct modifier, up to the class maximum';
+
+// Damage & Hull: ship-scale thresholds.
+export const HULL_BANDS = [
+  { range: '1–5', label: 'Mark 1 Hull' }, { range: '6–12', label: 'Mark 2 Hull' },
+  { range: '13–20', label: 'Mark 3 Hull' }, { range: '21–30', label: 'Mark 4 Hull' },
+  { range: '31+', label: 'Mark 5 · +1 / 10' },
+];
+export const HULL_NOTE = 'Armor Slots absorb damage first; when damage reaches Hull, apply ship-scale thresholds.';
+export const HULL_STATES = 'Hull 1–2 Critically Damaged — all actions at Disadvantage · Hull 0 Dying — emergency reserves only; one more major hit ends it · 0 + major hit: Destruction — crew to escape pods / EVA';
+export const HEAT_NOTE = '~1 / shot · idle −1 / round';
+export const ARC_NOTE = 'Regenerate 2 per arc at end of round · a hit reduces the arc it comes from';
+
+// Systems: the state keeps its keys (the rules read them); the sheet prints these names.
+export const SYSTEMS = [
+  { key: 'Primary Drive', label: 'Primary Drive' },
+  { key: 'FTL Drive', label: 'FTL (Pearl) Drive' },
+  { key: 'Sensor Array', label: 'Sensor Array' },
+  { key: 'Comms Array', label: 'Comms Array' },
+  { key: 'Life Support', label: 'Life Support' },
+  { key: 'Weapons', label: 'Weapons' },
+];
+export const SYSTEMS_NOTE = 'Integrity 3 each · at 0: offline until repaired (Knowledge DC 15)';
+
+export const STATIONS = [
+  { id: 'captain', label: 'Captain', trait: 'Presence · Cmd Dice' },
+  { id: 'pilot', label: 'Pilot', trait: 'Instinct' },
+  { id: 'gunner', label: 'Gunner', trait: 'Finesse / Know.' },
+  { id: 'gunner2', label: 'Gunner 2', trait: 'Finesse / Know.' },
+  { id: 'engineer', label: 'Engineer', trait: 'Knowledge' },
+  { id: 'sensors', label: 'Sensors / Comms', trait: 'Knowledge' },
+];
+
+export const CLASS_ACTIONS_NOTE = "In place of the station's ordinary action · 1 Stress each unless noted";
+export const CLASS_ACTIONS = [
+  { cls: 'Soldier', name: 'Fire Discipline', text: 'targeted arc counts 2 Slots weaker; first Hull hit +Proficiency.' },
+  { cls: 'Pilot', name: 'Thread the Needle', text: 'cancel enemy positional Advantage; greater (+1 Hope/Effort): any arc, ignore shield regen.' },
+  { cls: 'Engineer', name: 'Overclock', cost: '+2 Heat', text: 'mount fires twice / 2 bands / arc ≥ half / ignore Disadvantage; system −1 Integrity.' },
+  { cls: 'Scholar', name: 'Read the Enemy', text: 'ask one true thing; crew Advantage acting on it. Stacks with Sensor Lock.' },
+  { cls: 'Scoundrel', name: 'Cut the Cord', text: 'contested Finesse vs Evasion: −1 Integrity and jammed (offline) until cleared.' },
+  { cls: 'Diplomat', name: 'Take the Bridge', text: 'Reaction Roll vs your Presence, or crew clears 1 Stress and repositions one band.' },
+  { cls: 'Explorer', name: 'Find the Angle', text: 'scene feature becomes +2 Evasion cover, a hazard, or a free band.' },
+  { cls: 'Mystic', name: 'Veil-Sight', cost: '+1 Hope', text: 'foresee next move / 2d8 + Spellcast Neural ignores shields / restore 1 Integrity at range.' },
+  { cls: 'Vanguard', name: 'Breach and Board', text: 'cross first, no counterattack; or next friendly hit +1 damage band.' },
+];
+
+export const WEAPONS_NOTE = "Damage × Proficiency (most ship weapons Prof. 2–3) · hits the targeted arc's Armor Slots first, then Hull";
+
+export const SENSOR_LOCK = {
+  intro: 'Sensors station, ordinary action (Sensor Officer, or a Gunner doubling on sensors) — no Stress / Hope cost. Spend your Spotlight, name a target ship, and roll Knowledge + Duality vs DC by range:',
+  dcs: [['Engagement', '10'], ['Standard', '12'], ['Long', '15'], ['Extreme', '✕*']],
+  footnote: '* Extreme: sensor-guided weapons only',
+  success: 'Success: the next Gunner attack against that target — from any gunline aboard — gains Advantage, then the lock is spent. A target holds one lock at a time. Requires a working Sensor Array. Stacks with a Scholar’s Read the Enemy (that buff persists for the crew; the lock is single-use).',
+  breaking: 'Breaking a lock. The locked ship sheds a pending lock with an evasive Pilot maneuver (Evasive Pattern, Disengage, or opening a band): Long / Extreme — breaks automatically · Standard — Pilot rolls Instinct + Duality vs the lock’s DC · Engagement / Adjacent — too tight, it holds. The lock also drops if the locking ship’s Sensor Array goes offline (damaged to 0, or jammed — e.g. a Scoundrel’s Cut the Cord) before the shot lands.',
+};
+
+export const DRIVE_MODES = [
+  { id: 'Cruise', text: 'Neutral — no modifiers, no Heat' },
+  { id: 'Combat', text: '+1 Evasion · +1 maneuver · 1 Heat / round' },
+  { id: 'Overdrive', text: '+2 Evasion · +2 maneuver · 3 Heat / round · Failure may damage the Primary Drive' },
+];
+
+export const ENGINEERING = [
+  { id: 'reinforce', name: 'Reinforce Arc', cost: '+2 Heat', text: 'one arc +2 Slots this round' },
+  { id: 'reroute', name: 'Reroute Shields', text: 'move 2 Slots between arcs' },
+  { id: 'boost', name: 'Emergency Boost', text: 'spend all Heat, restore all arcs; systems −1 Integrity' },
+  { id: 'cool', name: 'Cool Systems', text: 'dissipate 3 Heat' },
+  { id: 'compensate', name: 'Compensate', text: 'one system: −1 Heat / round (encounter)' },
+  { id: 'vent', name: 'Vent', text: 'dump 5 Heat; ship Visible (+2 to be hit) 1 round' },
+];
+export const ENGINEERING_NOTE = 'One major Engineer action per round · repair offline system: Knowledge DC 15';
+
+// Page 2.
+export const QUIRKS_NOTE = 'A new ship begins with 1 Positive + 1 Negative; surviving major events grants more';
+export const MODULE_SLOTS = [['Tier 2', 3], ['Tier 3', 5], ['Tier 4', 7], ['Tier 5', 10]];
+export const MODULES_NOTE = 'Installed at a shipyard refit (Wealth Check by module Tier), or field-installed by an Engineer with a Workshop';
+export const RANGE_BANDS = [
+  { id: 'Adjacent', text: '0–100 m · boarding' }, { id: 'Engagement', text: '100 m – 5 km' },
+  { id: 'Standard', text: '5 – 50 km' }, { id: 'Long', text: '50 – 500 km' },
+  { id: 'Extreme', text: '500 – 5,000 km · sensor-only' },
+];
+export const MOVE_NOTE = 'A ship moves 1 band per pilot maneuver (Couriers: 2)';
+export const MANEUVERS = [
+  { name: 'Close Range', text: 'one band in', dc: 10 },
+  { name: 'Open Range', text: 'one band out', dc: 10 },
+  { name: 'Evasive Pattern', text: 'hold range, +2 Evasion this round', dc: 10 },
+  { name: 'Aggressive Approach', text: 'close 1 band, prow forward: Gunners +1, Evasion −1', dc: 10 },
+  { name: 'Broadside', text: 'hold; one arc fires all its weapons, arc highly exposed', dc: 10 },
+  { name: 'Flanking', text: 'Instinct DC 15; move to the target’s weaker arc', dc: 15 },
+  { name: 'Disengage', text: 'Instinct DC 10; one band out, break contact', dc: 10 },
+  { name: 'FTL Jump', text: 'Pearl-Drive only: Calculation Knowledge DC 15, then Initiation Instinct DC 10', ftl: true },
+];
+export const MANEUVER_NOTE = 'Pilot maneuvers: Instinct + Duality vs a DC set by the Keeper · Critical Success: Advantage on the next Gunner attack against that target';
+
+const TEXT = 200, LONG = 4000;
+const str = (value, max = TEXT) => typeof value === 'string' ? value.slice(0, max) : '';
+const fallbackEvasionBase = tier => tier === 1 ? 16 : tier >= 4 ? 8 : 12;
+
+// Fills the sheet fields an older save does not have. Never changes a field that exists.
+export function shipSheet(ship = {}) {
+  const tier = Number(ship.tier) || 2;
+  return {
+    ...ship,
+    hullClass: str(ship.hullClass),
+    registry: str(ship.registry),
+    captain: str(ship.captain),
+    homePort: str(ship.homePort),
+    evasionBase: Number.isFinite(ship.evasionBase) ? ship.evasionBase : fallbackEvasionBase(tier),
+    driveMode: DRIVE_MODES.some(mode => mode.id === ship.driveMode) ? ship.driveMode : 'Cruise',
+    size: validShipSize(ship.size) ? ship.size : 1,
+    stations: Object.fromEntries(STATIONS.map(({ id }) => [id, str(ship.stations?.[id])])),
+    weapons: Array.isArray(ship.weapons) ? ship.weapons : [],
+    lockedTarget: str(ship.lockedTarget),
+    lockSpent: ship.lockSpent === true,
+    compensated: str(ship.compensated),
+    quirks: { positive: [0, 1].map(i => str(ship.quirks?.positive?.[i])), negative: [0, 1].map(i => str(ship.quirks?.negative?.[i])) },
+    modules: Array.isArray(ship.modules) ? ship.modules : [],
+    cargo: str(ship.cargo, LONG),
+    crewNotes: str(ship.crewNotes, LONG),
+    notes: str(ship.notes, LONG),
+  };
+}
+
+// The class table fills the printed values; "—" leaves the current value.
+export function applyClass(ship, classId) {
+  const entry = SHIP_CLASSES.find(c => c.id === classId);
+  if (!entry) return ship;
+  const next = { ...ship, hullClass: entry.name, tier: parseInt(entry.tier, 10) };
+  next.maxHull = entry.hull;
+  next.hull = Math.min(ship.hull ?? entry.hull, entry.hull);
+  if (entry.slots != null) next.shieldArcs = Object.fromEntries([...ARC_IDS.map(a => [a, Math.min(ship.shieldArcs?.[a] ?? entry.slots, entry.slots)]), ['maxPerArc', entry.slots]]);
+  if (entry.heat != null) next.heatCap = entry.heat;
+  if (entry.evasion != null) next.evasionBase = entry.evasion;
+  return next;
+}
+
+export const shipEvasion = (ship, instinct = 0) => (Number.isFinite(ship.evasionBase) ? ship.evasionBase : fallbackEvasionBase(ship.tier)) + (Number(instinct) || 0);
+
+const short = (x, max = TEXT) => typeof x === 'string' && x.length <= max;
+const row = (x, keys) => x && typeof x === 'object' && !Array.isArray(x) && keys.every(k => x[k] === undefined || short(x[k]));
+// Validation of the sheet's own fields (validation.js already checks hull, heat, arcs and systems).
+export function validSheetFields(s) {
+  return ['hullClass', 'registry', 'captain', 'homePort', 'lockedTarget', 'compensated'].every(k => s[k] === undefined || short(s[k])) &&
+    ['cargo', 'crewNotes', 'notes'].every(k => s[k] === undefined || short(s[k], LONG)) &&
+    (s.evasionBase === undefined || (Number.isInteger(s.evasionBase) && s.evasionBase >= 0 && s.evasionBase <= 100)) &&
+    (s.driveMode === undefined || DRIVE_MODES.some(mode => mode.id === s.driveMode)) &&
+    (s.size === undefined || validShipSize(s.size)) &&
+    (s.lockSpent === undefined || typeof s.lockSpent === 'boolean') &&
+    (s.stations === undefined || row(s.stations, Object.keys(s.stations)) && Object.keys(s.stations).every(k => STATIONS.some(st => st.id === k))) &&
+    (s.weapons === undefined || Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => row(w, ['name', 'arc', 'range', 'damage', 'tags']))) &&
+    (s.modules === undefined || Array.isArray(s.modules) && s.modules.length <= 16 && s.modules.every(m => row(m, ['name', 'slots', 'type', 'status']))) &&
+    (s.quirks === undefined || ['positive', 'negative'].every(k => Array.isArray(s.quirks[k]) && s.quirks[k].length <= 2 && s.quirks[k].every(q => short(q))));
+}
