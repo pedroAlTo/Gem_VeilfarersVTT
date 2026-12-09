@@ -142,6 +142,7 @@ export class HullBuilder {
       const mesh = new T.Mesh(geometry,this.materials[layer]);
       mesh.name = layer;
       if (layer === 'plume') mesh.renderOrder = 1;
+      if (layer === 'clear') mesh.renderOrder = 2;
       model.add(mesh);
     }
     return model;

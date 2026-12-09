@@ -249,6 +249,14 @@
   - Tren de anclaje pesado, torretas de defensa ventral y rejillas de disipación térmica en el vientre.
   - Seis propulsores industriales en tándem (tres de ancho, dos de alto) con carenado y panel rojo.
   - Tipo de casco `kryx` («Kryx-Titán (Flota Acorazada)»), `fallback: 'corvette'`.
+- **Estación espacial Aguja-Celeste (humana)**, metrópoli orbital vertical, a partir del plano del usuario (`src/naval/ships/agujaCeleste.js`).
+  - **Cúpula transparente (decisión del usuario):** cúpula alta de cristal reforzado en forma de bala, transparente, con nervios finos y tres anillos. Deja ver la ciudad.
+    - Usa la capa nueva `clear` (`clear()` en `materials.js`): transparente, opacidad .2, sin escribir profundidad, de doble cara y `renderOrder` 2, para dibujarse después de lo sólido.
+  - Ciudad multinivel: la aguja central de telemetría, anillos de torres que bajan hacia el cristal (siempre por debajo de él), terrazas verdes, pasarelas y el monorraíl.
+  - Plataforma con anillo de luces y la base estrecha y compacta: soportes de filtración y gravedad, rejillas térmicas, depósitos de recursos, el núcleo de propulsión ventral y los muelles de atraque.
+  - Cuatro alas solares con mástil.
+  - Tipo de casco `celeste` («Estación Aguja-Celeste (humana)»), `fallback: 'freighter'`.
+    - Lleva `shell: [1.2, 1.7, 1.2]` en `MODEL_TYPES`: radios de su burbuja de escudo, alta en vez de plana. `map3d.js` la usa para la burbuja, los arcos y la altura de su etiqueta. Cualquier tipo puede declararla.
 - **Nada de controles nativos del navegador en la UI (decisión del usuario):** ni barras de scroll, ni desplegables, ni botones, radios o deslizadores con el aspecto del navegador.
   - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. Los paneles navales con scroll (`.nv-sel`, `.nv-list`, `.nv-rule`) usan ese carril, que sigue al panel cuando se arrastra.
   - **Desplegables:** `vf-select`.

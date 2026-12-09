@@ -362,3 +362,20 @@ test('el crucero pesado Kryx-Titán de la flota acorazada tiene modelo propio co
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('la estación Aguja-Celeste tiene modelo propio, cúpula transparente y burbuja de escudo alta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.ok(validModel('celeste'));
+  assert.equal(fleet.key('celeste'), 'celeste');
+  assert.deepEqual(MODEL_TYPES.celeste.shell, [1.2, 1.7, 1.2]);
+  const model = fleet.contact('celeste');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // A vertical city: taller than wide, its solar wings within the bubble.
+  assert.ok(size.y > size.x * 1.2 && size.y < 2 * 1.7, `${size.x} ${size.y} ${size.z}`);
+  assert.ok(size.x < 2 * 1.2 && size.z < 2 * 1.2, `${size.x} ${size.z}`);
+  // The dome is drawn see-through, after the city it covers.
+  const dome = model.children.find(part => part.name === 'clear');
+  assert.ok(dome && dome.material.transparent && dome.material.opacity < .5 && !dome.material.depthWrite);
+  assert.equal(dome.renderOrder, 2);
+});

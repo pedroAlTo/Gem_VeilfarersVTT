@@ -235,10 +235,11 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       m.scale.setScalar(k);
       cloak.apply(m, c.kind === 'ship' && c.stealth === true);
       const small = key === 'fighter' || key.startsWith('fighter@') || (c.kind === 'ship' && c.model && MODEL_TYPES[c.model]?.fallback === 'fighter');
-      const radius = (small ? 1.34 : 1.7)*k;
+      const shell = c.kind === 'ship' && MODEL_TYPES[c.model]?.shell;
+      const radius = (shell ? Math.max(shell[0], shell[2]) : small ? 1.34 : 1.7)*k;
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
-      const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
+      const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:shell?shell[1]*k+.32:radius+.32;
       const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
@@ -248,7 +249,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
-        enemy:sideOf(c)==='hostile',scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
+        enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
     for (const item of items) if (!item.beacon && item.scale) shells.set(item.id, { object: item.object, scale: item.scale });
