@@ -287,6 +287,11 @@
     - También vale «🎯 Tocar en el mapa», o, con la nave seleccionada, tocar otra nave en el mapa (abre el anillo de sus ataques contra ella).
   - **Tripulación:** puede disparar a cualquier nave, también a aliadas y neutrales, eligiéndolas en «Objetivo». Las hostiles van primero.
     - Por defecto apunta solo a hostiles. Seleccionar una aliada no la marca como objetivo.
+- **Pantalla completa (decisión del usuario):** icono junto al ⌂ de la cabecera (`#fullscreen_btn`, `languageUI.js`) que entra y sale de pantalla completa de toda la página.
+  - El icono, el título y `aria-pressed` siguen el estado real, también si el navegador sale solo (Esc, F11).
+  - Si el navegador no tiene la API de pantalla completa (iPhone), el botón no aparece.
+  - En la vista de jugador va en el menú «⋯», justo después de «Inicio».
+
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.

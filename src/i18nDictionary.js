@@ -127,6 +127,8 @@ export const PAIRS = [
   ['Abrir paneles tácticos (dados, relojes, naves, dossiers)', 'Open tactical panels (dice, clocks, ships, dossiers)', 'Abrir Paneles Tácticos (Dados, Relojes, Naves, Dossiers)'],
   ['Colapsar / desplegar herramientas', 'Collapse / expand tools', 'Colapsar / Desplegar Herramientas'],
   ['Volver a la pantalla de inicio', 'Back to the home screen'],
+  ['Pantalla completa', 'Full screen'],
+  ['Salir de pantalla completa', 'Exit full screen'],
   ['Idioma de la interfaz', 'Interface language'],
 
   // Tool rail
