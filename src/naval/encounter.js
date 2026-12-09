@@ -30,6 +30,17 @@ export const WEAPONS = Object.fromEntries(SHIP_WEAPONS.filter(w => dice(w.damage
   [w.id, { name: w.name, ...dice(w.damage), maxBand: BANDS.indexOf(w.range), minBand: Math.max(1, BANDS.indexOf(w.min)), family: w.family }]));
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
 const lower = value => String(value || '').trim().toLowerCase();
+// How a shot looks on the 3D table (user request): a laser is a steady beam that lingers and
+// fades; missiles leave in a cluster, curl back and dive at the target; plasma is a short bright
+// bolt that crosses the distance. Guns that fire slugs (railguns, autocannons) are fast tracers.
+export const WEAPON_FX = ['laser', 'missile', 'plasma', 'kinetic'];
+export function weaponFx(weapon) {
+  const text = lower(`${weapon?.name || ''} ${weapon?.tags || ''}`);
+  if (/missile|torpedo|guided|bombard/.test(text)) return 'missile';
+  if (/plasma/.test(text)) return 'plasma';
+  if (/laser|beam|lance|particle|pulse|ion|disruptor|projector|disintegration|graviton|singularity|nova|energy|emp/.test(text)) return 'laser';
+  return 'kinetic';
+}
 export function parseDamage(text) {
   const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || ''));
   return m && +m[1] > 0 && +m[2] > 1 ? { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) } : null;
@@ -53,6 +64,10 @@ export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
 export const inRange = (weapon, band) => BANDS.indexOf(band) >= (weapon.minBand || 1) && BANDS.indexOf(band) <= weapon.maxBand;
 export const bandLabel = band => `${BAND_KM[BANDS.indexOf(band)]?.toLocaleString('es-ES')} km · ${band}`;
+// A cloaked ship (stealth) that nobody has detected yet: the Keeper sees it with its cloak, the
+// players do not see it at all. Once detected (a sensor sweep beats its concealment, a Lux power
+// reveals what is hidden) it keeps the cloak but the players see it (v2.73).
+export const undetected = c => c?.kind === 'ship' && c.stealth === true && c.detected !== true;
 export const crewEligible = (actor, mapId) => actor?.isPlayer === true && actor.mapId === mapId && !actor.hidden && !actor.inReserve && actor.actorType !== 'drone';
 // A player may own several tokens at the table and still occupies one naval station.
 export function crewMember(actor) {
@@ -126,15 +141,16 @@ export function publicEncounter(scene) {
   const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
-  const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc };
+  const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc,
+    ...(WEAPON_FX.includes(n.impact.fx) ? { fx: n.impact.fx } : {}), ...(n.impact.hit === false ? { hit: false } : {}) };
   if (n.explosion) extra.explosion = { revision: n.explosion.revision, id: n.explosion.id };
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, pinned, roundSpotlight, roundOut, ...rest }) =>
+    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, roundSpotlight, roundOut, ...rest }) =>
       ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
-        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -192,13 +208,14 @@ export function validEncounter(n) {
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   const impact = n.impact;
-  if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc))) return false;
+  if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc) ||
+      (impact.fx !== undefined && !WEAPON_FX.includes(impact.fx)) || (impact.hit !== undefined && typeof impact.hit !== 'boolean'))) return false;
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return n.contacts.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
-        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) ||
+        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
         (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact

@@ -31,7 +31,7 @@ export function mountNavalScreen(viewport, store, network) {
   let camera='orbital', underFire=false, greater=false, useCommand=false;
   const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons'};
   let draft={id:'',raw:0,arc:'fore'}; // the Keeper's damage window
-  let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',typing=false;
+  let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',lastHud='',typing=false;
   // V shows or hides the texts over the scene (names, arcs, distances), per screen (v2.73, user request).
   let labelsOff=false;
   try { labelsOff=localStorage.getItem('veil:naval-labels')==='off'; } catch { /* no storage: shown */ }
@@ -150,14 +150,23 @@ export function mountNavalScreen(viewport, store, network) {
   };
   // Stealth (v2.73): the ship stays on the table with a cloak; «Ocultar» takes it off the players' view.
   const stealthBtn=on=>btn('stealth',on?'':'on',on?'Salir de sigilo':'Sigilo',{active:!!on,disabled:busy,title:'Camuflaje: la nave se ve como un reflejo con su silueta'});
+  // Detected or not: an enemy in stealth stays cloaked; undetected the players do not see it at all.
+  const detectBtn=c=>c.stealth?btn('detect',c.detected?'':'on',c.detected?'👁 Visible: sí':'Visible: no',{active:!!c.detected,disabled:busy,title:c.detected?'Detectada: los jugadores la ven con el camuflaje. Pulsa para que vuelva a ser invisible para ellos':'No detectada: los jugadores no la ven. Pulsa cuando la descubran (sensores superan su ocultación, un poder de Lux la revela)'}):'';
   const editToggle=()=>btn('editing','',editing?'Listo':'Editar',{active:editing,cls:'nv-edit-toggle',title:'Editar los valores de la nave'});
   const nameField=(name)=>editing?`<input class="nv-name" data-name value="${text(name)}" maxlength="60" aria-label="Nombre de la nave">`:`<h3>${text(name)}</h3>`;
   const sizeSelect=value=>`<label class="nv-size">Tamaño<vf-select class="hud-select" data-size>${SIZES.map(v=>`<option value="${v}" ${(value||1)===v?'selected':''}>${text(SIZE_LABELS[v])} ×${v}</option>`).join('')}</vf-select></label>`;
   const tokenOptions=(ctx,current,empty)=>`<option value="">${empty}</option>${ctx.s.tokens.filter(t=>crewEligible(t,ctx.s.activeMapId)).map(t=>`<option value="${text(t.id)}" ${current===t.id?'selected':''}>${text(t.name)}</option>`).join('')}`;
+  // The player who controls the seated character, chosen right here (as in the Roster): in naval
+  // combat the characters are not on the table to be opened from the map.
+  const playerSelect=(ctx,tokenId)=>{
+    const tok=tokenId&&ctx.s.tokens.find(t=>t.id===tokenId); if(!tok)return '';
+    const players=ctx.s.players||[], current=tok.ownerId&&tok.ownerId!=='keeper'?tok.ownerId:'';
+    return `<vf-select data-player="${text(tok.id)}" class="hud-select nv-player" aria-label="Jugador de ${text(tok.name)}" title="Jugador que controla a ${text(tok.name)}"><option value="" ${current?'':'selected'}>🎮 Sin jugador</option>${players.map(p=>`<option value="${text(p.id)}" ${p.id===current?'selected':''}>🎮 ${text(p.name)}</option>`).join('')}${current&&!players.some(p=>p.id===current)?'<option value="'+text(current)+'" selected disabled>🎮 Jugador desconectado</option>':''}</vf-select>`;
+  };
   function ownSheet(ctx,movable) {
     const {s,n,ship}=ctx, keeper=ctx.keeper&&editing, ev=evasionSources(ship,n,s.tokens);
     const crew=Object.entries(ROLES).map(([id,label])=>ctx.keeper&&crewOpen
-      ?`<label>${label}<vf-select data-seat="${id}" class="hud-select">${tokenOptions(ctx,n.crew[id],'Sin asignar')}</vf-select></label>`
+      ?`<label>${label}<vf-select data-seat="${id}" class="hud-select">${tokenOptions(ctx,n.crew[id],'Sin asignar')}</vf-select>${playerSelect(ctx,n.crew[id])}</label>`
       :`<span><small>${label}</small>${text(s.tokens.find(t=>t.id===n.crew[id])?.name||'—')}${n.spent[id]?' <i title="Ya actuó esta ronda">✓</i>':''}</span>`).join('');
     const drive=`<div class="nv-row-btns"><small>Motor</small>${Object.keys(DRIVES).map(id=>btn('drive',id,id,{active:n.drive===id,disabled:busy||ctx.paused||n.drive===id})).join('')}</div>`;
     const dc=keeper?`<div class="nv-row-btns"><small>DC maniobra</small>${btn('dc','','Carta',{active:!Number.isInteger(n.maneuverDC),disabled:busy})}${DC_STEPS.map(v=>btn('dc',v,v,{active:n.maneuverDC===v,disabled:busy})).join('')}</div>`:'';
@@ -190,7 +199,7 @@ export function mountNavalScreen(viewport, store, network) {
   function contactSheet(ctx,c) {
     if(isProp(c)) return propSheet(ctx,c);
     const {keeper}=ctx, enemy=keeper&&c.privateShip, edit=keeper&&editing;
-    const tags=[bandLabel(c.band),c.locked?'Sensor Lock':'',c.stealth?'Sigilo':'',c.hidden?'Oculta':'',!enemy&&c.visibleDamage?'Daños visibles':''].filter(Boolean).join(' · ');
+    const tags=[bandLabel(c.band),c.locked?'Sensor Lock':'',c.stealth?(c.detected?'Sigilo · detectada':'Sigilo · invisible para los jugadores'):'',c.hidden?'Oculta':'',!enemy&&c.visibleDamage?'Daños visibles':''].filter(Boolean).join(' · ');
     const kind=c.kind==='ship'?(c.pilotId?'NAVE ALIADA':'NAVE HOSTIL')+(MODEL_TYPES[c.model]?' · '+MODEL_TYPES[c.model].label.toUpperCase():''):(PROPS[c.kind]||'Contacto').toUpperCase();
     return `<header><small>${text(kind)}</small>${keeper?editToggle():''}${nameField(c.name)}</header>
       <span class="nv-meta">${text(tags)}</span>
@@ -198,8 +207,8 @@ export function mountNavalScreen(viewport, store, network) {
         :enemy?`${stat('Casco',enemy.hull,enemy.maxHull,'#f196a2')}${stat('Calor',enemy.heat,enemy.heatCap,'#d9a0d4')}<span class="nv-meta">Evasión <b>${enemy.evasion}</b> · MR ${enemy.mountRating}</span>`:''}
       ${enemy?arcsView(enemy.shieldArcs,edit)+systemsView(enemy.systems,edit):''}
       ${edit&&c.kind==='ship'?sizeSelect(c.size)+`<label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>`:''}
-      ${keeper&&!edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}</div>`:''}
-      ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
+      ${keeper&&!edit&&c.kind==='ship'?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}</div>`:''}
+      ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
       ${!keeper&&c.kind==='ship'&&!c.pilotId?'<p class="nv-tip">Toca la nave en el mapa para atacarla.</p>':''}`;
   }
   // --- The Keeper's damage window (as on the 2D table) ---
@@ -268,7 +277,10 @@ export function mountNavalScreen(viewport, store, network) {
       const who=(c.classAction?'Clase · ':'')+(c.role==='keeper'?'':ROLES[c.role]+' · ')+(price?price+' · ':'');
       return `<button type="button" class="nv-ring-item${ok?'':' off'}${c.classAction?' cls':''}" data-nav="ring" data-value="${text(c.role+'|'+c.id)}" style="left:${Math.round(Math.cos(a)*rx)}px;top:${Math.round(Math.sin(a)*ry)}px;--ink:${c.color}"${ok?'':' aria-disabled="true"'} title="${text(ok?c.text:c.why||'No puedes actuar ahora')}"><b>${text(c.name)}</b><small>${text(who+(ok?c.rollText||'':c.why||'—'))}</small></button>`;
     }).join('');
-    return `<div class="nv-ring" style="left:${x}px;top:${y}px" role="menu" aria-label="Acciones contra ${text(contact?.name||'')}">${ring.kind==='enemy'?`<span class="nv-ring-core">${text((contact?.name||'')+' ataca')}</span>`:''}${items}<button type="button" class="nv-ring-close" data-nav="close" aria-label="Cerrar">×</button></div>`;
+    // Only a ring that has just opened plays its entry: a redraw (a sync from the room) must not
+    // replay it, or the options flicker under the pointer.
+    const fresh=!ring.shown;ring.shown=true;
+    return `<div class="nv-ring${fresh?' fresh':''}" style="left:${x}px;top:${y}px" role="menu" aria-label="Acciones contra ${text(contact?.name||'')}">${ring.kind==='enemy'?`<span class="nv-ring-core">${text((contact?.name||'')+' ataca')}</span>`:''}${items}<button type="button" class="nv-ring-close" data-nav="close" aria-label="Cerrar">×</button></div>`;
   }
   function deckHtml(ctx) {
     const list=decks(ctx);
@@ -296,15 +308,18 @@ export function mountNavalScreen(viewport, store, network) {
     }
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const sel=selected==='own'?null:n.contacts.find(c=>c.id===selected);
-    const list=listOpen?`<div class="nv-list">${n.contacts.map(c=>`<button type="button" data-nav="select" data-value="${text(c.id)}" aria-pressed="${c.id===selected}" class="${c.kind}${c.hidden?' hidden-contact':''}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':LIST_ICON[c.kind]||'◇'}</i><span>${text(c.name)}${c.pinned?' 🔒':''}<small>${c.locked?'LOCK · ':''}${text(c.band)}</small></span></button>`).join('')}${keeper?btn('addShip','ship','+ Nave',{disabled:busy||paused||n.contacts.length>=64})+btn('addShip','prop','+ Elemento',{disabled:busy||paused||n.contacts.length>=64}):''}</div>`:'';
+    const list=listOpen?`<div class="nv-list">${n.contacts.map(c=>`<button type="button" data-nav="select" data-value="${text(c.id)}" aria-pressed="${c.id===selected}" class="${c.kind}${c.hidden||(c.stealth&&!c.detected)?' hidden-contact':''}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':LIST_ICON[c.kind]||'◇'}</i><span>${text(c.name)}${c.pinned?' 🔒':''}<small>${c.locked?'LOCK · ':''}${text(c.band)}</small></span></button>`).join('')}${keeper?btn('addShip','ship','+ Nave',{disabled:busy||paused||n.contacts.length>=64})+btn('addShip','prop','+ Elemento',{disabled:busy||paused||n.contacts.length>=64}):''}</div>`:'';
     const modes=[n.drive&&n.drive!=='Cruise'?'Motor '+n.drive:'',n.commandDice?'Dados de mando '+n.commandDice:'',Number.isInteger(n.maneuverDC)?'DC maniobra '+n.maneuverDC:''].filter(Boolean).map(m=>`<span class="nv-mode">${text(m)}</span>`).join('');
     const note=paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':n.note;
-    hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
+    const html=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
         <div class="nv-ships nv-card">${btn('list','',`Naves (${n.contacts.length}) ${listOpen?'▴':'▾'}`,{active:listOpen})}${list}</div></div>
       <div class="nv-cam">${btn('camera','orbital','Orbital',{active:camera==='orbital',disabled:fallback})}${btn('camera','top','Cenital',{active:camera==='top'})}${fallback?'':btn('camera','detail','Enfocar',{active:camera==='detail'})}${btn('labels','','Textos',{active:!labelsOff,title:'Mostrar u ocultar los textos de la escena (V)'})}</div></div>
     ${aim?`<div class="nv-aim nv-card" role="status">🎯 <b>${text(aim.name)}</b> · toca ${aim.role==='keeper'?'la nave de la tripulación':'la nave enemiga'} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
     <aside class="nv-sel nv-card ${sel?(sel.kind!=='ship'?'beacon':sel.pilotId?'ally':'hostile'):'own'}" aria-label="Ficha de la nave seleccionada">${sel?contactSheet(ctx,sel):ownSheet(ctx,movable)}${sel?btn('select','own','← Nuestra nave',{cls:'nv-back'}):''}</aside>
     ${damageWindow(ctx)}${deckHtml(ctx)}${ring?ringHtml(ctx):''}${pop?popover(ctx):''}`);
+    // Nothing changed (another sync of the room): keep the HUD as it is, hover and all.
+    if(html.replace(' fresh"','"')===lastHud && hud.childElementCount)return;
+    lastHud=html.replace(' fresh"','"');hud.innerHTML=html;
     if(focusKey?.[0]) [...hud.querySelectorAll('button')].find(b=>b.dataset.nav===focusKey[0] && b.dataset.value===focusKey[1])?.focus({preventScroll:true});
     if(n.note!==lastLive){live.textContent=n.note;lastLive=n.note;}
   }
@@ -411,6 +426,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='scale'){send('edit',{contactId:selected,patch:{size:Number(value)}});return;}
     if(nav==='pin'){send('edit',{contactId:selected,patch:{pinned:value==='on'}});return;}
     if(nav==='stealth'){send('edit',{contactId:selected,patch:{stealth:value==='on'}});return;}
+    if(nav==='detect'){send('edit',{contactId:selected,patch:{detected:value==='on'}});return;}
     if(nav==='hide'){const c=read().n.contacts.find(x=>x.id===selected);send('edit',{contactId:selected,patch:{hidden:!c?.hidden}});return;}
     if(nav==='remove'){const id=selected;selected='own';send('edit',{contactId:id,patch:{remove:true}});return;}
     if(nav==='seats')crewOpen=!crewOpen;
@@ -441,11 +457,14 @@ export function mountNavalScreen(viewport, store, network) {
   // The scale slider shows its value while it moves and applies it on release.
   hud.addEventListener('input',e=>{if(e.target.matches('[data-scale]')){const out=hud.querySelector('[data-scale-out]');if(out)out.textContent='×'+Number(e.target.value).toFixed(1);}});
   hud.onchange=e=>{
+    lastHud=''; // the field now shows the new value: the next redraw must rewrite it (even if refused)
     if(e.target.matches('[data-scale]')){const size=Number(e.target.value);e.target.blur();send('edit',{contactId:selected,patch:{size}});return;}
     const prop=e.target.closest('[data-prop]');
     if(prop){send('edit',{contactId:selected,patch:{[prop.dataset.prop]:prop.value}});return;}
     if(e.target.closest('[data-size]')){send('edit',{contactId:selected,patch:{size:Number(e.target.closest('[data-size]').value)}});return;}
     if(e.target.matches('[data-name]')){const name=e.target.value.trim();if(name)send('edit',{contactId:selected,patch:{name}});return;}
+    const player=e.target.closest('[data-player]');
+    if(player){const tok=store.state.tokens.find(t=>t.id===player.dataset.player);try{store.assignTokenControllers(player.dataset.player,player.value?[player.value]:[]);const p=(store.state.players||[]).find(x=>x.id===player.value);notify(p?`🎮 ${p.name} controla a «${tok?.name}».`:`🎮 «${tok?.name}» queda sin jugador (solo Keeper).`);}catch(error){notify(error.message,'error');}return;}
     const seat=e.target.closest('[data-seat]');
     if(seat?.dataset.seat==='contact')send('assignPilot',{contactId:selected,assignment:seat.value});
     else if(seat)send('assign',{station:seat.dataset.seat,assignment:seat.value});
@@ -454,7 +473,7 @@ export function mountNavalScreen(viewport, store, network) {
   // A press anywhere else closes the ring and the card window (a ship press reopens it on release).
   // They are removed in place: a full redraw here would swallow the click that follows.
   root.addEventListener('pointerdown',e=>{
-    if((ring||pop) && !e.target.closest?.('.nv-ring,.nv-pop')){ring=null;pop=null;hud.querySelectorAll('.nv-ring,.nv-pop').forEach(x=>x.remove());}
+    if((ring||pop) && !e.target.closest?.('.nv-ring,.nv-pop')){ring=null;pop=null;lastHud='';hud.querySelectorAll('.nv-ring,.nv-pop').forEach(x=>x.remove());}
   },true);
   const onKey=e=>{if(e.key==='Escape' && (ring||pop||aim)){ring=null;pop=null;aim=null;refresh();}};
   window.addEventListener('keydown',onKey);
@@ -477,7 +496,7 @@ export function mountNavalScreen(viewport, store, network) {
   }).catch(()=>{});
   const onSelect=e=>{const id=e.detail?.id;if(id!=='own' && !read().n.contacts.some(c=>c.id===id))return;selected=id;ring=null;pop=null;if(id!=='own')target=id;refresh();};
   window.addEventListener('veil:naval-select',onSelect);
-  const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId'].includes(k)))refresh();});
+  const unsubscribe=store.subscribe((_s,keys)=>{if(keys.some(k=>['maps','starship','tokens','userRole','isConnected','roomPaused','claimedTokenId','players'].includes(k)))refresh();});
   refresh();
   import('./map3d.js').then(({createMap3D})=>{
     if(disposed)return;

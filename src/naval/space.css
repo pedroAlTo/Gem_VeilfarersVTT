@@ -106,6 +106,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-crew-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; margin-top: 3px; }
 .nv-crew-grid span,.nv-crew-grid label { display: grid; font-size: 11px; color: #e7e3f3; min-width: 0; overflow-wrap: anywhere; }
 .nv-crew-grid i { font-style: normal; color: #a5f2ec; }
+.nv-crew-grid .nv-player { margin-top: 2px; font-size: 10px; color: #a5f2ec; }
 .nv-tip { margin: 0; font-size: 11px; color: var(--nv-cyan); }
 .nv-back { align-self: flex-start; font-size: 11px; }
 
@@ -120,7 +121,8 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-ring::before { content: ''; position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px dashed #ffffff40; }
 .nv-ring-core { position: absolute; transform: translate(-50%,-50%); font: 650 10px/1.2 var(--font-mono,ui-monospace),monospace; color: #ffd3db; white-space: nowrap; text-shadow: 0 1px 3px #000; letter-spacing: .06em; }
 .nv-hud .nv-ring-item { position: absolute; transform: translate(-50%,-50%); display: grid; gap: 1px; min-width: 104px; max-width: 150px; padding: 5px 9px; text-align: center;
-  border: 1px solid var(--ink,#8a84a7); border-radius: 18px; background: #161a2ef2; box-shadow: 0 4px 14px #000a; animation: nv-ring-in .16s ease-out both; }
+  border: 1px solid var(--ink,#8a84a7); border-radius: 18px; background: #161a2ef2; box-shadow: 0 4px 14px #000a; }
+.nv-hud .nv-ring.fresh .nv-ring-item { animation: nv-ring-in .16s ease-out both; }
 .nv-ring-item b { font-size: 12px; font-weight: 650; }
 .nv-ring-item small { font-size: 9.5px !important; color: #cfd6e6 !important; letter-spacing: .02em !important; text-transform: none !important; font-family: inherit !important; }
 .nv-hud .nv-ring-item.off { opacity: .5; border-style: dashed; }

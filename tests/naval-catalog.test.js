@@ -156,13 +156,23 @@ test('sigilo: la nave queda en la mesa camuflada y moverla cuenta como su Spotli
   const { store, current, run } = await table();
   run('edit', { contactId: 'skarrh', patch: { stealth: true } });
   assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, true);
-  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh').stealth, true); // players see the cloak
+  // Undetected: the players do not see it, nor can the crew aim at it.
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh'), undefined);
+  assert.throws(() => run('edit', { contactId: 'beacon', patch: { detected: true } }), /Solo una nave en sigilo/);
+  run('edit', { contactId: 'skarrh', patch: { detected: true } });
+  const seen = publicEncounter(current()).contacts.find(c => c.id === 'skarrh');
+  assert.deepEqual([seen.stealth, seen.detected], [true, true]); // detected: seen, still cloaked
+  assert.ok(validEncounter(publicEncounter(current())));
+  run('edit', { contactId: 'skarrh', patch: { detected: false } });
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh'), undefined);
+  run('edit', { contactId: 'skarrh', patch: { detected: true } });
   run('edit', { contactId: 'own', patch: { stealth: true } });
   assert.equal(current().stealth, true);
   assert.ok(validEncounter(current()));
   assert.throws(() => run('edit', { contactId: 'beacon', patch: { stealth: true } }), /Solo una nave/);
   run('edit', { contactId: 'skarrh', patch: { stealth: false } });
   assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, undefined);
+  assert.equal(current().contacts.find(c => c.id === 'skarrh').detected, undefined); // leaving stealth clears detection
   // The Keeper moves an enemy ship: it has acted this round (gold on the round control).
   const map = () => store.getActiveMap();
   assert.ok(!roundRoster(map(), store.state.tokens).entries.find(x => x.contactId === 'skarrh').done);
@@ -260,4 +270,21 @@ test('cada tipo de casco y cada elemento de escena tiene modelo 3D (provisional 
   const radii = Array.from({ length: rock.count }, (_, i) => Math.hypot(rock.getX(i), rock.getY(i), rock.getZ(i)));
   assert.ok(Math.max(...radii) - Math.min(...radii) > .3);
   assert.ok(fleet.contact('field').children.length >= 10);
+});
+
+test('cada arma se ve en la mesa como lo que es: láser, misiles, plasma o trazadoras', async () => {
+  const { weaponFx, WEAPON_FX } = await import('../src/naval/encounter.js');
+  const { SHIP_WEAPONS } = await import('../src/naval/shipCatalog.js');
+  const fx = name => weaponFx(SHIP_WEAPONS.find(w => w.name === name));
+  assert.deepEqual(['Pulse Laser', 'Particle Lance', 'Beam Cannon', 'Light Missile', 'Torpedo Launcher', 'Light Plasma', 'Heavy Plasma Lance', 'Mass Driver', 'Light Railgun'].map(fx),
+    ['laser', 'laser', 'laser', 'missile', 'missile', 'plasma', 'plasma', 'kinetic', 'kinetic']);
+  assert.ok(SHIP_WEAPONS.every(w => WEAPON_FX.includes(weaponFx(w))));
+  // The point where a shot meets a ship's shield bubble (an ellipsoid turned with the ship).
+  const T = await import('three');
+  const { shellHit } = await import('../src/naval/weaponFx.js');
+  const shell = { center: new T.Vector3(10, 0, 0), quaternion: new T.Quaternion(), scale: new T.Vector3(2, 1, 1.3) };
+  const front = shellHit(new T.Vector3(0, 0, 0), shell);
+  assert.ok(front.at.distanceTo(new T.Vector3(8, 0, 0)) < 1e-6 && front.normal.distanceTo(new T.Vector3(-1, 0, 0)) < 1e-6);
+  shell.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2); // turned: the narrow side faces the shot
+  assert.ok(Math.abs(shellHit(new T.Vector3(0, 0, 0), shell).at.x - 8.7) < 1e-6);
 });
