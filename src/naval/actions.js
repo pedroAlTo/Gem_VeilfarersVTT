@@ -2,8 +2,8 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
-import { arcFacing } from './formation.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { arcFacing, bandBetween } from './formation.js';
 import { weaponById } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -159,7 +159,8 @@ function fireTurn(ctx) {
   // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
   const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
   const arc = flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own');
-  const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, contact.locked || n.pilotEffect.aim || flank, true);
+  const edge = shotEdge(action.edge);
+  const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, contact.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, edge === 'disadvantage');
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
@@ -173,6 +174,12 @@ function fireTurn(ctx) {
     return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño en ' + ARCS[arc] + ' · pendiente del Keeper' };
   }
   return { result, message };
+}
+// Advantage or Disadvantage chosen with the weapon (as with a 2D token's attack). Each cancels the other.
+export const SHOT_EDGES = ['normal', 'advantage', 'disadvantage'];
+function shotEdge(edge) {
+  demand(edge === undefined || SHOT_EDGES.includes(edge), 'Ventaja inválida.');
+  return edge || 'normal';
 }
 // The Captain's Spotlight: 1 Stress buys the crew Command Dice (d6) equal to Presence, minimum 1.
 function captainTurn({ n, actor }) {
@@ -312,22 +319,28 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
   }
   demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
-  const weapon = WEAPONS[action.weapon];
-  demand(inRange(weapon,contact.band), 'Montura enemiga fuera de alcance.');
-  const arc = arcFacing(n, 'own', contact.id);
-  const defense = crewEvasion(ship,n,store.state.tokens);
-  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: ship.visible ? 2 : 0,
-    hasAdvantage: n.pilotEffect.exposed === arc, ...keeperDice(action.faces) });
+  const weapon = WEAPONS[action.weapon], edge = shotEdge(action.edge);
+  // Any ship fires at any other (v2.74): the crew's ship (by default) or another ship of the scene.
+  const targetId = action.targetId === undefined ? 'own' : action.targetId;
+  demand(typeof targetId === 'string' && targetId !== contact.id, 'Elige otra nave como objetivo.');
+  const other = targetId === 'own' ? null : n.contacts.find(c => c.id === targetId);
+  demand(targetId === 'own' || (other?.kind === 'ship' && !other.hidden && other.privateShip?.hull > 0), 'Elige una nave activa como objetivo.');
+  demand(inRange(weapon, bandBetween(n, contact.id, targetId)), 'Montura fuera de alcance.');
+  const arc = arcFacing(n, targetId, contact.id);
+  const defense = other ? other.privateShip.evasion : crewEvasion(ship,n,store.state.tokens);
+  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: !other && ship.visible ? 2 : 0,
+    hasAdvantage: (!other && n.pilotEffect.exposed === arc) || edge === 'advantage', hasDisadvantage: edge === 'disadvantage', ...keeperDice(action.faces) });
   enemy.firedThisRound = true;
   const fx = weaponFx(weaponById(action.weapon) || weapon);
+  const against = other ? ' → ' + other.name : '';
   if (!result.isCritical && result.total < defense) {
-    n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc, fx, hit: false };
-    return { result, message: contact.name + ' · disparo fallido' };
+    n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx, hit: false };
+    return { result, message: contact.name + against + ' · disparo fallido' };
   }
-  n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc, fx };
+  n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx };
   const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
-  queueDamage(n, { source: contact.id, target: 'own', arc, raw, label: contact.name + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
-  return { result, message: contact.name + ' · impacto en ' + ARCS[arc] + ' · el Keeper resuelve el daño' };
+  queueDamage(n, { source: contact.id, target: targetId, arc, raw, label: contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
+  return { result, message: contact.name + ' · impacto en ' + ARCS[arc] + (other ? ' de ' + other.name : '') + ' · el Keeper resuelve el daño' };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
@@ -357,7 +370,7 @@ export function wreck(n, contact) {
   const name = contact.name;
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
   Object.assign(contact, { kind: 'wreck', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
-  for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected']) delete contact[key];
+  for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected', 'side']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
   if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
   n.explosion = { revision: n.revision + 1, id: contact.id };
@@ -421,6 +434,12 @@ function editShip({ n, ship, contact, action }) {
     if (!p.detected) contact.locked = false;
     return { message: contact.name + (p.detected ? ' es detectada: los jugadores la ven' : ' se pierde de nuevo en su sigilo') };
   }
+  if (p.side !== undefined) {
+    demand(!own && contact.kind === 'ship' && typeof p.side === 'string' && has(SHIP_SIDES, p.side), 'Bando inválido.');
+    demand(Object.keys(p).length === 1, 'El bando va solo.');
+    contact.side = p.side;
+    return { message: contact.name + ' · nave ' + SHIP_SIDES[p.side].toLowerCase() };
+  }
   if (!own && p.hidden !== undefined) { contact.hidden = p.hidden === true; contact.locked = contact.locked && !contact.hidden; changes.push(contact.hidden ? 'oculta' : 'visible'); }
   if (!own && p.remove === true) {
     demand(n.contacts.length > 1, 'La escena necesita al menos un contacto.');
@@ -478,13 +497,13 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
       let commandDie = 0;
       if (action.command === true) { demand(n.commandDice > 0, 'No quedan dados de mando.'); n.commandDice--; commandDie = randomDie(6); }
       let rolled = false;
-      const check = (traitId, dc, customMod = 0, advantage = false, concealDC = false) => {
+      const check = (traitId, dc, customMod = 0, advantage = false, concealDC = false, disadvantage = false) => {
         rolled = true;
         const faces = action.faces;
         const valid = Array.isArray(faces) && (faces.length === 2 || faces.length === 3) &&
           faces.every((v,i) => Number.isInteger(v) && v >= 1 && v <= (i < 2 ? 12 : 6));
         return resolveCheck({ type: 'CHECK', actorId: actor.id, options: { traitId, dc, customMod: customMod + commandDie, hasAdvantage: !!advantage,
-          hasDisadvantage: ship.hull <= 2, criticalChoice: 'resolve',
+          hasDisadvantage: ship.hull <= 2 || disadvantage, criticalChoice: 'resolve',
           ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: action.station === 'sensors' });
       };
       const ctx = { n, ship, contact, action, check, randomDie, actor };

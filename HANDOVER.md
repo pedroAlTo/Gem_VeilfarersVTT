@@ -191,6 +191,14 @@
   - **El arco no se elige:** el disparo golpea el arco que mira hacia el atacante, según la posición de las naves en la mesa. Flanqueo lo manda al arco declarado con Ventaja.
   - **El daño pasa por la ventana del Keeper** (como en 2D): muestra lo que absorben los escudos y el Casco perdido; el Keeper ajusta daño o arco, aplica o cancela. Los números de las naves enemigas nunca llegan a los jugadores.
   - **Ataque básico como un token 2D (petición del usuario):** elegir el arma, marcar el enemigo, tirar y, si acierta, el Keeper resuelve el daño. El primer mazo es **«Armas»**: se pulsa un arma, aparece «🎯 toca la nave enemiga» (Esc o Cancelar lo anulan) y al tocar la nave se tira. Si la nave tocada está fuera de alcance avisa y sigue apuntando. El anillo de la nave enemiga sigue siendo el atajo de 2 clics.
+  - **Armas en la ficha, como el ataque de un token 2D (petición del usuario):** la ficha de cada nave lista sus armas (daño × MR y alcance). Se elige el arma, luego **Desventaja / Normal / Ventaja** y se pulsa «Atacar». En la nave de la tripulación (jugadores y Keeper) «🎯 Atacar» pasa a apuntar: el aviso dice «con Ventaja/Desventaja» y se toca la nave enemiga. En la ficha de una nave enemiga (solo Keeper) «Atacar a la tripulación» dispara directamente contra nuestra nave. La elección vuelve a Normal tras cada ataque. **Objetivo en el ataque (petición del usuario):** en la nave de la tripulación, bajo la ventaja aparece «Objetivo»: las naves hostiles activas, con su distancia, y «🎯 Tocar en el mapa». Por defecto está marcada la última nave seleccionada. Con una nave elegida, «Atacar» dispara directamente contra ella, y el arma se comprueba contra su alcance: las que no llegan salen apagadas con el motivo. Con «Tocar en el mapa» se apunta como antes. En la ficha enemiga el objetivo es siempre la nave de la tripulación, que es lo único que admite `enemyFire`. **El objetivo resaltado en el mapa (petición del usuario):**
+    - Funciona tanto si el objetivo se elige en el selector como si se toca la nave en el mapa o en la lista: tocar una nave hostil también la deja como objetivo.
+    - En la escena 3D aparece una retícula bajo la nave (anillo doble y cuatro marcas) y una línea de fuego discontinua desde la nave que dispara. En la vista 2D de respaldo, un anillo y una línea.
+    - El color indica si el arma elegida llega: verde si está en alcance, rojo si no, y amarillo si los datos del arma están incompletos. La etiqueta de la nave añade «◎ EN ALCANCE» o «✕ FUERA DE ALCANCE».
+    - Cada opción del selector de objetivo dice «✓ en alcance» o «✕ fuera de alcance» para el arma elegida.
+    - Con la ficha de una nave enemiga abierta, el Keeper ve resaltada nuestra nave como su objetivo, con el alcance del arma enemiga elegida.
+    - Mientras se apunta con «Tocar en el mapa» no se resalta nada.
+    - El cálculo está en `aiming()` de `screen.js` y se pasa a la vista como `aimed: { from, id, weapon, inRange }`. El dibujo está en `map3d.js` (retícula y línea, que siguen a la nave en cada fotograma) y en `map2d.js`. El servidor recibe `edge` ('normal'|'advantage'|'disadvantage', validado en `shotEdge` de `actions.js`). Se suma a las ventajas de reglas (Sensor Lock, Flanqueo, arco expuesto) y a la Desventaja por Casco ≤ 2, y Ventaja y Desventaja se anulan. El d6 se tira en 3D con su papel (Advantage/Disadvantage). El mazo «Armas» y el anillo siguen disparando en Normal.
   - **Quién dispara:** el Artillero. **Si no hay Artillero sentado, dispara cualquier tripulante** (decisión tomada para que la mesa nunca se quede sin ataque; el usuario puede cambiarla). El DC (Evasión enemiga) no se muestra; el banner dice IMPACTO o FALLO.
   - **Lo mismo para los enemigos:** el mazo de la nave enemiga del Keeper incluye sus monturas; se elige una y se toca nuestra nave. Tira el d20 en 3D (y el d6 de Ventaja si el arco está expuesto) y el impacto va a la ventana de daño.
   - **Las tiradas usan el overlay de la mesa 2D:** dados 3D y después el banner de resultado (`announceRoll`), que también se emite al resto de la mesa. Antes la escena naval tiraba los dados sin cerrar con el banner.
@@ -223,6 +231,37 @@
 - **Impactos (petición del usuario «mejora los impactos»):** el disparo acaba sobre la **burbuja de escudo real** de la nave (el elipsoide que gira con ella), con la malla del escudo iluminada en su color, ondas que recorren la superficie, chispas que rebotan, destello con luz que ilumina el casco y, en explosivos, bola de fuego y humo. El láser sigue quemando el mismo punto mientras dura (chispas y ondas continuas). Solo en la vista 3D; la vista 2D de respaldo no los dibuja.
 - **Aurum-Striker (Casa Solari), primer casco a partir de una imagen del usuario (`src/naval/ships/aurumStriker.js`):** interceptor de élite construido en código con `HullBuilder`: casco marfil sobre flancos azul marino, proa en lanza con cañón de pulsos, cabina dorada con marco de oro, escudos solares en proa y alas (arriba y abajo), filigrana dorada en las alas delta, derivas dobles inclinadas, dos núcleos de impulso con toberas vectoriales doradas y brillo naranja, tomas laterales, dos cañones cinéticos ventrales, rejillas térmicas, compuertas del tren y misiles bajo las alas. Es el tipo de casco `aurum` («Aurum-Striker (Casa Solari)» en «Modelo 3D» de la ficha y en «Añadir nave»). En `MODEL_TYPES`, `build` nombra el modelo propio y `fallback: 'fighter'` sigue rigiendo la silueta 2D y el escudo de nave pequeña. Para más naves a partir de imágenes, seguir este patrón: un archivo por nave en `src/naval/ships/` más una entrada con `build`.
 - **Krill-Acantis (Kryllian), a partir del plano del usuario (`src/naval/ships/krillAcantis.js`):** nave de reconocimiento y asalto de arquitectura sintética insectoide: cabeza facetada con visor ámbar, matriz óptica de cúpulas ámbar, mandíbulas de corte dentadas, antenas sensoriales, blindaje segmentado que se solapa con faldones laterales y rendijas ámbar, cintura de anillos con galones dorados, cuatro pares de patas hidráulicas (el delantero con pinzas), aletas estabilizadoras de membrana con articulaciones hidráulicas, conductos de energía dorados, bahía de análisis ventral, torretas dobles y módulo de propulsión vectorial de cinco toberas en brazos articulados. Tipo de casco `krill` («Krill-Acantis (Kryllian)»), `fallback: 'corvette'` para la silueta 2D y el escudo. Las piezas planas con grosor (garras, dientes) usan `slab` (ExtrudeGeometry) dentro del mismo archivo.
+- **Predador-V (Ailurean), a partir del plano del usuario (`src/naval/ships/predatorV.js`):** nave de asalto y reconocimiento rápido de arquitectura ailureana (felina): casco bajo en bronce y gris metal con costuras de cobre, proa sensorial con rendijas ámbar flanqueada por dos garras dentadas y una cuchilla ventral, cabina tintada, cresta dorsal con la matriz de sigilo óptico (lágrima ahumada) y el núcleo de perla cuántica (cúpula nacarada con anillo ámbar), alas en flecha con caída, bahías de lanzamiento de misiles, rejillas de admisión ventrales, góndolas en las puntas, estabilizadores vectoriales inclinados sobre dos motores principales (más uno central y dos propulsores de maniobra bajo las alas), aletas de disipación de calor, sensores ventrales y tren de aterrizaje plegado. Tipo de casco `predator` («Predador-V (Ailurean)»), `fallback: 'corvette'` para la silueta 2D y el escudo. `slab` y `panel` (piezas planas con grosor y placas de dos caras) viven ahora en `geometry.js` y los usan la Krill-Acantis y el Predador-V.
+- **Destructor Solaris-Gloria (Casa Noble Solari), a partir del plano del usuario (`src/naval/ships/solarisGloria.js`):** destructor pesado de arquitectura naval aristocrática en marfil, azul marino y oro, con la misma paleta que el Aurum-Striker. Lleva:
+  - Proa acorazada con espolón y lanza, y el blasón de la casa (escudo azul con tres estrellas de oro) sobre blindaje marfil.
+  - Franja azul con dos hileras de ventanas iluminadas y galerías de observación enmarcadas en oro.
+  - Baterías de andanada de dos cañones en las tracas superior e inferior, apuntando hacia fuera, y torretas pesadas de tres cañones en el eje.
+  - Silos de misiles orbitales y la catedral de mando con su puente noble (anillo de cristal azul), flechas y pináculos.
+  - Blindaje aristocrático con filigrana de oro y el núcleo de perla cuántica imperial (perla luminosa en una cuna de oro).
+  - Grand drive doors, hangar de cazas ventral, aleta de radiadores, rejillas receptoras de energía, baterías de bombardeo ventrales y quilla de combate dorada.
+  - Clúster de cuatro grandes góndolas más un motor central.
+  - Tipo de casco `gloria` («Solaris-Gloria (Casa Solari)»), `fallback: 'corvette'`. Es la miniatura más larga (≈4,8).
+- **Crucero pesado Kryx-Titán (Flota Acorazada Kryx)**, a partir del plano del usuario (`src/naval/ships/kryxTitan.js`). Arquitectura industrial militar pesada: gris cañón con óxido y remates rojos.
+  - Proa de asalto acorazada en dos cuñas (la superior y la quilla de asalto, más larga) con la batería espinal de tres cañones en la ranura entre ellas.
+  - Baterías de cañones cinéticos pesados en el eje (dos en la proa, dos en el talle) y torretas menores en los hombros de la ciudadela.
+  - Blindaje compuesto escalonado en collares, placas hexagonales en los flancos, paneles en X a media eslora y franjas de peligro en la cubierta.
+  - Ciudadela de mando reforzada (ventanas rojas, mástiles), silos de misiles pesados 2 × 2 y el núcleo de perla cuántica blindado en cada costado.
+  - Tren de anclaje pesado, torretas de defensa ventral y rejillas de disipación térmica en el vientre.
+  - Seis propulsores industriales en tándem (tres de ancho, dos de alto) con carenado y panel rojo.
+  - Tipo de casco `kryx` («Kryx-Titán (Flota Acorazada)»), `fallback: 'corvette'`.
+- **Estación espacial Aguja-Celeste (humana)**, metrópoli orbital vertical, a partir del plano del usuario (`src/naval/ships/agujaCeleste.js`).
+  - **Cúpula transparente (decisión del usuario):** cúpula alta de cristal reforzado en forma de bala, transparente, con nervios finos y tres anillos. Deja ver la ciudad.
+    - Usa la capa nueva `clear` (`clear()` en `materials.js`): transparente, opacidad .2, sin escribir profundidad, de doble cara y `renderOrder` 2, para dibujarse después de lo sólido.
+  - Ciudad multinivel: la aguja central de telemetría, anillos de torres que bajan hacia el cristal (siempre por debajo de él), terrazas verdes, pasarelas y el monorraíl.
+  - Plataforma con anillo de luces y la base estrecha y compacta: soportes de filtración y gravedad, rejillas térmicas, depósitos de recursos, el núcleo de propulsión ventral y los muelles de atraque.
+  - Cuatro alas solares con mástil.
+  - Tipo de casco `celeste` («Estación Aguja-Celeste (humana)»), `fallback: 'freighter'`.
+    - Lleva `shell: [1.2, 1.7, 1.2]` en `MODEL_TYPES`: radios de su burbuja de escudo, alta en vez de plana. `map3d.js` la usa para la burbuja, los arcos y la altura de su etiqueta. Cualquier tipo puede declararla.
+- **Nada de controles nativos del navegador en la UI (decisión del usuario):** ni barras de scroll, ni desplegables, ni botones, radios o deslizadores con el aspecto del navegador.
+  - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. Los paneles navales con scroll (`.nv-sel`, `.nv-list`, `.nv-rule`) usan ese carril, que sigue al panel cuando se arrastra.
+  - **Desplegables:** `vf-select`.
+  - **Radios de «Añadir elemento»:** quedan invisibles; la tarjeta entera es la opción y conserva el foco de teclado.
+  - **Deslizadores:** con estilo propio también en Firefox (`::-moz-range-thumb`).
 - **Anillo de acciones sin parpadeo:** el HUD naval no se redibuja si nada cambió (las sincronizaciones de la sala llegan a menudo) y las opciones del anillo solo animan su entrada al abrirse.
 - **Un modelo 3D por tipo de casco (preparado):** cada nave del catálogo tiene un tipo (`MODEL_TYPES`). Mientras no hay archivo, se dibuja un modelo provisional (caza, carguero o corbeta). Para añadir el de un tipo: copiar el `.glb` en `public/assets/space/models/` y poner su nombre en `file` (convenciones en el `README.md` de esa carpeta). La escena lo carga y sustituye el provisional sola.
 - **Reglas: manda el Corebook** (decisión del usuario):
@@ -232,6 +271,22 @@
 
 ---
 
+- **Todas las naves atacan a todas, con bando (v2.74):** a veces los enemigos están en conflicto entre ellos y otras naves PNJ están del lado de la tripulación.
+  - **Bando de cada nave:** campo `side` del contacto: `hostile` | `ally` | `neutral`, solo en naves.
+    - Sin marcar, una nave con piloto es aliada y las demás, hostiles (`sideOf` en `encounter.js`).
+    - El Keeper lo cambia en «Editar» de la ficha (fila «Bando»). La orden es `edit` con `{side}` y va sola.
+    - Los jugadores lo ven: `publicEncounter` lo publica.
+    - La cabecera dice «NAVE HOSTIL / ALIADA / NEUTRAL». El color sigue al bando en la ficha, en las etiquetas 3D y en el mapa 2D (rojo, cian, arena).
+    - Al quedar en chatarra, la nave pierde el bando.
+  - **Naves del Keeper:** `enemyFire` acepta `targetId`. Sin él dispara a la nave de la tripulación, como antes. Con él, a cualquier otra nave activa y no oculta, nunca a sí misma.
+    - El alcance se mide entre las dos naves con `bandBetween` (`formation.js`): la tripulación usa la banda de cada contacto; dos contactos miden la mesa entre ellos.
+    - Contra otro contacto se tira contra su Evasión, en el arco que mira hacia el tirador. No se aplica el +2 de «Visible» ni el arco expuesto de la tripulación.
+    - El daño pasa por la ventana del Keeper como siempre (`queueDamage` con `target` = id del contacto).
+  - **Ficha de una nave del Keeper:** el «Objetivo» lista la nave de la tripulación y todas las demás naves. Cada una lleva su bando, su banda desde el tirador y si el arma llega.
+    - Por defecto, una hostil apunta a la tripulación y una aliada o neutral, a la primera hostil.
+    - También vale «🎯 Tocar en el mapa», o, con la nave seleccionada, tocar otra nave en el mapa (abre el anillo de sus ataques contra ella).
+  - **Tripulación:** puede disparar a cualquier nave, también a aliadas y neutrales, eligiéndolas en «Objetivo». Las hostiles van primero.
+    - Por defecto apunta solo a hostiles. Seleccionar una aliada no la marca como objetivo.
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.

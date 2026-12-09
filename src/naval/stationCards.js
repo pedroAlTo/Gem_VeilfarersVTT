@@ -2,8 +2,9 @@
 // as a card. Pure data: screen.js draws them with the table's card face and sends the order.
 import { actionArt } from '../actionCardArt.js';
 import { classArt } from '../loadoutCards.js';
-import { DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { BANDS, DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { ENGINEER_OPS, classActionFor } from './actions.js';
+import { bandBetween } from './formation.js';
 
 const COLORS = { captain: '#f5c451', pilot: '#5fd4e8', gunner: '#f0718a', gunner2: '#f0718a', engineer: '#f59e4b', sensors: '#9b8cff', keeper: '#c084fc' };
 const art = name => actionArt(name);
@@ -43,7 +44,7 @@ export function weaponCards({ role, ship, contact }) {
     const legal = w.ready && (!contact || (target && inRange(w, contact.band)));
     return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name, art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
       text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Elige el arma y toca la nave enemiga: Finesse contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.`,
-      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true,
+      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, range: w.range || '',
       ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? 'Fuera de alcance (' + w.range + ')' : online ? '' : 'Weapons fuera de servicio' });
   });
 }
@@ -115,7 +116,9 @@ export function stationCards(ctx) {
 }
 
 // The Keeper's hand for the selected enemy ship: maneuvers that shed a lock, each mount and its systems.
-export function keeperCards({ n, contact }) {
+// The Keeper's cards for a ship of the scene. Its weapons fire at `targetId`: the crew's ship by
+// default, or any other ship (v2.74); the range is measured to that target.
+export function keeperCards({ n, contact, targetId = 'own' }) {
   const enemy = contact?.privateShip;
   if (!enemy) return [];
   const alive = enemy.hull > 0, cards = [];
@@ -123,9 +126,10 @@ export function keeperCards({ n, contact }) {
     rollText: '+1 · DC ' + maneuverDC(n, id), text: 'Si sale bien rompe un Sensor Lock pendiente (Long/Extreme siempre, Standard con DC 15). Mueve tú la miniatura.',
     play: { order: 'enemyMove', move: id }, ready: alive, why: alive ? '' : 'Nave destruida' }));
   for (const w of enemy.weapons) {
-    const legal = inRange(WEAPONS[w], contact.band);
+    const legal = inRange(WEAPONS[w], bandBetween(n, contact.id, targetId));
     cards.push(card('keeper', { id: 'enemy-fire:' + w, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
-      text: 'Dispara contra la Evasión de la tripulación, al arco de la nave que mira hacia este enemigo.', play: { order: 'enemyFire', weapon: w }, target: true, weapon: true,
+      text: targetId === 'own' ? 'Dispara contra la Evasión de la tripulación, al arco de la nave que mira hacia este enemigo.' : 'Dispara contra la Evasión de la nave elegida, al arco que mira hacia el tirador.',
+      play: { order: 'enemyFire', weapon: w, ...(targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, range: BANDS[WEAPONS[w].maxBand] || '',
       ready: alive && legal, why: !alive ? 'Nave destruida' : legal ? '' : 'Fuera de alcance' }));
   }
   cards.push(card('keeper', { id: 'enemy-cool', name: ENGINEER_OPS.cool, art: art('Stillness'), rollText: '−3 Calor', text: 'La nave enemiga disipa 3 de Calor.',

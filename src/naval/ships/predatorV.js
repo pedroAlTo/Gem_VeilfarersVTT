@@ -1,0 +1,198 @@
+import * as T from 'three';
+import { HullBuilder, slab } from './geometry.js';
+import { paint, alloy, glass, lamp } from './materials.js';
+import { driveBell } from './engines.js';
+
+// Predator-V: Ailurean fast assault and reconnaissance ship. A low feline hull in
+// bronze and gunmetal with copper seams: a sensor prow flanked by serrated claws,
+// a dorsal optical stealth matrix, a quantum pearl core, swept blade wings with
+// tip pods, vectoring stabilisers over twin drives and a ribbed ventral radiator.
+// Bow at +X, starboard at +Z, up at +Y.
+const bronze = paint(0x7d6445), umber = paint(0x574b3c), slate = paint(0x3c3e43);
+const copper = alloy(0xb98140), gunmetal = alloy(0x2c2e33), steel = alloy(0x8b8984), black = alloy(0x141519);
+const smoked = glass(0x2e2416), cabin = glass(0x4a2a0c), pearl = glass(0xe4dccb);
+const amber = lamp(0xffa53a), ember = lamp(0xff8a24);
+
+const lerp = (a, b, t) => a + (b - a) * t;
+// Cross sections, stern to bow: x, half breadth, half height, centre y.
+function along(table, x) {
+  for (let i=1; i<table.length; i++) {
+    const a = table[i-1], c = table[i];
+    if (x <= c[0] || i === table.length-1) {
+      const t = Math.min(1, Math.max(0, (x-a[0])/(c[0]-a[0])));
+      return { w: lerp(a[1],c[1],t), h: lerp(a[2],c[2],t), y: lerp(a[3],c[3],t) };
+    }
+  }
+}
+const SPINE = [
+  [-1.42,.13,.085,0], [-1.25,.17,.11,.01], [-.9,.19,.13,.02], [-.45,.2,.145,.03], [0,.19,.15,.035],
+  [.45,.16,.13,.03], [.85,.13,.105,.02], [1.2,.105,.085,.01], [1.45,.08,.065,0], [1.62,.045,.04,-.01], [1.72,.012,.014,-.015],
+];
+// The dorsal ridge that carries the stealth matrix and the pearl core.
+const COWL = [[-1.0,.04,.02,0], [-.85,.09,.05,0], [-.3,.11,.07,0], [.3,.1,.065,0], [.7,.06,.035,0], [.9,.02,.012,0]];
+const spine = x => along(SPINE, x);
+const deck = x => { const s = spine(x); return s.y + s.h; };
+const keel = x => { const s = spine(x); return s.y - s.h; };
+const cowlTop = x => deck(x) - .005 + along(COWL, x).h;
+
+const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 14, 10).translate(...at));
+const ring = (b, finish, at, r, tube) => b.add(finish, new T.TorusGeometry(r, tube, 6, 28).rotateX(Math.PI/2).translate(...at));
+const path = (b, finish, points, r, sides = 5) => { for (let i=1; i<points.length; i++) b.strut(finish, points[i-1], points[i], r, sides); };
+
+function hull(b) {
+  b.loft(bronze, SPINE);
+  b.loft(umber, SPINE.slice(1,-2).map(([x,w,h,y]) => [x, w*.7, .014, y-h*.94]));
+  b.loft(umber, COWL.map(([x,w,h]) => [x, w, h, deck(x)-.005]));
+  // Optical stealth matrix: a long smoked teardrop in a copper rim along the ridge.
+  const matrix = [[-.6,.02,.008],[-.45,.06,.024],[-.05,.075,.032],[.25,.05,.022],[.38,.015,.006]];
+  b.loft(copper, matrix.map(([x,w]) => [x, w+.012, .008, cowlTop(x)-.004]));
+  b.loft(smoked, matrix.map(([x,w,h]) => [x, w, h, cowlTop(x)-.004]));
+  for (const x of [-.35,-.1,.15]) b.strut(copper, [x, cowlTop(x)+.02, -.07], [x, cowlTop(x)+.02, .07], .0035, 4);
+  // Quantum pearl core: a pearl dome in a copper collar with an amber ring.
+  const core = [-.82, cowlTop(-.82), 0];
+  b.add(copper, new T.CylinderGeometry(.07, .085, .03, 22).translate(core[0], core[1]+.005, 0));
+  b.add(pearl, new T.SphereGeometry(.058, 22, 12, 0, Math.PI*2, 0, Math.PI/2).scale(1,.85,1).translate(core[0], core[1]+.018, 0));
+  ring(b, amber, [core[0], core[1]+.021, 0], .064, .004);
+  // Cockpit pod behind the sensor prow.
+  const canopy = [[.92,.02,.012],[1.02,.056,.042],[1.22,.052,.038],[1.4,.018,.012]];
+  b.loft(copper, canopy.map(([x,w]) => [x, w+.01, .008, deck(x)-.012]));
+  b.loft(cabin, canopy.map(([x,w,h]) => [x, w, h, deck(x)-.012]));
+  for (const side of [-1,1]) {
+    // Copper seam along the upper chine and amber running lights on the flank.
+    path(b, copper, SPINE.slice(1,-1).map(([x,w,h,y]) => [x, y+h*.48+.002, side*(w+.002)]), .005);
+    path(b, copper, SPINE.slice(2,-2).map(([x,w,h,y]) => [x, y-h*.3, side*(w+.002)]), .0035, 4);
+    for (const x of [1.28, .98, .6, -.25, -.7]) {
+      const s = spine(x);
+      b.box(amber, [x, s.y+s.h*.1, side*(s.w+.003)], .07, .012, .006);
+    }
+    // Sensor prow: an amber eye slit on each cheek.
+    const s = spine(1.5);
+    b.box(amber, [1.5, s.y+.01, side*(s.w*.82)], .14, .012, .03);
+    b.strut(copper, [1.08, deck(1.08)-.012, side*.06], [1.62, deck(1.62)-.008, side*.015], .004, 4);
+  }
+}
+
+// A serrated claw beside the prow: an outer curve hooking in to the tip, teeth back along the inner edge.
+function claw(side) {
+  const outer = t => .2 + .045*Math.sin(Math.PI*t) - .13*t**2.4;
+  const width = t => .075*(1-t) + .012;
+  const points = [];
+  for (let i=0; i<=12; i++) { const t = i/12; points.push([.9*t, outer(t)]); }
+  for (let i=12; i>=0; i--) {
+    const t = i/12*.96;
+    points.push([.9*t, outer(t) - width(t)]);
+    if (i % 2 === 0 && t > .22 && t < .9) points.push([.9*t - .03, outer(t) - width(t) - .03]);
+  }
+  return points.map(([u,v]) => [u, side*v]);
+}
+
+function prow(b) {
+  for (const side of [-1,1]) {
+    // Knuckle housing on the cheek that drives each claw.
+    b.loft(bronze, [[.9,.02,.025,-.005,side*.13],[1.0,.04,.04,-.01,side*.15],[1.14,.035,.035,-.015,side*.16],[1.2,.015,.018,-.015,side*.16]]);
+    ball(b, copper, [1.1, -.016, side*.205], .03);
+    slab(b, steel, claw(side), .026, [1.08, -.016, 0], [side*.08, 0, -.07]);
+    slab(b, umber, claw(side).slice(0, 7).concat([[.38, side*.17], [.05, side*.15]]), .034, [1.08, -.016, 0], [side*.08, 0, -.07]);
+  }
+  // Chin blade under the prow, hooked down at the tip.
+  const blade = [[0,0],[.35,-.01],[.65,-.04],[.82,-.1],[.86,-.17],[.76,-.11],[.55,-.085],[.25,-.08],[0,-.07]];
+  slab(b, steel, blade, .02, [1.1, keel(1.1)+.03, 0], [-Math.PI/2, 0, 0]);
+}
+
+// Swept blade wings, drooping a little: base plate, armoured top and a dark belly plate.
+const WING = [[.75,.1],[.35,.24],[-.1,.42],[-.5,.62],[-.78,.64],[-.92,.5],[-1.15,.34],[-1.32,.1]];
+const WING_TOP = [[.5,.1],[.15,.24],[-.25,.42],[-.55,.56],[-.8,.52],[-1.0,.36],[-1.18,.1]];
+const WING_Y = -.01, DROOP = .07;
+function wingPoint(x, z, up) {
+  return [x, WING_Y + up*Math.cos(DROOP) - Math.abs(z)*Math.sin(DROOP), up*Math.sign(z)*Math.sin(DROOP) + z*Math.cos(DROOP)];
+}
+
+function wing(b, side) {
+  const tilt = [side*DROOP, 0, 0], at = [0, WING_Y, 0], mirror = outline => outline.map(([x,z]) => [x, side*z]);
+  slab(b, bronze, mirror(WING), .04, at, tilt);
+  slab(b, umber, mirror(WING_TOP), .014, wingPoint(0, 0, .026), tilt);
+  slab(b, umber, mirror(WING_TOP), .014, wingPoint(0, 0, -.026), tilt);
+  // Rounded leading edge and copper seams across the top.
+  path(b, gunmetal, WING.slice(0,4).map(([x,z]) => wingPoint(x, side*z, 0)), .021, 7);
+  for (const [a, c] of [[[.05,.15],[-.48,.52]], [[-.4,.15],[-.76,.5]], [[-.8,.14],[-.96,.38]]]) {
+    b.strut(copper, wingPoint(a[0], side*a[1], .034), wingPoint(c[0], side*c[1], .034), .004, 4);
+  }
+  // Missile and kinetic launch bays: dark hatches on the wing root.
+  for (const x of [.08,-.08,-.24,-.4]) {
+    b.box(black, wingPoint(x, side*.28, .034), .11, .006, .06);
+    b.box(amber, wingPoint(x+.065, side*.28, .034), .01, .007, .04);
+  }
+  // Stealth intake grilles on the underside.
+  b.box(black, wingPoint(-.05, side*.28, -.034), .24, .006, .1);
+  for (let i=0; i<6; i++) b.box(copper, wingPoint(-.14+i*.036, side*.28, -.037), .008, .004, .09);
+  // Wingtip pod with an amber lamp at its nose.
+  const pod = wingPoint(-.64, side*.655, 0);
+  b.turned(bronze, pod, [[-.26,0],[-.24,.022],[-.1,.031],[.12,.028],[.24,.012],[.27,0]], 14);
+  b.turned(copper, pod, [[-.05,.031],[-.04,.035],[-.03,.031]], 14);
+  ball(b, amber, [pod[0]+.255, pod[1], pod[2]], .011);
+  slab(b, gunmetal, [[-.2,0],[-.32,.07],[-.27,.075],[-.05,0]], .01, pod, [-Math.PI/2 + side*.2, 0, 0]);
+  // High-manoeuvre thruster slung under the trailing edge.
+  const thruster = wingPoint(-.98, side*.36, -.05);
+  b.turned(gunmetal, thruster, [[-.1,.032],[-.08,.04],[.08,.036],[.13,0]], 14);
+  driveBell(b, [thruster[0]-.15, thruster[1], thruster[2]], .032, .07, copper, 0xff9a2e, 0xffe0a8);
+  // Folded landing gear: an articulated leg and pad under each wing.
+  const hip = wingPoint(-.5, side*.3, -.035), knee = [hip[0]+.05, hip[1]-.04, hip[2]], foot = [hip[0]-.05, hip[1]-.06, hip[2]];
+  b.strut(steel, hip, knee, .01, 6);
+  b.strut(steel, knee, foot, .009, 6);
+  ball(b, gunmetal, knee, .014);
+  b.box(gunmetal, foot, .08, .012, .05);
+}
+
+// Twin main drives with vectoring stabilisers above them and a small centre drive.
+function drives(b) {
+  for (const side of [-1,1]) {
+    const at = [-1.25, 0, side*.22];
+    b.turned(bronze, at, [[-.32,.095],[-.28,.11],[.1,.115],[.25,.09],[.32,.05],[.34,0]], 18);
+    for (const k of [-.2,-.12]) b.turned(gunmetal, at, [[k-.012,.112],[k,.118],[k+.012,.112]], 18);
+    b.turned(copper, at, [[.02,.116],[.03,.12],[.04,.116]], 18);
+    driveBell(b, [-1.6, 0, side*.22], .09, .15, copper, 0xff9a2e, 0xffe0a8);
+    // Coolant energy intake ahead of the nacelle.
+    b.box(black, [-.94, .02, side*.32], .06, .05, .03);
+    b.box(ember, [-.915, .02, side*.336], .006, .036, .012);
+    // Vectoring stabiliser: tall, swept and canted out.
+    const fin = [[-.92,0],[-1.2,.22],[-1.38,.42],[-1.48,.43],[-1.46,.3],[-1.42,0]];
+    const tilt = [-Math.PI/2 + side*.25, 0, 0], root = [0, .08, side*.22];
+    slab(b, bronze, fin, .024, root, tilt);
+    const tip = new T.Vector3(-1.38, 0, .42).applyEuler(new T.Euler(...tilt)).add(new T.Vector3(...root));
+    b.strut(copper, [-.92, root[1], root[2]], tip.toArray(), .008, 5);
+    ball(b, amber, tip.toArray(), .012);
+  }
+  driveBell(b, [-1.5, .005, 0], .055, .1, copper, 0xff9a2e, 0xffe0a8);
+  // Ventral fin under the stern.
+  slab(b, bronze, [[-.9,0],[-1.15,-.12],[-1.32,-.26],[-1.42,-.26],[-1.4,-.12],[-1.38,0]], .02, [0, keel(-1.1)+.02, 0], [-Math.PI/2, 0, 0]);
+}
+
+// Belly: heat-dissipation fins, ventral sensor arrays and the nose gear.
+function ventral(b) {
+  const y = keel(-.08);
+  b.box(gunmetal, [-.08, y-.005, 0], .62, .03, .13);
+  for (let i=0; i<11; i++) {
+    const x = -.36 + i*.056;
+    b.add(i % 2 ? gunmetal : copper, new T.BoxGeometry(.01, .05, .12).rotateZ(.35).translate(x, y-.035, 0));
+  }
+  for (const side of [-1,1]) {
+    const s = keel(.5);
+    b.box(black, [.5, s-.002, side*.055], .22, .012, .06);
+    for (let i=0; i<5; i++) b.box(amber, [.42+i*.04, s-.009, side*.055], .012, .004, .045);
+  }
+  const hip = [.75, keel(.75), 0];
+  b.strut(steel, hip, [.8, hip[1]-.06, 0], .01, 6);
+  b.box(gunmetal, [.8, hip[1]-.065, 0], .05, .012, .06);
+}
+
+export function buildPredatorV(materials) {
+  const b = new HullBuilder(materials);
+  hull(b);
+  prow(b);
+  for (const side of [-1,1]) wing(b, side);
+  drives(b);
+  ventral(b);
+  const model = b.finish('Predador-V');
+  model.scale.setScalar(.9);
+  return model;
+}

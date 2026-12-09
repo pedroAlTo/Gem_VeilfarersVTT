@@ -142,6 +142,7 @@ export class HullBuilder {
       const mesh = new T.Mesh(geometry,this.materials[layer]);
       mesh.name = layer;
       if (layer === 'plume') mesh.renderOrder = 1;
+      if (layer === 'clear') mesh.renderOrder = 2;
       model.add(mesh);
     }
     return model;
@@ -160,5 +161,26 @@ export class HullBuilder {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(this.outline,3));
     return new T.LineSegments(geometry,this.materials.outline);
+  }
+}
+
+// A flat part with thickness, drawn as an outline in (along, across) and laid flat
+// (across → ±Z), then tilted and placed. The outline may be mirrored freely.
+export function slab(b, finish, outline, thickness, at, tilt = [0,0,0]) {
+  const shape = new T.Shape(outline.map(([u,v]) => new T.Vector2(u,v)));
+  const geometry = new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  geometry.rotateX(Math.PI/2).translate(0, thickness/2, 0);
+  geometry.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...tilt)));
+  geometry.translate(...at);
+  geometry.deleteAttribute('uv');
+  b.add(finish, geometry);
+}
+
+// A thin two-faced plate between four corners.
+export function panel(b, finish, corners, thickness = .01) {
+  const [a, c, d] = corners.map(p => new T.Vector3(...p));
+  const n = c.clone().sub(a).cross(d.clone().sub(a)).normalize();
+  for (const s of [1,-1]) {
+    b.plate(finish, corners.map(p => new T.Vector3(...p).addScaledVector(n, s*thickness/2).toArray()), n.clone().multiplyScalar(s).toArray());
   }
 }

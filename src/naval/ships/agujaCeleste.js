@@ -1,0 +1,155 @@
+import * as T from 'three';
+import { HullBuilder } from './geometry.js';
+import { paint, alloy, glass, lamp, clear } from './materials.js';
+
+// Aguja-Celeste: human vertical orbital metropolis. A tall parabolic dome of reinforced glass
+// (transparent: the city shows through it) over a multilevel city of towers and skyscrapers
+// with the central telemetry needle, gardens, walkways and a monorail; a narrow, compact base
+// with filtration and gravity supports, thermal vents, resource tanks and the ventral drive
+// core; slender solar wings and concentrated docking piers. Up at +Y; the city deck at DECK.
+const white = paint(0xe6eaef), pale = paint(0xc9cfd7), grey = paint(0x8e959e), green = paint(0x6f9a6a);
+const steel = alloy(0xb8c0ca), dark = alloy(0x3b414a), solar = glass(0x23406e);
+const window_ = lamp(0xd8f0ff), warm = lamp(0xffe2a8), cyan = lamp(0x8fe7ff);
+const dome = clear(0xcdeeff);
+
+const DECK = -.3, R = .52, H = 1.9; // the dome: radius at the deck and height above it
+// The dome's profile, a tall bullet between a paraboloid and an ellipsoid: its radius at a height h.
+const domeAt = h => R * Math.sqrt(Math.max(0, 1 - (h / H) ** 1.5));
+// The highest a tower standing at radius r may rise, clear of the glass.
+const ceiling = r => H * Math.max(0, 1 - (r / R) ** 2) ** (1 / 1.5) - .08;
+
+const disc = (b, finish, y, r, height, rTop = r, sides = 32) => b.add(finish, new T.CylinderGeometry(rTop, r, height, sides).translate(0, y, 0));
+const ring = (b, finish, y, r, tube, sides = 48) => b.add(finish, new T.TorusGeometry(r, tube, 6, sides).rotateX(Math.PI/2).translate(0, y, 0));
+const polar = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+// A fixed scatter of towers, so every miniature of the station is the same city.
+function seeded(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296); }
+
+// A tower: a white shaft with bands of lit windows, a setback crown and sometimes a spire.
+function tower(b, x, z, w, h, rnd) {
+  const round = rnd() < .3;
+  const shaft = round ? new T.CylinderGeometry(w*.55, w*.6, h, 12) : new T.BoxGeometry(w, h, w*(.75 + rnd()*.4));
+  b.add(rnd() < .75 ? white : pale, shaft.translate(x, DECK + h/2, z));
+  for (let y = .06; y < h - .04; y += .055) {
+    if (round) b.add(window_, new T.CylinderGeometry(w*.565, w*.565, .012, 12, 1, true).translate(x, DECK + y, z));
+    else b.box(window_, [x, DECK + y, z], w*1.02, .012, w*.6);
+  }
+  if (h > .45) {
+    b.box(pale, [x, DECK + h + .04, z], w*.65, .08, w*.55);
+    if (rnd() < .6) b.strut(steel, [x, DECK + h + .08, z], [x, DECK + h + .08 + .05 + rnd()*.12, z], .006, 4);
+  }
+}
+
+// The city: the telemetry needle at the centre, rings of towers falling away towards the glass,
+// garden terraces, sky bridges and the monorail loop.
+function city(b) {
+  const rnd = seeded(7);
+  b.add(white, new T.CylinderGeometry(.03, .075, 1.5, 10).translate(0, DECK + .75, 0));
+  b.add(pale, new T.CylinderGeometry(.11, .13, .5, 10).translate(0, DECK + .25, 0));
+  for (const y of [.55, .9, 1.2]) b.add(cyan, new T.CylinderGeometry(.05 + (1.5 - y)*.025, .05 + (1.5 - y)*.025, .015, 12).translate(0, DECK + y, 0));
+  b.strut(steel, [0, DECK + 1.5, 0], [0, DECK + 1.72, 0], .008, 5);
+  const spots = [];
+  for (const [r, count, size] of [[.13, 6, .07], [.24, 9, .065], [.34, 12, .055], [.43, 14, .045]]) {
+    for (let i = 0; i < count; i++) {
+      const a = (i + rnd()*.5) / count * Math.PI * 2, rr = r + (rnd() - .5) * .04;
+      const [x, z] = polar(rr, a), top = ceiling(rr + size*.6);
+      const h = Math.max(.08, top * (.45 + rnd()*.55));
+      tower(b, x, z, size * (.8 + rnd()*.4), h, rnd);
+      spots.push([x, z, h]);
+    }
+  }
+  // Garden terraces on the shoulders of the towers.
+  for (let i = 0; i < spots.length; i += 3) {
+    const [x, z, h] = spots[i];
+    b.add(green, new T.CylinderGeometry(.04, .045, .02, 10).translate(x * 1.06, DECK + h * .55, z * 1.06));
+  }
+  // Sky bridges between neighbours and to the needle.
+  for (let i = 0; i < 9; i++) {
+    const [x, z, h] = spots[i + 6], y = DECK + Math.min(h, .5) * .7;
+    b.strut(steel, [x, y, z], [x * .2, y, z * .2], .007, 4);
+  }
+  // Monorail loop and the city's ground ring with its avenues.
+  ring(b, steel, DECK + .2, .3, .008);
+  ring(b, cyan, DECK + .2, .3, .003);
+  disc(b, grey, DECK + .01, R - .01, .02);
+}
+
+// The dome: the clear parabola and its faint ribs of reinforced frame.
+function glassDome(b) {
+  const points = [];
+  // Denser near the top, so the crown is round and not a cone.
+  for (let i = 0; i <= 32; i++) { const h = H * (1 - (1 - i / 32) ** 2); points.push(new T.Vector2(domeAt(h) + .002, DECK + h)); }
+  b.add(dome, new T.LatheGeometry(points, 48));
+  for (const h of [.45, 1.05, 1.55]) ring(b, steel, DECK + h, domeAt(h), .004);
+  const rib = (a, h) => { const r = domeAt(h) + .003; return [r*Math.cos(a), DECK + h, r*Math.sin(a)]; };
+  const at = i => H * (1 - (1 - i / 16) ** 2);
+  for (let k = 0; k < 8; k++) for (let i = 1; i <= 16; i++) b.strut(steel, rib(k*Math.PI/4, at(i-1)), rib(k*Math.PI/4, at(i)), .0025, 3);
+  ring(b, steel, DECK + .015, R + .01, .02);
+}
+
+// The platform under the dome and the narrow, compact base beneath it.
+function base(b) {
+  disc(b, white, DECK - .04, .66, .08, .62);
+  ring(b, pale, DECK - .04, .69, .035);
+  for (let i = 0; i < 40; i++) {
+    const a = i / 40 * Math.PI * 2, [x, z] = polar(.715, a);
+    b.add(window_, new T.BoxGeometry(.012, .018, .03).rotateY(-a).translate(x, DECK - .04, z));
+  }
+  disc(b, grey, DECK - .12, .55, .08, .64);
+  // Filtration and gravity supports: struts from the platform down to the hub.
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + Math.PI / 8, [x0, z0] = polar(.55, a), [x1, z1] = polar(.26, a);
+    b.strut(steel, [x0, DECK - .15, z0], [x1, DECK - .5, z1], .018, 6);
+  }
+  disc(b, white, DECK - .3, .38, .3, .5);
+  disc(b, pale, DECK - .52, .3, .16, .37);
+  // Thermal vents around the hub and the compact resource tanks.
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, [x, z] = polar(.34, a);
+    b.add(dark, new T.BoxGeometry(.02, .1, .07).rotateY(-a).translate(x, DECK - .5, z));
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + Math.PI / 6, [x, z] = polar(.33, a);
+    b.add(grey, new T.SphereGeometry(.06, 12, 8).translate(x, DECK - .66, z));
+  }
+  disc(b, white, DECK - .72, .2, .24, .3);
+  disc(b, grey, DECK - .9, .14, .14, .2);
+  // Ventral drive core: a glowing ring and nozzle at the very bottom.
+  disc(b, dark, DECK - 1.02, .1, .1, .14);
+  ring(b, cyan, DECK - 1.07, .09, .012);
+  b.add(cyan, new T.CylinderGeometry(.06, .06, .01, 18).translate(0, DECK - 1.075, 0));
+  // Concentrated docking piers: slender blades reaching down from the hub.
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4, [x, z] = polar(.17, a), [x1, z1] = polar(.12, a);
+    b.add(pale, new T.BoxGeometry(.05, .42, .018).rotateY(-a).translate(x, DECK - .98, z));
+    b.strut(steel, [x1, DECK - 1.18, z1], [x1, DECK - 1.32, z1], .008, 4);
+    b.box(warm, [x1, DECK - 1.2, z1], .015, .015, .015);
+  }
+}
+
+// Slender solar collection wings at the four quarters of the platform, on masts with docking spars.
+function wings(b) {
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2, dir = new T.Vector3(Math.cos(a), 0, Math.sin(a));
+    const at = r => dir.clone().multiplyScalar(r).add(new T.Vector3(0, DECK - .06, 0)).toArray();
+    b.strut(steel, at(.68), at(.86), .02, 6);
+    const mast = at(.9);
+    b.strut(steel, [mast[0], mast[1] - .34, mast[2]], [mast[0], mast[1] + .3, mast[2]], .012, 5);
+    // The collector: a slim block of cells, broad seen from above, tall seen from the side.
+    const block = (finish, l, h, w, up) => b.add(finish, new T.BoxGeometry(l, h, w).translate(.13, 0, 0).rotateY(-a).translate(mast[0], mast[1] + up, mast[2]));
+    block(solar, .22, .46, .1, -.02);
+    for (const up of [-.24, -.02, .2]) block(steel, .23, .012, .106, up);
+    block(steel, .012, .46, .106, -.02);
+    b.box(warm, [mast[0], mast[1] + .31, mast[2]], .016, .016, .016);
+  }
+}
+
+export function buildAgujaCeleste(materials) {
+  const b = new HullBuilder(materials);
+  city(b);
+  base(b);
+  wings(b);
+  glassDome(b);
+  const model = b.finish('Aguja-Celeste');
+  model.scale.setScalar(.95);
+  return model;
+}

@@ -5,6 +5,8 @@ export const paint = hex => finish('paint', hex);
 export const alloy = hex => finish('alloy', hex);
 export const glass = hex => finish('glass', hex);
 export const lamp = hex => finish('lamp', hex);
+// Clear glass you can see through (a station's dome): drawn after the solid parts, never hiding them.
+export const clear = hex => finish('clear', hex);
 
 function tile(pixels, size) {
   const texture = new T.DataTexture(pixels,size,size,T.RGBAFormat);
@@ -111,6 +113,7 @@ export function createHullMaterials() {
     alloy: new T.MeshStandardMaterial({ vertexColors:true, roughness:.36, metalness:.65, envMap:sky, envMapIntensity:.95 }),
     glass: new T.MeshStandardMaterial({ vertexColors:true, roughness:.14, metalness:.45, envMap:sky, envMapIntensity:1.25 }),
     lamp: new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }),
+    clear: new T.MeshStandardMaterial({ vertexColors:true, transparent:true, opacity:.2, roughness:.06, metalness:.2, envMap:sky, envMapIntensity:1.5, depthWrite:false, side:T.DoubleSide }),
     plume: exhaustMaterial(),
     outline: new T.LineBasicMaterial({ color:0x74dce7, transparent:true, opacity:.56, toneMapped:false, depthWrite:false }),
     beacon: new T.MeshBasicMaterial({ color:0xf4dec2, wireframe:true }),

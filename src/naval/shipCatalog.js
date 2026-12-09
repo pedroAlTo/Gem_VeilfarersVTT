@@ -34,12 +34,17 @@ export const MODEL_TYPES = {
   hauler: { label: 'Carguero pesado', fallback: 'freighter', file: null },
   corvette: { label: 'Corbeta', fallback: 'corvette', file: null },
   krill: { label: 'Krill-Acantis (Kryllian)', fallback: 'corvette', build: 'krill', file: null },
+  predator: { label: 'Predador-V (Ailurean)', fallback: 'corvette', build: 'predator', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
+  gloria: { label: 'Solaris-Gloria (Casa Solari)', fallback: 'corvette', build: 'gloria', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },
   cruiser: { label: 'Crucero', fallback: 'corvette', file: null },
+  kryx: { label: 'Kryx-Titán (Flota Acorazada)', fallback: 'corvette', build: 'kryx', file: null },
   dreadnought: { label: 'Acorazado', fallback: 'corvette', file: null },
   platform: { label: 'Plataforma', fallback: 'freighter', file: null },
+  // A vertical station: its shield bubble (radii x, y, z) is tall instead of the ships' flat one.
+  celeste: { label: 'Estación Aguja-Celeste (humana)', fallback: 'freighter', build: 'celeste', file: null, shell: [1.2, 1.7, 1.2] },
 };
 export const validModel = id => Object.hasOwn(MODEL_TYPES, id);
 // Default table size by Tier (the Keeper changes it like a token's size).

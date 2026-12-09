@@ -148,9 +148,10 @@ export function publicEncounter(scene) {
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
-    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, roundSpotlight, roundOut, ...rest }) =>
+    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
       ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
-        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}),
+        ...(kind === 'ship' && typeof side === 'string' && Object.hasOwn(SHIP_SIDES, side) ? { side } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -163,6 +164,10 @@ export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
   belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
 export const KINDS = ['ship', ...Object.keys(PROPS)];
+// The side of a ship in the scene (v2.74): any ship fires at any other, so the Keeper says whose side
+// each NPC ship is on. Unmarked, a ship a player flies is an ally and any other is hostile.
+export const SHIP_SIDES = { hostile: 'Hostil', ally: 'Aliada', neutral: 'Neutral' };
+export const sideOf = contact => Object.hasOwn(SHIP_SIDES, contact?.side ?? '') ? contact.side : contact?.pilotId ? 'ally' : 'hostile';
 export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind);
 // A pinned scene element (v2.73, «bloquear elementos para evitar moverlos sin querer»): it can't be
 // dragged and the map ignores clicks on it (a ship behind it takes them). The list still opens it.
@@ -216,7 +221,7 @@ export function validEncounter(n) {
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
         !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
-        (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+        (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || (c.side !== undefined && (c.kind !== 'ship' || typeof c.side !== 'string' || !Object.hasOwn(SHIP_SIDES, c.side))) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&

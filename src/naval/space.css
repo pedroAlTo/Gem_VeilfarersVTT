@@ -48,7 +48,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 /* Ships list: folded by default, for ships outside the camera. */
 .nv-ships { flex-basis: 100%; width: max-content; max-width: 230px; padding: 3px; border-radius: 8px; }
 .nv-ships > button { border: 0; background: none; font-size: 11px; padding: 3px 7px; }
-.nv-list { display: grid; gap: 3px; padding: 3px; max-height: 40vh; overflow-y: auto; scrollbar-width: thin; }
+.nv-list { display: grid; gap: 3px; padding: 3px; max-height: 40vh; overflow-y: auto; }
 .nv-list button { display: grid; grid-template-columns: 16px 1fr; align-items: center; gap: 0 5px; text-align: left; font-size: 12px; }
 .nv-list i { font-style: normal; color: #ff9fae; }
 .nv-list .beacon i { color: #efd9a6; }
@@ -65,10 +65,11 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 @container naval (max-width: 1150px) { .nv-aim { top: 68px; } }
 
 /* Sheet of the selected ship: the token HUD of the naval scene. */
-.nv-sel { position: absolute; left: 13px; bottom: 12px; width: 258px; max-height: calc(100% - 120px); overflow-y: auto; padding: 9px 11px; scrollbar-width: thin;
+.nv-sel { position: absolute; left: 13px; bottom: 12px; width: 258px; max-height: calc(100% - 120px); overflow-y: auto; padding: 9px 11px;
   display: flex; flex-direction: column; gap: 5px; border-top: 2px solid #8bdbe5; }
 .nv-sel.hostile { border-top-color: #db8699; }
 .nv-sel.ally { border-top-color: #65d9df; }
+.nv-sel.neutral { border-top-color: #e6cf95; }
 .nv-sel.beacon { border-top-color: #efd9a6; }
 .nv-sel header { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center; }
 .nv-sel header > :is(h3,input) { grid-column: 1 / -1; }
@@ -90,6 +91,34 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .nv-row-btns small { margin-right: 3px; }
 .nv-row-btns button { font-size: 11px; padding: 3px 7px; }
+/* Weapons in the sheet: pick one, choose the edge and attack (as with a 2D token). */
+.nv-weapons { display: grid; gap: 4px; padding-top: 5px; border-top: 1px solid #8a84a740; }
+.nv-weapons > small { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
+.nv-weapon-list { display: grid; gap: 3px; }
+.nv-hud .nv-weapon { display: grid; justify-items: start; gap: 1px; padding: 4px 7px; text-align: left; }
+.nv-weapon b { font-size: 11.5px; font-weight: 650; }
+.nv-weapon small { font: 500 10px/1.2 ui-monospace,monospace; color: #c2c4da; }
+.nv-hud .nv-weapon[aria-pressed="true"] { border-color: #f0718a; box-shadow: inset 3px 0 0 #f0718a; }
+.nv-weapon.off { opacity: .55; }
+.nv-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.nv-targets small { width: 100%; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
+.nv-hud .nv-target { font-size: 10.5px; padding: 3px 7px; }
+.nv-hud .nv-target[aria-pressed="true"] { border-color: #f2d27c; color: #fff3d0; background: #3a3220; }
+.nv-hud .nv-target.in[aria-pressed="true"] { border-color: #6ff0a4; color: #d6ffe4; background: #1d3a2b; }
+.nv-hud .nv-target.out[aria-pressed="true"] { border-color: #ff6b7d; color: #ffe4ea; background: #3a2030; }
+.nv-hud .nv-target.out:not([aria-pressed="true"]) { color: #e5b9c1; }
+/* The side of each target ship (v2.74): a mark on the left of its chip. */
+.nv-hud .nv-target.nv-side-hostile { box-shadow: inset 3px 0 0 #db8699; }
+.nv-hud .nv-target.nv-side-ally { box-shadow: inset 3px 0 0 #65d9df; }
+.nv-hud .nv-target.nv-side-neutral { box-shadow: inset 3px 0 0 #e6cf95; }
+.nv-hud .nv-target.nv-side-crew { box-shadow: inset 3px 0 0 #83edfa; }
+.nv-hud button.nv-side-hostile[aria-pressed="true"] { border-color: #db8699; color: #ffe0e6; background: #3a2030; }
+.nv-hud button.nv-side-ally[aria-pressed="true"] { border-color: #65d9df; color: #d8fdff; background: #173a3e; }
+.nv-hud button.nv-side-neutral[aria-pressed="true"] { border-color: #e6cf95; color: #fff3d0; background: #3a3220; }
+.nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+.nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
+.nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }
+.nv-edge .nv-edge-disadvantage[aria-pressed="true"] { border-color: #f0718a; color: #ffd2dc; }
 .nv-size { display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
 .nv-size vf-select { min-width: 0; width: 100%; }
 /* Scene elements (v2.73): type, look and a free scale, edited in place by the Keeper. */
@@ -137,7 +166,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-pop header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .nv-pop header small { width: 100%; }
 .nv-roll { font: 650 11px/1.2 var(--font-mono,ui-monospace),monospace; color: #ffe0a0; }
-.nv-rule { margin: 0; max-height: 96px; overflow-y: auto; font-size: 11.5px; line-height: 1.35; color: #dcdcec; scrollbar-width: thin; }
+.nv-rule { margin: 0; max-height: 96px; overflow-y: auto; font-size: 11.5px; line-height: 1.35; color: #dcdcec; }
 .nv-param { display: grid; gap: 3px; }
 .nv-param small { font-size: 9px !important; }
 .nv-options { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -176,6 +205,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nav-marker.hostile { color: #ffb5c0; border-bottom: 1px solid #c57788; }
 .nav-marker.neutral { color: #f0dfb2; }
+/* The target of the attack being prepared: green when the picked weapon reaches it, red when not. */
+.nav-marker.aimed { color: #ffe7a6; border-bottom: 2px solid #f2d27c; }
+.nav-marker.aimed.in { color: #c8ffdc; border-bottom-color: #6ff0a4; box-shadow: 0 0 0 1px #6ff0a455; }
+.nav-marker.aimed.out { color: #ffd0d7; border-bottom-color: #ff6b7d; box-shadow: 0 0 0 1px #ff6b7d55; }
 .nav-marker.wreck { color: #b9aeb4; font-style: italic; }
 .nav-marker.arc,.nav-marker.altitude { font-size: 9px; transform: translate(-50%,0); color: #f1d69a; }
 .nav-marker.altitude { color: #a5f0ef; }
@@ -228,3 +261,7 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-add-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
 .nv-add-prop { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 6px; border: 1px solid #ffffff1a; background: #ffffff08; cursor: pointer; }
 .nv-add-prop:has(input:checked) { border-color: #b9aeb4; background: #b9aeb41f; }
+/* The choice is the whole card: the radio itself stays for the keyboard and screen readers, unseen. */
+.nv-add-prop { position: relative; }
+.nv-add-prop input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.nv-add-prop:has(input:focus-visible) { outline: 2px solid #b0efff; outline-offset: 2px; }

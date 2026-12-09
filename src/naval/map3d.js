@@ -6,7 +6,7 @@ import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, bandLabel, MODEL_TYPES } from './encounter.js';
+import { ARCS, bandLabel, MODEL_TYPES, sideOf } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
@@ -55,6 +55,31 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   const contacts=new Map();
   const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,onPick,onDrop});
   let inspecting = false;
+  // The target of the attack being prepared (user request): a reticle under it and a line of fire
+  // from the shooter, green when the picked weapon reaches it and red when it does not.
+  const RANGE_TONE = { in: 0x6ff0a4, out: 0xff6b7d, unknown: 0xf2d27c };
+  const reticle = new T.Group(), reticleMat = new T.MeshBasicMaterial({ color: RANGE_TONE.in, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide, toneMapped: false });
+  reticle.add(new T.Mesh(new T.RingGeometry(1, 1.045, 72).rotateX(-Math.PI/2), reticleMat));
+  reticle.add(new T.Mesh(new T.RingGeometry(1.16, 1.18, 72).rotateX(-Math.PI/2), reticleMat));
+  for (let i=0; i<4; i++) {
+    const a = i*Math.PI/2, tip = new T.Shape([new T.Vector2(1.08,0), new T.Vector2(1.32,-.09), new T.Vector2(1.32,.09)]);
+    reticle.add(new T.Mesh(new T.ShapeGeometry(tip).rotateX(-Math.PI/2).rotateY(a), reticleMat));
+  }
+  reticle.renderOrder = 2; reticle.visible = false;
+  const fireLine = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(6), 3)),
+    new T.LineDashedMaterial({ color: RANGE_TONE.in, transparent: true, opacity: .75, dashSize: .32, gapSize: .2, depthWrite: false, toneMapped: false }));
+  fireLine.frustumCulled = false; fireLine.visible = false;
+  scene.add(reticle, fireLine);
+  let aimFrom = null, aimTo = null;
+  function trackAim() {
+    if (!aimTo || !aimFrom) { reticle.visible = fireLine.visible = false; return; }
+    const to = aimTo.getWorldPosition(new T.Vector3()), from = aimFrom.getWorldPosition(new T.Vector3());
+    reticle.position.set(to.x, to.y - .12, to.z);
+    const line = fireLine.geometry.attributes.position;
+    line.setXYZ(0, from.x, from.y, from.z); line.setXYZ(1, to.x, to.y, to.z); line.needsUpdate = true;
+    fireLine.computeLineDistances(); fireLine.geometry.computeBoundingSphere();
+    reticle.visible = fireLine.visible = !inspecting;
+  }
   function followTarget() {
     const offset = orbital.position.clone().sub(controls.target);
     controls.target.fromArray(layout.center);
@@ -131,6 +156,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     if (boomStarted !== null) animateBoom();
     if (shots.active && shots.tick()) invalidate();
     flight.tick();
+    trackAim();
     if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
     const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
@@ -189,7 +215,10 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     shells.clear();
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
       scale:[2.04,.94,1.34].map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
-    label(next.ship.name+(next.n.stealth?' · SIGILO':''),own.position,'ally',null,2.14*ownSize);
+    const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? ' · ✕ FUERA DE ALCANCE' : ' · ◎ OBJETIVO');
+    const aimedTone = aimed && (aimed.inRange === true ? ' aimed in' : aimed.inRange === false ? ' aimed out' : ' aimed');
+    label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),null,2.14*ownSize);
+    let aimRadius = 2.1*ownSize;
     arcs('own',own,2.06*ownSize,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
@@ -206,21 +235,31 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       m.scale.setScalar(k);
       cloak.apply(m, c.kind === 'ship' && c.stealth === true);
       const small = key === 'fighter' || key.startsWith('fighter@') || (c.kind === 'ship' && c.model && MODEL_TYPES[c.model]?.fallback === 'fighter');
-      const radius = (small ? 1.34 : 1.7)*k;
+      const shell = c.kind === 'ship' && MODEL_TYPES[c.model]?.shell;
+      const radius = (shell ? Math.max(shell[0], shell[2]) : small ? 1.34 : 1.7)*k;
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
-      const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
-      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
+      const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:shell?shell[1]*k+.32:radius+.32;
+      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
       const pick=c.pinned?null:c.id;
+      const isAimed = aimed?.id === c.id;
+      if (isAimed) aimRadius = radius + .25;
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
-      else label(copy,m.position,tone,pick,lift);
+      else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
       items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
-        enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
+        enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
     for (const item of items) if (!item.beacon && item.scale) shells.set(item.id, { object: item.object, scale: item.scale });
+    const byId = id => id === 'own' ? own : contacts.get(id) || null;
+    aimTo = aimed ? byId(aimed.id) : null; aimFrom = aimed ? byId(aimed.from) : null;
+    if (aimTo) {
+      const tone = RANGE_TONE[aimed.inRange === true ? 'in' : aimed.inRange === false ? 'out' : 'unknown'];
+      reticleMat.color.setHex(tone); fireLine.material.color.setHex(tone);
+      reticle.scale.setScalar(aimRadius);
+    }
     flight.sync(items,next.movable || []);
     const [x,,z]=layout.center;
     boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
@@ -233,5 +272,5 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
     dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
-      scene.remove(ships);cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
+      scene.remove(ships);reticle.traverse(o=>o.geometry?.dispose());reticleMat.dispose();fireLine.geometry.dispose();fireLine.material.dispose();cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

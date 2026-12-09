@@ -317,3 +317,65 @@ test('la Krill-Acantis kryllian tiene modelo propio con silueta y escudo de corb
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('el Predador-V ailurean tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.predator.fallback, 'corvette');
+  assert.ok(validModel('predator'));
+  assert.equal(fleet.key('predator'), 'predator');
+  const model = fleet.contact('predator');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Fast assault hull with swept wings: corvette length, broad span, low profile.
+  assert.ok(size.x > 3 && size.x < 4, String(size.x));
+  assert.ok(size.x > size.z * 2 && size.z > size.y * 1.2, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});
+
+test('el destructor Solaris-Gloria de la Casa Solari tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.gloria.fallback, 'corvette');
+  assert.ok(validModel('gloria'));
+  assert.equal(fleet.key('gloria'), 'gloria');
+  const model = fleet.contact('gloria');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Heavy destroyer: the longest miniature, slender, with the cathedral rising above the hull.
+  assert.ok(size.x > 4.2 && size.x < 5.2, String(size.x));
+  assert.ok(size.x > size.z * 3.5 && size.y > size.z * .8, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});
+
+test('el crucero pesado Kryx-Titán de la flota acorazada tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.kryx.fallback, 'corvette');
+  assert.ok(validModel('kryx'));
+  assert.equal(fleet.key('kryx'), 'kryx');
+  const model = fleet.contact('kryx');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Heavy cruiser: long, broad and deep, the citadel and its masts above the hull.
+  assert.ok(size.x > 4.2 && size.x < 5.2, String(size.x));
+  assert.ok(size.x > size.z * 3.5 && size.y > size.z * .8, `${size.x} ${size.y} ${size.z}`);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});
+
+test('la estación Aguja-Celeste tiene modelo propio, cúpula transparente y burbuja de escudo alta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.ok(validModel('celeste'));
+  assert.equal(fleet.key('celeste'), 'celeste');
+  assert.deepEqual(MODEL_TYPES.celeste.shell, [1.2, 1.7, 1.2]);
+  const model = fleet.contact('celeste');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // A vertical city: taller than wide, its solar wings within the bubble.
+  assert.ok(size.y > size.x * 1.2 && size.y < 2 * 1.7, `${size.x} ${size.y} ${size.z}`);
+  assert.ok(size.x < 2 * 1.2 && size.z < 2 * 1.2, `${size.x} ${size.z}`);
+  // The dome is drawn see-through, after the city it covers.
+  const dome = model.children.find(part => part.name === 'clear');
+  assert.ok(dome && dome.material.transparent && dome.material.opacity < .5 && !dome.material.depthWrite);
+  assert.equal(dome.renderOrder, 2);
+});

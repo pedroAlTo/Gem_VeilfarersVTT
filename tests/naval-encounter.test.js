@@ -1,11 +1,11 @@
 import { flightCommand, movableShips } from '../src/naval/flight.js';
-import { flightPoses } from '../src/naval/formation.js';
+import { flightPoses, bandBetween } from '../src/naval/formation.js';
 import { newCombatState, newContact, publicCombatView } from '../src/spaceCombatState.js';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter } from '../src/naval/encounter.js';
+import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
 import { nextSpotlightRound } from '../src/combatState.js';
@@ -537,4 +537,65 @@ test('a Casco 0 la nave enemiga explota y deja chatarra espacial fija, que ya no
   run('edit',{contactId:fighter.id,patch:{hull:0}});
   const debris=current().contacts.find(c=>c.id===fighter.id);
   assert.equal(debris.kind,'wreck'); assert.equal(debris.size,0.5);
+});
+
+test('atacar desde la ficha como con un token 2D: arma, Normal / Ventaja / Desventaja y disparo', async () => {
+  const {store,current,run,command}=await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  // The crew's shot carries the chosen edge to the Duality roll.
+  const seen=[];
+  const roll=act=>{seen.push(act.options);return {total:30,dc:act.options.dc};};
+  for (const edge of [undefined,'normal','advantage','disadvantage']) {
+    resolveNavalAction(store,command('fire',{station:'gunner',weapon:0,...(edge?{edge}:{})}),roll,()=>5);
+    current().pending=[];
+  }
+  assert.deepEqual(seen.map(o=>[o.hasAdvantage,o.hasDisadvantage]),[[false,false],[false,false],[true,false],[false,true]]);
+  assert.throws(()=>resolveNavalAction(store,command('fire',{station:'gunner',weapon:0,edge:'doble'}),roll,()=>5),/Ventaja inválida/);
+  // The enemy's d20 adds or takes away the d6 rolled on the table.
+  const plain=run('enemyFire',{weapon:'pulse',faces:[10]});
+  assert.equal(plain.total,10); assert.equal(plain.advVal,0); assert.equal(plain.disadvVal,0);
+  const up=run('enemyFire',{weapon:'pulse',edge:'advantage',faces:[10,4]});
+  assert.equal(up.advVal,4); assert.equal(up.total,14);
+  const down=run('enemyFire',{weapon:'pulse',edge:'disadvantage',faces:[10,4]});
+  assert.equal(down.disadvVal,4); assert.equal(down.total,6);
+  assert.throws(()=>run('enemyFire',{weapon:'pulse',edge:'x',faces:[10]}),/Ventaja inválida/);
+});
+
+test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y cada nave tiene bando', async () => {
+  const {store,current,run}=await table();
+  const ally=run('addShip',{ship:{name:'Vigía'}}).contactId;
+  const skarrh=()=>current().contacts.find(c=>c.id==='skarrh'), other=()=>current().contacts.find(c=>c.id===ally);
+  // The ally sits close to the enemy: Engagement between them, whatever their band to the crew.
+  const at=flightPoses(current()).get('skarrh'), near=(boundaries[0]+boundaries[1])/2;
+  performGameAction(flightCommand(store,current(),'naval',ally,{x:at.x+near,y:at.y,z:at.z,yaw:0}),store);
+  assert.equal(bandBetween(current(),'skarrh',ally),'Engagement');
+  assert.equal(bandBetween(current(),'own','skarrh'),skarrh().band);
+  const before=current().pending?.length||0;
+  const shot=run('enemyFire',{weapon:'pulse',targetId:ally,faces:[20]});
+  assert.ok(shot.navalHit);
+  const entry=current().pending.at(-1);
+  assert.equal(current().pending.length,before+1);
+  assert.deepEqual([entry.source,entry.target],['skarrh',ally]);
+  assert.equal(current().impact.target,ally);
+  // The ally answers the fire: any ship of the Keeper fires at any other, the crew's ship included.
+  const close=other().privateShip.weapons.find(w=>inRange(WEAPONS[w],'Engagement'));
+  assert.ok(close);
+  run('enemyFire',{contactId:ally,weapon:close,targetId:'skarrh',faces:[1]});
+  assert.equal(current().impact.source,ally);
+  assert.throws(()=>run('enemyFire',{weapon:'pulse',targetId:'skarrh',faces:[10]}),/otra nave/);
+  assert.throws(()=>run('enemyFire',{weapon:'pulse',targetId:'beacon',faces:[10]}),/nave activa/);
+  // Far away, the same weapon no longer reaches.
+  performGameAction(flightCommand(store,current(),'naval',ally,{x:at.x+60,y:at.y,z:at.z,yaw:0}),store);
+  assert.throws(()=>run('enemyFire',{weapon:'pulse',targetId:ally,faces:[10]}),/fuera de alcance/);
+  // The damage window settles a hit on a contact shot by another contact.
+  run('applyDamage',{pendingId:entry.id});
+  // The side: hostile by default, allied with a pilot; the Keeper marks it and the players see it.
+  assert.equal(sideOf(skarrh()),'hostile');
+  run('edit',{contactId:ally,patch:{side:'ally'}});
+  assert.equal(other().side,'ally');
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===ally).side,'ally');
+  assert.ok(validEncounter(current()));
+  assert.throws(()=>run('edit',{contactId:ally,patch:{side:'amigo'}}),/Bando inválido/);
+  assert.throws(()=>run('edit',{contactId:'beacon',patch:{side:'ally'}}),/Bando inválido/);
+  assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });

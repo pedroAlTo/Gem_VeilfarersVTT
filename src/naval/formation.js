@@ -88,3 +88,13 @@ export function arcFacing(n, targetId, sourceId) {
   const index = ((Math.round((target.yaw + bearing) / (Math.PI / 2)) % 4) + 4) % 4;
   return ['fore','starboard','aft','port'][index];
 }
+
+// The range band between any two ships of the scene (v2.74: every ship fires at every other). The
+// crew's ship keeps each contact's own band; two contacts measure the table between them.
+export function bandBetween(n, aId, bId) {
+  if (aId === bId) return BANDS[0];
+  const other = aId === 'own' ? bId : bId === 'own' ? aId : null;
+  if (other) return n.contacts.find(c => c.id === other)?.band ?? null;
+  const poses = flightPoses(n), a = poses.get(aId), b = poses.get(bId);
+  return a && b ? bandAt(distance(a, b)) : null;
+}
