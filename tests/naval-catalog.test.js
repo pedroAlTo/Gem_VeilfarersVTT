@@ -303,3 +303,17 @@ test('el Aurum-Striker tiene modelo propio y conserva la silueta y el escudo de 
   const layers = new Set(model.children.map(part => part.name));
   for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
 });
+
+test('la Krill-Acantis kryllian tiene modelo propio con silueta y escudo de corbeta', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  assert.equal(MODEL_TYPES.krill.fallback, 'corvette');
+  assert.equal(fleet.key('krill'), 'krill');
+  const model = fleet.contact('krill');
+  const size = new Box3().setFromObject(model).getSize(new Vector3());
+  // Long segmented hull, about as long as the corvette and freighter miniatures.
+  assert.ok(size.x > 3.2 && size.x < 4.5, String(size.x));
+  assert.ok(size.x > size.z * 2.5);
+  const layers = new Set(model.children.map(part => part.name));
+  for (const layer of ['paint', 'alloy', 'glass', 'lamp', 'plume']) assert.ok(layers.has(layer), layer);
+});

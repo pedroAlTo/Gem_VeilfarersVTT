@@ -33,6 +33,7 @@ export const MODEL_TYPES = {
   science: { label: 'Nave científica', fallback: 'freighter', file: null },
   hauler: { label: 'Carguero pesado', fallback: 'freighter', file: null },
   corvette: { label: 'Corbeta', fallback: 'corvette', file: null },
+  krill: { label: 'Krill-Acantis (Kryllian)', fallback: 'corvette', build: 'krill', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
   carrier: { label: 'Portanaves', fallback: 'freighter', file: null },

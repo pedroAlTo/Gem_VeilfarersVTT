@@ -4,6 +4,7 @@ import { buildVagrantStar } from './ships/vagrantStar.js';
 import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
 import { buildAurumStriker } from './ships/aurumStriker.js';
+import { buildKrillAcantis } from './ships/krillAcantis.js';
 import { buildWreck, buildHulk } from './ships/wreck.js';
 import { createRockKit, buildAsteroid, buildAsteroidField, buildBelt } from './ships/asteroid.js';
 import { buildStar, buildPlanet, buildMoon, buildNebula } from './ships/celestial.js';
@@ -27,6 +28,7 @@ export function createShipModels(onLoaded = () => {}) {
     if (kind === 'freighter') return freighter.model;
     if (kind === 'fighter') return buildFighter(materials);
     if (kind === 'aurum') return buildAurumStriker(materials);
+    if (kind === 'krill') return buildKrillAcantis(materials);
     if (kind === 'corvette' || kind === 'ship') return buildCrimsonSkarrh(materials).model;
     if (kind === 'wreck') { const wreck = buildWreck(); cleanups.push(wreck.dispose); return wreck.model; }
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }
