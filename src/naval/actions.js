@@ -2,7 +2,7 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing } from './formation.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -203,11 +203,14 @@ function keeperDice(faces) {
 }
 // Where a new miniature goes on the table: the free bearing seen from the crew's ship, with every
 // contact where it stands now (a moved ship included).
-function openBearing(n) {
+function openBearing(n, band = 'Standard', within) {
   const { points, own } = layoutEncounter(n);
   const taken = n.contacts.map(c => points.get(c.id)).filter(Boolean).map(p => Math.atan2(-(p[2] - own[2]), p[0] - own[0]));
-  return freeBearing(n.contacts, 'Standard', taken);
+  return freeBearing(n.contacts, band, taken, within);
 }
+// Planets, stars and nebulae are big: they enter farther out, at Long range, on the far side of the
+// table (behind the enemy as the default camera sees it), like a backdrop.
+const FAR_PROPS = ['planet', 'star', 'nebula'];
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   if (action.order === 'addFighter') {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
@@ -230,7 +233,10 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
     demand(has(PROPS, action.prop), 'Elemento de escena desconocido.');
     demand(action.name === undefined || (typeof action.name === 'string' && action.name.length <= 80), 'Nombre inválido.');
-    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size, bearing: openBearing(n) });
+    demand(action.size === undefined || validSize(action.prop, action.size), 'Escala inválida.');
+    demand(action.look === undefined || validLook(action.prop, action.look), 'Aspecto inválido.');
+    const band = FAR_PROPS.includes(action.prop) ? 'Long' : 'Standard';
+    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size, look: action.look, band, bearing: openBearing(n, band, band === 'Long' ? [Math.PI / 12, Math.PI * 11 / 12] : undefined) });
     n.contacts.push(added);
     return { message: added.name + ' · elemento de escena', contactId: added.id };
   }
@@ -271,8 +277,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     return { message: action.dc === null ? 'DC de maniobra según la carta' : 'DC de maniobra ' + action.dc };
   }
   if (action.order === 'size') {
-    demand(contact && SIZES.includes(action.size), 'Tamaño inválido.');
-    contact.size = action.size;
+    demand(contact && validSize(contact.kind, action.size), 'Tamaño inválido.');
+    contact.size = isProp(contact) ? roundScale(action.size) : action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
   if (action.order === 'edit') return editShip({ n, ship, contact, action });
@@ -344,7 +350,7 @@ export function wreck(n, contact) {
   const name = contact.name;
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
   Object.assign(contact, { kind: 'wreck', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
-  for (const key of ['privateShip', 'model', 'pilotId']) delete contact[key];
+  for (const key of ['privateShip', 'model', 'pilotId', 'stealth']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
   if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
   n.explosion = { revision: n.revision + 1, id: contact.id };
@@ -365,10 +371,34 @@ function editShip({ n, ship, contact, action }) {
     if (own) ship.name = name; else contact.name = name;
     changes.push('nombre');
   }
+  // A scene element (v2.73): any kind of scenery, its look and a free scale.
+  if (!own && isProp(contact) && p.kind !== undefined) {
+    demand(has(PROPS, p.kind), 'Elemento de escena desconocido.');
+    if (contact.kind !== p.kind) {
+      contact.kind = p.kind;
+      if (PROP_LOOKS[p.kind]) contact.look = validLook(p.kind, contact.look) ? contact.look : Object.keys(PROP_LOOKS[p.kind])[0]; else delete contact.look;
+    }
+    changes.push(PROPS[p.kind]);
+  }
+  if (!own && isProp(contact) && p.look !== undefined) {
+    demand(validLook(contact.kind, p.look), 'Aspecto inválido.');
+    contact.look = p.look;
+    changes.push(PROP_LOOKS[contact.kind][p.look]);
+  }
   if (p.size !== undefined) {
-    demand(SIZES.includes(p.size), 'Tamaño de nave inválido.');
-    if (own) ship.size = p.size; else contact.size = p.size; // ships and scene elements alike
-    changes.push('tamaño ×' + p.size);
+    const prop = !own && isProp(contact);
+    demand(prop ? validSize(contact.kind, p.size) : SIZES.includes(p.size), prop ? 'Escala inválida.' : 'Tamaño de nave inválido.');
+    const size = prop ? roundScale(p.size) : p.size;
+    if (own) ship.size = size; else contact.size = size;
+    changes.push((prop ? 'escala ×' : 'tamaño ×') + size);
+  }
+  // Stealth (v2.73): the ship stays on the table, cloaked (a shimmer and its outline) for everyone.
+  if (p.stealth !== undefined) {
+    demand(typeof p.stealth === 'boolean' && (own || contact.kind === 'ship'), 'Solo una nave entra en sigilo.');
+    if (own) { if (p.stealth) n.stealth = true; else delete n.stealth; } else if (p.stealth) contact.stealth = true; else delete contact.stealth;
+    const name = own ? ship.name : contact.name;
+    demand(Object.keys(p).length === 1, 'El sigilo va solo.');
+    return { message: name + (p.stealth ? ' entra en sigilo' : ' sale del sigilo') };
   }
   if (!own && p.hidden !== undefined) { contact.hidden = p.hidden === true; contact.locked = contact.locked && !contact.hidden; changes.push(contact.hidden ? 'oculta' : 'visible'); }
   if (!own && p.remove === true) {
@@ -406,7 +436,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   const map = store.getActiveMap(), current = map?.naval;
   demand(current && map.id === action.mapId && current.revision === action.revision && current.round === action.round, 'La escena o la ronda ha cambiado. Revisa la orden.');
   demand(store.sessionRole !== 'player' && !store.state.roomPaused, 'La sala está en pausa.');
-  const n = structuredClone(current), ship = structuredClone(store.state.starship);
+  const n = materializeScenery(structuredClone(current)), ship = structuredClone(store.state.starship);
   ship.systems ||= { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 };
   const contact = n.contacts.find(c => c.id === action.contactId);
   let turn;
@@ -477,7 +507,7 @@ export function closeNavalRound(store) {
   if (store.sessionRole === 'player' || store.state.userRole !== 'keeper') return false;
   const map = store.getActiveMap(), current = map?.naval;
   if (!current) return false;
-  const n = structuredClone(current), ship = structuredClone(store.state.starship);
+  const n = materializeScenery(structuredClone(current)), ship = structuredClone(store.state.starship);
   ship.systems ||= { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 };
   recover(ship);
   if (ship.compensated) heat(ship, -1);

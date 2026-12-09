@@ -32,6 +32,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       }
       e.canMove=movable.includes(id);
       e.beacon=item.beacon;
+      e.wide=!!item.wide;
       e.canSelect=item.canSelect!==false;
       e.bubble.scale.set(...item.scale);
       shields.paint(e.bubble,item);
@@ -95,7 +96,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const p=handles.pointer(e), ray=handles.cast(p);
     const roots=new Map([...ships.values()].map(s=>[s.object,s]));
     for(const h of ray.intersectObjects([...roots.keys()],true)) {
-      if(h.object.name==='plume') continue;
+      // Glows, haloes and gas decorate: a ship behind them still takes the click.
+      if(h.object.name==='plume' || h.object.userData.noPick) continue;
       let node=h.object;
       while(node && !roots.has(node)) node=node.parent;
       if(node) return roots.get(node);
@@ -103,6 +105,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     // A small minimum hit area for distant miniatures.
     let nearest, limit=17;
     for(const entry of ships.values()) {
+      // A belt's centre is empty space (often under a ship): it is picked by its rocks only.
+      if(entry.wide) continue;
       if(Math.abs(entry.object.position.clone().project(camera()).z)>1) continue;
       const d=handles.screen(entry.object.position).distanceTo(p);
       if(d<limit){nearest=entry;limit=d;}

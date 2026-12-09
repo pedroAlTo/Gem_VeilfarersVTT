@@ -5,7 +5,7 @@ import * as T from 'three';
 // craters), with a procedural regolith texture used as colour and relief. No image to download.
 
 // Seeded value noise in 3D, smooth enough for the shape and cheap enough to build at load.
-function hash(x, y, z, seed) {
+export function hash(x, y, z, seed) {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647) ^ Math.imul(seed, 144665);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
@@ -19,7 +19,7 @@ function noise3(x, y, z, seed) {
   const x01 = lerp(c(0, 0, 1), c(1, 0, 1), xf), x11 = lerp(c(0, 1, 1), c(1, 1, 1), xf);
   return lerp(lerp(x00, x10, yf), lerp(x01, x11, yf), zf);
 }
-const fbm = (x, y, z, seed, octaves = 4) => {
+export const fbm = (x, y, z, seed, octaves = 4) => {
   let sum = 0, amp = .5, f = 1;
   for (let i = 0; i < octaves; i++) { sum += amp * noise3(x * f, y * f, z * f, seed + i * 31); amp *= .5; f *= 2.03; }
   return sum;
@@ -115,5 +115,23 @@ export function buildAsteroidField(kit) {
     rock.scale.setScalar(i === 0 ? .55 : .16 + ((i * 5) % 7) * .05);
     model.add(rock);
   }
+  return model;
+}
+
+// The asteroid belt around the encounter, now a scene element of its own (v2.73, user: «los
+// asteroides que hay precargados no son seleccionables»): 36 rocks in four instanced batches on a
+// ring of radius ~13–17 around its centre. The Keeper selects it, moves it, scales it or removes it.
+export const BELT_RADIUS = 15;
+export function buildBelt(kit) {
+  const model = new T.Group(), obj = new T.Object3D();
+  model.name = 'belt';
+  const batches = kit.shapes.map((shape, i) => { const mesh = new T.InstancedMesh(shape, i === 3 ? kit.dark : kit.rock, 9); model.add(mesh); return mesh; });
+  for (let i = 0; i < 36; i++) {
+    const a = i * 2.39996, r = 13 + (i % 7) * .72 + ((i * 13) % 5) * .35;
+    obj.position.set(r * Math.cos(a), -2.2 + (i % 5) * .9, r * Math.sin(a)); obj.rotation.set(i * .32, a, i * .17);
+    const k = .16 + ((i * 7) % 9) * .05; obj.scale.set(k * (1 + (i % 3) * .25), k, k * (1 + (i % 2) * .3)); obj.updateMatrix();
+    batches[i % 4].setMatrixAt(Math.floor(i / 4), obj.matrix);
+  }
+  batches.forEach(mesh => mesh.computeBoundingSphere());
   return model;
 }

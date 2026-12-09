@@ -114,11 +114,14 @@ export function createEncounter(tokens, mapId, selectedId) {
           shieldArcs: { fore: 6, aft: 6, port: 6, starboard: 6, maxPerArc: 6 },
           systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: ['pulse', 'missile'], acted: {}, firedThisRound: false } },
       { id: 'beacon', name: 'Baliza', kind: 'beacon', band: 'Long', bearing: 2.36, locked: false, visibleDamage: false },
+      beltContact([]),
     ],
+    scenery: 1,
   };
 }
 // Whitelist both levels so a future Keeper-only field cannot enter a room snapshot.
-export function publicEncounter(n) {
+export function publicEncounter(scene) {
+  const n = withScenery(scene);
   const { version, revision, round, drive, heading, crew, spent, note } = n;
   const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
@@ -128,9 +131,10 @@ export function publicEncounter(n) {
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
-    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra,
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, roundSpotlight, roundOut, ...rest }) =>
-      ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(SIZES.includes(size) ? { size } : {}), band, locked, visibleDamage, bearing,
+    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, roundSpotlight, roundOut, ...rest }) =>
+      ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -139,9 +143,38 @@ export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 // A wreck is the debris an enemy leaves at 0 Hull: fixed like a beacon, never a target.
 // Scene elements the Keeper places to build the scene (v2.72): space debris, a destroyed ship,
 // one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
-export const KINDS = ['ship', 'beacon', 'wreck', 'hulk', 'asteroid', 'field'];
-export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides', beacon: 'Baliza' };
+// v2.73: the asteroid belt (once a fixed backdrop) is one of them, plus nebulae, stars, planets and moons.
+export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
+  belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
+export const KINDS = ['ship', ...Object.keys(PROPS)];
 export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind);
+// The look of a star, a planet or a nebula (its colours and surface), chosen by the Keeper.
+export const PROP_LOOKS = {
+  star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
+  planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },
+  nebula: { violet: 'Violeta', blue: 'Azul', crimson: 'Carmesí', green: 'Esmeralda' },
+};
+export const validLook = (kind, look) => typeof look === 'string' && !!PROP_LOOKS[kind] && Object.hasOwn(PROP_LOOKS[kind], look);
+// Ships keep the token sizes of the sheet; a scene element scales freely (v2.73, «control de escala»).
+export const PROP_SCALE = { min: 0.2, max: 12, step: 0.1 };
+export const validSize = (kind, size) => Object.hasOwn(PROPS, kind)
+  ? Number.isFinite(size) && size >= PROP_SCALE.min && size <= PROP_SCALE.max : SIZES.includes(size);
+// The belt that surrounds every encounter. Scenes from before v2.73 drew it as a fixed backdrop: they
+// show it as a contact (withScenery) and store it on their first change (materializeScenery).
+function beltContact(contacts) {
+  return { id: contacts.some(c => c.id === 'belt') ? freeId(contacts, 'belt') : 'belt', name: PROPS.belt, kind: 'belt',
+    band: 'Standard', bearing: 0, locked: false, visibleDamage: false, pose: { x: 0, y: 0, z: 0, yaw: 0 } };
+}
+export function withScenery(n) {
+  if (!n || n.scenery || !Array.isArray(n.contacts) || n.contacts.length >= 64) return n;
+  return { ...n, contacts: [...n.contacts, beltContact(n.contacts)] };
+}
+export function materializeScenery(n) {
+  if (!n || n.scenery) return n;
+  if (n.contacts.length < 64) n.contacts.push(beltContact(n.contacts));
+  n.scenery = 1;
+  return n;
+}
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
@@ -149,7 +182,7 @@ export function validEncounter(n) {
   if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
       (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
       !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
-      !(n.overclock === undefined || short(n.overclock)) ||
+      !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
         Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
@@ -162,7 +195,7 @@ export function validEncounter(n) {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
-        !BANDS.includes(c.band) || (c.size !== undefined && !SIZES.includes(c.size)) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
@@ -197,19 +230,23 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
 }
 // Where a new miniature goes: the bearing farthest from every other contact on its band, so it does
 // not land on top of a ship (the Keeper then drags it where the scene needs it).
-export function freeBearing(contacts, band = 'Standard', taken = null) {
+// `within` limits the candidates to an arc of bearings ([from, to], radians).
+export function freeBearing(contacts, band = 'Standard', taken = null, within = [-Math.PI, Math.PI]) {
   const near = taken || contacts.filter(c => !c.pose && (c.band === band || !BANDS.includes(band))).map(c => c.bearing);
   const gap = a => near.reduce((min, b) => Math.min(min, Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))), Math.PI);
   let best = 0, bestGap = -1;
-  for (let i = 0; i < 24; i++) { const a = -Math.PI + i * Math.PI / 12; if (gap(a) > bestGap + 1e-9) { best = a; bestGap = gap(a); } }
+  for (let i = 0; i < 24; i++) { const a = -Math.PI + i * Math.PI / 12; if (a >= within[0] && a <= within[1] && gap(a) > bestGap + 1e-9) { best = a; bestGap = gap(a); } }
   return best;
 }
 // A scene element the Keeper places (chatarra, nave destruida, asteroide, campo de asteroides, baliza).
-export function createPropContact(contacts, kind, { name, size, band, bearing } = {}) {
+export function createPropContact(contacts, kind, { name, size, look, band, bearing } = {}) {
   if (!Object.hasOwn(PROPS, kind)) throw new Error('Elemento de escena desconocido.');
   const count = contacts.filter(c => c.kind === kind).length;
+  const fallbackLook = PROP_LOOKS[kind] && Object.keys(PROP_LOOKS[kind])[0];
   return { id: freeId(contacts, kind), name: String(name || PROPS[kind] + (count ? ' ' + (count + 1) : '')).trim().slice(0, 80), kind,
-    ...(SIZES.includes(size) ? { size } : {}), band: BANDS.includes(band) ? band : 'Standard',
+    ...(validSize(kind, size) ? { size: roundScale(size) } : {}), ...(fallbackLook ? { look: validLook(kind, look) ? look : fallbackLook } : {}),
+    band: BANDS.includes(band) ? band : 'Standard',
     bearing: Number.isFinite(bearing) ? bearing : freeBearing(contacts, band), locked: false, visibleDamage: false };
 }
+export const roundScale = size => Math.round(size * 100) / 100;
 export { MODEL_TYPES };

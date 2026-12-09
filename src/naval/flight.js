@@ -1,7 +1,8 @@
-import { crewEligible, isProp } from './encounter.js';
+import { crewEligible, isProp, materializeScenery } from './encounter.js';
 import { validPose } from './pose.js';
 import { freezePositions, place } from './formation.js';
 import { newCombatState } from '../spaceCombatState.js';
+import { roundKeyOf } from '../roundTracker.js';
 
 const isKeeper = store => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const pilotOf = (n,id) => id === 'own' ? n.crew?.pilot ?? n.pilotId : n.contacts.find(c=>c.id===id)?.pilotId;
@@ -42,6 +43,7 @@ export function resolveFlight(store,a) {
   if (!map || map.id !== a.mapId || (!ares && a.scope !== 'naval') ||
       store.sessionRole === 'player' || store.state.roomPaused) throw new Error('Mesa no disponible.');
   const n = structuredClone(ares ? ship.combat ?? newCombatState() : map.naval);
+  if (!ares) materializeScenery(n); // a scene from before v2.73 stores its asteroid belt now
   if (!n || n.round !== a.round || !validPose(a.pose)) throw new Error('Comprueba la ronda y el destino.');
   const item = a.shipId === 'own' ? n : n.contacts.find(c=>c.id===a.shipId);
   if (!item || (isProp(item) && (ares || a.type !== 'KEEPER_SHIP_MOVE')) || item.hidden || (item.flightSeq || 0) !== a.seq)
@@ -56,6 +58,8 @@ export function resolveFlight(store,a) {
   }
   freezePositions(n,ares);
   place(n,item,a.pose,ares);
+  // Moving a ship is its Spotlight in this round: the round control shows it in gold (v2.73).
+  if (!ares && item !== n && item.kind === 'ship') { item.roundSpotlight = roundKeyOf(map); delete item.roundOut; }
   const reference = n.contacts.find(c=>c.id===n.targetContactId) ||
     n.contacts.find(c=>!c.hidden && !isProp(c));
   const starship = {...ship,rangeBand:reference?.band ?? ship.rangeBand};

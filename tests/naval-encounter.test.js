@@ -71,8 +71,9 @@ test('solo el Keeper despliega cazas y la campaña mantiene cada uno independien
   assert.throws(()=>performGameAction(order,store),/cambiado/);
   const next = run('addFighter');
   assert.notEqual(contactId,next.contactId);
-  assert.deepEqual(current().contacts.slice(0,2),original);
-  const [a,b] = current().contacts.slice(2);
+  const fighter = c => c.id.startsWith('fighter-');
+  assert.deepEqual(current().contacts.filter(c=>!fighter(c)),original);
+  const [a,b] = current().contacts.filter(fighter);
   assert.notEqual(a.bearing,b.bearing);
   assert.equal(a.privateShip.maxHull,10);
   assert.equal(a.privateShip.evasion,16);
@@ -167,7 +168,8 @@ test('el Keeper edita cualquier nave desde su ficha', async () => {
   run('edit',{contactId:'beacon',patch:{hidden:true}});
   assert.equal(publicEncounter(current()).contacts.some(c=>c.id==='beacon'),false);
   run('edit',{contactId:'beacon',patch:{remove:true}});
-  assert.deepEqual(current().contacts.map(c=>c.id),['skarrh']);
+  assert.deepEqual(current().contacts.map(c=>c.id),['skarrh','belt']);
+  run('edit',{contactId:'belt',patch:{remove:true}});
   assert.throws(()=>run('edit',{contactId:'skarrh',patch:{remove:true}}),/al menos/);
   store.state.userRole='player';
   assert.throws(()=>run('edit',{contactId:'skarrh',patch:{hull:1}}),/Keeper/);
@@ -321,7 +323,7 @@ test('dos pilotos pueden soltar a la vez, sin mover balizas ni saltarse la pausa
   assert.deepEqual(movableShips(store,current()),['own','fighter-1']);
   assert.equal(flightCommand(store,current(),'naval','own',destination).actorId,tokens[1].id);
   performGameAction(b,store);
-  assert.equal(current().contacts[2].band,'Adjacent');
+  assert.equal(current().contacts.find(c=>c.id==='fighter-1').band,'Adjacent');
   store.state.userRole='keeper';
   // The Keeper places scene elements (v2.72): the beacon moves.
   performGameAction(fly('beacon'),store);
@@ -355,8 +357,8 @@ test('la autoridad valida pilotos por conexión y la reconexión no revela las f
   assert.ok((await send({actorId:tokens[1].id})).error);
   assert.equal((await send({})).result.seq,1);
   assert.ok((await send({})).error);
-  current().contacts[2].pose.privateNote='NO';
-  const restored=validateCampaign(host.snapshotFor('peer')).maps[0].naval.contacts[2];
+  current().contacts.find(c=>c.id==='fighter-1').pose.privateNote='NO';
+  const restored=validateCampaign(host.snapshotFor('peer')).maps[0].naval.contacts.find(c=>c.id==='fighter-1');
   assert.deepEqual(restored.pose,pose);
   assert.equal(restored.pilotId,tokens[0].id);
   assert.equal(restored.privateShip,undefined);

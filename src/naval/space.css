@@ -22,6 +22,8 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-map { background: linear-gradient(180deg,#090c2112,#0c102000 55%,#0b0d1e85); }
 .nv-map canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .nav-labels,.nv-hud { pointer-events: none; }
+/* V hides the texts over the scene (names, arcs) — v2.73. */
+.naval-screen.nv-no-labels .nav-labels { display: none; }
 .nv-hud { z-index: 3; }
 .nv-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .naval-screen button { font: inherit; color: inherit; line-height: 1.15; cursor: pointer; }
@@ -90,6 +92,15 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-row-btns button { font-size: 11px; padding: 3px 7px; }
 .nv-size { display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
 .nv-size vf-select { min-width: 0; width: 100%; }
+/* Scene elements (v2.73): type, look and a free scale, edited in place by the Keeper. */
+.nv-prop-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nv-scale { grid-column: 1 / -1; display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
+.nv-scale b { color: #fff; font-variant-numeric: tabular-nums; }
+.nv-scale-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; }
+.nv-scale input[type="range"] { width: 100%; accent-color: var(--nv-cyan); min-width: 0; }
+.nv-add-looks { display: flex; flex-wrap: wrap; gap: 6px; }
+.nv-add-scale-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.nv-add-scale-row input { width: 100%; }
 .nv-crew-head { display: flex; justify-content: space-between; align-items: center; }
 .nv-crew-head button { font-size: 10px; padding: 2px 6px; }
 .nv-crew-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; margin-top: 3px; }

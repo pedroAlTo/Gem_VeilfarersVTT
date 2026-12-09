@@ -4,7 +4,8 @@ import { buildVagrantStar } from './ships/vagrantStar.js';
 import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
 import { buildWreck, buildHulk } from './ships/wreck.js';
-import { createRockKit, buildAsteroid, buildAsteroidField } from './ships/asteroid.js';
+import { createRockKit, buildAsteroid, buildAsteroidField, buildBelt } from './ships/asteroid.js';
+import { buildStar, buildPlanet, buildMoon, buildNebula } from './ships/celestial.js';
 import { MODEL_TYPES } from './shipCatalog.js';
 
 // Where the 3D models of each hull type live once they exist (v2.72, user: «vamos a añadir más
@@ -29,6 +30,11 @@ export function createShipModels(onLoaded = () => {}) {
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }
     if (kind === 'asteroid') return buildAsteroid(rocks);
     if (kind === 'field') return buildAsteroidField(rocks);
+    if (kind === 'belt') return buildBelt(rocks);
+    // Scenery with a look («planet:gas», «star:red»…): one template per look.
+    const [base, look] = kind.split(':');
+    const scenery = { star: buildStar, planet: buildPlanet, nebula: buildNebula, moon: () => buildMoon(rocks) }[base];
+    if (scenery) { const made = scenery(look); cleanups.push(made.dispose); return made.model; }
     return new T.Mesh(new T.OctahedronGeometry(.25),materials.beacon);
   };
   function template(kind) {

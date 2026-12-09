@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
 import { SHIP_CATALOG, SHIP_WEAPONS, MODEL_TYPES, mountRatingFor, familiesFor, shipById, validModel } from '../src/naval/shipCatalog.js';
-import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, shipWeapons, PROPS } from '../src/naval/encounter.js';
+import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
 import { roundRoster, resetRoundState } from '../src/roundTracker.js';
 import { applyCatalog, shipSheet, validSheetFields } from '../src/starshipSheetData.js';
-import { movableShips } from '../src/naval/flight.js';
+import { movableShips, flightCommand } from '../src/naval/flight.js';
 import { createShipModels } from '../src/naval/models.js';
 import { Box3, Vector3 } from 'three';
 
@@ -91,7 +91,7 @@ test('el Keeper coloca elementos de escena que solo él mueve y nunca son objeti
   const { store, current, run } = await table();
   for (const prop of Object.keys(PROPS)) run('addProp', { prop, size: 1.5 });
   const props = current().contacts.filter(c => c.kind !== 'ship');
-  assert.equal(props.length, Object.keys(PROPS).length + 1); // + the scene's beacon
+  assert.equal(props.length, Object.keys(PROPS).length + 2); // + the scene's beacon and asteroid belt
   assert.ok(validEncounter(current()));
   const field = props.find(c => c.kind === 'field');
   assert.equal(field.name, 'Campo de asteroides'); assert.equal(field.size, 1.5);
@@ -99,11 +99,79 @@ test('el Keeper coloca elementos de escena que solo él mueve y nunca son objeti
   store.state.userRole = 'player';
   assert.ok(!movableShips(store, current()).includes(field.id));
   store.state.userRole = 'keeper';
-  assert.throws(() => run('addProp', { prop: 'planet' }), /desconocido/);
+  assert.throws(() => run('addProp', { prop: 'galaxy' }), /desconocido/);
   assert.throws(() => run('enemyFire', { contactId: field.id, weapon: 'pulse' }), /nave enemiga activa/);
   // A prop's size is edited like a ship's.
   run('edit', { contactId: field.id, patch: { size: 2.5 } });
   assert.equal(current().contacts.find(c => c.id === field.id).size, 2.5);
+});
+
+test('estrellas, planetas y nebulosas con aspecto, escala libre y todo editable por el Keeper', async () => {
+  const { store, current, run } = await table();
+  const { contactId } = run('addProp', { prop: 'planet', look: 'gas', size: 3.4, name: 'Kharon' });
+  let planet = current().contacts.find(c => c.id === contactId);
+  assert.deepEqual([planet.kind, planet.look, planet.size, planet.name], ['planet', 'gas', 3.4, 'Kharon']);
+  const star = run('addProp', { prop: 'star' }).contactId;
+  assert.equal(current().contacts.find(c => c.id === star).look, 'yellow'); // a default look
+  assert.throws(() => run('addProp', { prop: 'planet', look: 'red' }), /Aspecto/);
+  assert.throws(() => run('addProp', { prop: 'nebula', size: 40 }), /Escala/);
+  // Everything is editable: type, look and scale (free, not the ship sizes).
+  run('edit', { contactId, patch: { look: 'ocean' } });
+  run('edit', { contactId, patch: { size: 0.73 } });
+  planet = current().contacts.find(c => c.id === contactId);
+  assert.deepEqual([planet.look, planet.size], ['ocean', 0.73]);
+  run('edit', { contactId, patch: { kind: 'nebula' } });
+  planet = current().contacts.find(c => c.id === contactId);
+  assert.deepEqual([planet.kind, planet.look], ['nebula', Object.keys(PROP_LOOKS.nebula)[0]]);
+  run('edit', { contactId, patch: { kind: 'moon' } });
+  assert.equal(current().contacts.find(c => c.id === contactId).look, undefined);
+  assert.throws(() => run('edit', { contactId, patch: { kind: 'ship' } }), /desconocido/);
+  assert.throws(() => run('edit', { contactId, patch: { size: 0.05 } }), /Escala/);
+  // A ship keeps the sheet's sizes.
+  assert.throws(() => run('edit', { contactId: 'skarrh', patch: { size: 0.73 } }), /Tamaño/);
+  assert.ok(validEncounter(current()));
+  const seen = publicEncounter(current()).contacts.find(c => c.id === contactId);
+  assert.equal(seen.size, 0.73);
+  assert.ok(validateCampaign({ ...store.state }) !== false);
+});
+
+test('sigilo: la nave queda en la mesa camuflada y moverla cuenta como su Spotlight', async () => {
+  const { store, current, run } = await table();
+  run('edit', { contactId: 'skarrh', patch: { stealth: true } });
+  assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, true);
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === 'skarrh').stealth, true); // players see the cloak
+  run('edit', { contactId: 'own', patch: { stealth: true } });
+  assert.equal(current().stealth, true);
+  assert.ok(validEncounter(current()));
+  assert.throws(() => run('edit', { contactId: 'beacon', patch: { stealth: true } }), /Solo una nave/);
+  run('edit', { contactId: 'skarrh', patch: { stealth: false } });
+  assert.equal(current().contacts.find(c => c.id === 'skarrh').stealth, undefined);
+  // The Keeper moves an enemy ship: it has acted this round (gold on the round control).
+  const map = () => store.getActiveMap();
+  assert.ok(!roundRoster(map(), store.state.tokens).entries.find(x => x.contactId === 'skarrh').done);
+  const skarrh = current().contacts.find(c => c.id === 'skarrh');
+  performGameAction(flightCommand(store, current(), 'naval', 'skarrh', { x: 3, y: 2, z: 0, yaw: 1 }), store);
+  assert.ok(roundRoster(map(), store.state.tokens).entries.find(x => x.contactId === 'skarrh').done);
+  assert.equal(skarrh.roundSpotlight, undefined); // the stored scene changed, not the old copy
+});
+
+test('el cinturón de asteroides es un elemento de escena, también en escenas anteriores', async () => {
+  const { store, current, run } = await table();
+  assert.ok(current().contacts.some(c => c.kind === 'belt'));
+  // A scene from before v2.73: no belt stored, it is shown and stored on the first change.
+  const old = store.getActiveMap().naval = structuredClone(current());
+  old.contacts = old.contacts.filter(c => c.kind !== 'belt'); delete old.scenery;
+  assert.ok(validEncounter(old));
+  assert.ok(withScenery(old).contacts.some(c => c.kind === 'belt'));
+  assert.ok(publicEncounter(old).contacts.some(c => c.kind === 'belt'));
+  assert.ok(movableShips(store, withScenery(old)).includes('belt'));
+  run('edit', { contactId: 'belt', patch: { size: 1.6 } });
+  assert.equal(current().scenery, 1);
+  assert.equal(current().contacts.find(c => c.id === 'belt').size, 1.6);
+  // Removed, it stays gone (also for the players).
+  run('edit', { contactId: 'belt', patch: { remove: true } });
+  assert.ok(!publicEncounter(current()).contacts.some(c => c.kind === 'belt'));
+  assert.ok(!withScenery(current()).contacts.some(c => c.kind === 'belt'));
 });
 
 test('cada nave aparece en el control de ronda y queda marcada al actuar con ella', async () => {
@@ -163,7 +231,8 @@ test('la ficha aplica una nave del libro con su Mount Rating y valida los campos
 test('cada tipo de casco y cada elemento de escena tiene modelo 3D (provisional mientras no haya archivo)', t => {
   const fleet = createShipModels();
   t.after(() => fleet.dispose());
-  for (const kind of [...Object.keys(MODEL_TYPES), ...Object.keys(PROPS)]) {
+  const looks = Object.entries(PROP_LOOKS).flatMap(([kind, list]) => Object.keys(list).map(look => kind + ':' + look));
+  for (const kind of [...Object.keys(MODEL_TYPES), ...Object.keys(PROPS), ...looks]) {
     const model = fleet.contact(kind);
     const size = new Box3().setFromObject(model).getSize(new Vector3());
     assert.ok(size.x > .3 && Number.isFinite(size.x), kind);

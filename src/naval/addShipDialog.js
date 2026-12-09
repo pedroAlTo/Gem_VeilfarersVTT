@@ -1,7 +1,7 @@
 // «Añadir nave» (v2.72, user request: «Añadir una nave abre una ventana donde se elige: modelo 3d,
 // tamaño, nombre, y un selector para las naves actualmente en el libro»). Opened from the Roster
 // («+ NAVE») and from the contact list of the naval scene. A second tab places scene elements
-// (space debris, a destroyed ship, asteroids, a beacon) to build the scene.
+// (space debris, a destroyed ship, asteroids, a belt, nebulae, stars, planets, moons, a beacon) to build the scene.
 // The ship enters through the naval scene's authority (NAVAL_KEEPER · addShip / addProp).
 import './space.css';
 import { store } from '../state.js';
@@ -10,7 +10,7 @@ import { dossierDialog } from '../dossierDialog.js';
 import { escapeHTML as e, notify } from '../ui.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
 import { SHIP_CATALOG, CATALOG_GROUPS, MODEL_TYPES, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById } from './shipCatalog.js';
-import { WEAPONS, PROPS, BANDS, SIZES } from './encounter.js';
+import { WEAPONS, PROPS, PROP_LOOKS, PROP_SCALE, BANDS } from './encounter.js';
 
 const keeper = () => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const option = (value, label, selected = false, disabled = false) => `<option value="${e(value)}"${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}>${e(label)}</option>`;
@@ -69,12 +69,14 @@ export function openAddShip({ tab = 'ship' } = {}) {
       <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Añadir nave</button></div>
     </form>
     <form class="nv-add-form" data-pane="prop" hidden>
-      <p class="dossier-muted">Elementos fijos para formar la escena: solo el Keeper los coloca y los mueve (arrástralos en la escena). Nunca son objetivo.</p>
+      <p class="dossier-muted">Elementos fijos para formar la escena: solo el Keeper los coloca, los mueve (arrástralos en la escena) y los edita (tipo, aspecto, escala). Nunca son objetivo.</p>
       <div class="nv-add-props">${Object.entries(PROPS).map(([id, label], i) => `<label class="nv-add-prop"><input type="radio" name="prop" value="${e(id)}"${i === 0 ? ' checked' : ''}><span>${e(label)}</span></label>`).join('')}</div>
       <div class="form-row">
         <label class="dossier-field"><span>Nombre (opcional)</span><input class="hud-input" data-f="propName" maxlength="60"></label>
-        <label class="dossier-field"><span>Tamaño</span><vf-select class="hud-select" data-f="propSize">${sizeOptions(1)}</vf-select></label>
+        <label class="dossier-field" data-look-field><span>Aspecto</span><vf-select class="hud-select" data-f="propLook"></vf-select></label>
       </div>
+      <label class="dossier-field"><span>Escala <b data-f="propScaleOut">×1.0</b></span>
+        <span class="nv-add-scale-row"><input type="range" data-f="propScale" min="${PROP_SCALE.min}" max="${PROP_SCALE.max}" step="${PROP_SCALE.step}" value="1"></span></label>
       <p class="dossier-error" role="alert"></p>
       <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Colocar en la escena</button></div>
     </form>`, 'nv-add-dialog');
@@ -104,7 +106,15 @@ export function openAddShip({ tab = 'ship' } = {}) {
     $('.nv-add-weapons legend small').textContent = `· ${weapons.filter(Boolean).length}/${weapons.length} hardpoints · familias ${familiesFor(tier).join(', ')}`;
     $('.nv-add-weapons > div').innerHTML = weapons.map((id, i) => `<label class="dossier-field"><span>Montura ${i + 1}</span><vf-select class="hud-select" data-weapon="${i}">${weaponOptions(tier, id)}</vf-select></label>`).join('');
   }
+  // The look of a star, a planet or a nebula; other elements have none.
+  function applyProp() {
+    const kind = modal.querySelector('input[name="prop"]:checked')?.value, looks = PROP_LOOKS[kind];
+    $('[data-look-field]').hidden = !looks;
+    if (looks) { const first = Object.keys(looks)[0]; field('propLook').innerHTML = Object.entries(looks).map(([id, label]) => option(id, label, id === first)).join(''); field('propLook').value = first; }
+  }
+  modal.addEventListener('input', event => { if (event.target.dataset.f === 'propScale') field('propScaleOut').textContent = '×' + Number(event.target.value).toFixed(1); });
   modal.addEventListener('change', event => {
+    if (event.target.name === 'prop') { applyProp(); return; }
     const target = event.target.closest('[data-f], [data-weapon]');
     if (!target) return;
     if (target.dataset.f === 'catalog') applyBook();
@@ -132,10 +142,12 @@ export function openAddShip({ tab = 'ship' } = {}) {
   };
   $('[data-pane="prop"]').onsubmit = event => {
     event.preventDefault();
-    const prop = modal.querySelector('input[name="prop"]:checked')?.value, name = field('propName').value.trim(), size = Number(field('propSize').value);
-    send(event.target, { order: 'addProp', prop, ...(name ? { name } : {}), ...(SIZES.includes(size) ? { size } : {}) });
+    const prop = modal.querySelector('input[name="prop"]:checked')?.value, name = field('propName').value.trim(), size = Number(field('propScale').value);
+    const look = PROP_LOOKS[prop] ? field('propLook').value : undefined;
+    send(event.target, { order: 'addProp', prop, ...(name ? { name } : {}), ...(size !== 1 ? { size } : {}), ...(look ? { look } : {}) });
   };
   applyBook();
+  applyProp();
   showTab(tab);
   return modal;
 }

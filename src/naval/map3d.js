@@ -4,10 +4,14 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
-import { ARCS, SIZES, bandLabel, MODEL_TYPES } from './encounter.js';
+import { createCloak } from './cloak.js';
+import { ARCS, bandLabel, MODEL_TYPES } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
-const sized = size => SIZES.includes(size) ? size : 1;
+// Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
+const sized = size => Number.isFinite(size) && size > 0 ? size : 1;
+// Where the name of each scene element floats, above a model of scale 1.
+const LIFT = { beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
 function trace(points, color, opacity, dashed = false) {
   const opt = { color, transparent: true, opacity, depthWrite:false };
   const mat = dashed ? new T.LineDashedMaterial({ ...opt,dashSize:.18,gapSize:.13 }) : new T.LineBasicMaterial(opt);
@@ -30,6 +34,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   // The crew's ship: a holder that keeps its place in the scene while its hull model can change
   // (the 3D model chosen on the Starship Sheet, v2.72).
   const own = new T.Group();
+  const cloak = createCloak();
   let ownKey = 'freighter', ownBody = models.own;
   own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
@@ -37,17 +42,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
   const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
   const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
-  // The asteroid belt around the encounter (v2.72): lumpy, cratered rock with a regolith texture,
-  // four shapes in instanced batches, each rock turned and stretched its own way.
-  const obj=new T.Object3D(), belt=new T.Group();
-  for(let i=0;i<36;i++){
-    const shape=i%4, batch=belt.children[shape] || belt.add(new T.InstancedMesh(models.rocks.shapes[shape],shape===3?models.rocks.dark:models.rocks.rock,9)).children[shape];
-    const a=i*2.39996,r=13+(i%7)*.72+((i*13)%5)*.35;
-    obj.position.set(r*Math.cos(a),-2.2+(i%5)*.9,r*Math.sin(a));obj.rotation.set(i*.32,a,i*.17);
-    const k=.16+((i*7)%9)*.05;obj.scale.set(k*(1+(i%3)*.25),k,k*(1+(i%2)*.3));obj.updateMatrix();
-    batch.setMatrixAt(Math.floor(i/4),obj.matrix);
-  }
-  scene.add(belt);
+  // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
   const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
   const focus=new T.Vector3(-3.5,0,1.5);
@@ -143,11 +138,12 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (age < 1) invalidate(); else flashStarted = null;
     }
     flight.tick();
+    if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
     const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
     for(const [node,point,lift,anchor] of bindings) {
       // Keep names above the arc labels even as the camera orbits or looks straight down.
-      if (anchor && (flight.selected===anchor.id || flight.dragging)) {node.hidden=true;continue;}
+      if (anchor && !anchor.keep && (flight.selected===anchor.id || flight.dragging)) {node.hidden=true;continue;}
       const p=point.clone();
       if(anchor) p.applyQuaternion(anchor.body.quaternion).add(anchor.body.position);
       p.addScaledVector(up,lift).project(camera);
@@ -194,17 +190,18 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       const plume = ownBody.getObjectByName('plume'); if (plume && ownBody !== models.own) plume.visible = false;
       own.add(ownBody); ownKey = nextOwnKey;
     }
+    cloak.apply(ownBody, next.n.stealth === true);
     const ownSize=sized(next.ship.size);
     own.scale.setScalar(ownSize);
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
       scale:[2.04,.94,1.34].map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
-    label(next.ship.name,own.position,'ally',null,2.14*ownSize);
+    label(next.ship.name+(next.n.stealth?' · SIGILO':''),own.position,'ally',null,2.14*ownSize);
     arcs('own',own,2.06*ownSize,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
     for(const c of next.n.contacts){
       let m=contacts.get(c.id);
       // A ship draws its hull type (model of its own, or the provisional one); a scene element its kind.
-      const kind = c.kind === 'ship' ? c.model || 'ship' : c.kind, key = models.key(kind);
+      const kind = c.kind === 'ship' ? c.model || 'ship' : c.look ? c.kind + ':' + c.look : c.kind, key = models.key(kind);
       if (m?.userData.key !== key) {
         if (m) ships.remove(m);
         m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
@@ -213,13 +210,17 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
       const k=sized(c.size);
       m.scale.setScalar(k);
+      cloak.apply(m, c.kind === 'ship' && c.stealth === true);
       const small = key === 'fighter' || key.startsWith('fighter@') || (c.kind === 'ship' && c.model && MODEL_TYPES[c.model]?.fallback === 'fighter');
       const radius = (small ? 1.34 : 1.7)*k;
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
-      const lift = c.kind==='beacon'?.42:c.kind==='wreck'?.7*k:c.kind==='asteroid'?1.25*k:c.kind==='field'?1.1*k:radius+.32;
-      label(c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':''),m.position,beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile',c.id,lift);
-      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,slots,highlight:active,
+      const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
+      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?' · SIGILO':''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
+      // The belt's name rides on its ring, not on its centre (where a ship usually sits).
+      if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,c.id,0,{id:c.id,body:m,keep:true});
+      else label(copy,m.position,tone,c.id,lift);
+      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',slots,highlight:active,
         enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
@@ -235,5 +236,5 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
     dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
-      scene.remove(ships);models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
+      scene.remove(ships);cloak.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }
