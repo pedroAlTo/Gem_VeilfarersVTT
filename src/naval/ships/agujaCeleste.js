@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder } from './geometry.js';
+import { HullBuilder, chamferedBox } from './geometry.js';
 import { paint, alloy, glass, lamp, clear } from './materials.js';
 
 // Aguja-Celeste: human vertical orbital metropolis. A tall parabolic dome of reinforced glass
@@ -27,10 +27,10 @@ function seeded(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s 
 // A tower: a white shaft with bands of lit windows, a setback crown and sometimes a spire.
 function tower(b, x, z, w, h, rnd) {
   const round = rnd() < .3;
-  const shaft = round ? new T.CylinderGeometry(w*.55, w*.6, h, 12) : new T.BoxGeometry(w, h, w*(.75 + rnd()*.4));
+  const shaft = round ? new T.CylinderGeometry(w*.55, w*.6, h, 16) : chamferedBox(w, h, w*(.75 + rnd()*.4));
   b.add(rnd() < .75 ? white : pale, shaft.translate(x, DECK + h/2, z));
   for (let y = .06; y < h - .04; y += .055) {
-    if (round) b.add(window_, new T.CylinderGeometry(w*.565, w*.565, .012, 12, 1, true).translate(x, DECK + y, z));
+    if (round) b.add(window_, new T.CylinderGeometry(w*.565, w*.565, .012, 16, 1, true).translate(x, DECK + y, z));
     else b.box(window_, [x, DECK + y, z], w*1.02, .012, w*.6);
   }
   if (h > .45) {
@@ -105,11 +105,12 @@ function base(b) {
   // Thermal vents around the hub and the compact resource tanks.
   for (let i = 0; i < 12; i++) {
     const a = i * Math.PI / 6, [x, z] = polar(.34, a);
-    b.add(dark, new T.BoxGeometry(.02, .1, .07).rotateY(-a).translate(x, DECK - .5, z));
+    b.add(dark, chamferedBox(.02, .1, .07).rotateY(-a).translate(x, DECK - .5, z));
   }
   for (let i = 0; i < 6; i++) {
     const a = i * Math.PI / 3 + Math.PI / 6, [x, z] = polar(.33, a);
-    b.add(grey, new T.SphereGeometry(.06, 12, 8).translate(x, DECK - .66, z));
+    b.add(grey, new T.SphereGeometry(.06, 24, 16).translate(x, DECK - .66, z));
+    b.add(steel, new T.TorusGeometry(.061, .006, 6, 24).rotateX(Math.PI/2).translate(x, DECK - .66, z));
   }
   disc(b, white, DECK - .72, .2, .24, .3);
   disc(b, grey, DECK - .9, .14, .14, .2);
@@ -120,25 +121,36 @@ function base(b) {
   // Concentrated docking piers: slender blades reaching down from the hub.
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4, [x, z] = polar(.17, a), [x1, z1] = polar(.12, a);
-    b.add(pale, new T.BoxGeometry(.05, .42, .018).rotateY(-a).translate(x, DECK - .98, z));
+    b.add(pale, chamferedBox(.05, .42, .018).rotateY(-a).translate(x, DECK - .98, z));
     b.strut(steel, [x1, DECK - 1.18, z1], [x1, DECK - 1.32, z1], .008, 4);
     b.box(warm, [x1, DECK - 1.2, z1], .015, .015, .015);
   }
 }
 
 // Slender solar collection wings at the four quarters of the platform, on masts with docking spars.
+// Each wing (v2.75) is two thin arrays of dark cells in a light frame, tilted to the sun about the
+// radial spar, so they read as panels both from above and from the side.
+const TILT = .7;
+function array(b, mast, a, up) {
+  const place = g => b.add(g.finish, g.geometry.translate(...g.at).rotateX(TILT).rotateY(-a).translate(mast[0], mast[1] + up, mast[2]));
+  const L = .24, Hh = .26, x0 = .03;
+  place({ finish: solar, geometry: new T.BoxGeometry(L, Hh, .006), at: [x0 + L/2, 0, 0] });
+  for (const y of [-Hh/2, Hh/2]) place({ finish: steel, geometry: new T.BoxGeometry(L + .012, .01, .012), at: [x0 + L/2, y, 0] });
+  for (const x of [x0, x0 + L]) place({ finish: steel, geometry: new T.BoxGeometry(.01, Hh, .012), at: [x, 0, 0] });
+  for (let k = 1; k < 4; k++) place({ finish: steel, geometry: new T.BoxGeometry(.003, Hh, .009), at: [x0 + L*k/4, 0, 0] });
+  place({ finish: steel, geometry: new T.BoxGeometry(L, .003, .009), at: [x0 + L/2, 0, 0] });
+  // The hinge on the mast.
+  place({ finish: dark, geometry: new T.CylinderGeometry(.012, .012, .05, 10).rotateZ(Math.PI/2), at: [x0 - .01, 0, 0] });
+}
 function wings(b) {
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2, dir = new T.Vector3(Math.cos(a), 0, Math.sin(a));
     const at = r => dir.clone().multiplyScalar(r).add(new T.Vector3(0, DECK - .06, 0)).toArray();
-    b.strut(steel, at(.68), at(.86), .02, 6);
+    b.strut(steel, at(.68), at(.86), .02, 8);
     const mast = at(.9);
-    b.strut(steel, [mast[0], mast[1] - .34, mast[2]], [mast[0], mast[1] + .3, mast[2]], .012, 5);
-    // The collector: a slim block of cells, broad seen from above, tall seen from the side.
-    const block = (finish, l, h, w, up) => b.add(finish, new T.BoxGeometry(l, h, w).translate(.13, 0, 0).rotateY(-a).translate(mast[0], mast[1] + up, mast[2]));
-    block(solar, .22, .46, .1, -.02);
-    for (const up of [-.24, -.02, .2]) block(steel, .23, .012, .106, up);
-    block(steel, .012, .46, .106, -.02);
+    b.strut(steel, [mast[0], mast[1] - .34, mast[2]], [mast[0], mast[1] + .3, mast[2]], .012, 8);
+    b.add(dark, new T.CylinderGeometry(.022, .022, .05, 12).translate(...mast));
+    for (const up of [.15, -.17]) array(b, mast, a, up);
     b.box(warm, [mast[0], mast[1] + .31, mast[2]], .016, .016, .016);
   }
 }

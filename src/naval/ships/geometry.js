@@ -2,6 +2,12 @@ import * as T from 'three';
 
 // Clockwise around a hull looking from stern to nose. The long flat deck and chine break catch different lights.
 const CHINES = [[-.67,1],[.67,1],[1,.48],[1,-.47],[.66,-1],[-.66,-1],[-1,-.47],[-1,.48]];
+// A narrow chamfer along every chine (v2.75, user: «los diseños 3D son todavía un poco toscos»):
+// each hard edge becomes a thin strip that catches the light, as on a machined hull. Measured on
+// the unit section, so it narrows with the hull towards the nose.
+const CHAMFER = .075;
+const toward = (a, b, d) => { const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx, dy) || 1; return [a[0]+dx/l*d, a[1]+dy/l*d]; };
+const BEVELLED = CHINES.flatMap((p, k) => [toward(p, CHINES[(k+CHINES.length-1)%CHINES.length], CHAMFER), toward(p, CHINES[(k+1)%CHINES.length], CHAMFER)]);
 const Y_AXIS = new T.Vector3(0, 1, 0);
 const appendTriangle = (list, a, b, c) => { list.push(...a, ...b, ...c); };
 
@@ -10,6 +16,61 @@ function triangles(positions) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+// A lofted hull: one strip of faces per pair of neighbouring points of the profile, each with its
+// own vertices, so every chine (and every chamfer) keeps a hard edge while the two triangles of a
+// tapered panel share normals. This prevents a diagonal facet from cutting across a painted plate.
+function loftGeometry(sections, [ox,oy,oz], profile) {
+  const rings = sections.map(([x,w,h,y=0,z=0]) => profile.map(([side,up]) => [ox+x,oy+y+up*h,oz+z+side*w]));
+  const vertices = [], indices = [];
+  for (let k = 0; k < profile.length; k++) {
+    const next = (k + 1) % profile.length;
+    const base = vertices.length / 3;
+    rings.forEach((ring,i) => {
+      vertices.push(...ring[k],...ring[next]);
+      if (!i) return;
+      const a = base + (i-1)*2;
+      indices.push(a,a+1,a+3,a,a+3,a+2);
+    });
+  }
+  for (const [ring,reverse] of [[rings[0],true],[rings.at(-1),false]]) {
+    const base = vertices.length / 3;
+    ring.forEach(p => vertices.push(...p));
+    for (let i=1; i<ring.length-1; i++) indices.push(base,base+(reverse?i+1:i),base+(reverse?i:i+1));
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// A box with chamfered edges and corners: the edges catch the light instead of ending in a hard
+// line. Very thin plates stay plain boxes (a chamfer there would not show).
+export function chamferedBox(length, height, width) {
+  const small = Math.min(length, height, width), c = Math.min(small * .16, .03);
+  if (c < .003) return new T.BoxGeometry(length, height, width);
+  const h = [length/2, height/2, width/2], i = h.map(v => v - c);
+  // The corner points: on each axis's face, inset on the other two.
+  const at = (axis, s) => [0,1,2].map(k => s[k] * (k === axis ? h[k] : i[k]));
+  const faces = [];
+  for (let axis = 0; axis < 3; axis++) for (const sign of [1,-1]) {
+    const [u, v] = [0,1,2].filter(k => k !== axis);
+    faces.push([[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b]) => { const s = [0,0,0]; s[axis] = sign; s[u] = a; s[v] = b; return at(axis, s); }));
+  }
+  for (const [p, q] of [[0,1],[0,2],[1,2]]) for (const a of [1,-1]) for (const b of [1,-1]) {
+    const r = 3 - p - q, s = n => { const v = [0,0,0]; v[p] = a; v[q] = b; v[r] = n; return v; };
+    faces.push([at(p, s(-1)), at(p, s(1)), at(q, s(1)), at(q, s(-1))]);
+  }
+  for (const x of [1,-1]) for (const y of [1,-1]) for (const z of [1,-1]) faces.push([0,1,2].map(axis => at(axis, [x,y,z])));
+  const positions = [];
+  for (const face of faces) {
+    const [a, b, d] = face.map(p => new T.Vector3(...p)), centre = face.reduce((m, p) => m.add(new T.Vector3(...p)), new T.Vector3());
+    const out = b.clone().sub(a).cross(d.clone().sub(a)).dot(centre) > 0;
+    for (let k = 1; k < face.length - 1; k++) appendTriangle(positions, face[0], face[out ? k : k+1], face[out ? k+1 : k]);
+  }
+  return triangles(positions);
 }
 
 // Parts are authored individually. The finished miniature has one mesh per surface finish.
@@ -21,12 +82,7 @@ export class HullBuilder {
   }
 
   add(finish, geometry, traced = false) {
-    if (traced && this.outline) {
-      const edges = new T.EdgesGeometry(geometry, 29);
-      const points = edges.getAttribute('position').array;
-      for (const n of points) this.outline.push(n);
-      edges.dispose();
-    }
+    if (traced && this.outline) this.trace(geometry.clone());
     const { layer, tint } = finish;
     if (!this.layers.has(layer)) this.layers.set(layer, { position: [], normal: [], color: [], uv: [], indices: [] });
     const batch = this.layers.get(layer);
@@ -52,37 +108,19 @@ export class HullBuilder {
 
   // Each cross section is [x, half breadth, half height, centre y, centre z], in stern-to-bow order.
   loft(finish, sections, origin = [0,0,0], traced = false) {
-    const [ox,oy,oz] = origin;
-    const rings = sections.map(([x,w,h,y=0,z=0]) => CHINES.map(([side,up]) => [ox+x,oy+y+up*h,oz+z+side*w]));
-    // Bevels keep a hard edge at each chine, while the two triangles of a tapered panel
-    // share normals. This prevents a diagonal facet from cutting across a painted plate.
-    const vertices = [], indices = [];
-    for (let k = 0; k < CHINES.length; k++) {
-      const next = (k + 1) % CHINES.length;
-      const base = vertices.length / 3;
-      rings.forEach((ring,i) => {
-        vertices.push(...ring[k],...ring[next]);
-        if (!i) return;
-        const a = base + (i-1)*2;
-        indices.push(a,a+1,a+3,a,a+3,a+2);
-      });
-    }
-    for (const [ring,reverse] of [[rings[0],true],[rings.at(-1),false]]) {
-      const base = vertices.length / 3;
-      ring.forEach(p => vertices.push(...p));
-      for (let i=1; i<ring.length-1; i++) {
-        indices.push(base,base+(reverse?i+1:i),base+(reverse?i:i+1));
-      }
-    }
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    this.add(finish,geometry,traced);
+    // The ghost outline keeps the plain chines: one line per edge, not two.
+    if (traced && this.outline) this.trace(loftGeometry(sections, origin, CHINES));
+    this.add(finish, loftGeometry(sections, origin, BEVELLED));
+  }
+
+  trace(geometry) {
+    const edges = new T.EdgesGeometry(geometry, 29);
+    for (const n of edges.getAttribute('position').array) this.outline.push(n);
+    edges.dispose(); geometry.dispose();
   }
 
   box(finish, at, length, height, width) {
-    this.add(finish, new T.BoxGeometry(length, height, width).translate(...at));
+    this.add(finish, chamferedBox(length, height, width).translate(...at));
   }
 
   // An exposed plate, marking or window. Supply its outward normal so port and starboard can use the same points.
@@ -108,7 +146,8 @@ export class HullBuilder {
   // Revolved stepped metal. Profile runs along +X, except when it doubles back into a nozzle.
   turned(finish, at, profile, sides = 18, traced = false) {
     const points = profile.map(([x,r]) => new T.Vector2(r,x));
-    const geometry = new T.LatheGeometry(points,sides);
+    // Round parts (16 sides or more) get a smoother outline; few sides stay a faceted shape.
+    const geometry = new T.LatheGeometry(points, sides >= 16 ? Math.min(40, Math.round(sides*1.6)) : sides);
     geometry.rotateZ(-Math.PI/2).translate(...at);
     this.add(finish,geometry,traced);
   }
@@ -183,4 +222,48 @@ export function panel(b, finish, corners, thickness = .01) {
   for (const s of [1,-1]) {
     b.plate(finish, corners.map(p => new T.Vector3(...p).addScaledVector(n, s*thickness/2).toArray()), n.clone().multiplyScalar(s).toArray());
   }
+}
+
+// A curved plate with thickness between four corners (in order around it), bowed out by `bulge`
+// towards `outward` across its height: an armour skirt or a shell plate rather than flat card.
+// Smooth normals inside each face; the rim closes the two faces.
+export function curvedPanel(b, finish, corners, outward, bulge, thickness = .01, rows = 5, cols = 3) {
+  const [a, c, d, e] = corners.map(p => new T.Vector3(...p));
+  const out = new T.Vector3(...outward).normalize();
+  const at = (u, v) => {
+    const top = a.clone().lerp(c, u), bottom = e.clone().lerp(d, u);
+    return top.lerp(bottom, v).addScaledVector(out, bulge * Math.sin(Math.PI * v * .85));
+  };
+  const positions = [], indices = [], side = cols + 1;
+  for (const s of [1, -1]) {
+    const base = positions.length / 3;
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) positions.push(...at(i/cols, j/rows).addScaledVector(out, s*thickness/2).toArray());
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const p = base + j*side + i, q = p + side;
+      if (s > 0) indices.push(p, q, p+1, p+1, q, q+1); else indices.push(p, p+1, q, p+1, q+1, q);
+    }
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  // Make sure the first face looks out: flip the whole plate if it was built facing in.
+  const n = new T.Vector3().fromBufferAttribute(geometry.getAttribute('normal'), 0);
+  if (n.dot(out) < 0) { const idx = geometry.index.array; for (let k = 0; k < idx.length; k += 3) [idx[k+1], idx[k+2]] = [idx[k+2], idx[k+1]]; geometry.computeVertexNormals(); }
+  b.add(finish, geometry);
+  // The rim, as thin edge strips between the two faces.
+  const rim = [];
+  const ring = [...Array.from({length: cols+1}, (_, i) => [i/cols, 0]), ...Array.from({length: rows}, (_, j) => [1, (j+1)/rows]),
+    ...Array.from({length: cols}, (_, i) => [1-(i+1)/cols, 1]), ...Array.from({length: rows-1}, (_, j) => [0, 1-(j+1)/rows])];
+  for (let k = 0; k < ring.length; k++) {
+    const [u0, v0] = ring[k], [u1, v1] = ring[(k+1) % ring.length];
+    const p0 = at(u0, v0), p1 = at(u1, v1);
+    const o = out.clone().multiplyScalar(thickness/2);
+    const quad = [p0.clone().add(o), p1.clone().add(o), p1.clone().sub(o), p0.clone().sub(o)];
+    const centre = at(.5, .5), mid = p0.clone().add(p1).multiplyScalar(.5);
+    const n2 = quad[1].clone().sub(quad[0]).cross(quad[3].clone().sub(quad[0]));
+    const order = n2.dot(mid.sub(centre)) > 0 ? [0,1,2,0,2,3] : [0,2,1,0,3,2];
+    for (const i of order) rim.push(...quad[i].toArray());
+  }
+  b.add(finish, triangles(rim));
 }

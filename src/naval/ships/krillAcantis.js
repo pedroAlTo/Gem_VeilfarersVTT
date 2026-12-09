@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder, slab, panel } from './geometry.js';
+import { HullBuilder, slab, panel, curvedPanel } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -11,7 +11,7 @@ const armor = paint(0x6c727c), shade = paint(0x4b5059), membrane = paint(0x9a947
 const joint = alloy(0x23262c), steel = alloy(0x8a919b), frame = alloy(0x2d3137), gold = alloy(0xc9963c);
 const visor = glass(0xd08a1c), amber = lamp(0xffb43c), ember = lamp(0xff9a2e);
 
-const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 14, 10).translate(...at));
+const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 20, 14).translate(...at));
 // A disc whose axis runs port–starboard: the hydraulic joints seen in elevation.
 const disc = (b, finish, at, r, depth) => b.add(finish, new T.CylinderGeometry(r, r, depth, 18).rotateX(Math.PI/2).translate(...at));
 
@@ -43,8 +43,10 @@ function segment(b, [x, w, h], length) {
   b.loft(shade, [[r+.03,w*.6,.012,Y-h*1.02],[f-.05,w*.5,.01,Y-h*.9]]);
   for (const side of [-1,1]) {
     // Flank skirt: an overlapping plate canted out and down.
-    panel(b, armor, [[f-.04,Y+.01,side*w*.93],[r,Y+.015,side*w*1.04],[r-.035,Y-h-.04,side*(w+.1)],[f-.08,Y-h-.02,side*(w+.06)]], .012);
+    // A curved plate (v2.75), bowed out like a carapace, not a flat card.
+    curvedPanel(b, armor, [[f-.04,Y+.01,side*w*.93],[r,Y+.015,side*w*1.04],[r-.035,Y-h-.04,side*(w+.1)],[f-.08,Y-h-.02,side*(w+.06)]], [0,-.25,side], .035, .012);
     b.strut(frame, [r,Y+.015,side*w*1.04], [r-.035,Y-h-.04,side*(w+.1)], .006, 5);
+    b.strut(frame, [r-.035,Y-h-.04,side*(w+.1)], [f-.08,Y-h-.02,side*(w+.06)], .007, 6);
     // Amber slit in the seam ahead of the segment.
     b.box(amber, [f+.004, Y-.01, side*w*.84], .012, h*.45, .012);
   }

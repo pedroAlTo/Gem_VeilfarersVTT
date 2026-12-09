@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder } from './geometry.js';
+import { HullBuilder, chamferedBox } from './geometry.js';
 import { paint, alloy, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -11,7 +11,7 @@ import { driveBell } from './engines.js';
 // drives in tandem (three across, two high). Bow at +X, starboard at +Z, up at +Y.
 const gun = paint(0x65686c), dark = paint(0x44474a), plate = paint(0x76797b), rust = paint(0x7d4a32), red = paint(0x8e3526);
 const hazard = paint(0xc9a03a), steel = alloy(0x4a4d51), black = alloy(0x17181b);
-const window_ = lamp(0xff5a36), core = lamp(0xff8a3c), ember = lamp(0xff6a2a);
+const window_ = lamp(0xff5a36), core = lamp(0xff8a3c), ember = lamp(0xff6a2a), port = lamp(0xffb27a);
 
 const lerp = (a, b, t) => a + (b - a) * t;
 // Cross sections of the main hull, stern to bow: x, half breadth, half height, centre y.
@@ -79,6 +79,20 @@ function hull(b) {
     // Tracks on the forward neck.
     for (const up of [.25,-.25]) path(b, steel, [.2,.5,.8,1.0].map(x => { const s = hullAt(x); return [x, s.y+up*s.h, side*(s.w+.01)]; }), .012, 6);
   }
+  // Rows of small lit ports along the upper shoulder of each armour collar (v2.75): the scale
+  // of a crewed warship, not a solid block.
+  for (const [a, c] of [[-1.42,-1.1],[-1.02,-.62],[-.54,-.26],[-.18,.18],[.26,.62]]) {
+    for (let x = a + .06; x < c - .04; x += .045) {
+      const s = hullAt(x), g = .019;
+      for (const side of [-1,1]) b.box(port, [x, s.y + .74*(s.h+g), side*.835*(s.w+g)], .02, .01, .01);
+    }
+  }
+  // Vent blocks and access hatches along the deck, either side of the spine.
+  for (const x of [-.2,-.05,.1,.42,.55]) for (const side of [-1,1]) {
+    const y = deck(x) + .018;
+    b.box(dark, [x, y, side*.22], .08, .02, .06);
+    for (let k = 0; k < 3; k++) b.box(black, [x - .024 + k*.024, y + .011, side*.22], .012, .004, .05);
+  }
   // Deck spine with hazard stripes before the turrets of the waist.
   b.loft(dark, [[-1.5,.1,.012,deck(-1.5)],[.95,.08,.012,deck(.95)]]);
   for (let i=0; i<8; i++) {
@@ -115,9 +129,11 @@ function turret(b, [x,y,z], r, yaw, barrels, flip = 1) {
   const dir = new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), across = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
   disc(b, dark, [x, y+flip*r*.15, z], r*1.15, r*.3, r*1.05, 16);
   ring(b, rust, [x, y+flip*r*.3, z], r*1.06, r*.06);
-  const house = new T.BoxGeometry(r*1.55, r*.6, r*1.3);
+  const house = chamferedBox(r*1.55, r*.6, r*1.3);
   b.add(gun, house.translate(-r*.1, 0, 0).rotateY(yaw).translate(x, y+flip*r*.65, z));
-  b.add(plate, new T.BoxGeometry(r*.5, r*.16, r*1.1).translate(r*.2, r*.32*flip, 0).rotateY(yaw).translate(x, y+flip*r*.65, z));
+  b.add(plate, chamferedBox(r*.5, r*.16, r*1.1).translate(r*.2, r*.32*flip, 0).rotateY(yaw).translate(x, y+flip*r*.65, z));
+  // Sighting periscopes on the roof of the gun house.
+  for (const k of [-1,1]) b.add(black, chamferedBox(r*.18, r*.14, r*.16).translate(-r*.45, r*.36*flip, k*r*.38).rotateY(yaw).translate(x, y+flip*r*.65, z));
   for (let i=0; i<barrels; i++) {
     const base = new T.Vector3(x, y+flip*r*.62, z).addScaledVector(across, (i-(barrels-1)/2)*r*.42).addScaledVector(dir, r*.6);
     b.strut(steel, base.toArray(), base.clone().addScaledVector(dir, r*2.1).toArray(), r*.11, 8);

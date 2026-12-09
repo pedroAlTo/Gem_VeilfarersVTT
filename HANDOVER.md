@@ -318,6 +318,12 @@
   - **Deshacer:** la misma arma otra vez la deselecciona. Lo mismo en el mazo («🎯» deja de apuntar) y con «🎯 Atacar» / «Tocar en el mapa». Esc, tocar el vacío o disparar terminan la preparación.
   - **Esc:** `flightView.js` ya no se queda con la tecla cuando hay una nave tocada en el mapa. Por eso Esc no cancelaba el ataque.
 
+- **Naves 3D menos toscas (petición del usuario, dic. 2026):**
+  - **Kit común (`src/naval/ships/geometry.js`):** cada chine de un casco lofteado lleva un chaflán estrecho (`CHAMFER`), `box()` usa `chamferedBox()` (aristas y esquinas achaflanadas), las piezas de torno de 16 lados o más salen más redondas y hay `curvedPanel()` para placas curvas con grosor. El contorno fantasma de la nave propia sigue trazando las chines sin chaflán.
+  - **Materiales (`materials.js`):** el cielo de reflejos tiene tres luces de estudio suaves (una cenital y dos tiras laterales) y la pintura, la aleación y el cristal llevan una luz de borde (Fresnel) fría. Los chaflanes y los motores sacan brillos de metal mecanizado.
+  - **Por modelo:** Aguja-Celeste con paneles solares finos enmarcados e inclinados (no bloques), torres achaflanadas y tanques con banda; Krill-Acantis con faldones de caparazón curvos (no planchas planas); Kryx-Titán con torretas achaflanadas, filas de portillas iluminadas en los collares y rejillas en cubierta.
+  - Coste: entre 1,1 y 1,7 veces los triángulos de antes (máximo ~53 k por nave).
+
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.
