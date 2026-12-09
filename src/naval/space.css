@@ -102,7 +102,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .nv-targets small { width: 100%; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
 .nv-hud .nv-target { font-size: 10.5px; padding: 3px 7px; }
-.nv-hud .nv-target[aria-pressed="true"] { border-color: #f0718a; color: #ffe4ea; background: #3a2030; }
+.nv-hud .nv-target[aria-pressed="true"] { border-color: #f2d27c; color: #fff3d0; background: #3a3220; }
+.nv-hud .nv-target.in[aria-pressed="true"] { border-color: #6ff0a4; color: #d6ffe4; background: #1d3a2b; }
+.nv-hud .nv-target.out[aria-pressed="true"] { border-color: #ff6b7d; color: #ffe4ea; background: #3a2030; }
+.nv-hud .nv-target.out:not([aria-pressed="true"]) { color: #e5b9c1; }
 .nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
 .nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
 .nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }
@@ -193,6 +196,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nav-marker.hostile { color: #ffb5c0; border-bottom: 1px solid #c57788; }
 .nav-marker.neutral { color: #f0dfb2; }
+/* The target of the attack being prepared: green when the picked weapon reaches it, red when not. */
+.nav-marker.aimed { color: #ffe7a6; border-bottom: 2px solid #f2d27c; }
+.nav-marker.aimed.in { color: #c8ffdc; border-bottom-color: #6ff0a4; box-shadow: 0 0 0 1px #6ff0a455; }
+.nav-marker.aimed.out { color: #ffd0d7; border-bottom-color: #ff6b7d; box-shadow: 0 0 0 1px #ff6b7d55; }
 .nav-marker.wreck { color: #b9aeb4; font-style: italic; }
 .nav-marker.arc,.nav-marker.altitude { font-size: 9px; transform: translate(-50%,0); color: #f1d69a; }
 .nav-marker.altitude { color: #a5f0ef; }

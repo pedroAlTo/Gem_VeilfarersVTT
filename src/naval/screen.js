@@ -3,7 +3,7 @@ import './space.css';
 import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '../ui.js';
 import { cardFace } from '../cardHandUI.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, bandLabel, crewEvasion, evasionSources, crewEligible, publicEncounter, withScenery, isProp, hullLoss } from './encounter.js';
+import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, bandLabel, crewEvasion, shipWeapons, inRange, WEAPONS, evasionSources, crewEligible, publicEncounter, withScenery, isProp, hullLoss } from './encounter.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
 import { arcFacing } from './formation.js';
@@ -132,6 +132,7 @@ export function mountNavalScreen(viewport, store, network) {
       const contact=ctx.n.contacts.find(c=>c.id===id);
       selected=id;
       if (contact?.kind==='ship') target=id;
+      if (contact?.kind==='ship' && !contact.pilotId) shotAt=id;
       // Players touch an enemy to attack it; the Keeper does it from the crew's ship (as with tokens).
       ring=contact?.kind==='ship' && (!ctx.keeper || previous==='own')?{...point,kind:'crew',contactId:id}:null;
     }
@@ -181,9 +182,30 @@ export function mountNavalScreen(viewport, store, network) {
     if(list.some(c=>c.id===shotAt))return shotAt;
     return list.some(c=>c.id===target)?target:list[0]?.id||'map';
   }
+  // The weapon picked in a sheet: the one chosen, else the first that can fire, else the first.
+  const pickOf=(ctx,cards,sheet)=>cards.find(c=>c.id===armed[sheet]) || cards.find(c=>c.ready&&canAct(ctx,c.role)) || cards[0];
+  // Whether a weapon card reaches a ship (null when its data is incomplete).
+  function reaches(ctx,card,contact) {
+    if(!card || !contact)return null;
+    if(card.role==='keeper'){const w=WEAPONS[card.play?.weapon];return w?inRange(w,contact.band):null;}
+    const w=shipWeapons(ctx.ship)[card.play?.weapon];
+    return w?.ready?inRange(w,contact.band):null;
+  }
+  // The attack being prepared, as the map highlights it: who fires, at whom, and whether it reaches.
+  function aiming(ctx) {
+    const sel=ctx.n.contacts.find(c=>c.id===selected);
+    if(ctx.keeper && sel?.privateShip?.hull>0 && !sel.pilotId){
+      const cards=seatCards(ctx,'keeper',sel).filter(c=>c.weapon), pick=cards.length&&pickOf(ctx,cards,sel.id);
+      return pick?{from:sel.id,id:'own',weapon:pick.name,inRange:reaches(ctx,pick,sel)}:null;
+    }
+    const id=selected==='own'?aimedAt(ctx):foes(ctx).some(c=>c.id===selected)?selected:null, contact=ctx.n.contacts.find(c=>c.id===id);
+    if(!contact)return null;
+    const cards=crewWeapons(ctx,contact), pick=cards.length?pickOf(ctx,cards,'own'):null;
+    return {from:'own',id,weapon:pick?.name||'',inRange:reaches(ctx,pick,contact)};
+  }
   function weaponPanel(ctx,cards,sheet,targets='') {
     if(!cards.length)return '';
-    const pick=cards.find(c=>c.id===armed[sheet]) || cards.find(c=>c.ready&&canAct(ctx,c.role)) || cards[0];
+    const pick=pickOf(ctx,cards,sheet);
     const ok=pick.ready&&canAct(ctx,pick.role), why=pick.ready?'No puedes actuar ahora':pick.why;
     const list=cards.map(c=>`<button type="button" data-nav="arm" data-value="${text(sheet+'|'+c.id)}" class="nv-weapon${c.ready?'':' off'}" aria-pressed="${c.id===pick.id}" title="${text(c.ready?c.text:c.why||'')}"><b>${text(c.name)}</b><small>${text([c.rollText,c.range].filter(Boolean).join(' · '))}</small></button>`).join('');
     const edges=EDGES.map(([id,label])=>btn('edge',id,label,{active:edge===id,cls:'nv-edge-'+id})).join('');
@@ -196,9 +218,10 @@ export function mountNavalScreen(viewport, store, network) {
   const crewWeapons=(ctx,contact)=>{const own=weapons(ctx,contact);return own.length?own:weaponCards({role:'gunner',ship:ctx.ship}).map(c=>({...c,role:'gunner',ready:false,why:c.why||'Dispara el Artillero'}));};
   // The crew's attack: weapon, edge and target (a ship of the list, checked against its range, or the map).
   function crewAttack(ctx) {
-    const at=aimedAt(ctx), contact=ctx.n.contacts.find(c=>c.id===at);
-    const chips=[...foes(ctx).map(c=>btn('shotAt',c.id,c.name+' · '+bandLabel(c.band),{active:at===c.id,cls:'nv-target'})),btn('shotAt','map','🎯 Tocar en el mapa',{active:at==='map',cls:'nv-target'})].join('');
-    return weaponPanel(ctx,crewWeapons(ctx,contact),'own',`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${chips}</div>`);
+    const at=aimedAt(ctx), contact=ctx.n.contacts.find(c=>c.id===at), cards=crewWeapons(ctx,contact), pick=cards.length?pickOf(ctx,cards,'own'):null;
+    // Each target says whether the picked weapon reaches it.
+    const chips=[...foes(ctx).map(c=>{const r=reaches(ctx,pick,c);return btn('shotAt',c.id,c.name+' · '+bandLabel(c.band)+(r===true?' · ✓ en alcance':r===false?' · ✕ fuera de alcance':''),{active:at===c.id,cls:'nv-target'+(r===false?' out':r===true?' in':''),title:pick?pick.name+(r===false?' no llega a esa distancia':r===true?' llega a esa distancia':''):''});}),btn('shotAt','map','🎯 Tocar en el mapa',{active:at==='map',cls:'nv-target'})].join('');
+    return weaponPanel(ctx,cards,'own',`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${chips}</div>`);
   }
   function ownSheet(ctx,movable) {
     const {s,n,ship}=ctx, keeper=ctx.keeper&&editing, ev=evasionSources(ship,n,s.tokens);
@@ -233,6 +256,12 @@ export function mountNavalScreen(viewport, store, network) {
       <div class="nv-row-btns">${btn('pin',c.pinned?'':'on',c.pinned?'🔒 Desbloquear':'Bloquear',{active:!!c.pinned,disabled:busy,title:'Bloqueado: no se mueve ni se selecciona en el mapa (ábrelo desde la lista)'})}${btn('scale',1,'Escala ×1',{disabled:busy||scale===1})}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>
       <p class="nv-tip">${c.pinned?'Bloqueado: el mapa lo ignora. Se abre desde la lista «Naves».':'Arrástralo en el mapa para moverlo · Z altura · ↻ giro'}</p>`;
   }
+  // An enemy's attack (Keeper): weapon, edge and its only target, the crew's ship, with the range.
+  function enemyAttack(ctx,c) {
+    const cards=seatCards(ctx,'keeper',c).filter(x=>x.weapon), pick=cards.length?pickOf(ctx,cards,c.id):null, r=reaches(ctx,pick,c);
+    const chip=btn('shotAt','own',ctx.ship.name+(r===true?' · ✓ en alcance':r===false?' · ✕ fuera de alcance':''),{active:true,cls:'nv-target'+(r===false?' out':r===true?' in':''),title:'Las naves enemigas disparan contra la nave de la tripulación'});
+    return weaponPanel(ctx,cards,c.id,`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${chip}</div>`);
+  }
   function contactSheet(ctx,c) {
     if(isProp(c)) return propSheet(ctx,c);
     const {keeper}=ctx, enemy=keeper&&c.privateShip, edit=keeper&&editing;
@@ -243,7 +272,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${enemy&&edit?`<div class="nv-steps">${step('hull',enemy.hull,{max:enemy.maxHull,label:'Casco'})}${step('heat',enemy.heat,{max:10000,label:'Calor'})}${step('evasion',enemy.evasion,{min:1,max:40,label:'Evasión'})}${step('mountRating',enemy.mountRating,{min:1,max:3,label:'MR'})}</div>`
         :enemy?`${stat('Casco',enemy.hull,enemy.maxHull,'#f196a2')}${stat('Calor',enemy.heat,enemy.heatCap,'#d9a0d4')}<span class="nv-meta">Evasión <b>${enemy.evasion}</b> · MR ${enemy.mountRating}</span>`:''}
       ${enemy?arcsView(enemy.shieldArcs,edit)+systemsView(enemy.systems,edit):''}
-      ${enemy&&!edit&&enemy.hull>0?weaponPanel(ctx,seatCards(ctx,'keeper',c).filter(x=>x.weapon),c.id,`<div class="nv-targets" role="group" aria-label="Objetivo"><small>Objetivo</small>${btn('shotAt','own',ctx.ship.name,{active:true,cls:'nv-target',title:'Las naves enemigas disparan contra la nave de la tripulación'})}</div>`):''}
+      ${enemy&&!edit&&enemy.hull>0?enemyAttack(ctx,c):''}
       ${edit&&c.kind==='ship'?sizeSelect(c.size)+`<label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>`:''}
       ${keeper&&!edit&&c.kind==='ship'?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}</div>`:''}
       ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
@@ -335,8 +364,9 @@ export function mountNavalScreen(viewport, store, network) {
     if(disposed || !store.getActiveMap()?.naval)return;
     const ctx=read(), {s,n,ship,keeper,paused}=ctx;
     const movable=movableShips(store,n);
-    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,ship.size,selected,target,keeper,labelsOff]);
-    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role:'',target,arc:null,keeper,labels:!labelsOff });}
+    const aimed=aim?null:aiming(ctx);
+    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.shieldArcs,ship.size,ship.weapons,selected,target,keeper,labelsOff,aimed]);
+    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,role:'',target,arc:null,keeper,labels:!labelsOff,aimed });}
     root.classList.toggle('aiming',!!aim);
     if(deferWhileSelecting(hud,refresh))return; // the 3D view is up to date; the HUD waits for the open list
     // Typing a ship's name: redraw once the field loses focus.
@@ -481,7 +511,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='shotAt' && value!=='own')shotAt=value;
     if(nav==='attack'){attack(value);return;}
     if(nav==='deck')openDeck=openDeck===value?null:value;
-    if(nav==='select'){selected=value;ring=null;if(read().n.contacts.find(c=>c.id===value)?.kind==='ship')target=value;}
+    if(nav==='select'){selected=value;ring=null;const c=read().n.contacts.find(x=>x.id===value);if(c?.kind==='ship'){target=value;if(!c.pilotId)shotAt=value;}}
     if(nav==='list')listOpen=!listOpen;
     if(nav==='addShip'){import('./addShipDialog.js').then(m=>m.openAddShip({tab:value})).catch(error=>notify(error.message,'error'));return;}
     if(nav==='camera'){camera=value;view?.camera(camera);}

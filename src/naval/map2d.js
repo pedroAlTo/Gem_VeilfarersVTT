@@ -98,6 +98,17 @@ export function createMap2D(root, onPick) {
         shipContact?'#ffa1ae':TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
     }
     ctx.globalAlpha=1;
+    // The target of the attack being prepared: a ring and a line of fire, green in range, red out of it.
+    const aimed=state.aimed, aimAt=aimed&&(aimed.id==='own'?own:points.get(aimed.id)), aimFrom=aimed&&(aimed.from==='own'?own:points.get(aimed.from));
+    if (aimAt && aimFrom) {
+      const tone=aimed.inRange===true?'#6ff0a4':aimed.inRange===false?'#ff6b7d':'#f2d27c', [tx,ty]=pos(aimAt), [fx,fy]=pos(aimFrom), r=Math.max(22,scale*1.6);
+      ctx.save();ctx.strokeStyle=tone;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(tx,ty,r,0,Math.PI*2);ctx.stroke();
+      for (let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(tx+Math.cos(a)*(r+4),ty+Math.sin(a)*(r+4));ctx.lineTo(tx+Math.cos(a)*(r+12),ty+Math.sin(a)*(r+12));ctx.stroke();}
+      ctx.setLineDash([7,5]);ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);ctx.stroke();
+      if(state.labels!==false){ctx.setLineDash([]);ctx.globalAlpha=1;ctx.font='700 11px system-ui';ctx.fillStyle=tone;ctx.fillText(aimed.inRange===true?'◎ EN ALCANCE':aimed.inRange===false?'✕ FUERA DE ALCANCE':'◎ OBJETIVO',tx+r+6,ty+r);}
+      ctx.restore();
+    }
     if (ghost) {
       const [x,y]=pos(own),[gx,gy]=pos(ghost);
       ctx.strokeStyle='#75f1fb';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(gx,gy);ctx.stroke();ctx.setLineDash([]);
