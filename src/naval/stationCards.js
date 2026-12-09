@@ -38,6 +38,17 @@ const MOVE_TEXT = {
 // Class actions aimed at another ship also appear in the action ring.
 const TARGETED_CLASSES = ['Soldier', 'Scholar', 'Scoundrel', 'Mystic', 'Vanguard'];
 
+// What the crew member can still pay: free Stress slots and Hope (Effort on the Sleeping path).
+const freeStress = actor => actor ? (actor.stress?.max ?? 6) - (actor.stress?.current ?? 0) : 0;
+const hopeLeft = actor => actor ? (actor.path === 'Sleeping' ? actor.effort : actor.hope) || 0 : 0;
+const hopeName = actor => actor?.path === 'Sleeping' ? 'Effort' : 'Hope';
+// A card that costs Stress (or Hope) is shown off, with the reason, when it cannot be paid.
+function unpaid(actor, cost) {
+  if (cost.stress && freeStress(actor) < cost.stress) return (actor?.name?.split(' ')[0] || 'El tripulante') + ' no tiene Stress libre';
+  if (cost.hope && hopeLeft(actor) < cost.hope) return (actor?.name?.split(' ')[0] || 'El tripulante') + ' no tiene ' + hopeName(actor);
+  return '';
+}
+
 // ctx: { role, n, ship, actor, contact, keeper, underFire }. Every card is playable at any time:
 // the Keeper hands the Spotlight around, and each card pays its own cost when it is used.
 export function stationCards(ctx) {
@@ -48,7 +59,7 @@ export function stationCards(ctx) {
     const dice = Math.max(1, actor?.traits?.presence || 0);
     cards.push(card(role, { id: 'command', name: 'Dados de mando', art: art('Order the Line'), cost: { stress: 1 }, rollText: `${dice}d6 para la tripulación`,
       text: 'Marca 1 Stress: la tripulación recibe tantos Dados de mando (d6) como tu Presence (mínimo 1). Cualquiera puede sumar uno a una tirada de puesto antes de tirar; los que sobren se pierden al final de la ronda.',
-      play: { order: 'command' }, ready: true }));
+      play: { order: 'command' }, ready: !unpaid(actor, { stress: 1 }), why: unpaid(actor, { stress: 1 }) }));
   }
   if (role === 'pilot') {
     for (const [id, drive] of Object.entries(DRIVES)) {
@@ -93,7 +104,7 @@ export function stationCards(ctx) {
   if (entry) {
     const cost = { stress: 1, ...(entry.cls === 'Mystic' ? { hope: 1 } : {}) };
     cards.push({ kind: 'naval', id: 'class', name: entry.name, color: '#e9d5ff', foot: 'Clase · ' + entry.cls, art: actionArt(entry.name, classArt({ name: entry.cls })), cost,
-      rollText: entry.cost || '', text: entry.text, params: CLASS_PARAMS[entry.cls] || [], play: { order: 'class' }, ready: true, classAction: true,
+      rollText: entry.cost || '', text: entry.text, params: CLASS_PARAMS[entry.cls] || [], play: { order: 'class' }, ready: !unpaid(actor, cost), why: unpaid(actor, cost), classAction: true,
       target: TARGETED_CLASSES.includes(entry.cls) });
   }
   return cards;

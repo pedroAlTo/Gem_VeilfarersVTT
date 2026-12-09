@@ -197,8 +197,10 @@ export function mountNavalScreen(viewport, store, network) {
     const x=Math.min(Math.max(ring.x,rx+80),w-rx-80), y=Math.min(Math.max(ring.y,ry+30),h-ry-30);
     const items=cards.map((c,i)=>{
       const a=-Math.PI/2+i*2*Math.PI/cards.length, ok=c.ready&&canAct(ctx,c.role);
-      const who=c.role==='keeper'?'':(ROLES[c.role]+' · ');
-      return `<button type="button" class="nv-ring-item${ok?'':' off'}" data-nav="ring" data-value="${text(c.role+'|'+c.id)}" style="left:${Math.round(Math.cos(a)*rx)}px;top:${Math.round(Math.sin(a)*ry)}px;--ink:${c.color}"${ok?'':' aria-disabled="true"'} title="${text(ok?c.text:c.why||'No puedes actuar ahora')}"><b>${text(c.name)}</b><small>${text(who+(ok?c.rollText||'':c.why||'—'))}</small></button>`;
+      // The price goes first: a class action (1 Stress) must not read like a free shot.
+      const price=[c.cost?.stress?c.cost.stress+' Stress':'',c.cost?.hope?c.cost.hope+' Hope':''].filter(Boolean).join(' + ');
+      const who=(c.classAction?'Clase · ':'')+(c.role==='keeper'?'':ROLES[c.role]+' · ')+(price?price+' · ':'');
+      return `<button type="button" class="nv-ring-item${ok?'':' off'}${c.classAction?' cls':''}" data-nav="ring" data-value="${text(c.role+'|'+c.id)}" style="left:${Math.round(Math.cos(a)*rx)}px;top:${Math.round(Math.sin(a)*ry)}px;--ink:${c.color}"${ok?'':' aria-disabled="true"'} title="${text(ok?c.text:c.why||'No puedes actuar ahora')}"><b>${text(c.name)}</b><small>${text(who+(ok?c.rollText||'':c.why||'—'))}</small></button>`;
     }).join('');
     return `<div class="nv-ring" style="left:${x}px;top:${y}px" role="menu" aria-label="Acciones contra ${text(contact?.name||'')}">${ring.kind==='enemy'?`<span class="nv-ring-core">${text((contact?.name||'')+' ataca')}</span>`:''}${items}<button type="button" class="nv-ring-close" data-nav="close" aria-label="Cerrar">×</button></div>`;
   }

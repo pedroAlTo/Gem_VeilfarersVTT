@@ -460,3 +460,20 @@ test('presupuesto de clics: disparar son 2 (tocar al enemigo y elegir arma), sin
   const enemyShot=keeperCards({n,contact}).filter(c=>c.target).find(c=>c.ready);
   assert.ok(enemyShot); assert.deepEqual(enemyShot.params||[],[]);
 });
+
+test('una carta que cuesta Stress o Hope sale apagada si el tripulante no puede pagarla', async () => {
+  const {store,current}=await table();
+  const { stationCards } = await import('../src/naval/stationCards.js');
+  const n=current(), ship=store.state.starship, contact=n.contacts[0];
+  const full={...store.state.tokens[0],name:'Rufaraña Vex',characterClass:'Soldier',stress:{current:6,max:6}};
+  const cls=stationCards({role:'gunner',n,ship,actor:full,contact}).find(c=>c.id==='class');
+  assert.equal(cls.ready,false); assert.match(cls.why,/Rufaraña no tiene Stress libre/);
+  assert.equal(cls.cost.stress,1); assert.ok(cls.target);
+  const command=stationCards({role:'captain',n,ship,actor:full,contact}).find(c=>c.id==='command');
+  assert.equal(command.ready,false);
+  // Shooting costs nothing: the weapons stay playable with full Stress.
+  assert.ok(stationCards({role:'gunner',n,ship,actor:full,contact}).some(c=>c.id.startsWith('weapon:') && c.cost && !c.cost.stress));
+  const mystic={...full,characterClass:'Mystic',stress:{current:0,max:6},hope:0};
+  assert.match(stationCards({role:'sensors',n,ship,actor:mystic,contact}).find(c=>c.id==='class').why,/no tiene Hope/);
+  assert.equal(stationCards({role:'sensors',n,ship,actor:{...mystic,hope:2},contact}).find(c=>c.id==='class').ready,true);
+});

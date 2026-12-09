@@ -106,6 +106,8 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-ring-item b { font-size: 12px; font-weight: 650; }
 .nv-ring-item small { font-size: 9.5px !important; color: #cfd6e6 !important; letter-spacing: .02em !important; text-transform: none !important; font-family: inherit !important; }
 .nv-hud .nv-ring-item.off { opacity: .5; border-style: dashed; }
+.nv-hud .nv-ring-item.cls { background: #241a36f2; border-color: #d8b4fe; box-shadow: 0 4px 14px #000a, inset 0 0 0 1px #d8b4fe55; }
+.nv-ring-item.cls b::before { content: '✦ '; color: #d8b4fe; }
 .nv-hud .nv-ring-close { position: absolute; transform: translate(-50%,-50%); top: 26px; left: 0; padding: 0 7px; border-radius: 50%; font-size: 14px; line-height: 20px; }
 @keyframes nv-ring-in { from { opacity: 0; scale: .7; } }
 @media (prefers-reduced-motion: reduce) { .nv-hud .nv-ring-item { animation: none; } }
