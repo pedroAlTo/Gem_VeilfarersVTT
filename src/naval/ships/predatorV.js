@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder, slab } from './geometry.js';
+import { HullBuilder, slab, chamferedBox } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -8,7 +8,9 @@ import { driveBell } from './engines.js';
 // a dorsal optical stealth matrix, a quantum pearl core, swept blade wings with
 // tip pods, vectoring stabilisers over twin drives and a ribbed ventral radiator.
 // Bow at +X, starboard at +Z, up at +Y.
-const bronze = paint(0x7d6445), umber = paint(0x574b3c), slate = paint(0x3c3e43);
+// Two tones (v2.75): warm bronze above, a dark smoked belly and inset plates below, so the
+// hull, the wings and the nacelles read apart instead of melting into one bronze shape.
+const bronze = paint(0x8a6b46), umber = paint(0x5a4a38), dusk = paint(0x34302b), slate = paint(0x3c3e43), iron = paint(0x45474d);
 const copper = alloy(0xb98140), gunmetal = alloy(0x2c2e33), steel = alloy(0x8b8984), black = alloy(0x141519);
 const smoked = glass(0x2e2416), cabin = glass(0x4a2a0c), pearl = glass(0xe4dccb);
 const amber = lamp(0xffa53a), ember = lamp(0xff8a24);
@@ -35,14 +37,16 @@ const deck = x => { const s = spine(x); return s.y + s.h; };
 const keel = x => { const s = spine(x); return s.y - s.h; };
 const cowlTop = x => deck(x) - .005 + along(COWL, x).h;
 
-const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 14, 10).translate(...at));
+const ball = (b, finish, at, r) => b.add(finish, new T.SphereGeometry(r, 20, 14).translate(...at));
 const ring = (b, finish, at, r, tube) => b.add(finish, new T.TorusGeometry(r, tube, 6, 28).rotateX(Math.PI/2).translate(...at));
 const path = (b, finish, points, r, sides = 5) => { for (let i=1; i<points.length; i++) b.strut(finish, points[i-1], points[i], r, sides); };
 
 function hull(b) {
   b.loft(bronze, SPINE);
+  // The smoked belly: a dark band over the lower third of the hull, and the keel plate.
+  b.loft(dusk, SPINE.slice(0,-1).map(([x,w,h,y]) => [x, w+.003, h*.36, y-h*.6]));
   b.loft(umber, SPINE.slice(1,-2).map(([x,w,h,y]) => [x, w*.7, .014, y-h*.94]));
-  b.loft(umber, COWL.map(([x,w,h]) => [x, w, h, deck(x)-.005]));
+  b.loft(iron, COWL.map(([x,w,h]) => [x, w, h, deck(x)-.005]));
   // Optical stealth matrix: a long smoked teardrop in a copper rim along the ridge.
   const matrix = [[-.6,.02,.008],[-.45,.06,.024],[-.05,.075,.032],[.25,.05,.022],[.38,.015,.006]];
   b.loft(copper, matrix.map(([x,w]) => [x, w+.012, .008, cowlTop(x)-.004]));
@@ -53,11 +57,36 @@ function hull(b) {
   b.add(copper, new T.CylinderGeometry(.07, .085, .03, 22).translate(core[0], core[1]+.005, 0));
   b.add(pearl, new T.SphereGeometry(.058, 22, 12, 0, Math.PI*2, 0, Math.PI/2).scale(1,.85,1).translate(core[0], core[1]+.018, 0));
   ring(b, amber, [core[0], core[1]+.021, 0], .064, .004);
-  // Cockpit pod behind the sensor prow.
+  // Cockpit pod behind the sensor prow, its canopy framed in copper.
   const canopy = [[.92,.02,.012],[1.02,.056,.042],[1.22,.052,.038],[1.4,.018,.012]];
   b.loft(copper, canopy.map(([x,w]) => [x, w+.01, .008, deck(x)-.012]));
   b.loft(cabin, canopy.map(([x,w,h]) => [x, w, h, deck(x)-.012]));
+  for (const x of [1.04, 1.13, 1.22, 1.31]) {
+    const c = along(canopy.map(([cx,w,h]) => [cx,w,h,0]), x), y = deck(x)-.012;
+    path(b, copper, [[x, y+.004, -c.w-.002], [x, y+c.h*.82, -c.w*.66], [x, y+c.h+.003, 0], [x, y+c.h*.82, c.w*.66], [x, y+.004, c.w+.002]], .0032, 4);
+  }
+  b.strut(copper, [.96, deck(.96)+.02, 0], [1.38, deck(1.38)+.004, 0], .0032, 4);
+  // Venting louvres either side of the pearl core.
+  for (const side of [-1,1]) for (let i=0; i<5; i++) {
+    const x = -1.12 + i*.045;
+    b.box(black, [x, deck(x)+.004, side*.1], .022, .008, .05);
+  }
   for (const side of [-1,1]) {
+    // Segmented armour strakes along the upper chine, alternating tones with copper edges.
+    [[-1.1,-.78],[-.72,-.38],[-.32,.02],[.08,.42],[.48,.8]].forEach(([a, c], i) => {
+      const xs = [a, a+.03, c-.04, c];
+      b.loft(i % 2 ? iron : umber, xs.map((x, j) => { const sp = spine(x), grow = j === 0 || j === 3 ? .002 : .008;
+        return [x, .045, .009+grow, sp.y+sp.h*.83, side*sp.w*.78]; }));
+      const sp = spine(c-.02);
+      b.box(amber, [c-.02, sp.y+sp.h*.83+.012, side*sp.w*.78], .006, .006, .05);
+    });
+    // Dorsal intake scoops on the wing roots, beside the cockpit: a dark mouth in a copper lip.
+    const intake = [[.22,.02,.018],[.32,.036,.038],[.7,.04,.042],[.84,.038,.04]];
+    b.loft(bronze, intake.map(([x,w,h]) => [x, w, h, spine(x).y+.05, side*(spine(x).w+.028)]));
+    const mouth = spine(.84);
+    b.add(copper, chamferedBox(.012, .09, .085).translate(.846, mouth.y+.05, side*(mouth.w+.028)));
+    b.add(black, new T.BoxGeometry(.008, .066, .062).translate(.853, mouth.y+.05, side*(mouth.w+.028)));
+    for (let k = 0; k < 3; k++) b.box(gunmetal, [.856, mouth.y+.03+k*.02, side*(mouth.w+.028)], .006, .004, .06);
     // Copper seam along the upper chine and amber running lights on the flank.
     path(b, copper, SPINE.slice(1,-1).map(([x,w,h,y]) => [x, y+h*.48+.002, side*(w+.002)]), .005);
     path(b, copper, SPINE.slice(2,-2).map(([x,w,h,y]) => [x, y-h*.3, side*(w+.002)]), .0035, 4);
@@ -107,11 +136,29 @@ function wingPoint(x, z, up) {
   return [x, WING_Y + up*Math.cos(DROOP) - Math.abs(z)*Math.sin(DROOP), up*Math.sign(z)*Math.sin(DROOP) + z*Math.cos(DROOP)];
 }
 
+// The part of a wing outline between two spans (|z| from lo to hi): a clip of the polygon.
+function clipSpan(outline, lo, hi) {
+  const cut = (points, inside, edge) => {
+    const out = [];
+    points.forEach((p, i) => {
+      const q = points[(i + 1) % points.length], a = inside(p), c = inside(q);
+      if (a) out.push(p);
+      if (a !== c) { const t = (edge - p[1]) / (q[1] - p[1]); out.push([p[0] + (q[0]-p[0])*t, edge]); }
+    });
+    return out;
+  };
+  return cut(cut(outline, p => p[1] >= lo, lo), p => p[1] <= hi, hi);
+}
+
 function wing(b, side) {
   const tilt = [side*DROOP, 0, 0], at = [0, WING_Y, 0], mirror = outline => outline.map(([x,z]) => [x, side*z]);
-  slab(b, bronze, mirror(WING), .04, at, tilt);
-  slab(b, umber, mirror(WING_TOP), .014, wingPoint(0, 0, .026), tilt);
-  slab(b, umber, mirror(WING_TOP), .014, wingPoint(0, 0, -.026), tilt);
+  slab(b, bronze, mirror(WING), .04, at, tilt, .012);
+  // The top in three inset panels with seams between them (v2.75), the underside smoked dark.
+  for (const [lo, hi, finish] of [[.1,.26,iron],[.28,.42,umber],[.44,.6,iron]]) {
+    const piece = clipSpan(WING_TOP, lo, hi);
+    if (piece.length > 2) slab(b, finish, mirror(piece), .014, wingPoint(0, 0, .026), tilt, .004);
+  }
+  slab(b, dusk, mirror(WING_TOP), .014, wingPoint(0, 0, -.026), tilt, .004);
   // Rounded leading edge and copper seams across the top.
   path(b, gunmetal, WING.slice(0,4).map(([x,z]) => wingPoint(x, side*z, 0)), .021, 7);
   for (const [a, c] of [[[.05,.15],[-.48,.52]], [[-.4,.15],[-.76,.5]], [[-.8,.14],[-.96,.38]]]) {
@@ -150,6 +197,8 @@ function drives(b) {
     b.turned(bronze, at, [[-.32,.095],[-.28,.11],[.1,.115],[.25,.09],[.32,.05],[.34,0]], 18);
     for (const k of [-.2,-.12]) b.turned(gunmetal, at, [[k-.012,.112],[k,.118],[k+.012,.112]], 18);
     b.turned(copper, at, [[.02,.116],[.03,.12],[.04,.116]], 18);
+    b.turned(dusk, at, [[.1,.116],[.12,.119],[.24,.094],[.26,.088]], 18);
+    for (const k of [-.04,.06]) b.turned(black, at, [[k-.004,.114],[k,.117],[k+.004,.114]], 18);
     driveBell(b, [-1.6, 0, side*.22], .09, .15, copper, 0xff9a2e, 0xffe0a8);
     // Coolant energy intake ahead of the nacelle.
     b.box(black, [-.94, .02, side*.32], .06, .05, .03);
@@ -157,14 +206,15 @@ function drives(b) {
     // Vectoring stabiliser: tall, swept and canted out.
     const fin = [[-.92,0],[-1.2,.22],[-1.38,.42],[-1.48,.43],[-1.46,.3],[-1.42,0]];
     const tilt = [-Math.PI/2 + side*.25, 0, 0], root = [0, .08, side*.22];
-    slab(b, bronze, fin, .024, root, tilt);
+    slab(b, bronze, fin, .024, root, tilt, .008);
+    slab(b, iron, [[-1.0,.04],[-1.2,.2],[-1.34,.36],[-1.4,.36],[-1.39,.04]], .03, root, tilt, .004);
     const tip = new T.Vector3(-1.38, 0, .42).applyEuler(new T.Euler(...tilt)).add(new T.Vector3(...root));
     b.strut(copper, [-.92, root[1], root[2]], tip.toArray(), .008, 5);
     ball(b, amber, tip.toArray(), .012);
   }
   driveBell(b, [-1.5, .005, 0], .055, .1, copper, 0xff9a2e, 0xffe0a8);
   // Ventral fin under the stern.
-  slab(b, bronze, [[-.9,0],[-1.15,-.12],[-1.32,-.26],[-1.42,-.26],[-1.4,-.12],[-1.38,0]], .02, [0, keel(-1.1)+.02, 0], [-Math.PI/2, 0, 0]);
+  slab(b, dusk, [[-.9,0],[-1.15,-.12],[-1.32,-.26],[-1.42,-.26],[-1.4,-.12],[-1.38,0]], .02, [0, keel(-1.1)+.02, 0], [-Math.PI/2, 0, 0], .007);
 }
 
 // Belly: heat-dissipation fins, ventral sensor arrays and the nose gear.

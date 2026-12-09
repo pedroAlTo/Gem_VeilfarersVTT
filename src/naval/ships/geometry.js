@@ -205,10 +205,15 @@ export class HullBuilder {
 
 // A flat part with thickness, drawn as an outline in (along, across) and laid flat
 // (across → ±Z), then tilted and placed. The outline may be mirrored freely.
-export function slab(b, finish, outline, thickness, at, tilt = [0,0,0]) {
+// `bevel` (v2.75) rounds its edges inside the same outline and thickness: a wing or a prow plate
+// with a machined edge instead of a sawn card.
+export function slab(b, finish, outline, thickness, at, tilt = [0,0,0], bevel = 0) {
   const shape = new T.Shape(outline.map(([u,v]) => new T.Vector2(u,v)));
-  const geometry = new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
-  geometry.rotateX(Math.PI/2).translate(0, thickness/2, 0);
+  const bt = Math.min(bevel, thickness * .42);
+  const geometry = bevel
+    ? new T.ExtrudeGeometry(shape, { depth: thickness - 2*bt, bevelEnabled: true, bevelThickness: bt, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 })
+    : new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  geometry.rotateX(Math.PI/2).translate(0, thickness/2 - bt, 0);
   geometry.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...tilt)));
   geometry.translate(...at);
   geometry.deleteAttribute('uv');

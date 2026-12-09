@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder, slab } from './geometry.js';
+import { HullBuilder, slab, chamferedBox } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -35,6 +35,14 @@ const keel = x => { const s = hullAt(x); return s.y - s.h; };
 const disc = (b, finish, at, r, height, rTop = r) => b.add(finish, new T.CylinderGeometry(rTop, r, height, 22).translate(...at));
 const ring = (b, finish, at, r, tube) => b.add(finish, new T.TorusGeometry(r, tube, 5, 28).rotateX(Math.PI/2).translate(...at));
 const path = (b, finish, points, r, sides = 5) => { for (let i=1; i<points.length; i++) b.strut(finish, points[i-1], points[i], r, sides); };
+// A navy inlay in a gold frame on a flat roof or deck at height y, with rows of skylights.
+function inlay(b, x0, x1, y, halfWidth, rows = 3) {
+  const x = (x0 + x1) / 2, length = x1 - x0;
+  b.add(gold, chamferedBox(length, .006, halfWidth*2 + .012).translate(x, y, 0));
+  b.add(navy, new T.BoxGeometry(length - .016, .007, halfWidth*2 - .004).translate(x, y + .0015, 0));
+  const across = rows > 1 ? Array.from({ length: rows }, (_, i) => -halfWidth*.6 + i*halfWidth*1.2/(rows-1)) : [0];
+  for (const z of across) for (let k = x0 + .03; k < x1 - .02; k += .035) b.box(window_, [k, y + .005, z], .018, .002, .016);
+}
 
 // Ivory strakes over a navy hull: the elevation's navy belt between ivory armour, an ivory
 // centre deck and keel plate, gold filigree along the strakes and the House's windows.
@@ -43,6 +51,15 @@ function hull(b) {
   const body = HULL.slice(1, -2);
   for (const k of [1,-1]) b.loft(ivory, body.map(([x,w,h,y]) => [x, w+.004, h*.24, y+k*h*.64]));
   b.loft(cream, body.map(([x,w,h,y]) => [x, w*.46, .014, y+h]));
+  // The forward deck (v2.75): gold rails along its edges, and between the centreline turrets
+  // navy inlays in gold frames with rows of skylights, so it is not one blank cream sheet.
+  for (const side of [-1,1]) path(b, gold, [-.5,-.2,.2,.6,1.0,1.3,1.55].map(x => { const s = hullAt(x); return [x, s.y+s.h+.016, side*s.w*.46]; }), .0045, 4);
+  for (const x of [1.03,.69,.36]) inlay(b, x - .06, x + .06, deck(x) + .016, hullAt(x).w*.36);
+  // Gold chevrons along the upper ivory strake, the House's filigree.
+  for (const side of [-1,1]) for (let x = -1.45; x < 1.4; x += .24) {
+    const s = hullAt(x), y = s.y + s.h*.64, z = side*(s.w + .009);
+    for (const k of [-1,1]) b.add(gold, new T.BoxGeometry(.034, .007, .004).rotateZ(k*.5).translate(x + k*.013, y, z));
+  }
   b.loft(cream, body.map(([x,w,h,y]) => [x, w*.5, .014, y-h]));
   // Reinforced combat keel in gold along the bow half.
   b.loft(gold, [[-.4,.02,.012,keel(-.4)-.008],[.6,.035,.016,keel(.6)-.01],[1.5,.03,.014,keel(1.5)-.01],[1.95,.01,.008,keel(1.95)-.004]]);
@@ -67,8 +84,8 @@ function hull(b) {
 // Armoured ram prow with a lance, the gold armour cap and the House blazon on both cheeks.
 function prow(b) {
   const ram = [[1.1,-.12],[1.1,-.21],[1.8,-.23],[2.2,-.27],[2.47,-.33],[2.26,-.18],[2.08,-.04],[1.9,0]];
-  slab(b, ivory, ram, .1, [0,0,0], [-Math.PI/2,0,0]);
-  slab(b, ivory, ram.slice(0,4).concat([[1.95,-.05],[1.6,-.02]]), .16, [0,0,0], [-Math.PI/2,0,0]);
+  slab(b, ivory, ram, .1, [0,0,0], [-Math.PI/2,0,0], .022);
+  slab(b, cream, ram.slice(0,4).concat([[1.95,-.05],[1.6,-.02]]), .16, [0,0,0], [-Math.PI/2,0,0], .03);
   // Ivory bow armour, so the blazon stands on a light field.
   b.loft(ivory, [1.42,1.6,1.8,1.98,2.06].map(x => { const s = hullAt(x); return [x, s.w+.007, s.h*.78, s.y]; }));
   for (const side of [-1,1]) {
@@ -98,8 +115,13 @@ function turret(b, [x,y,z], r, yaw, barrels, flip = 1) {
   const dir = new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), across = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
   disc(b, cream, [x, y+flip*r*.17, z], r*1.12, r*.36, r);
   ring(b, gold, [x, y+flip*r*.33, z], r*1.04, r*.07);
-  b.add(ivory, new T.BoxGeometry(r*1.5, r*.55, r*1.25).translate(-r*.12, 0, 0).rotateY(yaw).translate(x, y+flip*r*.62, z));
-  b.add(gold, new T.BoxGeometry(r*.12, r*.5, r*1.27).translate(r*.62, 0, 0).rotateY(yaw).translate(x, y+flip*r*.62, z));
+  const place = g => g.rotateY(yaw).translate(x, y+flip*r*.62, z);
+  b.add(ivory, place(chamferedBox(r*1.5, r*.55, r*1.25).translate(-r*.12, 0, 0)));
+  b.add(gold, place(chamferedBox(r*.12, r*.5, r*1.27).translate(r*.62, 0, 0)));
+  // The mantlet the barrels leave through, and a sighting hood on the roof.
+  b.add(cream, place(chamferedBox(r*.14, r*.38, r*1.05).translate(r*.72, -flip*r*.02, 0)));
+  b.add(cream, place(chamferedBox(r*.4, r*.14, r*.3).translate(-r*.35, flip*r*.33, 0)));
+  b.add(bridgeGlass, place(new T.BoxGeometry(r*.02, r*.07, r*.22).translate(-r*.14, flip*r*.34, 0)));
   for (let i=0; i<barrels; i++) {
     const base = new T.Vector3(x, y+flip*r*.6, z).addScaledVector(across, (i-(barrels-1)/2)*r*.4).addScaledVector(dir, r*.6);
     b.strut(graphite, base.toArray(), base.clone().addScaledVector(dir, r*2).toArray(), r*.09, 8);
@@ -142,11 +164,22 @@ function cathedral(b) {
   for (const side of [-1,1]) {
     path(b, gold, [[-1.5,.3,side*.271],[.2,.3,side*.261]], .005, 4);
     for (let x=-1.35; x<-.1; x+=.045) b.box(cyan, [x, .345, side*.203], .022, .016, .004);
+    // Warm windows along the first tier, broken into bays.
+    for (let x=-1.42; x<.15; x+=.04) if (Math.round((x+1.42)/.04) % 6) b.box(window_, [x, .245, side*.272], .018, .012, .004);
     // Orbital missile silos either side of the tiers.
     for (const x of [.1,.02,-.06]) {
       disc(b, black, [x, .302, side*.2], .022, .008);
       ring(b, gold, [x, .306, side*.2], .024, .004);
     }
+  }
+  // The exposed fronts of the two tiers: framed inlays with skylights instead of bare roof.
+  inlay(b, .03, .2, .302, .09, 2);
+  inlay(b, -.21, -.03, .392, .085, 2);
+  // Gallery windows across the front of each tier, in gold frames.
+  for (const [x, y, half] of [[.302,.24,.13],[.002,.33,.09]]) {
+    b.add(gold, chamferedBox(.006, .034, half*2+.012).translate(x, y, 0));
+    b.add(navy, new T.BoxGeometry(.006, .024, half*2-.004).translate(x+.002, y, 0));
+    for (let z = -half + .02; z < half - .01; z += .03) b.box(window_, [x+.0055, y, z], .002, .014, .016);
   }
   // Noble bridge: a drum with a band of blue glass under a gold crown.
   disc(b, ivory, [-.35, .43, 0], .12, .06, .11);
@@ -161,6 +194,17 @@ function cathedral(b) {
   disc(b, cream, [cx, .64, 0], .07, .1, .06);
   disc(b, bridgeGlass, [cx, .655, 0], .063, .025, .063);
   spire(b, [cx, .69, 0], .055, .42);
+  // Lancet windows around the drum: tall, narrow and lit.
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2, r = .099;
+    b.add(window_, new T.BoxGeometry(.006, .055, .016).rotateY(-a).translate(cx + r*Math.cos(a), .53, r*Math.sin(a)));
+  }
+  // Flying buttresses from the cathedral tier down to the tier below, each with a pinnacle.
+  for (const side of [-1,1]) for (const x of [-.94,-.82,-.7,-.58]) {
+    b.strut(ivory, [x, .5, side*.13], [x, .405, side*.215], .009, 6);
+    b.strut(gold, [x, .508, side*.128], [x, .413, side*.213], .003, 4);
+    spire(b, [x, .385, side*.218], .013, .08);
+  }
   for (const [x, z, h] of [[-.6,.1,.22],[-.6,-.1,.22],[-.9,.09,.19],[-.9,-.09,.19],[-.52,0,.16],[-1.0,0,.17]]) spire(b, [x, .48, z], .032, h);
   for (const [x, z, h] of [[-.2,.12,.11],[-.2,-.12,.11],[-1.12,.15,.1],[-1.12,-.15,.1]]) spire(b, [x, .39, z], .028, h);
   // Aristocratic armour with gold filigree, behind the cathedral.
@@ -171,6 +215,8 @@ function cathedral(b) {
     for (let i=0; i<4; i++) b.box(window_, [-1.37+i*.05, .46, side*.175], .018, .05, .004);
   }
   spire(b, [-1.3, .56, 0], .035, .12);
+  for (const side of [-1,1]) path(b, gold, [[-1.44,.565,side*.12],[-1.16,.575,side*.115],[-1.07,.52,side*.075]], .004, 4);
+  for (const x of [-1.4,-1.2]) b.box(window_, [x, .582, 0], .05, .004, .05);
 }
 
 // Imperial quantum pearl core: a glowing pearl in a gold cradle on the aft deck.
