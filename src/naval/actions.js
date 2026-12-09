@@ -380,6 +380,11 @@ function editShip({ n, ship, contact, action }) {
     }
     changes.push(PROPS[p.kind]);
   }
+  if (!own && isProp(contact) && p.pinned !== undefined) {
+    demand(typeof p.pinned === 'boolean', 'Bloqueo inválido.');
+    if (p.pinned) contact.pinned = true; else delete contact.pinned;
+    changes.push(p.pinned ? 'bloqueado' : 'desbloqueado');
+  }
   if (!own && isProp(contact) && p.look !== undefined) {
     demand(validLook(contact.kind, p.look), 'Aspecto inválido.');
     contact.look = p.look;

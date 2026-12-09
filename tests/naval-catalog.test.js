@@ -135,6 +135,23 @@ test('estrellas, planetas y nebulosas con aspecto, escala libre y todo editable 
   assert.ok(validateCampaign({ ...store.state }) !== false);
 });
 
+test('un elemento bloqueado no se mueve ni se selecciona en el mapa hasta desbloquearlo', async () => {
+  const { store, current, run } = await table();
+  const { contactId } = run('addProp', { prop: 'nebula' });
+  run('edit', { contactId, patch: { pinned: true } });
+  assert.equal(current().contacts.find(c => c.id === contactId).pinned, true);
+  assert.ok(validEncounter(current()));
+  assert.equal(publicEncounter(current()).contacts.find(c => c.id === contactId).pinned, true);
+  assert.ok(!movableShips(store, current()).includes(contactId));
+  assert.throws(() => performGameAction(flightCommand(store, current(), 'naval', contactId, { x: 1, y: 1, z: 0, yaw: 0 }), store), /bloqueado/);
+  // Its sheet (opened from the list) still edits it.
+  run('edit', { contactId, patch: { size: 3 } });
+  assert.throws(() => run('edit', { contactId: 'skarrh', patch: { pinned: true } }), /Nada que cambiar/);
+  run('edit', { contactId, patch: { pinned: false } });
+  assert.equal(current().contacts.find(c => c.id === contactId).pinned, undefined);
+  assert.ok(movableShips(store, current()).includes(contactId));
+});
+
 test('sigilo: la nave queda en la mesa camuflada y moverla cuenta como su Spotlight', async () => {
   const { store, current, run } = await table();
   run('edit', { contactId: 'skarrh', patch: { stealth: true } });

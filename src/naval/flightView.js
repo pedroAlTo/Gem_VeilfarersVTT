@@ -100,13 +100,14 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       if(h.object.name==='plume' || h.object.userData.noPick) continue;
       let node=h.object;
       while(node && !roots.has(node)) node=node.parent;
-      if(node) return roots.get(node);
+      // A pinned scene element lets the click through, to whatever is behind it.
+      if(node && roots.get(node).canSelect) return roots.get(node);
     }
     // A small minimum hit area for distant miniatures.
     let nearest, limit=17;
     for(const entry of ships.values()) {
       // A belt's centre is empty space (often under a ship): it is picked by its rocks only.
-      if(entry.wide) continue;
+      if(entry.wide || !entry.canSelect) continue;
       if(Math.abs(entry.object.position.clone().project(camera()).z)>1) continue;
       const d=handles.screen(entry.object.position).distanceTo(p);
       if(d<limit){nearest=entry;limit=d;}

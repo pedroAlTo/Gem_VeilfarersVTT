@@ -218,9 +218,11 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:radius+.32;
       const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?' · SIGILO':''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):c.pilotId?'friendly':'hostile';
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
-      if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,c.id,0,{id:c.id,body:m,keep:true});
-      else label(copy,m.position,tone,c.id,lift);
-      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',slots,highlight:active,
+      // A pinned element's name is plain text: no click on it either.
+      const pick=c.pinned?null:c.id;
+      if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
+      else label(copy,m.position,tone,pick,lift);
+      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
         enemy:!c.pilotId,scale:(small?[1.38,.71,1.23]:[1.82,.94,1.31]).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }

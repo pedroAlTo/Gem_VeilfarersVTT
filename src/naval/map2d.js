@@ -95,7 +95,7 @@ export function createMap2D(root, onPick) {
       const shipContact=c.kind==='ship';
       ctx.globalAlpha=c.stealth?.4:1;
       marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
-        shipContact?'#ffa1ae':TONES[c.kind]||'#b9aeb4',c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
+        shipContact?'#ffa1ae':TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
     }
     ctx.globalAlpha=1;
     if (ghost) {

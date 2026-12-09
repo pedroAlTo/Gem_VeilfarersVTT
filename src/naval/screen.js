@@ -177,15 +177,15 @@ export function mountNavalScreen(viewport, store, network) {
     const {keeper}=ctx, scale=Number.isFinite(c.size)?c.size:1, looks=PROP_LOOKS[c.kind];
     if(!keeper) return `<header><small>${text((PROPS[c.kind]||'Elemento').toUpperCase())}</small><h3>${text(c.name)}</h3></header>`;
     const options=(list,value)=>Object.entries(list).map(([id,label])=>`<option value="${text(id)}" ${id===value?'selected':''}>${text(label)}</option>`).join('');
-    return `<header><small>ELEMENTO DE ESCENA${c.hidden?' · OCULTO':''}</small><input class="nv-name" data-name value="${text(c.name)}" maxlength="60" aria-label="Nombre del elemento"></header>
+    return `<header><small>ELEMENTO DE ESCENA${c.pinned?' · BLOQUEADO':''}${c.hidden?' · OCULTO':''}</small><input class="nv-name" data-name value="${text(c.name)}" maxlength="60" aria-label="Nombre del elemento"></header>
       <div class="nv-prop-fields">
         <label class="nv-size">Tipo<vf-select class="hud-select" data-prop="kind">${options(PROPS,c.kind)}</vf-select></label>
         ${looks?`<label class="nv-size">Aspecto<vf-select class="hud-select" data-prop="look">${options(looks,c.look)}</vf-select></label>`:''}
         <label class="nv-scale"><span>Escala <b data-scale-out>×${scale.toFixed(1)}</b></span>
           <span class="nv-scale-row">${btn('scale',Math.max(PROP_SCALE.min,Math.round((scale-.1)*10)/10),'−',{disabled:busy||scale<=PROP_SCALE.min,title:'Más pequeño'})}<input type="range" data-scale min="${PROP_SCALE.min}" max="${PROP_SCALE.max}" step="${PROP_SCALE.step}" value="${scale}" aria-label="Escala del elemento">${btn('scale',Math.min(PROP_SCALE.max,Math.round((scale+.1)*10)/10),'+',{disabled:busy||scale>=PROP_SCALE.max,title:'Más grande'})}</span></label>
       </div>
-      <div class="nv-row-btns">${btn('scale',1,'Escala ×1',{disabled:busy||scale===1})}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>
-      <p class="nv-tip">Arrástralo en el mapa para moverlo · Z altura · ↻ giro</p>`;
+      <div class="nv-row-btns">${btn('pin',c.pinned?'':'on',c.pinned?'🔒 Desbloquear':'Bloquear',{active:!!c.pinned,disabled:busy,title:'Bloqueado: no se mueve ni se selecciona en el mapa (ábrelo desde la lista)'})}${btn('scale',1,'Escala ×1',{disabled:busy||scale===1})}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>
+      <p class="nv-tip">${c.pinned?'Bloqueado: el mapa lo ignora. Se abre desde la lista «Naves».':'Arrástralo en el mapa para moverlo · Z altura · ↻ giro'}</p>`;
   }
   function contactSheet(ctx,c) {
     if(isProp(c)) return propSheet(ctx,c);
@@ -296,7 +296,7 @@ export function mountNavalScreen(viewport, store, network) {
     }
     const focus=document.activeElement,focusKey=hud.contains(focus)?[focus?.dataset?.nav,focus?.dataset?.value]:null;
     const sel=selected==='own'?null:n.contacts.find(c=>c.id===selected);
-    const list=listOpen?`<div class="nv-list">${n.contacts.map(c=>`<button type="button" data-nav="select" data-value="${text(c.id)}" aria-pressed="${c.id===selected}" class="${c.kind}${c.hidden?' hidden-contact':''}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':LIST_ICON[c.kind]||'◇'}</i><span>${text(c.name)}<small>${c.locked?'LOCK · ':''}${text(c.band)}</small></span></button>`).join('')}${keeper?btn('addShip','ship','+ Nave',{disabled:busy||paused||n.contacts.length>=64})+btn('addShip','prop','+ Elemento',{disabled:busy||paused||n.contacts.length>=64}):''}</div>`:'';
+    const list=listOpen?`<div class="nv-list">${n.contacts.map(c=>`<button type="button" data-nav="select" data-value="${text(c.id)}" aria-pressed="${c.id===selected}" class="${c.kind}${c.hidden?' hidden-contact':''}"><i>${c.model==='fighter'?'✧':c.kind==='ship'?'△':LIST_ICON[c.kind]||'◇'}</i><span>${text(c.name)}${c.pinned?' 🔒':''}<small>${c.locked?'LOCK · ':''}${text(c.band)}</small></span></button>`).join('')}${keeper?btn('addShip','ship','+ Nave',{disabled:busy||paused||n.contacts.length>=64})+btn('addShip','prop','+ Elemento',{disabled:busy||paused||n.contacts.length>=64}):''}</div>`:'';
     const modes=[n.drive&&n.drive!=='Cruise'?'Motor '+n.drive:'',n.commandDice?'Dados de mando '+n.commandDice:'',Number.isInteger(n.maneuverDC)?'DC maniobra '+n.maneuverDC:''].filter(Boolean).map(m=>`<span class="nv-mode">${text(m)}</span>`).join('');
     const note=paused?'Sala en pausa · esperando al Keeper':busy?'Resolviendo…':n.note;
     hud.innerHTML=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
@@ -409,6 +409,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='labels'){toggleLabels();return;}
     if(nav==='edit'){edit(b);return;}
     if(nav==='scale'){send('edit',{contactId:selected,patch:{size:Number(value)}});return;}
+    if(nav==='pin'){send('edit',{contactId:selected,patch:{pinned:value==='on'}});return;}
     if(nav==='stealth'){send('edit',{contactId:selected,patch:{stealth:value==='on'}});return;}
     if(nav==='hide'){const c=read().n.contacts.find(x=>x.id===selected);send('edit',{contactId:selected,patch:{hidden:!c?.hidden}});return;}
     if(nav==='remove'){const id=selected;selected='own';send('edit',{contactId:id,patch:{remove:true}});return;}

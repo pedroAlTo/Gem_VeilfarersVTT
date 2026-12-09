@@ -132,9 +132,9 @@ export function publicEncounter(scene) {
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
-    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, roundSpotlight, roundOut, ...rest }) =>
+    contacts: n.contacts.filter(c => !c.hidden).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, pinned, roundSpotlight, roundOut, ...rest }) =>
       ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
-        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), band, locked, visibleDamage, bearing,
+        ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth } : {}), ...(pinned === true ? { pinned } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
@@ -148,6 +148,9 @@ export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', aster
   belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
 export const KINDS = ['ship', ...Object.keys(PROPS)];
 export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind);
+// A pinned scene element (v2.73, «bloquear elementos para evitar moverlos sin querer»): it can't be
+// dragged and the map ignores clicks on it (a ship behind it takes them). The list still opens it.
+export const isPinned = contact => isProp(contact) && contact.pinned === true;
 // The look of a star, a planet or a nebula (its colours and surface), chosen by the Keeper.
 export const PROP_LOOKS = {
   star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
@@ -195,7 +198,8 @@ export function validEncounter(n) {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
-        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+        !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) ||
+        (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&

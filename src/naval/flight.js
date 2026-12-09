@@ -1,4 +1,4 @@
-import { crewEligible, isProp, materializeScenery } from './encounter.js';
+import { crewEligible, isProp, isPinned, materializeScenery } from './encounter.js';
 import { validPose } from './pose.js';
 import { freezePositions, place } from './formation.js';
 import { newCombatState } from '../spaceCombatState.js';
@@ -20,7 +20,7 @@ function moverOf(store,n,id,scope='naval') {
 export function movableShips(store,n,scope='naval') {
   if (store.state.roomPaused || (store.sessionRole === 'player' && !store.state.isConnected)) return [];
   const ids = ['own', ...n.contacts.filter(c=>!isProp(c) && !c.hidden).map(c=>c.id)];
-  if (isKeeper(store)) return [...ids, ...(scope === 'naval' ? n.contacts.filter(c=>isProp(c) && !c.hidden).map(c=>c.id) : [])];
+  if (isKeeper(store)) return [...ids, ...(scope === 'naval' ? n.contacts.filter(c=>isProp(c) && !c.hidden && !isPinned(c)).map(c=>c.id) : [])];
   return ids.filter(id=>{
     const actor = store.state.tokens.find(t=>t.id===moverOf(store,n,id,scope));
     return crewEligible(actor,store.state.activeMapId) && store.canEditToken(actor.id);
@@ -48,6 +48,7 @@ export function resolveFlight(store,a) {
   const item = a.shipId === 'own' ? n : n.contacts.find(c=>c.id===a.shipId);
   if (!item || (isProp(item) && (ares || a.type !== 'KEEPER_SHIP_MOVE')) || item.hidden || (item.flightSeq || 0) !== a.seq)
     throw new Error('La nave ha cambiado. Selecciónala de nuevo.');
+  if (isPinned(item)) throw new Error('Elemento bloqueado: desbloquéalo en su ficha para moverlo.');
   if (a.type === 'KEEPER_SHIP_MOVE') {
     if (!isKeeper(store)) throw new Error('Solo el Keeper puede recolocar naves.');
   } else {
