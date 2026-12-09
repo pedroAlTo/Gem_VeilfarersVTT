@@ -55,6 +55,13 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-note { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); max-width: min(560px,60%); padding: 4px 12px; border-radius: 7px;
   background: #0e1222cc; color: var(--nv-cyan); font-size: 12px; text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000; }
 
+/* Aiming a weapon: the banner and a crosshair over the ships. */
+.nv-aim { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px;
+  border-color: #f0718a; color: #ffe4ea; font-size: 13px; white-space: nowrap; }
+.nv-aim button { font-size: 11px; padding: 3px 8px; }
+.naval-screen.aiming .nv-map canvas,.naval-screen.aiming button.nav-marker { cursor: crosshair; }
+@container naval (max-width: 1150px) { .nv-aim { top: 68px; } }
+
 /* Sheet of the selected ship: the token HUD of the naval scene. */
 .nv-sel { position: absolute; left: 13px; bottom: 12px; width: 258px; max-height: calc(100% - 120px); overflow-y: auto; padding: 9px 11px; scrollbar-width: thin;
   display: flex; flex-direction: column; gap: 5px; border-top: 2px solid #8bdbe5; }

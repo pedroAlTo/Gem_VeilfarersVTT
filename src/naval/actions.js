@@ -136,8 +136,19 @@ function crewTurn(ctx) {
     if (result.isCritical || result.total >= dc) contact.locked = true;
     return { result, message: contact.name + (contact.locked ? ' · Sensor Lock' : ' · sin fijación') };
   }
+  return fireTurn(ctx);
+}
+// Who may fire the ship's weapons: the Gunners; with no Gunner seated, any crew member doubles
+// on the guns (user request: the basic attack must always be there, as with 2D tokens).
+export const canFire = (n, station) => GUNNERS.includes(station) || (Object.hasOwn(ROLES, station) && !GUNNERS.some(g => n.crew[g]));
+// The basic attack: pick a weapon, touch the enemy, roll Finesse against its Evasion; a hit
+// rolls the damage and hands it to the Keeper's damage window.
+function fireTurn(ctx) {
+  const { n, ship, contact, action, check, randomDie } = ctx;
+  demand(activeShip(contact), 'Elige una nave activa como objetivo.');
+  demand(canFire(n, action.station), 'Dispara el Artillero de la nave.');
   const weapon = shipWeapons(ship)[action.weapon];
-  demand(GUNNERS.includes(action.station) && weapon?.ready, 'Selecciona una montura de la ficha.');
+  demand(weapon?.ready, 'Selecciona una montura de la ficha.');
   demand(ship.systems.Weapons > 0, 'El sistema de armas está fuera de servicio.');
   const target = contact.privateShip;
   demand(inRange(weapon, contact.band), 'Arma fuera de alcance.');
@@ -149,7 +160,7 @@ function crewTurn(ctx) {
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
-  const message = weapon.name + (hit ? ' · impacto en ' + ARCS[arc] + ' de ' : ' · fallo contra ') + contact.name;
+  const message = weapon.name + (hit ? ' · impacto en ' + ARCS[arc] + ' de ' + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
   if (hit) {
     const raw = rollDamage(weapon, ship.mountRating, result.isCritical, false, randomDie);
     queueDamage(n, { source: 'own', target: contact.id, arc, raw, label: weapon.name + (result.isCritical ? ' · crítico' : '') });
@@ -256,7 +267,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   n.impact = { revision: n.revision + 1, source: contact.id, target: 'own', arc };
   const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
   queueDamage(n, { source: contact.id, target: 'own', arc, raw, label: contact.name + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
-  return { message: contact.name + ' · impacto en ' + ARCS[arc] };
+  return { message: contact.name + ' · impacto en ' + ARCS[arc] + ' · el Keeper resuelve el daño' };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
@@ -364,6 +375,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
       const ctx = { n, ship, contact, action, check, randomDie, actor };
       if (action.order === 'class') turn = classTurn(ctx);
       else if (action.order === 'command') { demand(action.station === 'captain', 'Solo el Capitán reparte dados de mando.'); turn = captainTurn(ctx); }
+      else if (action.order === 'fire') turn = fireTurn(ctx);
       else {
         demand(action.station !== 'captain' && (action.station === 'engineer' || action.order === 'act'), 'Orden de puesto desconocida.');
         turn = crewTurn(ctx);
@@ -376,7 +388,9 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   }
   if (ship.systems['Sensor Array'] === 0) n.contacts.forEach(c => { c.locked = false; });
   const roll = turn.result;
-  const comparison = roll && !GUNNERS.includes(action.station) ? ' / DC ' + roll.dc : '';
+  // An attack keeps the enemy's Evasion hidden.
+  const attack = action.type === 'NAVAL_STATION' && (GUNNERS.includes(action.station) || action.order === 'fire');
+  const comparison = roll && !attack ? ' / DC ' + roll.dc : '';
   n.note = turn.message + (roll ? ' · ' + roll.total + comparison : '');
   n.revision++;
   store._beforeTacticalMutation('Combate espacial');
@@ -386,7 +400,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (turn.privateNote) store.addLog({ sender: 'Keeper', type: 'NAVAL', visibility: 'keeper', title: turn.privateNote, details: '' });
   const result = { ...turn.result, navalOutcome: turn.message };
   if (turn.contactId) result.contactId = turn.contactId;
-  if (action.type === 'NAVAL_STATION' && GUNNERS.includes(action.station)) delete result.dc;
+  if (attack) delete result.dc;
   return result;
 }
 

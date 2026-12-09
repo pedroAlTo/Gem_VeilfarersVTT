@@ -477,3 +477,21 @@ test('una carta que cuesta Stress o Hope sale apagada si el tripulante no puede 
   assert.match(stationCards({role:'sensors',n,ship,actor:mystic,contact}).find(c=>c.id==='class').why,/no tiene Hope/);
   assert.equal(stationCards({role:'sensors',n,ship,actor:{...mystic,hope:2},contact}).find(c=>c.id==='class').ready,true);
 });
+
+test('ataque básico: con Artillero dispara él; sin Artillero sentado, cualquier tripulante dobla en las armas', async () => {
+  const {store,current,run,command}=await table();
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  assert.throws(()=>run('fire',{station:'pilot',weapon:0,faces:[10,4]}),/Artillero/);
+  run('assign',{type:'NAVAL_KEEPER',station:'gunner',assignment:''});
+  const shot=resolveNavalAction(store,command('fire',{station:'pilot',weapon:0}),act=>{assert.equal(act.options.traitId,'finesse');return {total:30,dc:act.options.dc};},()=>5);
+  assert.equal(shot.dc,undefined);
+  assert.match(current().note,/impacto en Proa de Crimson Skarrh · el Keeper resuelve el daño/);
+  assert.doesNotMatch(current().note,/DC/);
+  assert.equal(current().pending.length,1);
+  const { weaponCards } = await import('../src/naval/stationCards.js');
+  // Picked from the deck (no target yet) a weapon is ready to aim; the range is checked on the ship touched.
+  const deck=weaponCards({role:'pilot',ship:store.state.starship});
+  assert.ok(deck.every(c=>c.ready && c.weapon && c.play.order==='fire'));
+  current().contacts[0].band='Long';
+  assert.match(weaponCards({role:'pilot',ship:store.state.starship,contact:current().contacts[0]})[0].why,/Fuera de alcance/);
+});
