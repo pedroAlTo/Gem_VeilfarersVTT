@@ -26,7 +26,7 @@ export const MODEL_TYPES = {
   fighter: { label: 'Caza', fallback: 'fighter', file: null },
   aurum: { label: 'Aurum-Striker (Casa Solari)', fallback: 'fighter', build: 'aurum', file: null },
   gunship: { label: 'Cañonera', fallback: 'fighter', file: null },
-  courier: { label: 'Correo', fallback: 'fighter', file: null },
+  courier: { label: 'Nave correo', fallback: 'fighter', file: null },
   mining: { label: 'Esquife minero', fallback: 'fighter', file: null },
   freighter: { label: 'Carguero ligero', fallback: 'freighter', file: null },
   yacht: { label: 'Yate', fallback: 'freighter', file: null },
@@ -261,4 +261,20 @@ export const SHIP_CATALOG = [
   {"id": "amaranth-seeker-research-frigate", "name": "Amaranth \"Seeker\" Research Frigate", "group": "House Ship Catalog", "tier": 3, "hull": 22, "armor": 6, "heat": 18, "evasion": 12, "mr": 2, "hardpoints": 1, "systemSlots": 6, "maneuver": 0, "sensors": 4, "feature": "Advanced Laboratory", "featureText": "+4 to research checks. Can analyze Precursor technology.", "crew": "", "ftl": "", "model": "science"},
 ];
 export const shipById = id => SHIP_CATALOG.find(s => s.id === id);
+// The book sheet a ship takes by default from its 3D model (user: «intenta aplicar fichas
+// predefinidas por defecto a las naves creadas»). The hulls built from the user's blueprints take
+// the closest hull of the books: Aurum-Striker a Solari fighter, Krill-Acantis a raider,
+// Predador-V a stealthy blockade runner, Solaris-Gloria a Solari frigate, Kryx-Titán a heavy
+// cruiser and the Aguja-Celeste station a platform.
+export const MODEL_SHEETS = {
+  shuttle: 'atmospheric-shuttle', fighter: 'space-superiority-fighter', aurum: 'solari-sunlance-fighter', gunship: 'heavy-fighter-gunship',
+  courier: 'core-courier', mining: 'mining-skiff', freighter: 'core-hauler', yacht: 'yacht', science: 'research-vessel',
+  hauler: 'heavy-freighter', corvette: 'core-corvette', krill: 'raider', predator: 'blockade-runner', frigate: 'core-frigate',
+  destroyer: 'destroyer', gloria: 'solari-daybreak-frigate', carrier: 'escort-carrier', cruiser: 'core-heavy-cruiser',
+  kryx: 'heavy-cruiser', dreadnought: 'core-dreadnought', platform: 'mining-platform', celeste: 'mining-platform',
+};
+export const defaultSheetFor = model => shipById(MODEL_SHEETS[model]) || SHIP_CATALOG.find(s => s.model === model) || null;
+// Mount Rating is chosen by the Keeper (1–3); the book or the hull's scale gives the default.
+export const validMountRating = mr => Number.isInteger(mr) && mr >= 1 && mr <= 3;
+export const MOUNT_RATINGS = [{ value: 1, label: '×1 · Small Craft' }, { value: 2, label: '×2 · Standard Vessel' }, { value: 3, label: '×3 · Capital Vessel' }];
 export const CATALOG_GROUPS = [...new Set(SHIP_CATALOG.map(s => s.group))];

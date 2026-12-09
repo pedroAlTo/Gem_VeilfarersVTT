@@ -13,11 +13,12 @@ export const LANGUAGES = { es: 'Español', en: 'English' };
 const STORAGE_KEY = 'veil_lang';
 const ATTRIBUTES = ['title', 'placeholder', 'aria-label'];
 // Content zones, and elements redrawn every frame (3D dice tracking), are left alone.
-const EXCLUDED = [
+export const EXCLUDED_ZONES = [
   '.chat-messages', '.chat-message', '.log-entry', '.vf-card', '.card-inspect-text', '.card-feed-who',
   '.dossier-json', '.bestiary-entry', '.bestiary-text', '.drone-module small', '.vf-dice-tracker', '.vf-tracker-readout',
   '.vf-dice3d-analysis', '.vf-callout-modifiers-text', 'textarea', 'script', 'style', '[contenteditable]', '[data-no-i18n]',
 ].join(',');
+const EXCLUDED = EXCLUDED_ZONES;
 
 const toTarget = { es: new Map(), en: new Map() };
 // A pair may list, after its two forms, other spellings the templates use for the same string.

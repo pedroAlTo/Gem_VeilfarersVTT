@@ -1,6 +1,6 @@
 import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
-import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES } from './shipCatalog.js';
+import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES, defaultSheetFor, validMountRating } from './shipCatalog.js';
 
 export const BANDS = ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'];
 // Nominal distances are labels for the miniature. Only the band resolves a rule.
@@ -237,8 +237,10 @@ export function validEncounter(n) {
 // model of its type and its miniature size.
 const freeId = (contacts, base) => { let k = 1; while (contacts.some(c => c.id === base + '-' + k)) k++; return base + '-' + k; };
 const slug = text => String(text || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'nave';
-export function createShipContact(contacts, { catalogId, name, model, size, weapons, band, bearing } = {}) {
-  const book = shipById(catalogId);
+export function createShipContact(contacts, { catalogId, name, model, size, weapons, band, bearing, mountRating } = {}) {
+  // Without a hull of the books, the ship takes the default sheet of its 3D model (a corvette's when
+  // it names none). Only an explicit '' (« Nave personalizada ») enters with no book data.
+  const book = catalogId === '' ? null : shipById(catalogId) || defaultSheetFor(validModel(model) ? model : 'corvette');
   const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 22));
   const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
   const count = contacts.filter(c => c.kind === 'ship').length;
@@ -249,7 +251,7 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
     band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
     bearing: Number.isFinite(bearing) ? bearing : count ? freeBearing(contacts, band) : 0.24,
     privateShip: { hull, maxHull: hull, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
-      mountRating: book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
+      mountRating: validMountRating(mountRating) ? mountRating : book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
       systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
       ...(book ? { catalogId: book.id } : {}) },
   };

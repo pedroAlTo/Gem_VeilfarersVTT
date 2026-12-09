@@ -287,6 +287,44 @@
     - También vale «🎯 Tocar en el mapa», o, con la nave seleccionada, tocar otra nave en el mapa (abre el anillo de sus ataques contra ella).
   - **Tripulación:** puede disparar a cualquier nave, también a aliadas y neutrales, eligiéndolas en «Objetivo». Las hostiles van primero.
     - Por defecto apunta solo a hostiles. Seleccionar una aliada no la marca como objetivo.
+- **Pantalla completa (decisión del usuario):** icono junto al ⌂ de la cabecera (`#fullscreen_btn`, `languageUI.js`) que entra y sale de pantalla completa de toda la página.
+  - El icono, el título y `aria-pressed` siguen el estado real, también si el navegador sale solo (Esc, F11).
+  - Si el navegador no tiene la API de pantalla completa (iPhone), el botón no aparece.
+  - En la vista de jugador va en el menú «⋯», justo después de «Inicio».
+- **Cancelar un ataque (decisión del usuario):** mientras se apunta, tocar cualquier sitio que no sea un objetivo cancela el ataque, igual que Esc.
+  - **Mapa 2D** (`playerActionBar.js`): un clic en el mapa vacío cancela al soltarlo en el sitio. Arrastrar sigue moviendo la vista sin cancelar.
+  - **Escena naval** (`screen.js`): tocar el espacio vacío, escenario o la propia nave cancela. Una nave fuera de alcance mantiene la puntería, para poder tocar otra.
+  - Los avisos lo dicen: «tocar fuera o Esc cancela».
+  - `flightView.js` solo atiende al `blur` de la ventana. Antes, en fase de captura, cualquier botón que perdía el foco descartaba el toque.
+- **Idioma estabilizado (petición del usuario, dic. 2026):** `npm run test:i18n` (`scripts/i18n-sweep.mjs`) recorre las pantallas en un navegador real, en ES y en EN. Lista los textos de interfaz que siguen en el otro idioma y falla si hay alguno.
+  - Primera pasada: 85 textos en español en la mesa en inglés. Ahora quedan 0 en cada idioma. La mayoría eran de la escena naval, la barra de rondas, el reparto y la ventana de Estados.
+  - **Términos de la ficha oficial de nave** (Hull, Heat, Pilot, Port…): tienen un par idéntico antes de su par en español. Así el español se traduce al inglés, pero el inglés de la Starship Sheet nunca se convierte al español.
+  - **Estados:** en inglés, la ventana muestra el nombre del Corebook (Bleeding). En español sigue mostrando «Sangrado» con «Bleeding» debajo.
+  - El script trata como contenido, y no como interfaz, la campaña (arcos), el bestiario, las ancestries y el texto de regla de las condiciones.
+  - El modelo «Correo» pasa a llamarse «Nave correo», porque «Correo» ya era «Email» en el diccionario.
+  - **Al añadir texto de interfaz nuevo:** añadir su par y ejecutar `npm run test:i18n`.
+- **Mount Rating a elegir y fichas del libro por defecto (petición del usuario):**
+  - **Elegir el MR:** se elige ×1, ×2 o ×3 en tres sitios: la ventana «Añadir nave», la Starship Sheet (botones del Keeper bajo «Mount Rating») y la ficha naval en modo edición (fila «Mount Rating ×1 ×2 ×3», con el valor del libro subrayado y una nota «libro ×N» si se elige otro). El usuario no encontraba el antiguo paso «MR − N +» entre Casco y Calor: no volver a meterlo ahí.
+  - **Valor por defecto:** el del libro o el de la escala del casco. La Starship Sheet indica «(según el libro)» o «(elegido a mano)».
+  - **Ficha del libro por modelo:** cada modelo 3D tiene una ficha del libro por defecto (`MODEL_SHEETS` / `defaultSheetFor` en `shipCatalog.js`). Kryx-Titán → Heavy Cruiser; Aguja-Celeste → Mining Platform; Predador-V → Blockade Runner; Krill-Acantis → Raider; Aurum-Striker → Solari Sunlance; Solaris-Gloria → Solari Daybreak.
+  - **En «Añadir nave»:** elegir un modelo carga su ficha, salvo que el Keeper haya elegido a mano otra nave del libro. El nombre escrito a mano se conserva.
+  - **Al crear la nave:** una nave creada sin nave del libro toma la ficha de su modelo. Solo `catalogId: ''` («Nave personalizada») entra sin datos del libro.
+  - **Idioma:** las formas inglesas de la ficha (Mount Rating, Heat Cap, Drive Modes, nombres de casco) tienen una identidad antes de su par en español. Corrige «Montura Rating» y «Calor Cap» en español, que había introducido el barrido anterior.
+- **Combate naval 3D: seleccionar no apunta (decisión del usuario, dic. 2026).** El usuario se quejó: «whenever I select a token it automatically tries to target something», «el ataque se queda muy sticky». Esta decisión sustituye a la del §15 «Atacar = tocar la nave enemiga».
+  - **Tocar una nave solo la selecciona.** No abre el anillo ni dibuja la línea de objetivo con su alcance.
+  - **Preparar un ataque** (`intent` en `screen.js`): se prepara al elegir un arma, un objetivo o Ventaja/Desventaja en la ficha de la nave seleccionada. Solo entonces el mapa marca el objetivo con «en alcance» / «fuera de alcance».
+  - **Mientras se prepara:** tocar otra nave la hace objetivo y abre el anillo con los ataques de la nave que dispara.
+  - **Jugadores:** tocar otra vez la nave enemiga ya seleccionada abre el anillo de ataques de la tripulación. Es el atajo de dos toques, ahora a propósito.
+  - **Deshacer:** la misma arma otra vez la deselecciona. Lo mismo en el mazo («🎯» deja de apuntar) y con «🎯 Atacar» / «Tocar en el mapa». Esc, tocar el vacío o disparar terminan la preparación.
+  - **Esc:** `flightView.js` ya no se queda con la tecla cuando hay una nave tocada en el mapa. Por eso Esc no cancelaba el ataque.
+
+- **Naves 3D menos toscas (petición del usuario, dic. 2026):**
+  - **Kit común (`src/naval/ships/geometry.js`):** cada chine de un casco lofteado lleva un chaflán estrecho (`CHAMFER`), `box()` usa `chamferedBox()` (aristas y esquinas achaflanadas), las piezas de torno de 16 lados o más salen más redondas y hay `curvedPanel()` para placas curvas con grosor. El contorno fantasma de la nave propia sigue trazando las chines sin chaflán.
+  - **Materiales (`materials.js`):** el cielo de reflejos tiene tres luces de estudio suaves (una cenital y dos tiras laterales) y la pintura, la aleación y el cristal llevan una luz de borde (Fresnel) fría. Los chaflanes y los motores sacan brillos de metal mecanizado.
+  - **Por modelo:** Aguja-Celeste con paneles solares finos enmarcados e inclinados (no bloques), torres achaflanadas y tanques con banda; Krill-Acantis con faldones de caparazón curvos (no planchas planas); Kryx-Titán con torretas achaflanadas, filas de portillas iluminadas en los collares y rejillas en cubierta.
+  - Coste: entre 1,1 y 1,7 veces los triángulos de antes (máximo ~53 k por nave).
+  - **Predador-V y Solaris-Gloria (segunda pasada, el usuario: «son los peores, al ser más grandes se notan los detalles pobres»):** `slab()` admite un bisel que redondea alas, aletas y proas sin cambiar su contorno ni su grosor. Predador-V: bronce arriba y gunmetal en la cresta dorsal, los paneles de ala y las aletas, vientre ahumado oscuro, alas biseladas en tres paneles con juntas, tomas de aire junto a la cabina, tracas blindadas segmentadas y cúpula con marco de cobre. Solaris-Gloria: raíles dorados e incrustaciones navy con claraboyas en la cubierta y en los niveles, galerías de ventanas al frente de cada nivel, torretas achaflanadas con mantelete y visor, contrafuertes con pináculos y ventanas lanceoladas en la catedral, espolón biselado y chevrones dorados en la traca. Triángulos: Predador ~23 k, Gloria ~61 k.
+
 ## 14. Regla Operativa de Trabajo (Obligatoria para IA y Desarrolladores)
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.

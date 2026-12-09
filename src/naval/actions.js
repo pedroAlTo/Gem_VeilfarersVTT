@@ -234,6 +234,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     const spec = action.ship && typeof action.ship === 'object' ? action.ship : {};
     demand(spec.name === undefined || (typeof spec.name === 'string' && spec.name.length <= 80), 'Nombre de nave inválido.');
     demand(spec.weapons === undefined || (Array.isArray(spec.weapons) && spec.weapons.length <= 12), 'Armas inválidas.');
+    demand(spec.mountRating === undefined || (Number.isInteger(spec.mountRating) && spec.mountRating >= 1 && spec.mountRating <= 3), 'MR inválido.');
+    demand(spec.catalogId === undefined || typeof spec.catalogId === 'string' && spec.catalogId.length <= 80, 'Nave del libro inválida.');
     const added = createShipContact(n.contacts, { ...spec, bearing: openBearing(n) });
     n.contacts.push(added);
     return { message: added.name + ' entra en escena · ' + added.band, contactId: added.id };

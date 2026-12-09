@@ -13,7 +13,8 @@ export const PLAYER_GROUPS = [
       { sel: '#quick_scene_select', label: 'Escena' }, { sel: '#session_account', label: 'Sesión' },
       // ⋯
       { sel: '#network_modal_btn', label: 'Sesiones' }, { sel: '#help_btn', label: 'Ayuda' },
-      { sel: '#rules_modal_btn', label: 'Códice' }, { sel: '#home_btn', label: 'Inicio' }, { sel: '#audio_toggle_btn', label: 'Audio' },
+      { sel: '#rules_modal_btn', label: 'Códice' }, { sel: '#home_btn', label: 'Inicio' }, { sel: '#fullscreen_btn', label: 'Pantalla completa' },
+      { sel: '#audio_toggle_btn', label: 'Audio' },
     ],
   },
   {

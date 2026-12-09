@@ -122,12 +122,14 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(e.target!==canvas && !mode) return;
     const entry=mode?ships.get(selected):hit(e);
     press=null;
-    if(!entry) {selected=null;invalidate();return;}
+    // An empty press is remembered too: a touch on empty space cancels an aim.
+    if(!entry) {selected=null;press={entry:null,p:handles.pointer(e)};invalidate();return;}
     if(!entry.canMove){
       selected=null;press={entry,p:handles.pointer(e)};invalidate();return;
     }
     stop(e);selected=entry.id;invalidate();
-    if(entry.motion || entry.pending) return;
+    // Still moving: it can't be dragged now, but a touch still selects it (or ends an aim).
+    if(entry.motion || entry.pending) {press={entry,p:handles.pointer(e)};return;}
     const origin=poseAt(entry.object.position.toArray(),entry.object.rotation.y);
     drag={entry,pointerId:e.pointerId,...handles.start(e,origin,mode||'xy')};
     canvas.setPointerCapture(e.pointerId);
@@ -162,7 +164,10 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   }
   async function up(e) {
     if(!drag) {
-      if(press && press.p.distanceTo(handles.pointer(e))<5 && press.entry.canSelect) onPick(press.entry.id,e);
+      if(press && press.p.distanceTo(handles.pointer(e))<5) {
+        if(!press.entry) onPick(null,e);
+        else if(press.entry.canSelect) onPick(press.entry.id,e);
+      }
       press=null;return;
     }
     if(drag.pointerId!==e.pointerId)return;
@@ -198,9 +203,15 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(drag?.pointerId===e.pointerId)cancel();
   },opts);
   window.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && (drag||selected)){stop(e);cancel();selected=null;invalidate();}
+    // Esc stops a drag here; otherwise it also reaches the scene (a ring, an aim, an attack being
+    // prepared), so it is not swallowed just because a ship was touched.
+    if(e.key!=='Escape')return;
+    if(drag){stop(e);cancel();}
+    if(selected){selected=null;invalidate();}
   },opts);
-  window.addEventListener('blur',cancel,opts);
+  // Only the window losing focus: in the capture phase every element's blur reaches here too
+  // (the Attack button losing focus when the map is touched would drop that touch).
+  window.addEventListener('blur',e=>{if(e.target===window)cancel();},opts);
   return {sync,tick,cancel,
     get selected(){return selected;},
     get dragging(){return !!drag?.changed;},
