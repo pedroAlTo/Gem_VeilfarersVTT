@@ -1,3 +1,6 @@
+import { buildColmillo, buildErrante } from './ships/industrial.js';
+import { buildAura, buildArboris } from './ships/livingHulls.js';
+import { buildXiphos } from './ships/xiphos.js';
 import * as T from 'three';
 import { createHullMaterials } from './ships/materials.js';
 import { buildVagrantStar } from './ships/vagrantStar.js';
@@ -29,6 +32,11 @@ export function createShipModels(onLoaded = () => {}) {
   const loaded = new Map(); // hull type → glTF scene (normalised), or null while loading / failed
   let gone = false;
   const built = kind => {
+    if (kind === 'gunship') return buildColmillo(materials);
+    if (kind === 'errante') return buildErrante(materials);
+    if (kind === 'aura') return buildAura(materials);
+    if (kind === 'arboris') return buildArboris(materials);
+    if (kind === 'xiphos') return buildXiphos(materials);
     if (kind === 'freighter') return freighter.model;
     if (kind === 'fighter') return buildFighter(materials);
     if (kind === 'aurum') return buildAurumStriker(materials);

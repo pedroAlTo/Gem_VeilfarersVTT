@@ -70,3 +70,21 @@ test('el caza conserva el perfil ancho, la cabina adelantada y las dos estelas e
   fleet.dispose();
   assert.equal(releases,1);
 });
+
+test('los cinco cascos nuevos tienen geometría propia, motores a popa y mallas compartidas', t => {
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const skins=new Set();
+  for(const kind of ['gunship','aura','arboris','errante','xiphos']){
+    const model=fleet.contact(kind), copy=fleet.contact(kind);
+    assert.equal(fleet.key(kind),kind);
+    assert.ok(model.children.length<=5);
+    assert.ok(new Box3().setFromObject(model.getObjectByName('plume')).max.x<0);
+    for(const mesh of model.children){
+      assert.equal(mesh.geometry,copy.getObjectByName(mesh.name).geometry);
+      for(const attr of Object.values(mesh.geometry.attributes)) assert.ok(attr.array.every(Number.isFinite));
+    }
+    skins.add(model.getObjectByName('alloy').geometry);
+  }
+  assert.equal(skins.size,5);
+});
