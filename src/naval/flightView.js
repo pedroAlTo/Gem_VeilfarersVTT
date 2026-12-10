@@ -175,7 +175,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const {entry,pose,mode}=drag;
     // A quick release can arrive before the next render. Translation follows the
     // release point, while rotation confirms the last heading shown by the ghost.
-    const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
+    const changed=drag.mode==='yaw' ? (drag.shown ?? drag.changed) : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
       // A press that didn't move the ship is a touch: it selects it or fires at it while aiming.

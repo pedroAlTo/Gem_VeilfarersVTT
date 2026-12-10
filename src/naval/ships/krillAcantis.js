@@ -1,3 +1,4 @@
+import { sweep, vein } from './sculpt.js';
 import * as T from 'three';
 import { HullBuilder, slab, panel, curvedPanel } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
@@ -7,7 +8,7 @@ import { driveBell } from './engines.js';
 // architecture: overlapping alloy shell segments, cutting mandibles, a faceted
 // optical array, hydraulic legs, mechanical stabiliser fins and an articulated
 // five-nozzle vectoring module. Bow at +X, starboard at +Z, up at +Y.
-const armor = paint(0x6c727c), shade = paint(0x4b5059), membrane = paint(0x9a947f);
+const armor = paint(0x727978), shade = paint(0x34383c), membrane = paint(0x9a947f);
 const joint = alloy(0x23262c), steel = alloy(0x8a919b), frame = alloy(0x2d3137), gold = alloy(0xc9963c);
 const visor = glass(0xd08a1c), amber = lamp(0xffb43c), ember = lamp(0xff9a2e);
 
@@ -42,6 +43,10 @@ function segment(b, [x, w, h], length) {
   b.loft(shade, [[r+.01,.07,.012,Y+h*1.04],[f-.05,.045,.01,Y+h*.92]]);
   b.loft(shade, [[r+.03,w*.6,.012,Y-h*1.02],[f-.05,w*.5,.01,Y-h*.9]]);
   for (const side of [-1,1]) {
+    // Shingled, swept cheek with a recessed amber seam on each thorax segment.
+    sweep(b,armor,[[r-.06,Y+.02,side*(w+.088),.001],[r+.011,Y+h*.47,side*(w+.034),.079,h*.41],[f-.085,Y+h*.52,side*w,.084,h*.38],[f-.014,Y+h*.26,side*w*.77,.012]],10,8);
+    vein(b,steel,[[r-.06,Y+.02,side*(w+.088)],[r+.02,Y+h*.89,side*(w+.028)],[f-.066,Y+h*.83,side*w],[f-.014,Y+h*.26,side*w*.77]],.005);
+    b.strut(amber,[r+.044,Y+h*1.03,side*.071],[f-.064,Y+h*.96,side*.058],.004);
     // Flank skirt: an overlapping plate canted out and down.
     // A curved plate (v2.75), bowed out like a carapace, not a flat card.
     curvedPanel(b, armor, [[f-.04,Y+.01,side*w*.93],[r,Y+.015,side*w*1.04],[r-.035,Y-h-.04,side*(w+.1)],[f-.08,Y-h-.02,side*(w+.06)]], [0,-.25,side], .035, .012);
@@ -108,7 +113,7 @@ function fins(b, side) {
     const t = [tip[0], tip[1], side*tip[2]];
     const a = [root[0]+.02, root[1]+.02, root[2]], c = [root[0]-chord, root[1]-.01, root[2]+side*.02];
     const d = [t[0]-rear, t[1]-.02, t[2]];
-    panel(b, membrane, [a, c, d, t], .008);
+    curvedPanel(b, membrane, [a,c,d,t], [0,1,side*.35], .024, .012);
     b.strut(frame, a, t, .012, 6);
     b.strut(frame, c, d, .008, 5);
     b.strut(frame, d, t, .008, 5);

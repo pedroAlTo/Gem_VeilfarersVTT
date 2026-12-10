@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HullBuilder, chamferedBox } from './geometry.js';
+import { HullBuilder, chamferedBox, slab } from './geometry.js';
 import { paint, alloy, lamp } from './materials.js';
 import { driveBell } from './engines.js';
 
@@ -9,7 +9,7 @@ import { driveBell } from './engines.js';
 // armour, the reinforced command citadel, heavy missile silos, a shielded quantum pearl core on
 // each flank, heavy anchoring gear, ventral defence turrets, thermal grilles and six industrial
 // drives in tandem (three across, two high). Bow at +X, starboard at +Z, up at +Y.
-const gun = paint(0x65686c), dark = paint(0x44474a), plate = paint(0x76797b), rust = paint(0x7d4a32), red = paint(0x8e3526);
+const gun = paint(0x56514e), dark = paint(0x44474a), plate = paint(0x77706a), rust = paint(0x7d4a32), red = paint(0x723a30);
 const hazard = paint(0xc9a03a), steel = alloy(0x4a4d51), black = alloy(0x17181b);
 const window_ = lamp(0xff5a36), core = lamp(0xff8a3c), ember = lamp(0xff6a2a), port = lamp(0xffb27a);
 
@@ -50,6 +50,20 @@ const hexagon = (r, cx, cy) => Array.from({ length: 6 }, (_, i) => [cx + r*Math.
 // rust-streaked bands, hexagonal side plates and the braced X panels amidships.
 function hull(b) {
   b.loft(gun, HULL);
+  // Independent stepped shoulder plates, with a seam and a recessed access strip.
+  for(const side of [-1,1]){
+    for(const [x,w,z,y] of [[-.923,.51,.451,.325],[-.365,.355,.393,.282],[.224,.47,.328,.255],[.706,.365,.255,.196]]){
+      const offset=side*z;
+      const shape=[[-.54,.032],[-.31,.115],[.23,.118],[.54,.044],[.38,-.089],[-.41,-.09]];
+      for(const [tint,k,lift,height] of [[black,1,0,.117],[plate,.925,.058,.057]]){
+        const outline=shape.map(([a,c])=>[a*w*k,c*side*k]);
+        slab(b,tint,outline,height,[x,y+lift,offset],[0,0,0],.012);
+      }
+      b.box(dark,[x,y+.089,offset],w*.45,.009,.083);
+      for(let j=-2;j<=2;j++)b.box(steel,[x+w*j*.08,y+.097,offset],.014,.01,.063);
+      for(const d of [-1,1])b.box(rust,[x+w*d*.31,y+.087,offset],.021,.009,.076);
+    }
+  }
   // Armour collars: each a slightly larger shell, alternating plate and dark steel.
   [[-1.42,-1.1],[-1.02,-.62],[-.54,-.26],[-.18,.18],[.26,.62]].forEach(([a, c], i) => {
     const xs = [a, a+.03, c-.03, c];

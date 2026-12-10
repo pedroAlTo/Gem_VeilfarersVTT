@@ -83,8 +83,15 @@ export function flightHandles(root,canvas,camera,ares) {
   function start(e,pose,mode) {
     const start=pointer(e), pos=point(pose);
     const center=screen(pos), grip=mode==='yaw'?turnGrip(camera(),pose,center):null;
-    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null,center,grip,
-      lastPointer:start,lastBearing:grip?grip(start,cast(start).ray):null,turn:0};
+    if (grip) {
+      // Anchor the entire gesture to the rendered button (including any edge clamp).
+      // It disappears after the first move, so take this measurement just once.
+      const rect=caps.yaw.cap.getBoundingClientRect();
+      const anchor=pointer({clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2});
+      return {mode,start,pose,center,grip,anchor,lastPointer:anchor,
+        lastBearing:grip(anchor,cast(anchor).ray),turn:0};
+    }
+    return {mode,start,pose,base:basis(pos),origin:mode==='xy'?planeHit(start,pose):null};
   }
   function move(e,d) {
     const p=pointer(e), delta=p.clone().sub(d.start), {pose,mode,base}=d;
@@ -96,6 +103,7 @@ export function flightHandles(root,canvas,camera,ares) {
       dest.x=clamp(pose.x+hit.x-d.origin.x);
       dest.y=clamp(pose.y-hit.z+d.origin.z);
     } else if (mode==='yaw') {
+      p.copy(d.anchor).add(delta);
       const bearing=d.grip(p,cast(p).ray);
       const previous=d.lastBearing;
       const from=d.lastPointer.clone().sub(d.center);

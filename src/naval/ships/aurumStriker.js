@@ -6,7 +6,7 @@ import { driveBell } from './engines.js';
 // Aurum-Striker: elite interceptor of House Solari. Ivory hull over navy flanks,
 // gold trim and filigree, lance nose with a pulse cannon, twin quantum drives
 // with gold vectoring nozzles. Bow at +X, starboard at +Z, up at +Y.
-const ivory = paint(0xf4ecd8), cream = paint(0xe2d8c2), navy = paint(0x1b2644);
+const ivory = paint(0xddcfb4), cream = paint(0xbcae94), navy = paint(0x20324b);
 const gold = alloy(0xe2b257), brass = alloy(0xb98a3a), graphite = alloy(0x2a2f3a);
 const black = alloy(0x0f1118), canopyGlass = glass(0x3f2d0e);
 const ember = lamp(0xff8a2a), beacon = lamp(0xffd9a0), pulse = lamp(0x9ff3ff);
@@ -248,7 +248,11 @@ function fin(b, side) {
 // Quantum drive nacelle with gold vectoring petals and an orange core.
 function nacelle(b, side) {
   const z = .27*side, y = -.03, at = [0,y,z];
-  b.loft(ivory, [[-1.0,.122,.122],[-.9,.138,.138],[-.6,.145,.145],[-.35,.132,.126],[-.12,.1,.088],[.02,.06,.05]], at);
+  b.loft(navy, [[-1.0,.122,.122],[-.9,.138,.138],[-.6,.145,.145],[-.35,.132,.126],[-.12,.1,.088],[.02,.06,.05]], at);
+  // Pearl intake border and a recessed slatted spine on the long nacelle.
+  b.loft(brass,[[-.67,.022,.005,.143],[-.39,.068,.011,.123],[-.21,.041,.009,.098],[-.135,.002,.003,.085]],at);
+  b.loft(graphite,[[-.62,.02,.005,.148],[-.39,.058,.009,.132],[-.208,.028,.006,.108]],at);
+  for(let i=0;i<6;i++)b.box(gold,[-.522+i*.043,.118-i*.005,z],.009,.008,.071);
   b.loft(navy, [[-.86,.146,.146],[-.68,.15,.15]], at);
   b.loft(navy, [[-.6,.135,.04,-.1],[-.3,.12,.035,-.09],[-.12,.09,.025,-.07]], at);
   for (const x of [-.87,-.67]) b.turned(gold, at, [[x-.008,.149],[x,.156],[x+.008,.149]], 20);
@@ -280,6 +284,6 @@ export function buildAurumStriker(materials) {
     fin(b, side);
   }
   const model = b.finish('Aurum-Striker');
-  model.scale.setScalar(.7);
+  model.scale.set(.7,.7,.52);
   return model;
 }

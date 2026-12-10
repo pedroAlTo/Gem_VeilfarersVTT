@@ -7,9 +7,9 @@ import { paint, alloy, glass, lamp, clear } from './materials.js';
 // with the central telemetry needle, gardens, walkways and a monorail; a narrow, compact base
 // with filtration and gravity supports, thermal vents, resource tanks and the ventral drive
 // core; slender solar wings and concentrated docking piers. Up at +Y; the city deck at DECK.
-const white = paint(0xe6eaef), pale = paint(0xc9cfd7), grey = paint(0x8e959e), green = paint(0x6f9a6a);
+const white = paint(0xc0ccd6), pale = paint(0x8194a2), grey = paint(0x8e959e), green = paint(0x6f9a6a);
 const steel = alloy(0xb8c0ca), dark = alloy(0x3b414a), solar = glass(0x23406e);
-const window_ = lamp(0xd8f0ff), warm = lamp(0xffe2a8), cyan = lamp(0x8fe7ff);
+const window_ = lamp(0x89dcfc), warm = lamp(0xffe2a8), cyan = lamp(0x8fe7ff);
 const dome = clear(0xcdeeff);
 
 const DECK = -.3, R = .52, H = 1.9; // the dome: radius at the deck and height above it
@@ -88,6 +88,15 @@ function glassDome(b) {
 
 // The platform under the dome and the narrow, compact base beneath it.
 function base(b) {
+  // Concentric transit decks and four segmented docking aprons read from overhead.
+  disc(b,dark,DECK+.007,.617,.022);
+  for(const radius of [.558,.609,.657])ring(b,steel,DECK+.023,radius,.007);
+  for(let k=0;k<32;k++){
+    const a=k*Math.PI/16, [x,z]=polar(.586,a);
+    b.add(k%4===0?white:pale,chamferedBox(.043,.027,.099).rotateY(-a).translate(x,DECK+.027,z));
+    const [u,v]=polar(.628,a);
+    b.add(k%4===0?warm:cyan,new T.BoxGeometry(.012,.009,.056).rotateY(-a).translate(u,DECK+.024,v));
+  }
   disc(b, white, DECK - .04, .66, .08, .62);
   ring(b, pale, DECK - .04, .69, .035);
   for (let i = 0; i < 40; i++) {
