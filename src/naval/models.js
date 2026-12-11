@@ -30,7 +30,7 @@ export function createShipModels(onLoaded = () => {}) {
   const { materials, dispose } = createHullMaterials();
   const rocks = createRockKit(), finishes = fleetFinishes();
   const freighter = buildVagrantStar(materials);
-  const templates = new Map([['freighter',freighter.model]]);
+  const templates = new Map([['freighter',finishes.apply('freighter',freighter.model)]]);
   const cleanups = [];
   const loaded = new Map(); // hull type → glTF scene (normalised), or null while loading / failed
   let gone = false;

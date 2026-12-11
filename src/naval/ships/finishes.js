@@ -1,9 +1,17 @@
+import { normalFromHeight, triplanarNormals } from './normalMaps.js';
+import { leviathanEye } from './eyeTexture.js';
 import { dimensions, organicTile } from './organicTiles.js';
 import * as T from 'three';
 
 // Each family owns a seamless tile. Scale is in hull coordinates, independent
 // of camera distance, token size, world position and the direction of travel.
 const profiles = {
+  fighter: ['armour',1.14,.42,.49],
+  freighter: ['salvage',1.28,.6,.48],
+  corvette: ['armour',1.35,.49,.59],
+  ship: ['armour',1.35,.49,.59],
+  wreck: ['salvage',1.4,.72,.48],
+  hulk: ['salvage',1.4,.72,.48],
   aurum:    ['solari', .91, .28, .54],
   gloria:   ['solari', 1.48, .36, .44],
   celeste:  ['ceramic', 1.67, .39, .31],
@@ -95,12 +103,11 @@ function bake(family){
     surface[i]=byte(relief+grain*6);surface[i+1]=byte(rough+grain*11);
     surface[i+2]=byte(metal);surface[i+3]=byte(glow);
   }
-  return {color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
+  return {normal:normalFromHeight(surface,size,.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
 }
 
 // Triplanar projection blends across the curved flanks without a UV seam.
-// The same six samples drive all channels, including relief and emissive veins.
-const projection = `
+const projection = triplanarNormals + `
   varying vec3 hullP;
   varying vec3 hullN;
   uniform sampler2D pigmentTile;
@@ -112,10 +119,10 @@ const projection = `
     return texture2D(tex,p.zy)*w.x + texture2D(tex,p.xz)*w.y + texture2D(tex,p.xy)*w.z;
   }
 `;
-function coat(base,layer,tiles,[family,scale,roughness,metalness]){
+function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly=false){
   const m=base.clone(), glass=layer==='glass', alloy=layer==='alloy';
   m.name=family+' · '+layer;
-  m.map=m.bumpMap=m.roughnessMap=null;
+  if(!reliefOnly)m.map=m.bumpMap=m.roughnessMap=null;
   m.roughness=glass?.17:Math.min(.94,roughness*1.22);
   m.metalness=glass?.39:Math.min(.95,metalness*1.14+(alloy?.12:0));
   m.envMapIntensity=glass?.88:alloy?.72:.51;
@@ -126,9 +133,14 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
   }
   const luminous=family==='opal';
   const city=family==='night', iridescent=family==='elytra';
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v2');
+  if(reliefOnly){
+    m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
+  }
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
+    shader.uniforms.fineNormals={value:tiles.normal};
+    if(eye)shader.uniforms.irisDecal={value:eye};
     Object.assign(shader.uniforms,{
       pigmentTile:{value:tiles.color},finishTile:{value:tiles.detail},tileScale:{value:scale},
       coating:{value:dimensions[family]?1:glass?(luminous?.67:.08):alloy&&!luminous&&family!=='chitin'?.44:1},
@@ -136,13 +148,27 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
-    shader.fragmentShader=projection+shader.fragmentShader
+    if(reliefOnly){
+      shader.fragmentShader=projection+shader.fragmentShader.replace('#include <normal_fragment_maps>',
+        'normal=fineNormal(hullP*tileScale,hullN, .46);');
+      return;
+    }
+    shader.fragmentShader=(eye?'uniform sampler2D irisDecal;\n':'')+projection+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec3 weights=pow(abs(hullN),vec3(5.0));
         weights/=max(dot(weights,vec3(1.0)),0.00001);
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
         diffuseColor.rgb*=mix(vec3(1.),projectHull(pigmentTile,sampleAt,weights).rgb,coating);
+        ${eye?`
+          vec2 uv=vec2((hullP.x-1.752)/.26,(hullP.y-.177+.19*(hullP.x-1.752))/.109)+.5;
+          if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
+            vec4 iris=texture2D(irisDecal,uv);
+            float mask=iris.a*smoothstep(.35,.68,abs(normalize(hullN).z));
+            diffuseColor.rgb=mix(diffuseColor.rgb,iris.rgb,mask);
+            totalEmissiveRadiance=mix(totalEmissiveRadiance,iris.rgb*.58,mask);
+          }
+        `:''}
         ${city?`
           float floorHeight = hullP.y+.3;
           float warmth = 1.-smoothstep(.17,.95,floorHeight);
@@ -159,11 +185,8 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
           diffuseColor.rgb*=mix(vec3(.81,1.14,1.),vec3(1.43,.67,1.36),smoothstep(.15,.83,angle));
           totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
         `:''}
-        vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
-        vec3 a=cross(dy,normal), b=cross(normal,dx);
-        float det=dot(dx,a);
-        vec3 slope=dFdx(finishData.r)*a+dFdy(finishData.r)*b;
-        normal=normalize(normal-sign(det)*slope*(.0028*coating/tileScale)/max(abs(det),1e-8));
+        normal=fineNormal(sampleAt,hullN,coating);
+
       `);
   };
   return m;
@@ -171,34 +194,43 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
 
 export function fleetFinishes(){
   const tiles=new Map(), surfaces=new Set();
+  let eye;
   return {
     apply(kind,model){
       const profile=profiles[kind.split(':')[0]];
       if(!profile)return model;
 
-      for(const mesh of model.children){
+      const debris=kind==='wreck'||kind==='hulk';
+      const classic=['fighter','freighter','corvette','ship'].includes(kind);
+      const replacements=new Map();
+      model.traverse(mesh=>{
         if(kind==='celeste'&&mesh.name==='clear'){
           mesh.material=mesh.material.clone();
           mesh.material.opacity=.085;
           mesh.material.envMapIntensity=.75;
           surfaces.add(mesh.material);
         }
-        if(!['paint','alloy','glass'].includes(mesh.name))continue;
+        if(!mesh.material?.isMeshStandardMaterial || (!debris && !['paint','alloy','glass'].includes(mesh.name)))return;
+        if(debris && replacements.has(mesh.material)){mesh.material=replacements.get(mesh.material);return;}
         let style=profile;
         if(kind==='arboris'&&mesh.name==='paint')style=['foliage',1.03,.54,.01];
         if(kind==='celeste'&&mesh.name==='glass')style=['night',2.24,.47,.16];
-        if(mesh.name==='glass'&&dimensions[style[0]]&&style[0]!=='night')continue;
-        if(kind==='krill'&&mesh.name!=='paint')continue;
+        const reliefOnly=classic||debris||(kind==='krill'&&mesh.name!=='paint')
+          ||(mesh.name==='glass'&&dimensions[style[0]]&&style[0]!=='night');
+        if(kind==='leviathan'&&mesh.name==='paint')eye??=leviathanEye();
         const [family]=style;
         if(!tiles.has(family))tiles.set(family,bake(family));
-        mesh.material=coat(mesh.material,mesh.name,tiles.get(family),style);
+        const base=mesh.material;
+        mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly);
+        if(debris)replacements.set(base,mesh.material);
         surfaces.add(mesh.material);
-      }
+      });
       return model;
     },
     dispose(){
       surfaces.forEach(m=>m.dispose());
-      tiles.forEach(t=>{t.color.dispose();t.detail.dispose();});
+      tiles.forEach(t=>{t.color.dispose();t.detail.dispose();t.normal.dispose();});
+      eye?.dispose();
       tiles.clear();surfaces.clear();
     }
   };

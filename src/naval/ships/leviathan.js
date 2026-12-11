@@ -1,8 +1,8 @@
-import { alloy, paint, lamp, glass } from './materials.js';
+import { alloy, paint, lamp } from './materials.js';
 import { sweep, vein, bead } from './sculpt.js';
 
 const hide=paint(0x243761), pearl=alloy(0x749abb), fin=paint(0x455998);
-const ice=lamp(0x7decfc), star=lamp(0xffe6a1), socket=glass(0x07142a);
+const ice=lamp(0x7decfc), star=lamp(0xffe6a1);
 
 // Run the continuous body from the fork to the brow. The lateral fins and
 // the luminous organ beneath each gill follow the same curved centreline.
@@ -52,8 +52,6 @@ export function leviathan(b){
       const x=1.09+i*.098,z=.26-i*.05;
       vein(b,i===3?ice:pearl,[[x-.09,.02,z+s*.24],[x,.15,z+s*.318],[x+.08,.28,z+s*.203]],.012);
     }
-    bead(b,socket,[1.745,.182,-.034+s*.211],.108,.049,.043);
-    bead(b,star,[1.75,.194,-.034+s*.24],.074,.022,.021);
     vein(b,ice,[[1.65,.094,-.01+s*.22],[1.96,.053,-.08+s*.178],[2.139,.04,-.10+s*.084]],.006);
     sweep(b,fin,[[.41,-.22,.16+s*.62,.001],[1,-.194,.211+s*.43,.016],
       [1.56,-.119,.04+s*.33,.024],[1.97,.027,-.08+s*.13,.019]],32);

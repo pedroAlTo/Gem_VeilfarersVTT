@@ -130,3 +130,32 @@ test('acabados orgánicos separados, ciudad nocturna y placas de alta resolució
   assert.match(maps('leviathan','paint').name,/abyss/);
   for(const mesh of body.children)assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
 });
+
+test('cada diseño usa normales lineales compartidas y solo la piel del Leviatán lleva iris', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function uniforms(mesh){
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    mesh.material.onBeforeCompile(shader);
+    return shader.uniforms;
+  }
+  for(const kind of ['freighter','corvette','fighter','aurum','gloria','celeste','gunship','kryx','errante',
+    'predator','krill','xiphos','aura','arboris','voidKraken','starEater','leviathan','scrap:solar','scrap:cargo','scrap:debris']){
+    const model=fleet.contact(kind);
+    for(const mesh of model.children.filter(m=>['alloy','paint'].includes(m.name))){
+      const {fineNormals,irisDecal}=uniforms(mesh);
+      assert.ok(fineNormals?.value?.isDataTexture,kind);
+      assert.equal(fineNormals.value.colorSpace,'');
+      assert.equal(fineNormals.value.generateMipmaps,true);
+      assert.equal(Boolean(irisDecal),kind==='leviathan' && mesh.name==='paint');
+    }
+  }
+  const skin=()=>uniforms(fleet.contact('leviathan').getObjectByName('paint'));
+  const first=skin(),second=skin();
+  assert.equal(first.fineNormals.value,second.fineNormals.value);
+  assert.equal(first.irisDecal.value,second.irisDecal.value);
+  let releases=0;
+  for(const texture of [first.fineNormals.value,first.irisDecal.value])texture.addEventListener('dispose',()=>releases++);
+  fleet.dispose();
+  assert.equal(releases,2);
+});
