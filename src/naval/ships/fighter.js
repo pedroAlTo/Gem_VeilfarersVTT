@@ -16,7 +16,7 @@ function canopy(b) {
     [.835,.086,.111,.051], [.936,.055,.092,.016],
   ];
   b.loft(graphite, hoops.map(([x,w,y]) => [x,w+.024,.038,y-.023]));
-  const segments = 14, vertices = [], indices = [];
+  const segments = 24, vertices = [], indices = [];
   function point([x,w,y,h], i) {
     const a = (i / segments - .5) * Math.PI;
     return [x, y + h * Math.cos(a), w * Math.sin(a)];
@@ -36,7 +36,7 @@ function canopy(b) {
     }
     if (!j) return;
     for (const i of [0, segments]) b.strut(graphite, point(hoops[j-1],i), point(row,i), .013);
-    for (const i of [3, segments-3]) b.strut(copper, point(hoops[j-1],i), point(row,i), .0022, 4);
+    for (const i of [5, segments-5]) b.strut(copper, point(hoops[j-1],i), point(row,i), .0022, 4);
   });
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
@@ -144,9 +144,29 @@ function nacelle(b, side) {
     b.strut(graphite,[-1.113,.16*Math.cos(a),z+.16*Math.sin(a)],[-.903,.16*Math.cos(a),z+.16*Math.sin(a)],.009,5);
   }
   driveBell(b,[-1.232,0,z],.145,.197,steel,0x3a9aff,0xb7faff);
-  b.turned(lamp(0x409bff),at,[[-1.217,.151],[-1.174,.155],[-1.121,.16]],22);
-  b.turned(ice,at,[[-1.151,.16],[-1.128,.163]],22);
+  b.turned(black,at,[[-1.217,.151],[-1.174,.155],[-1.121,.16]],22);
+  b.turned(lamp(0x409bff),at,[[-1.217,.152],[-1.201,.155]],22);
+  for (let i=0; i<24; i++) {
+    const a = i*Math.PI/12;
+    const petal = (x,r,angle) => [x,r*Math.cos(angle),z+r*Math.sin(angle)];
+    b.plate(i%3 ? graphite : steel,[
+      petal(-1.21,.154,a),petal(-1.153,.163,a+.03),
+      petal(-1.153,.163,a+.245),petal(-1.21,.154,a+.20)
+    ],[0,Math.cos(a),Math.sin(a)]);
+  }
+  b.turned(ice,at,[[-1.151,.16],[-1.139,.163]],22);
   b.turned(lamp(0x70c8ff),at,[[-1.233,.135],[-1.232,.143]],22);
+
+  // A pair of inspection panels over the intake and their flush catches.
+  b.loft(graphite,[[-.115,.037,.006,.118],[.095,.071,.009,.165],[.262,.055,.006,.147]],[0,0,side*.388]);
+  for(let i=0;i<6;i++) {
+    const x=.096+i*.024;
+    b.strut(steel,[x,.173-i*.002,side*.35],[x+.014,.173-i*.002,side*.425],.004,5);
+  }
+  for(const x of [-.815,-.72,-.625]){
+    const y=.18+(x+.815)*.17;
+    b.strut(graphite,[x,y,side*.348],[x+.024,y+.014,side*.333],.006,5);
+  }
 
   // Polygonal intake rim, dark well and recessed vanes, outside the cockpit.
   const intake = [0,0,.372*side];

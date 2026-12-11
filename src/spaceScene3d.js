@@ -5,6 +5,7 @@
 // Coordenadas persistentes XY, altura Z y giro en el plano de la mesa.
 
 import * as THREE from 'three';
+import { lightFleet } from './naval/ships/lighting.js';
 import { createShipModels, disposeObjects } from './naval/models.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createFlightView } from './naval/flightView.js';
@@ -52,12 +53,7 @@ export class SpaceScene3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.32;
-    this.scene.add(new THREE.HemisphereLight(0xc8deff, 0x554157, 2));
-    const key = new THREE.DirectionalLight(0xffe0b7, 3);
-    key.position.set(6, 12, 4);
-    const rim = new THREE.DirectionalLight(0x919cff, 2);
-    rim.position.set(-6, 3, -8);
-    this.scene.add(key, rim);
+    lightFleet(this.scene);
     this.starfield = this._makeStarfield();
     this.scene.add(this.starfield);
     this.rings = bandRings();

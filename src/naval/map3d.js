@@ -1,3 +1,4 @@
+import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
 import { flightPoses } from './formation.js';
 import * as T from 'three';
@@ -40,9 +41,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
-  scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
-  const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
-  const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
+  lightFleet(scene);
   // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
   const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);

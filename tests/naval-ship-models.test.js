@@ -159,3 +159,22 @@ test('cada diseño usa normales lineales compartidas y solo la piel del Leviatá
   fleet.dispose();
   assert.equal(releases,2);
 });
+
+test('la iluminación local se comparte por diseño y se libera al cerrar la mesa', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function volume(kind, layer) {
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    fleet.contact(kind).getObjectByName(layer).material.onBeforeCompile(shader);
+    return shader.uniforms.hullVolume.value;
+  }
+  const fighter=volume('fighter','paint');
+  assert.equal(fighter,volume('fighter','alloy'));
+  assert.notEqual(fighter,volume('corvette','paint'));
+  assert.ok(fighter.image.data.some((value,i)=>i%4===3 && value>0));
+  assert.ok(fighter.image.data.some((value,i)=>i%4!==3 && value>0));
+  let releases=0;
+  fighter.addEventListener('dispose',()=>releases++);
+  fleet.dispose();
+  assert.equal(releases,1);
+});

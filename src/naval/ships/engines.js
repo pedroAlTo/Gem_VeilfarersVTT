@@ -14,6 +14,18 @@ export function driveBell(b, at, radius, length, trim, glow, hot) {
   ring(titanium, [[.38,.96],[.42,1.02],[.48,1.02],[.5,.93]]);
   ring(lamp(glow), [[.22,.49],[.16,.61],[.16,.73],[.20,.72]]);
   ring(lamp(hot), [[.245,0],[.245,.32],[.20,.42]]);
+  // The throat sits behind a ring of stepped heat shields. Break the hot
+  // annulus with dark radial vanes to retain detail in the rear view.
+  ring(graphite, [[.16,.46],[.13,.5],[.13,.55],[.17,.57]]);
+  ring(trim, [[.085,.76],[.056,.81],[.062,.85],[.09,.86]]);
+  for (let j=0; j<20; j++) {
+    const a = j*Math.PI/10;
+    const atAngle = (u,r,angle) => [x+u*length,y+radius*r*Math.cos(angle),z+radius*r*Math.sin(angle)];
+    b.plate(j%2 ? titanium : graphite, [
+      atAngle(.152,.59,a),atAngle(.058,.81,a+.035),
+      atAngle(.058,.81,a+.105),atAngle(.152,.59,a+.032),
+    ],[-1,0,0]);
+  }
   for (let j=0; j<10; j++) {
     const a = j*Math.PI/5, dy = Math.sin(a), dz = Math.cos(a);
     b.strut(titanium,[x+.075*length,y+dy*radius*.99,z+dz*radius*.99],

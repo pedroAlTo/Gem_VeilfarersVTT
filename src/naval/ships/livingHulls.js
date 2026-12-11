@@ -6,7 +6,7 @@ import { sweep, bead, vein } from './sculpt.js';
 const gold=alloy(0xdfbc80), nacre=alloy(0x9ca8d8), violet=glass(0x504677);
 const ice=lamp(0x96edff), core=lamp(0xe4ffff), prism=glass(0x589cc3);
 const bark=alloy(0xd19c68), moss=alloy(0x98603f), leaf=paint(0x96bd53);
-const sap=lamp(0x72d496), jade=glass(0x389668);
+const sap=lamp(0x87edb2), jade=glass(0x236e4c);
 
 export function buildAura(materials){
   const b=new HullBuilder(materials);
@@ -73,7 +73,23 @@ export function buildArboris(materials){
     for(const x of [-.9,-.47,.84]){
       const z=x<-.7?.22:.176;
       bead(b,jade,[x,-.018,s*z],.176,.119,.1);
-      bead(b,sap,[x,-.012,s*(z+.065)],.113,.065,.044);
+      // The seed is visible through a narrow opening in a lattice of woody ribs.
+      for (const sign of [-1,1]) {
+        const points = [];
+        for (let i=0;i<=8;i++) {
+          const a=Math.PI*i/8;
+          points.push([x+.176*Math.cos(a),-.018+sign*.068*Math.sin(a),s*(z+.084*Math.sin(a))]);
+        }
+        vein(b,bark,points,.009);
+        for(let j=0;j<3;j++){
+          const a=.87+j*.64;
+          vein(b,moss,[[x+.176*Math.cos(a),-.018+sign*.068*Math.sin(a),s*(z+.084*Math.sin(a))],
+            [x+.163*Math.cos(a+.07),-.018+sign*.101*Math.sin(a),s*(z+.059*Math.sin(a))],
+            [x+.146*Math.cos(a+.16),-.018+sign*.12*Math.sin(a),s*z]],.005);
+        }
+      }
+      bead(b,sap,[x,-.018,s*(z+.091)],.105,.037,.014);
+      for(const d of [-1,1])bead(b,sap,[x+d*.112,-.018,s*(z+.079)],.014,.012,.01);
     }
     vein(b,bark,[[-.2,0,s*.14],[0,-.18,s*.22],[.2,-.37,s*.235],[.46,-.44,s*.35]],.012);
     b.exhaust([-1.21,0,s*.084],.09,.52,new T.Color(0x61ffbf));
@@ -82,6 +98,11 @@ export function buildArboris(materials){
   for(let k=0;k<8;k++){
     const a=k*Math.PI/4;
     vein(b,bark,[0,.35,.72,1.14,1.57].map(u=>[-.81+.222*Math.cos(a)*Math.cos(u),.153+.137*Math.sin(u),.173*Math.sin(a)*Math.cos(u)]),.006);
+  }
+  for(const h of [.46,.91,1.22]) {
+    const arc=Array.from({length:25},(_,i)=>[-.81+.222*Math.cos(h)*Math.cos(i*Math.PI/12),
+      .153+.137*Math.sin(h),.173*Math.cos(h)*Math.sin(i*Math.PI/12)]);
+    vein(b,bark,arc,.004);
   }
   bead(b,sap,[-.81,.286,0],.054,.014,.042);
   vein(b,bark,[[0,.133,0],[.55,.222,0],[1,.211,0],[1.4,.13,0],[1.71,0,0]],.018);

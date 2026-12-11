@@ -8,47 +8,6 @@ export const lamp = hex => finish('lamp', hex);
 // Clear glass you can see through (a station's dome): drawn after the solid parts, never hiding them.
 export const clear = hex => finish('clear', hex);
 
-function tile(pixels, size) {
-  const texture = new T.DataTexture(pixels,size,size,T.RGBAFormat);
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.magFilter = T.LinearFilter;
-  texture.minFilter = T.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-// Staggered etched panels, brushed paint, inset hatches and rubbed edges, at the same scale on both hulls.
-function hullPlating() {
-  const size = 256, color = new Uint8Array(size*size*4), relief = new Uint8Array(color.length);
-  for (let y=0; y<size; y++) {
-    const row=y>>6, shift=[0,43,84,21][row];
-    for (let x=0; x<size; x++) {
-      const u=(x+shift)%128, v=y%64, cell=(x+shift)>>7;
-      const seed=Math.imul((x+13)^Math.imul(y+7,73),1597334677)>>>0;
-      const grain=(seed>>>27)-15;
-      const seam=u<2 || v<2, bevel=u===2 || v===2;
-      const fastener=(u===7 || u===120) && (v===7 || v===56);
-      const hatch=row===2 && u>32 && u<85 && v>14 && v<42;
-      const slots=hatch && u>39 && u<78 && (v-16)%5===0;
-      const scratch=v===14+(cell*7+row*11)%32 && u>62 && u<91 && (seed&7)!==0;
-      const wear=(u<6 || v<5) && grain>10;
-      const panel=224+((row+cell)%3)*5+Math.sin(v*.45)*1.7+grain*.5;
-      const value=seam?153:bevel?248:fastener?126:slots?151:scratch || wear?248:hatch?panel-11:panel;
-      const i=(y*size+x)*4;
-      color[i]=color[i+1]=color[i+2]=value; color[i+3]=255;
-      relief[i]=seam || slots || fastener?40:bevel?181:132+grain*.30;
-      relief[i+1]=wear || scratch?105:187+grain; // roughness of paint vs exposed clearcoat
-      relief[i+2]=0; relief[i+3]=255;
-    }
-  }
-  const albedo=tile(color,size), surface=tile(relief,size);
-  albedo.name='Hull paint and fasteners'; albedo.colorSpace=T.SRGBColorSpace;
-  surface.name='Panel relief and roughness';
-  return {albedo,surface};
-}
-
 // A linear HDR sky supplies broad planet and nebula reflections even with a transparent map background.
 // Three soft studio lights (v2.75: an overhead key and two long side strips) put crisp highlights
 // on the chamfered chines and the round engines, so the hulls read as machined metal, not card.
@@ -141,9 +100,9 @@ function exhaustMaterial() {
 }
 
 export function createHullMaterials() {
-  const {albedo,surface}=hullPlating(), sky=reflectionSky();
+  const sky=reflectionSky();
   const materials = {
-    paint: rimLit(new T.MeshStandardMaterial({ vertexColors:true, map:albedo, bumpMap:surface, bumpScale:.007, roughnessMap:surface, roughness:.68, metalness:.4, envMap:sky, envMapIntensity:.62 }), .32),
+    paint: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.68, metalness:.4, envMap:sky, envMapIntensity:.62 }), .32),
     alloy: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.3, metalness:.7, envMap:sky, envMapIntensity:1 }), .26),
     glass: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.1, metalness:.45, envMap:sky, envMapIntensity:1.3 }), .2),
     lamp: new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }),
@@ -152,5 +111,5 @@ export function createHullMaterials() {
     outline: new T.LineBasicMaterial({ color:0x74dce7, transparent:true, opacity:.56, toneMapped:false, depthWrite:false }),
     beacon: new T.MeshBasicMaterial({ color:0xf4dec2, wireframe:true }),
   };
-  return { materials, dispose() { Object.values(materials).forEach(material=>material.dispose()); albedo.dispose();surface.dispose();sky.dispose(); } };
+  return { materials, dispose() { Object.values(materials).forEach(material=>material.dispose()); sky.dispose(); } };
 }
