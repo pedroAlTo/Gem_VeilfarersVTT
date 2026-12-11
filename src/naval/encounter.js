@@ -210,13 +210,16 @@ export function validEncounter(n) {
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
         Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
-      typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
+      typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
+  if(n.reserve!==undefined && (!Array.isArray(n.reserve)||n.reserve.length>64))return false;
+  const all=[...n.contacts,...(n.reserve||[])];
+  if(new Set(all.map(c=>c?.id)).size!==all.length)return false;
   const impact = n.impact;
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc) ||
       (impact.fx !== undefined && !WEAPON_FX.includes(impact.fx)) || (impact.hit !== undefined && typeof impact.hit !== 'boolean'))) return false;
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
-  return n.contacts.every(c => {
+  return all.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||

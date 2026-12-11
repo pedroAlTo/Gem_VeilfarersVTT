@@ -292,7 +292,7 @@ export function mountNavalScreen(viewport, store, network) {
         <label class="nv-scale"><span>Escala <b data-scale-out>×${scale.toFixed(1)}</b></span>
           <span class="nv-scale-row">${btn('scale',Math.max(PROP_SCALE.min,Math.round((scale-.1)*10)/10),'−',{disabled:busy||scale<=PROP_SCALE.min,title:'Más pequeño'})}<input type="range" data-scale min="${PROP_SCALE.min}" max="${PROP_SCALE.max}" step="${PROP_SCALE.step}" value="${scale}" aria-label="Escala del elemento">${btn('scale',Math.min(PROP_SCALE.max,Math.round((scale+.1)*10)/10),'+',{disabled:busy||scale>=PROP_SCALE.max,title:'Más grande'})}</span></label>
       </div>
-      <div class="nv-row-btns">${btn('pin',c.pinned?'':'on',c.pinned?'🔒 Desbloquear':'Bloquear',{active:!!c.pinned,disabled:busy,title:'Bloqueado: no se mueve ni se selecciona en el mapa (ábrelo desde la lista)'})}${btn('scale',1,'Escala ×1',{disabled:busy||scale===1})}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>
+      <div class="nv-row-btns">${btn('pin',c.pinned?'':'on',c.pinned?'🔒 Desbloquear':'Bloquear',{active:!!c.pinned,disabled:busy,title:'Bloqueado: no se mueve ni se selecciona en el mapa (ábrelo desde la lista)'})}${btn('scale',1,'Escala ×1',{disabled:busy||scale===1})}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy,cls:'danger'})}</div>
       <p class="nv-tip">${c.pinned?'Bloqueado: el mapa lo ignora. Se abre desde la lista «Naves».':'Arrástralo en el mapa para moverlo · Z altura · ↻ giro'}</p>`;
   }
   // A Keeper ship's attack: weapon, edge and target (v2.74): the crew's ship or any other ship,
@@ -320,7 +320,7 @@ export function mountNavalScreen(viewport, store, network) {
       ${edit&&c.kind==='ship'?`<div class="nv-row-btns"><small>Bando</small>${Object.entries(SHIP_SIDES).map(([id,label])=>btn('side',id,label,{active:sideOf(c)===id,disabled:busy,cls:'nv-side-'+id,title:'Quién es esta nave para la tripulación'})).join('')}</div>`:''}
       ${edit&&c.kind==='ship'?sizeSelect(c.size)+`<label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>`:''}
       ${keeper&&!edit&&c.kind==='ship'?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}</div>`:''}
-      ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy||ctx.n.contacts.length<2,cls:'danger'})}</div>`:''}
+      ${edit?`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy,cls:'danger'})}</div>`:''}
       ${!keeper&&c.kind==='ship'&&sideOf(c)==='hostile'?'<p class="nv-tip">Toca la nave en el mapa para atacarla.</p>':''}`;
   }
   // --- The Keeper's damage window (as on the 2D table) ---
@@ -582,7 +582,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='stealth'){send('edit',{contactId:selected,patch:{stealth:value==='on'}});return;}
     if(nav==='detect'){send('edit',{contactId:selected,patch:{detected:value==='on'}});return;}
     if(nav==='hide'){const c=read().n.contacts.find(x=>x.id===selected);send('edit',{contactId:selected,patch:{hidden:!c?.hidden}});return;}
-    if(nav==='remove'){const id=selected;selected='own';send('edit',{contactId:id,patch:{remove:true}});return;}
+    if(nav==='remove'){const id=selected;selected='own';send('reserve',{contactId:id});return;}
     if(nav==='seats')crewOpen=!crewOpen;
     if(nav==='editing')editing=!editing;
     if(nav==='drive'){send('drive',{drive:value});return;}
