@@ -44,12 +44,12 @@ function segment(b, [x, w, h], length) {
   b.loft(shade, [[r+.03,w*.6,.012,Y-h*1.02],[f-.05,w*.5,.01,Y-h*.9]]);
   for (const side of [-1,1]) {
     // Shingled, swept cheek with a recessed amber seam on each thorax segment.
-    sweep(b,armor,[[r-.06,Y+.02,side*(w+.088),.001],[r+.011,Y+h*.47,side*(w+.034),.079,h*.41],[f-.085,Y+h*.52,side*w,.084,h*.38],[f-.014,Y+h*.26,side*w*.77,.012]],10,8);
+    sweep(b,armor,[[r-.06,Y+.02,side*(w+.088),.001],[r+.011,Y+h*.47,side*(w+.034),.079,h*.41],[f-.085,Y+h*.52,side*w,.084,h*.38],[f-.014,Y+h*.26,side*w*.77,.012]],22,16);
     vein(b,steel,[[r-.06,Y+.02,side*(w+.088)],[r+.02,Y+h*.89,side*(w+.028)],[f-.066,Y+h*.83,side*w],[f-.014,Y+h*.26,side*w*.77]],.005);
     b.strut(amber,[r+.044,Y+h*1.03,side*.071],[f-.064,Y+h*.96,side*.058],.004);
     // Flank skirt: an overlapping plate canted out and down.
     // A curved plate (v2.75), bowed out like a carapace, not a flat card.
-    curvedPanel(b, armor, [[f-.04,Y+.01,side*w*.93],[r,Y+.015,side*w*1.04],[r-.035,Y-h-.04,side*(w+.1)],[f-.08,Y-h-.02,side*(w+.06)]], [0,-.25,side], .035, .012);
+    curvedPanel(b, armor, [[f-.04,Y+.01,side*w*.93],[r,Y+.015,side*w*1.04],[r-.035,Y-h-.04,side*(w+.1)],[f-.08,Y-h-.02,side*(w+.06)]], [0,-.25,side], .035, .012, 10, 7);
     b.strut(frame, [r,Y+.015,side*w*1.04], [r-.035,Y-h-.04,side*(w+.1)], .006, 5);
     b.strut(frame, [r-.035,Y-h-.04,side*(w+.1)], [f-.08,Y-h-.02,side*(w+.06)], .007, 6);
     // Amber slit in the seam ahead of the segment.

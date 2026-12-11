@@ -1,3 +1,4 @@
+import { vein } from './sculpt.js';
 import * as T from 'three';
 import { HullBuilder, chamferedBox } from './geometry.js';
 import { paint, alloy, glass, lamp, clear } from './materials.js';
@@ -8,7 +9,7 @@ import { paint, alloy, glass, lamp, clear } from './materials.js';
 // with filtration and gravity supports, thermal vents, resource tanks and the ventral drive
 // core; slender solar wings and concentrated docking piers. Up at +Y; the city deck at DECK.
 const white = paint(0xc0ccd6), pale = paint(0x8194a2), grey = paint(0x8e959e), green = paint(0x6f9a6a);
-const steel = alloy(0xb8c0ca), dark = alloy(0x3b414a), solar = glass(0x23406e);
+const steel = alloy(0xb8c0ca), dark = alloy(0x3b414a), solar = alloy(0x23406e);
 const window_ = lamp(0x89dcfc), warm = lamp(0xffe2a8), cyan = lamp(0x8fe7ff);
 const dome = clear(0xcdeeff);
 
@@ -24,17 +25,21 @@ const polar = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
 // A fixed scatter of towers, so every miniature of the station is the same city.
 function seeded(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296); }
 
-// A tower: a white shaft with bands of lit windows, a setback crown and sometimes a spire.
+// Recessed windows are emissive texels, not a separate mesh per floor.
+const basalt=glass(0x15213c), midnight=glass(0x243853);
 function tower(b, x, z, w, h, rnd) {
   const round = rnd() < .3;
   const shaft = round ? new T.CylinderGeometry(w*.55, w*.6, h, 16) : chamferedBox(w, h, w*(.75 + rnd()*.4));
-  b.add(rnd() < .75 ? white : pale, shaft.translate(x, DECK + h/2, z));
-  for (let y = .06; y < h - .04; y += .055) {
-    if (round) b.add(window_, new T.CylinderGeometry(w*.565, w*.565, .012, 16, 1, true).translate(x, DECK + y, z));
-    else b.box(window_, [x, DECK + y, z], w*1.02, .012, w*.6);
-  }
+  b.add(rnd() < .75 ? basalt : midnight, shaft.translate(x, DECK + h/2, z));
+  if(h>.65)b.add(rnd()>.5?warm:cyan,new T.CylinderGeometry(w*.44,w*.44,.005,12).translate(x,DECK+h,z));
   if (h > .45) {
-    b.box(pale, [x, DECK + h + .04, z], w*.65, .08, w*.55);
+    const cap=rnd()>.5?warm:cyan;
+    for(const side of [-1,1]){
+      const dx=x+side*w*.53;
+      b.strut(cap,[dx,DECK+h*.62,z],[dx,DECK+h,z],.0018,4);
+    }
+    b.add(dark,new T.CylinderGeometry(.003,w*.42,.067,8).translate(x,DECK+h+.1,z));
+    b.box(dark, [x, DECK + h + .04, z], w*.65, .08, w*.55);
     if (rnd() < .6) b.strut(steel, [x, DECK + h + .08, z], [x, DECK + h + .08 + .05 + rnd()*.12, z], .006, 4);
   }
 }
@@ -43,16 +48,28 @@ function tower(b, x, z, w, h, rnd) {
 // garden terraces, sky bridges and the monorail loop.
 function city(b) {
   const rnd = seeded(7);
-  b.add(white, new T.CylinderGeometry(.03, .075, 1.5, 10).translate(0, DECK + .75, 0));
-  b.add(pale, new T.CylinderGeometry(.11, .13, .5, 10).translate(0, DECK + .25, 0));
-  for (const y of [.55, .9, 1.2]) b.add(cyan, new T.CylinderGeometry(.05 + (1.5 - y)*.025, .05 + (1.5 - y)*.025, .015, 12).translate(0, DECK + y, 0));
-  b.strut(steel, [0, DECK + 1.5, 0], [0, DECK + 1.72, 0], .008, 5);
+  // The cathedral crown is visible above the staggered skyline from every side.
+  disc(b,midnight,DECK+.7,.119,1.4,.071,8);
+  disc(b,basalt,DECK+1.43,.071,.18,.009,8);
+  b.strut(steel,[0,DECK+1.5,0],[0,DECK+1.781,0],.004,6);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const arc=[[.116,.41],[.089,1.04],[.079,1.36],[.064,1.42],[.008,1.53]];
+    vein(b,cyan,arc.map(([r,y])=>[r*Math.cos(a),DECK+y,r*Math.sin(a)]),.006);
+  }
+  for(const y of [.82,1.04,1.13])ring(b,cyan,DECK+y,.101-y*.01,.004);
+  for(let i=0;i<38;i++){
+    const a=i*Math.PI/19,[x,z]=polar(.46,a);
+    const h=.12+.09*(.5+.5*Math.sin(i*9));
+    b.add(basalt,new T.BoxGeometry(.061,h,.072).rotateY(-a).translate(x,DECK+h*.5,z));
+    b.add(i%4?warm:cyan,new T.BoxGeometry(.061,.003,.055).rotateY(-a).translate(x,DECK+h,z));
+  }
   const spots = [];
   for (const [r, count, size] of [[.13, 6, .07], [.24, 9, .065], [.34, 12, .055], [.43, 14, .045]]) {
     for (let i = 0; i < count; i++) {
       const a = (i + rnd()*.5) / count * Math.PI * 2, rr = r + (rnd() - .5) * .04;
       const [x, z] = polar(rr, a), top = ceiling(rr + size*.6);
-      const h = Math.max(.08, top * (.45 + rnd()*.55));
+      const h = Math.max(.08, top * (.35 + rnd()*.43));
       tower(b, x, z, size * (.8 + rnd()*.4), h, rnd);
       spots.push([x, z, h]);
     }
@@ -70,7 +87,7 @@ function city(b) {
   // Monorail loop and the city's ground ring with its avenues.
   ring(b, steel, DECK + .2, .3, .008);
   ring(b, cyan, DECK + .2, .3, .003);
-  disc(b, grey, DECK + .01, R - .01, .02);
+  disc(b, dark, DECK + .01, R - .01, .02);
 }
 
 // The dome: the clear parabola and its faint ribs of reinforced frame.
@@ -79,10 +96,10 @@ function glassDome(b) {
   // Denser near the top, so the crown is round and not a cone.
   for (let i = 0; i <= 32; i++) { const h = H * (1 - (1 - i / 32) ** 2); points.push(new T.Vector2(domeAt(h) + .002, DECK + h)); }
   b.add(dome, new T.LatheGeometry(points, 48));
-  for (const h of [.45, 1.05, 1.55]) ring(b, steel, DECK + h, domeAt(h), .004);
+  for (const h of [.45, 1.05, 1.55]) ring(b, dark, DECK + h, domeAt(h), .0015);
   const rib = (a, h) => { const r = domeAt(h) + .003; return [r*Math.cos(a), DECK + h, r*Math.sin(a)]; };
   const at = i => H * (1 - (1 - i / 16) ** 2);
-  for (let k = 0; k < 8; k++) for (let i = 1; i <= 16; i++) b.strut(steel, rib(k*Math.PI/4, at(i-1)), rib(k*Math.PI/4, at(i)), .0025, 3);
+  for (let k = 0; k < 8; k++) for (let i = 1; i <= 16; i++) b.strut(k%2?steel:cyan, rib(k*Math.PI/4, at(i-1)), rib(k*Math.PI/4, at(i)), .0016, 3);
   ring(b, steel, DECK + .015, R + .01, .02);
 }
 

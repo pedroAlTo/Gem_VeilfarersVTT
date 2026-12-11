@@ -1,3 +1,4 @@
+import { dimensions, organicTile } from './organicTiles.js';
 import * as T from 'three';
 
 // Each family owns a seamless tile. Scale is in hull coordinates, independent
@@ -10,19 +11,20 @@ const profiles = {
   kryx:     ['armour', 1.64, .62, .60],
   errante:  ['salvage', 1.28, .65, .42],
   predator: ['bronze', 1.18, .34, .68],
-  krill:    ['carapace', 1.33, .38, .56],
-  xiphos:   ['chitin', 1.18, .41, .32],
+  krill:    ['lamella', 1.52, .43, .52],
+  xiphos:   ['elytra', .87, .35, .29],
   aura:     ['opal', .8, .22, .37],
-  arboris:  ['leaf', 1.12, .57, .09],
+  arboris:  ['wood', .73, .68, .01],
   voidKraken: ['chitin',1.22,.55,.31],
   starEater: ['carapace',1.36,.41,.42],
-  leviathan: ['opal',1.1,.38,.48],
+  leviathan: ['abyss',.76,.36,.19],
   scrap:    ['salvage', 1.57, .73, .52],
 };
-const size=256, tau=Math.PI*2;
+const tau=Math.PI*2;
 const byte=x=>Math.max(0,Math.min(255,Math.round(x)));
 const line=(d,w)=>Math.max(0,1-Math.abs(d)/w);
 function texture(data,name,color=false){
+  const size=Math.sqrt(data.length/4);
   const t=new T.DataTexture(data,size,size,T.RGBAFormat);
   t.name=name;
   if(color)t.colorSpace=T.SRGBColorSpace;
@@ -36,10 +38,12 @@ function texture(data,name,color=false){
 }
 
 function bake(family){
+  const size=dimensions[family]||256;
   const pigment=new Uint8Array(size*size*4), surface=new Uint8Array(pigment.length);
-  const organic=['opal','leaf','chitin','carapace'].includes(family);
+  const organic=['opal','chitin','carapace'].includes(family);
   const worn=family==='salvage'||family==='armour';
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  if(dimensions[family])organicTile(family,size,pigment,surface);
+  else for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const u=x*tau/size,v=y*tau/size,i=(y*size+x)*4;
     const hash=Math.imul(x+8191*y,1597334677)>>>0;
     const grain=((hash^(hash>>>13))&255)/255-.5;
@@ -53,11 +57,6 @@ function bake(family){
         const thread=line(silk,.13);
         value=219+21*silk+12*cloud; red=20*wave; blue=29;
         relief+=17*silk+29*thread; glow=thread*104; rough=159+63*wave;
-      }else if(family==='leaf'){
-        const mid=line(rib,.25), branch=line(Math.sin(12*u+2.7*Math.abs(rib)+.35*cloud),.29);
-        value=196+32*cloud+45*mid+31*branch;
-        red=9*mid; blue=-36+17*cloud; relief+=56*mid+38*branch+19*cloud;
-        rough=218-64*mid; glow=mid*25+branch*13;
       }else{
         const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
         const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
@@ -120,14 +119,20 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
   m.roughness=glass?.17:Math.min(.94,roughness*1.22);
   m.metalness=glass?.39:Math.min(.95,metalness*1.14+(alloy?.12:0));
   m.envMapIntensity=glass?.88:alloy?.72:.51;
-  const luminous=family==='opal'||family==='leaf';
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+'-fleet-v1';
+  if(dimensions[family]){
+    m.metalness=metalness;
+    m.roughness=roughness;
+    m.envMapIntensity=family==='night'?.1:family==='wood'?.16:.53;
+  }
+  const luminous=family==='opal';
+  const city=family==='night', iridescent=family==='elytra';
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v2');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     Object.assign(shader.uniforms,{
       pigmentTile:{value:tiles.color},finishTile:{value:tiles.detail},tileScale:{value:scale},
-      coating:{value:glass?(luminous?.67:.08):alloy&&!luminous&&family!=='chitin'?.44:1},
-      veinColor:{value:new T.Color(({leaf:0xb6ffa5,chitin:0xb6fc46,opal:0x9feaff})[family]??0x84e8ff)}
+      coating:{value:dimensions[family]?1:glass?(luminous?.67:.08):alloy&&!luminous&&family!=='chitin'?.44:1},
+      veinColor:{value:new T.Color(({night:0xffe6bc,foliage:0xb6ffa5,chitin:0xb6fc46,opal:0x9feaff})[family]??0x84e8ff)}
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
@@ -138,11 +143,22 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness]){
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
         diffuseColor.rgb*=mix(vec3(1.),projectHull(pigmentTile,sampleAt,weights).rgb,coating);
-        totalEmissiveRadiance+=veinColor*finishData.a*coating;
+        ${city?`
+          float floorHeight = hullP.y+.3;
+          float warmth = 1.-smoothstep(.17,.95,floorHeight);
+          vec3 windows = mix(vec3(.18,.65,1.),vec3(1.,.51,.12),warmth);
+          totalEmissiveRadiance+=windows*(finishData.a*1.56+.027*warmth*warmth);
+        `:'totalEmissiveRadiance+=veinColor*finishData.a*coating;'}
       `)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*mix(1.,finishData.g,coating);')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*mix(1.,finishData.b,coating);')
       .replace('#include <normal_fragment_maps>',`
+        ${iridescent?`
+          vec3 lookDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+          float angle=1.-clamp(dot(normal,lookDir),0.,1.);
+          diffuseColor.rgb*=mix(vec3(.81,1.14,1.),vec3(1.43,.67,1.36),smoothstep(.15,.83,angle));
+          totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
+        `:''}
         vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
         vec3 a=cross(dy,normal), b=cross(normal,dx);
         float det=dot(dx,a);
@@ -159,11 +175,23 @@ export function fleetFinishes(){
     apply(kind,model){
       const profile=profiles[kind.split(':')[0]];
       if(!profile)return model;
-      const [family]=profile;
-      if(!tiles.has(family))tiles.set(family,bake(family));
+
       for(const mesh of model.children){
+        if(kind==='celeste'&&mesh.name==='clear'){
+          mesh.material=mesh.material.clone();
+          mesh.material.opacity=.085;
+          mesh.material.envMapIntensity=.75;
+          surfaces.add(mesh.material);
+        }
         if(!['paint','alloy','glass'].includes(mesh.name))continue;
-        mesh.material=coat(mesh.material,mesh.name,tiles.get(family),profile);
+        let style=profile;
+        if(kind==='arboris'&&mesh.name==='paint')style=['foliage',1.03,.54,.01];
+        if(kind==='celeste'&&mesh.name==='glass')style=['night',2.24,.47,.16];
+        if(mesh.name==='glass'&&dimensions[style[0]]&&style[0]!=='night')continue;
+        if(kind==='krill'&&mesh.name!=='paint')continue;
+        const [family]=style;
+        if(!tiles.has(family))tiles.set(family,bake(family));
+        mesh.material=coat(mesh.material,mesh.name,tiles.get(family),style);
         surfaces.add(mesh.material);
       }
       return model;

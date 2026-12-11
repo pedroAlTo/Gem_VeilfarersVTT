@@ -1,11 +1,11 @@
 import * as T from 'three';
 import { HullBuilder } from './geometry.js';
-import { alloy, glass, lamp } from './materials.js';
+import { paint, alloy, glass, lamp } from './materials.js';
 import { sweep, bead, vein } from './sculpt.js';
 
 const gold=alloy(0xdfbc80), nacre=alloy(0x9ca8d8), violet=glass(0x504677);
 const ice=lamp(0x96edff), core=lamp(0xe4ffff), prism=glass(0x589cc3);
-const bark=alloy(0x8e8350), moss=alloy(0x40522e), leaf=alloy(0x8eaa4c);
+const bark=alloy(0xd19c68), moss=alloy(0x98603f), leaf=paint(0x96bd53);
 const sap=lamp(0x72d496), jade=glass(0x389668);
 
 export function buildAura(materials){

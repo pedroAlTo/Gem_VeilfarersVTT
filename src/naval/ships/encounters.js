@@ -1,3 +1,4 @@
+import { leviathan } from './leviathan.js';
 import * as T from 'three';
 import { HullBuilder } from './geometry.js';
 import { alloy, paint, lamp, glass } from './materials.js';
@@ -26,29 +27,12 @@ function tendril(b, skin, light, points, radius) {
 export function buildCreature(materials,kind){
   const b=new HullBuilder(materials);
   const kraken=kind==='voidKraken', serpent=kind==='leviathan';
-  const skin=paint(serpent?0x253359:kraken?0x593477:0x432141);
-  const crest=alloy(serpent?0x739bbf:kraken?0xb171ab:0xb96345);
-  const glow=lamp(serpent?0x8befff:kraken?0xe190ff:0xffaf35);
+  const skin=paint(kraken?0x593477:0x432141);
+  const crest=alloy(kraken?0xb171ab:0xb96345);
+  const glow=lamp(kraken?0xe190ff:0xffaf35);
   const dark=glass(0x100d22);
   if(serpent){
-    const spine=t=>[2.15-4.3*t,.24*Math.sin(10*t),.47*Math.sin(8*t)];
-    const knots=Array.from({length:25},(_,i)=>{
-      const t=1-i/24;
-      return [...spine(t),.012+.28*(1-t),.012+.23*(1-t)];
-    });
-    sweep(b,skin,knots,90,16);
-    for(let i=1;i<23;i++){
-      const [x,y,z]=spine(i/24),r=1-i/24;
-      bead(b,crest,[x,y+.14*r,z],.17*r,.12*r,.22*r);
-      bead(b,glow,[x,y+.25*r,z],.036*r);
-      for(const s of [-1,1]){
-        const end=[x-.53*r,y+.36*r,z+s*.58*r];
-        sweep(b,i%3?crest:glow,[[...end,.001],[x-.2*r,y+.19*r,z+s*.27*r,.09*r,.045*r],[x+.07*r,y,z,.008]],10,7);
-      }
-    }
-    for(const s of [-1,1])vein(b,glow,knots.map(([x,y,z,w])=>[x,y,z+s*w]),.009);
-    bead(b,skin,[1.99,0,0],.4,.225,.32);
-    for(const s of [-1,1])bead(b,glow,[2.16,.11,s*.219],.13,.05,.052);
+    leviathan(b);
   }else{
     const count=kraken?8:14;
     bead(b,skin,[-.45,0,0],kraken?1.09:.86,.62,.65);

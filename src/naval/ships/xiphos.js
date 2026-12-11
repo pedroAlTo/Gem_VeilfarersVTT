@@ -3,7 +3,7 @@ import { HullBuilder } from './geometry.js';
 import { alloy, glass, lamp } from './materials.js';
 import { bead, sweep, vein } from './sculpt.js';
 
-const chitin=alloy(0x42454a), shadow=alloy(0x201e30), ridge=alloy(0x59454a);
+const chitin=alloy(0x435253), shadow=alloy(0x201e30), ridge=alloy(0x5d4141);
 const membrane=glass(0xa6aa57), bile=lamp(0xb3ed44);
 
 export function buildXiphos(materials){
@@ -12,7 +12,7 @@ export function buildXiphos(materials){
   for(let i=0;i<14;i++){
     const x=1.18-i*.185, w=.12+.21*Math.exp(-((i-3)**2)/11)+.052*Math.sin(i*.68)**2;
     const h=w*.8;
-    sweep(b,chitin,[[x-.21,.06,0,w*.51,h*.58],[x-.13,.06,0,w,h],[x,.043,0,w*.92,h*.94],[x+.07,.04,0,w*.55,h*.61]],10);
+    sweep(b,chitin,[[x-.21,.06,0,w*.51,h*.58],[x-.13,.06,0,w,h],[x,.043,0,w*.92,h*.94],[x+.07,.04,0,w*.55,h*.61]],22,24);
     sweep(b,ridge,[[x-.25,h+.11,0,.001],[x-.11,h+.046,0,.03,.044],[x+.022,h+.02,0,.005]]);
     for(const s of [-1,1]){
       const z=s*w*.71;

@@ -107,3 +107,26 @@ test('los materiales de flota comparten texturas por familia y se liberan con la
   fleet.dispose();
   assert.equal(released,1);
 });
+
+test('acabados orgánicos separados, ciudad nocturna y placas de alta resolución', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function maps(kind,layer){
+    const material=fleet.contact(kind).getObjectByName(layer).material;
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    material.onBeforeCompile(shader);
+    return shader.uniforms.finishTile.value;
+  }
+  const wood=maps('arboris','alloy'), leaves=maps('arboris','paint');
+  assert.notEqual(wood,leaves);
+  assert.match(wood.name,/wood/);
+  assert.match(leaves.name,/foliage/);
+  assert.equal(maps('krill','paint').image.width,1024);
+  assert.match(maps('xiphos','alloy').name,/elytra/);
+  const city=maps('celeste','glass').image.data;
+  assert.ok(city.some((v,i)=>i%4===3 && v>100));
+  assert.ok(city.some((v,i)=>i%4===3 && !v));
+  const body=fleet.contact('leviathan');
+  assert.match(maps('leviathan','paint').name,/abyss/);
+  for(const mesh of body.children)assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+});
