@@ -1,3 +1,4 @@
+import { fleetFinishes } from './ships/finishes.js';
 import { buildColmillo, buildErrante } from './ships/industrial.js';
 import { buildAura, buildArboris } from './ships/livingHulls.js';
 import { buildXiphos } from './ships/xiphos.js';
@@ -25,7 +26,7 @@ export const MODEL_DIR = '/assets/space/models/';
 // `onLoaded` is called when a hull type's glTF arrives, so the scene swaps the provisional model.
 export function createShipModels(onLoaded = () => {}) {
   const { materials, dispose } = createHullMaterials();
-  const rocks = createRockKit();
+  const rocks = createRockKit(), finishes = fleetFinishes();
   const freighter = buildVagrantStar(materials);
   const templates = new Map([['freighter',freighter.model]]);
   const cleanups = [];
@@ -58,7 +59,7 @@ export function createShipModels(onLoaded = () => {}) {
     return new T.Mesh(new T.OctahedronGeometry(.25),materials.beacon);
   };
   function template(kind) {
-    if (!templates.has(kind)) templates.set(kind, built(kind));
+    if (!templates.has(kind)) templates.set(kind, finishes.apply(kind, built(kind)));
     return templates.get(kind);
   }
   // A hull type with its own glTF: loaded once, turned to face +X and sized to the model it replaces.
@@ -101,6 +102,7 @@ export function createShipModels(onLoaded = () => {}) {
       freighter.outline.geometry.dispose();
       templates.clear(); loaded.clear();
       cleanups.forEach(fn => fn());
+      finishes.dispose();
       rocks.dispose();
       dispose();
     },

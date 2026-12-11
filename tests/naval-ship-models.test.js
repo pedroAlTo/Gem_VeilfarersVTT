@@ -88,3 +88,22 @@ test('los cinco cascos nuevos tienen geometría propia, motores a popa y mallas 
   }
   assert.equal(skins.size,5);
 });
+
+test('los materiales de flota comparten texturas por familia y se liberan con la escena', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function tiles(kind){
+    const material=fleet.contact(kind).getObjectByName('alloy').material;
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    material.onBeforeCompile(shader);
+    return shader.uniforms;
+  }
+  const a=tiles('aurum'), g=tiles('gloria'), leaf=tiles('arboris');
+  assert.equal(a.pigmentTile.value,g.pigmentTile.value);
+  assert.notEqual(a.tileScale.value,g.tileScale.value);
+  assert.notEqual(leaf.finishTile.value,g.finishTile.value);
+  let released=0;
+  a.finishTile.value.addEventListener('dispose',()=>released++);
+  fleet.dispose();
+  assert.equal(released,1);
+});
