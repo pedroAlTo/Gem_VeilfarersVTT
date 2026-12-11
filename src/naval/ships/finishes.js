@@ -140,7 +140,8 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     m.clearcoatRoughness=.065;
     m.iridescence=.32;
     m.iridescenceIOR=1.38;
-    m.iridescenceThicknessRange=[220,360];
+    m.iridescenceThicknessMinimum=220;
+    m.iridescenceThicknessMaximum=360;
     m.roughness=.115;
     m.metalness=.56;
     m.envMapIntensity=1.38;
@@ -253,6 +254,13 @@ export function fleetFinishes(){
         if(!tiles.has(family))tiles.set(family,bake(family));
         const base=mesh.material;
         mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly,volume);
+        if(kind==='fighter' && mesh.name==='glass'){
+          // Draw after the cockpit interior and before the four shield sectors.
+          mesh.castShadow=false;
+          mesh.material.transparent=true;
+          mesh.material.opacity=.665;
+          mesh.material.depthWrite=false;
+        }
         if(debris)replacements.set(base,mesh.material);
         surfaces.add(mesh.material);
       });

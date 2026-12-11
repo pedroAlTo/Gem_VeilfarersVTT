@@ -1,103 +1,12 @@
-import * as T from 'three';
+import { wing } from './fighterWing.js';
 import { HullBuilder } from './geometry.js';
-import { paint, alloy, glass, lamp } from './materials.js';
+import { paint, alloy, lamp } from './materials.js';
+import { cockpit } from './fighterCockpit.js';
 import { driveBell } from './engines.js';
 
 const ceramic = paint(0xfffcf6), pearl = paint(0xdde2e6), red = paint(0xee2331);
 const graphite = alloy(0x303542), black = alloy(0x121521), steel = alloy(0x737b88);
-const amber = glass(0x301c13), copper = alloy(0xf19b43), ice = lamp(0xa8eaff);
-
-// The cockpit has a separate coaming and a continuous curved glass surface. Sections
-// run from the seat back to the windscreen: x, half width, sill elevation, rise.
-function canopy(b) {
-  const hoops = [
-    [.04,.072,.177,.028], [.105,.122,.178,.079], [.23,.166,.173,.116],
-    [.39,.17,.161,.13], [.55,.154,.145,.115], [.7,.123,.129,.087],
-    [.835,.086,.111,.051], [.936,.055,.092,.016],
-  ];
-  b.loft(graphite, hoops.map(([x,w,y]) => [x,w+.024,.038,y-.023]));
-  const segments = 24, vertices = [], indices = [];
-  function point([x,w,y,h], i) {
-    const a = (i / segments - .5) * Math.PI;
-    return [x, y + h * Math.cos(a), w * Math.sin(a)];
-  }
-  hoops.forEach((row, j) => {
-    for (let i = 0; i <= segments; i++) {
-      const vertex = vertices.length / 3;
-      vertices.push(...point(row, i));
-      if (i && j) {
-        const prev = vertex - segments - 1;
-        indices.push(prev-1, prev, vertex, prev-1, vertex, vertex-1);
-      }
-      if (i && j !== 2 && j !== 5) {
-        const frame = j === 0 || j === hoops.length-1;
-        b.strut(frame ? graphite : copper, point(row,i-1), point(row,i), frame ? .009 : .003, 5);
-      }
-    }
-    if (!j) return;
-    for (const i of [0, segments]) b.strut(graphite, point(hoops[j-1],i), point(row,i), .013);
-    for (const i of [5, segments-5]) b.strut(copper, point(hoops[j-1],i), point(row,i), .0022, 4);
-  });
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  b.add(amber,geometry);
-}
-
-// Cross-sections from the root to the dropped wingtip: span, leading and
-// trailing edge, elevation, half thickness. Both faces follow the same crank.
-const wingSections = [
-  [.32,.535,-.554,.011,.066], [.526,.471,-.536,.003,.054],
-  [.706,.094,-.45,-.01,.046], [.833,.012,-.393,-.019,.035],
-  [.948,-.065,-.48,-.027,.028], [1.08,-.145,-.405,-.04,.023],
-  [1.165,-.094,-.356,-.069,.019], [1.231,-.03,-.302,-.098,.012],
-];
-function wing(b, side) {
-  // A chord coordinate of 0 is the leading edge, 1 is the trailing edge.
-  const at = (row, chord, level, offset=0) => {
-    const [z,front,rear,y,h] = row;
-    return [front+(rear-front)*chord,y+h*level+offset,side*z];
-  };
-  for (const face of [1,-1]) {
-    for (let i=1; i<wingSections.length; i++) {
-      const a = wingSections[i-1], d = wingSections[i];
-      const tip = i > 5;
-      const strip = (finish, start, end, left=1, right=1, offset=0) => {
-        b.plate(finish,[at(a,start,face*left,face*offset),at(a,end,face*right,face*offset),
-          at(d,end,face*right,face*offset),at(d,start,face*left,face*offset)], [0,face,0]);
-      };
-      strip(tip ? steel : pearl,0,.065,0,1);
-      strip(tip ? graphite : ceramic,.065,.79);
-      strip(black,.79,.815);
-      strip(graphite,.815,1,1,0);
-      if (tip) {
-        if (i === 7) {
-          const light = f => new T.Vector3(...at(a,f,face,.003*face))
-            .lerp(new T.Vector3(...at(d,f,face,.003*face)),.72).toArray();
-          b.strut(ice,light(.12),light(.45),.006);
-        }
-      } else {
-        strip(red,.10,.246,1,1,.002);
-        strip(steel,.735,.744,1,1,.001);
-        if (i === 2 || i === 4) {
-          const seam = [at(a,.32,face,.002*face),at(a,.52,face,.002*face),at(d,.69,face,.002*face)];
-          b.strut(steel,seam[0],seam[1],.002,4);
-          b.strut(steel,seam[1],seam[2],.002,4);
-        }
-        if (i === 3) {
-          for (const f of [.39,.49]) {
-            const corner = (u,v) => new T.Vector3(...at(a,u,face,.003*face))
-              .lerp(new T.Vector3(...at(d,u,face,.003*face)),v).toArray();
-            b.plate(graphite,[corner(f,.12),corner(f+.052,.12),corner(f+.165,.82),corner(f+.113,.82)],[0,face,0]);
-          }
-        }
-      }
-    }
-    const end = wingSections.at(-1);
-    b.plate(graphite,[at(end,0,0),at(end,.065,face),at(end,.79,face),at(end,1,0)],[0,0,side]);
-  }
-}
+const copper = alloy(0xf19b43), ice = lamp(0xa8eaff);
 
 function fin(b, side) {
   const vs = [[-.51,.028],[-1.03,.018],[-1.50,.518],[-1.265,.555]];
@@ -110,7 +19,7 @@ function fin(b, side) {
       b.plate(finish,outline.map(p=>pos(p,(thickness+lift)*face)),[0,0,side*face]);
     mark(ceramic,vs,0);
     mark(graphite,[[-.613,.07],[-1.03,.058],[-1.37,.422],[-1.177,.439]],.002);
-    mark(red,[[-1.13,.458],[-1.423,.436],vs[2],vs[3]],.003);
+    mark(red,[[-1.126,.454],[-1.418,.431],vs[2],vs[3]],.003);
     mark(red,[[-.787,.012],[-1.063,.049],[-1.126,.121],[-.862,.107]],.004);
     for (const y of [.20,.26]) {
       const x = -.943-y*.9;
@@ -127,9 +36,13 @@ function fin(b, side) {
 function nacelle(b, side) {
   const z = .25*side, at = [0,0,z];
   b.loft(graphite,[[-.87,.141,.138],[-.797,.149,.148],[-.42,.211,.174],[-.2,.234,.153],
-    [.21,.202,.125],[.49,.147,.11]],at);
-  b.loft(ceramic,[[-.885,.126,.058,.112],[-.69,.159,.093,.112],[-.50,.169,.093,.115],
+    [.18,.202,.125],[.324,.147,.098]],at);
+  b.loft(ceramic,[[-.903,.126,.058,.112],[-.866,.137,.073,.112],[-.69,.159,.093,.112],[-.50,.169,.093,.115],
     [-.35,.115,.066,.10],[-.26,.082,.05,.096]],at);
+  for (const [x,y,w] of [[-.859,.187,.081],[-.789,.196,.091],[-.626,.208,.101]]){
+    b.box(steel,[x,y,z],.006,.005,w*2);
+    for(const sign of [-1,1]) b.box(graphite,[x+.018,y+.002,z+sign*w*.82],.009,.004,.012);
+  }
   b.loft(black,[[-.535,.065,.015,.202],[-.404,.079,.016,.187],[-.32,.067,.012,.167]],at);
   for (let i=0;i<5;i++) b.box(steel,[-.516+i*.039,.219-i*.005,z],.012,.009,.097);
   b.loft(steel,[[-.303,.036,.012,.168],[-.236,.087,.014,.158],[.02,.086,.013,.15],[.158,.069,.01,.132]],at);
@@ -155,30 +68,87 @@ function nacelle(b, side) {
     ],[0,Math.cos(a),Math.sin(a)]);
   }
   b.turned(ice,at,[[-1.151,.16],[-1.139,.163]],22);
+  // Segmented heat shields and the annular blue iris.
+  for(let i=0;i<16;i++){
+    const angle=i*Math.PI/8;
+    const shell=(x,r,offset)=>[x,r*Math.cos(angle+offset),z+r*Math.sin(angle+offset)];
+    b.plate(i%4===0?steel:graphite,[shell(-1.111,.165,.016),shell(-1.019,.168,.026),
+      shell(-1.019,.168,.369),shell(-1.111,.165,.36)],[0,Math.cos(angle),Math.sin(angle)]);
+    b.plate(i%2?steel:graphite,[shell(-1.211,.069,0),shell(-1.217,.097,.14),
+      shell(-1.217,.097,.29),shell(-1.211,.069,.23)],[-1,0,0]);
+  }
+  b.turned(graphite,at,[[-1.202,.037],[-1.199,.045],[-1.192,.048]],22);
   b.turned(lamp(0x70c8ff),at,[[-1.233,.135],[-1.232,.143]],22);
 
-  // A pair of inspection panels over the intake and their flush catches.
-  b.loft(graphite,[[-.115,.037,.006,.118],[.095,.071,.009,.165],[.262,.055,.006,.147]],[0,0,side*.388]);
-  for(let i=0;i<6;i++) {
-    const x=.096+i*.024;
-    b.strut(steel,[x,.173-i*.002,side*.35],[x+.014,.173-i*.002,side*.425],.004,5);
-  }
-  for(const x of [-.815,-.72,-.625]){
-    const y=.18+(x+.815)*.17;
-    b.strut(graphite,[x,y,side*.348],[x+.024,y+.014,side*.333],.006,5);
-  }
+  intake(b,side);
+}
 
-  // Polygonal intake rim, dark well and recessed vanes, outside the cockpit.
-  const intake = [0,0,.372*side];
-  b.loft(pearl,[[-.136,.101,.092,.021],[.111,.157,.141,.022],[.443,.132,.112,.009],[.509,.105,.084]],intake);
-  b.loft(black,[[.5,.094,.073],[.514,.093,.071]],intake);
-  for (let i=-2;i<=2;i++) b.box(i===2 ? copper : graphite,[.516,i*.023,intake[2]],.008,.008,.143);
-  b.strut(lamp(0xff9e43),[-.248,.13,side*.36],[-.218,.146,side*.283],.006);
+// The upper lip sweeps back towards the wing root. Separate inner and outer
+// rings leave a real recess in front of the dark vanes.
+function intake(b, side) {
+  const shape=[[-.109,.112],[-.074,.146],[.093,.082],[.113,.036],
+    [.093,-.064],[.045,-.09],[-.092,-.069],[-.118,-.029]];
+  const point=([z,y],x,scale)=>[x-.26*z+.1*y,y*scale,side*(.376+scale*z)];
+  const ring=(x,s)=>shape.map(p=>point(p,x,s));
+  const wall=(finish,start,end,inner=false)=>{
+    for(let i=0;i<shape.length;i++){
+      const j=(i+1)%shape.length, p=shape[i], q=shape[j], sign=inner?-1:1;
+      b.plate(finish,[start[i],start[j],end[j],end[i]],
+        [1,(p[1]+q[1])*sign*30,(p[0]+q[0])*sign*side*30]);
+    }
+  };
+  const lip=ring(.502,1), outer=ring(.487,1.08), throat=ring(.502,.876);
+  wall(pearl,ring(.076,1.19),outer);
+  wall(ceramic,outer,lip);
+  wall(steel,lip,throat);
+  wall(graphite,throat,ring(.474,.822),true);
+  wall(black,ring(.474,.822),ring(.372,.79),true);
+  b.plate(black,ring(.372,.79),[1,0,0]);
+  for(let i=0;i<5;i++){
+    const y=-.046+.027*i, p=(z,dx,dy)=>point([z,y+dy-z*.14],.458+dx,1);
+    const w=i===0?.054:.077;
+    b.plate(graphite,[p(-w,0,0),p(w,0,0),p(w,-.039,.014),p(-w,-.039,.014)]);
+    b.plate(steel,[p(-w,0,0),p(w,0,0),p(w,0,-.004),p(-w,0,-.004)],[1,0,0]);
+  }
+  b.strut(lamp(0xffa43e),point([-.041,.094],.478,1),point([.064,.051],.478,1),.004,5);
+  // Root fairing, inset panel, and a narrow stripe beside the canopy.
+  const pad=(m,outline,h)=>b.plate(m,outline.map(([x,z])=>
+    [x,.174-(z-.292)*.38-.086*(x-.15)+h,z*side]));
+  pad(graphite,[[.465,.305],[.11,.303],[.028,.393],[.084,.461],[.428,.455]],.002);
+  pad(ceramic,[[.452,.309],[.118,.31],[.045,.39],[.093,.452],[.419,.448]],.006);
+  pad(steel,[[.279,.31],[.272,.31],[.252,.451],[.258,.451]],.008);
+  b.loft(pearl,[[.171,.028,.04,.122],[.348,.047,.039,.127],[.55,.026,.032,.099],[.664,.012,.024,.076]],[0,0,.209*side]);
+  b.loft(red,[[.294,.012,.007,.172],[.4,.015,.007,.154],[.534,.003,.004,.126]],
+    [0,0,.203*side]);
+}
+
+function belly(b) {
+  // The keel is broken into recessed bays with a stepped cover at the rear.
+  b.loft(graphite,[[-1.02,.024,.026,-.036],[-.534,.057,.04,-.137],
+    [.328,.069,.032,-.156],[.744,.044,.026,-.149],[1.26,.034,.02,-.111]]);
+  b.loft(black,[[-.26,.051,.011,-.184],[.302,.053,.009,-.187],[.537,.043,.009,-.178]]);
+  for(let i=0;i<10;i++){
+    const x=-.219+i*.053;
+    b.box(i%3===0?steel:graphite,[x,-.197,0],.038,.009,.087);
+  }
+  b.loft(red,[[-.58,.025,.009,-.163],[-.475,.05,.01,-.18],[-.302,.052,.009,-.181]]);
+  for(const side of [-1,1]){
+    const z=side*.247;
+    b.loft(steel,[[-.902,.108,.036,-.117],[-.757,.139,.043,-.131],[-.492,.143,.044,-.139]], [0,0,z]);
+    for(const x of [-.808,-.6]){
+      b.box(graphite,[x,-.178,z],.15,.016,.149);
+      b.box(steel,[x,-.187,z],.119,.008,.123);
+      for(const k of [-1,1]) b.box(black,[x-.034,-.192,z+k*.036],.024,.004,.018);
+    }
+    b.loft(pearl,[[-.346,.031,.011,-.171],[.146,.053,.014,-.168],[.573,.04,.011,-.142],
+      [.967,.019,.011,-.123]],[0,0,.106*side]);
+  }
 }
 
 function fuselage(b) {
   b.loft(ceramic,[[-1.06,.027,.048,.006],[-.79,.108,.13,.023],[-.402,.172,.176,.02],
-    [-.108,.224,.191,.013],[.285,.241,.179,.003],[.578,.21,.146,-.007],[.93,.163,.122,-.026],
+    [-.108,.224,.191,.013],[.09,.232,.17,-.003],[.285,.241,.151,-.025],
+    [.578,.21,.13,-.023],[.93,.163,.115,-.033],
     [1.13,.111,.086,-.054],[1.316,.065,.054,-.078]]);
   b.loft(graphite,[[1.095,.099,.073,-.05],[1.299,.078,.057,-.077],[1.50,.027,.019,-.101]]);
   b.loft(graphite,[[.91,.079,.019,.095],[1.089,.062,.016,.041],[1.299,.04,.011,-.021]]);
@@ -186,8 +156,7 @@ function fuselage(b) {
     [-.335,.073,.025,.196],[.037,.101,.026,.192],[.123,.093,.022,.166]]);
   b.loft(red,[[-.638,.039,.009,.184],[-.335,.051,.01,.223],[.025,.055,.01,.219]]);
   b.plate(pearl,[[-.168,.235,-.034],[-.168,.235,.034],[-.103,.235,0]]);
-  b.loft(graphite,[[-1.013,.025,.026,-.033],[-.528,.058,.041,-.13],[.6,.06,.034,-.141],[1.261,.034,.02,-.111]]);
-  for (let i=0;i<12;i++) b.box(steel,[-.43+i*.087,-.175,0],.066,.008,.078);
+  belly(b);
   for (const side of [-1,1]) {
     b.strut(red,[.947,.099,.078*side],[1.256,-.003,.051*side],.009);
     b.strut(ice,[1.117,-.043,.113*side],[1.272,-.065,.081*side],.006);
@@ -197,7 +166,7 @@ function fuselage(b) {
     b.turned(copper,pod,[[.938,.032],[.947,.035],[.956,.032]],10);
     b.loft(pearl,[[-.198,.035,.037,.15,side*.153],[.012,.054,.049,.146,side*.178],[.29,.032,.029,.13,side*.207]]);
   }
-  canopy(b);
+  cockpit(b);
 }
 
 export function buildFighter(materials) {

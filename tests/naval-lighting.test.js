@@ -48,7 +48,14 @@ test('cabina y barniz reciben luz, el camuflaje y los halos no proyectan sombras
   const paint = a.getObjectByName('paint'), glass = a.getObjectByName('glass');
   assert.ok(paint.material.clearcoat > 0 && glass.material.iridescence > 0);
   assert.equal(paint.material.envMap, glass.material.envMap);
-  assert.ok(paint.receiveShadow && glass.castShadow);
+  assert.ok(paint.receiveShadow && glass.receiveShadow);
+  assert.ok(glass.material.transparent && glass.material.opacity < 1);
+  assert.equal(glass.material.depthWrite, false);
+  assert.equal(glass.castShadow, false);
+  assert.equal(fleet.contact('aurum').getObjectByName('glass').material.transparent, false);
+  const triangles = a.children.filter(m => m.name !== 'plume').reduce((total, m) =>
+    total + (m.geometry.index?.count ?? m.geometry.attributes.position.count)/3, 0);
+  assert.ok(triangles <= 16161, 'el interior del caza mantiene el presupuesto del casco anterior');
   const plume = a.getObjectByName('plume');
   assert.equal(plume.castShadow, false);
   assert.ok(plume.geometry.attributes.uv.array.some(v => v > 1));
