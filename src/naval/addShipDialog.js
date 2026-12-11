@@ -3,6 +3,7 @@
 // («+ NAVE») and from the contact list of the naval scene. A second tab places scene elements
 // (space debris, a destroyed ship, asteroids, a belt, nebulae, stars, planets, moons, a beacon) to build the scene.
 // The ship enters through the naval scene's authority (NAVAL_KEEPER · addShip / addProp).
+import { faunaInfo } from './fauna.js';
 import './space.css';
 import { store } from '../state.js';
 import { network } from '../networkManager.js';
@@ -72,6 +73,7 @@ export function openAddShip({ tab = 'ship' } = {}) {
     </form>
     <form class="nv-add-form" data-pane="prop" hidden>
       <p class="dossier-muted">Elementos fijos para formar la escena: solo el Keeper los coloca, los mueve (arrástralos en la escena) y los edita (tipo, aspecto, escala). Nunca son objetivo.</p>
+      <p data-f="fauna" hidden></p>
       <div class="nv-add-props">${Object.entries(PROPS).map(([id, label], i) => `<label class="nv-add-prop"><input type="radio" name="prop" value="${e(id)}"${i === 0 ? ' checked' : ''}><span>${e(label)}</span></label>`).join('')}</div>
       <div class="form-row">
         <label class="dossier-field"><span>Nombre (opcional)</span><input class="hud-input" data-f="propName" maxlength="60"></label>
@@ -114,6 +116,8 @@ export function openAddShip({ tab = 'ship' } = {}) {
   // The look of a star, a planet or a nebula; other elements have none.
   function applyProp() {
     const kind = modal.querySelector('input[name="prop"]:checked')?.value, looks = PROP_LOOKS[kind];
+    field('fauna').textContent=faunaInfo(kind);
+    field('fauna').hidden=!faunaInfo(kind);
     $('[data-look-field]').hidden = !looks;
     if (looks) { const first = Object.keys(looks)[0]; field('propLook').innerHTML = Object.entries(looks).map(([id, label]) => option(id, label, id === first)).join(''); field('propLook').value = first; }
   }

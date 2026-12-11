@@ -440,3 +440,26 @@ test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>
   panel.querySelector('[data-fleet="deploy"]').click();
   assert.ok(current().contacts.some(c=>c.id==='skarrh'));
 });
+
+test('fauna espacial y restos tienen ficha, escala y reserva independientes',async()=>{
+  const {current,run}=await table();
+  for(const [prop,max] of [['starEater',55],['voidKraken',60],['leviathan',0]]){
+    const contactId=run('addProp',{prop}).contactId;
+    assert.throws(()=>run('edit',{contactId,patch:{hp:max+1}}));
+    if(!max)continue;
+    run('edit',{contactId,patch:{hp:max-3,stress:2}});
+    assert.equal(publicEncounter(current()).contacts.find(c=>c.id===contactId).hp,undefined);
+    run('reserve',{contactId});
+    run('deploy',{contactId});
+    const c=current().contacts.find(c=>c.id===contactId);
+    assert.deepEqual([c.hp,c.stress],[max-3,2]);
+    run('edit',{contactId,patch:{kind:'scrap',look:'solar',size:2}});
+    assert.equal(current().contacts.find(c=>c.id===contactId).hp,undefined);
+  }
+  for(const look of ['solar','cargo','debris']){
+    const id=run('addProp',{prop:'scrap',look,size:2}).contactId;
+    const c=publicEncounter(current()).contacts.find(c=>c.id===id);
+    assert.deepEqual([c.look,c.size],[look,2]);
+  }
+  assert.ok(validEncounter(current()));
+});

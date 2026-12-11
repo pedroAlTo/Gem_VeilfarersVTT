@@ -1,3 +1,4 @@
+import { FAUNA, faunaInfo } from './fauna.js';
 import { movableShips, flightCommand } from './flight.js';
 import './space.css';
 import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '../ui.js';
@@ -281,11 +282,24 @@ export function mountNavalScreen(viewport, store, network) {
   }
   // A scene element (v2.73): the Keeper edits everything in place, with no «Editar» step: its name,
   // what it is, its look and its scale. Moving and turning it is done on the map.
+  function creatureSheet(c){
+    const f=FAUNA[c.kind];
+    if(!f)return '';
+    const info='<p>'+text(faunaInfo(c.kind))+'</p>';
+    if(!f.hp)return info;
+    const track=(key,label,start)=>{
+      const v=c[key]??start;
+      return `<div class="nv-row-btns">${label} ${v}/${f[key]}
+        ${btn(key,v-1,'−',{disabled:busy||!v})}${btn(key,v+1,'+',{disabled:busy||v>=f[key]})}</div>`;
+    };
+    return info+`<small>Evasión ${f.evasion} · Umbrales ${f.thresholds}</small>`+track('hp','HP',f.hp)+track('stress','Estrés marcado',0);
+  }
   function propSheet(ctx,c) {
     const {keeper}=ctx, scale=Number.isFinite(c.size)?c.size:1, looks=PROP_LOOKS[c.kind];
     if(!keeper) return `<header><small>${text((PROPS[c.kind]||'Elemento').toUpperCase())}</small><h3>${text(c.name)}</h3></header>`;
     const options=(list,value)=>Object.entries(list).map(([id,label])=>`<option value="${text(id)}" ${id===value?'selected':''}>${text(label)}</option>`).join('');
     return `<header><small>ELEMENTO DE ESCENA${c.pinned?' · BLOQUEADO':''}${c.hidden?' · OCULTO':''}</small><input class="nv-name" data-name value="${text(c.name)}" maxlength="60" aria-label="Nombre del elemento"></header>
+      ${creatureSheet(c)}
       <div class="nv-prop-fields">
         <label class="nv-size">Tipo<vf-select class="hud-select" data-prop="kind">${options(PROPS,c.kind)}</vf-select></label>
         ${looks?`<label class="nv-size">Aspecto<vf-select class="hud-select" data-prop="look">${options(looks,c.look)}</vf-select></label>`:''}
@@ -578,6 +592,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='mr'){const ctx=read(),mr=Number(value),now=selected==='own'?ctx.ship:ctx.n.contacts.find(c=>c.id===selected)?.privateShip;
       if(now && (now.mountRating||1)!==mr)send('edit',{contactId:selected,patch:{mountRating:mr}});return;}
     if(nav==='scale'){send('edit',{contactId:selected,patch:{size:Number(value)}});return;}
+    if((nav==='hp'||nav==='stress')&&FAUNA[read().n.contacts.find(c=>c.id===selected)?.kind]){send('edit',{contactId:selected,patch:{[nav]:Number(value)}});return;}
     if(nav==='pin'){send('edit',{contactId:selected,patch:{pinned:value==='on'}});return;}
     if(nav==='stealth'){send('edit',{contactId:selected,patch:{stealth:value==='on'}});return;}
     if(nav==='detect'){send('edit',{contactId:selected,patch:{detected:value==='on'}});return;}

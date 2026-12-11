@@ -1,3 +1,4 @@
+import { FAUNA } from './fauna.js';
 import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
@@ -422,6 +423,8 @@ function editShip({ n, ship, contact, action }) {
     demand(has(PROPS, p.kind), 'Elemento de escena desconocido.');
     if (contact.kind !== p.kind) {
       contact.kind = p.kind;
+      delete contact.hp;
+      delete contact.stress;
       if (PROP_LOOKS[p.kind]) contact.look = validLook(p.kind, contact.look) ? contact.look : Object.keys(PROP_LOOKS[p.kind])[0]; else delete contact.look;
     }
     changes.push(PROPS[p.kind]);
@@ -435,6 +438,13 @@ function editShip({ n, ship, contact, action }) {
     demand(validLook(contact.kind, p.look), 'Aspecto inválido.');
     contact.look = p.look;
     changes.push(PROP_LOOKS[contact.kind][p.look]);
+  }
+  for(const key of ['hp','stress']){
+    if(p[key]===undefined)continue;
+    const max=FAUNA[contact?.kind]?.[key];
+    demand(max && int(p[key],max),'Valor de criatura inválido.');
+    contact[key]=p[key];
+    changes.push(key+' '+p[key]);
   }
   if (p.size !== undefined) {
     const prop = !own && isProp(contact);

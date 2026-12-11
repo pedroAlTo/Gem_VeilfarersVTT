@@ -14,6 +14,9 @@ const profiles = {
   xiphos:   ['chitin', 1.18, .41, .32],
   aura:     ['opal', .8, .22, .37],
   arboris:  ['leaf', 1.12, .57, .09],
+  voidKraken: ['chitin',1.22,.55,.31],
+  starEater: ['carapace',1.36,.41,.42],
+  leviathan: ['opal',1.1,.38,.48],
   scrap:    ['salvage', 1.57, .73, .52],
 };
 const size=256, tau=Math.PI*2;
@@ -154,7 +157,7 @@ export function fleetFinishes(){
   const tiles=new Map(), surfaces=new Set();
   return {
     apply(kind,model){
-      const profile=profiles[kind];
+      const profile=profiles[kind.split(':')[0]];
       if(!profile)return model;
       const [family]=profile;
       if(!tiles.has(family))tiles.set(family,bake(family));

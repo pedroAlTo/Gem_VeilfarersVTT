@@ -1,3 +1,5 @@
+import { FAUNA } from './fauna.js';
+import { buildCreature, buildScrap } from './ships/encounters.js';
 import { fleetFinishes } from './ships/finishes.js';
 import { buildColmillo, buildErrante } from './ships/industrial.js';
 import { buildAura, buildArboris } from './ships/livingHulls.js';
@@ -33,6 +35,8 @@ export function createShipModels(onLoaded = () => {}) {
   const loaded = new Map(); // hull type → glTF scene (normalised), or null while loading / failed
   let gone = false;
   const built = kind => {
+    if (Object.hasOwn(FAUNA,kind)) return buildCreature(materials,kind);
+    if (kind.split(':')[0]==='scrap') return buildScrap(materials,kind.split(':')[1]);
     if (kind === 'gunship') return buildColmillo(materials);
     if (kind === 'errante') return buildErrante(materials);
     if (kind === 'aura') return buildAura(materials);
