@@ -156,6 +156,14 @@ export class HullBuilder {
   exhaust(at, radius, length, tint) {
     if (!this.layers.has('plume')) this.layers.set('plume',{ position: [], normal: [], color: [], uv: [] });
     const data = this.layers.get('plume'), [x,y,z] = at;
+    // A view-facing halo packed into the same draw as the three exhaust sheets.
+    // UVs in [2,3] mark the quad. Its normal.x stores the local nozzle radius.
+    for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
+      data.position.push(x-radius*.48,y,z);
+      data.normal.push(radius,0,0);
+      data.color.push(tint.r,tint.g,tint.b);
+      data.uv.push(u+2,v);
+    }
     for (let i=0; i<3; i++) {
       const angle = i*Math.PI/3, dy = Math.cos(angle), dz = Math.sin(angle);
       for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {

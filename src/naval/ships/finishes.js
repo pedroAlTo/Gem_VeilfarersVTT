@@ -136,9 +136,18 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     m.envMapIntensity=family==='night'?.1:family==='wood'?.16:.53;
   }
   if(cockpit) {
-    m.roughness=.095;
+    m.clearcoat=.95;
+    m.clearcoatRoughness=.065;
+    m.iridescence=.32;
+    m.iridescenceIOR=1.38;
+    m.iridescenceThicknessRange=[220,360];
+    m.roughness=.115;
     m.metalness=.56;
     m.envMapIntensity=1.38;
+  }
+  if(layer==='paint' && ['armour','solari','elytra','opal'].includes(family)){
+    m.clearcoat=family==='armour'?.32:.58;
+    m.clearcoatRoughness=family==='armour'?.25:.14;
   }
   const luminous=family==='opal';
   const city=family==='night', iridescent=family==='elytra';
@@ -231,6 +240,8 @@ export function fleetFinishes(){
           surfaces.add(mesh.material);
         }
         if(!mesh.material?.isMeshStandardMaterial || (!debris && !['paint','alloy','glass'].includes(mesh.name)))return;
+        // The swimming skin deforms in its vertex shader, outside the depth pass.
+        if (!mesh.material.transparent && kind !== 'leviathan') mesh.castShadow = mesh.receiveShadow = true;
         if(debris && replacements.has(mesh.material)){mesh.material=replacements.get(mesh.material);return;}
         let style=profile;
         if(kind==='arboris'&&mesh.name==='paint')style=['foliage',1.03,.54,.01];

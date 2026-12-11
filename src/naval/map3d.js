@@ -41,7 +41,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
-  lightFleet(scene);
+  const lighting = lightFleet(scene, renderer);
   // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
   const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
@@ -154,7 +154,8 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     frame=0;if(gone || !data) return;
     if (boomStarted !== null) animateBoom();
     if (shots.active && shots.tick()) invalidate();
-    flight.tick();
+    const moving = flight.tick();
+    lighting.update(controls.target, camera === orbital && controls.getDistance() < 8, moving);
     trackAim();
     if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
@@ -188,6 +189,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     });
   }
   function update(next) {
+    lighting.invalidate();
     const initialized = !!data;
     data=next;layout=layoutEncounter(next.n,next.target);
     const impact = next.n.impact;
@@ -272,6 +274,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   renderer.domElement.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
-    dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
+    dispose(){gone=true;lighting.dispose();flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships);reticle.traverse(o=>o.geometry?.dispose());reticleMat.dispose();fireLine.geometry.dispose();fireLine.material.dispose();cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

@@ -20,14 +20,19 @@ const SOFTBOXES = [
   return { c, side, up, size, tint };
 });
 function reflectionSky() {
-  const width=256, height=128, pixels=new Uint16Array(width*height*4);
+  const width=512, height=256, pixels=new Uint16Array(width*height*4);
   const half=T.DataUtils.toHalfFloat, world=new T.Vector3();
   const soft=(value, edge)=>{const t=Math.min(1,Math.max(0,(edge-Math.abs(value))/(edge*.35)));return t*t*(3-2*t);};
   for(let y=0; y<height; y++) {
     const latitude=(y+.5)/height*Math.PI, dy=-Math.cos(latitude), ring=Math.sin(latitude);
     for(let x=0; x<width; x++) {
       const a=(x+.5)/width*Math.PI*2, dx=Math.cos(a)*ring, dz=Math.sin(a)*ring;
-      const planet=Math.max(0,-.37*dx+.33*dy+.87*dz);
+      // A curved atmospheric limb and broken cloud reflections on glossy surfaces.
+      const altitude=-.37*dx+.33*dy+.87*dz-.72;
+      const limb=Math.exp(-Math.abs(altitude)*65);
+      const clouds=.5+.5*Math.sin(61*dy+3*Math.sin(23*dx+5*dz)+Math.sin(80*dz));
+      const daylight=Math.max(0,.35+dy-.4*dx);
+      const planet=daylight*(limb*3.4+T.MathUtils.smoothstep(altitude,-.04,.04)*(.56+.36*clouds));
       const sun=Math.pow(Math.max(0,.52*dx+.74*dy-.42*dz),28);
       const rim=Math.pow(Math.max(0,-.74*dx+.24*dy-.62*dz),12);
       const horizon=Math.pow(1-Math.abs(dy),15);
@@ -40,9 +45,9 @@ function reflectionSky() {
         lr+=box.tint[0]*w; lg+=box.tint[1]*w; lb+=box.tint[2]*w;
       }
       const i=(y*width+x)*4;
-      pixels[i]=half(.065+planet*.32+sun*5.0+rim*.70+horizon*.30+lr);
-      pixels[i+1]=half(.077+planet*.43+sun*3.4+rim*.64+horizon*.34+lg);
-      pixels[i+2]=half(.14+planet*.67+sun*2.5+rim*1.9+horizon*.49+lb);
+      pixels[i]=half(.065+planet*.22+sun*5.0+rim*.70+horizon*.30+lr);
+      pixels[i+1]=half(.077+planet*.52+sun*3.4+rim*.64+horizon*.34+lg);
+      pixels[i+2]=half(.14+planet*.90+sun*2.5+rim*1.9+horizon*.49+lb);
       pixels[i+3]=half(1);
     }
   }
@@ -79,6 +84,12 @@ function exhaustMaterial() {
         vec4 eye = modelViewMatrix * vec4(position, 1.0);
         vec3 viewDirection = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(-eye.xyz);
         facing = abs(dot(normalize(normalMatrix * normal), viewDirection));
+        if (uv.x > 1.5) {
+          // Boost stretches the exhaust along X only. Measure across the nozzle.
+          float size = normal.x * length(modelViewMatrix[1].xyz);
+          eye.xy += (uv - vec2(2.5, .5)) * 6. * size;
+          facing = smoothstep(-.4,.85,dot(-normalize(modelViewMatrix[0].xyz),viewDirection));
+        }
         along = uv; tint = color;
         gl_Position = projectionMatrix * eye;
       }`,
@@ -87,6 +98,14 @@ function exhaustMaterial() {
       varying vec3 tint;
       varying float facing;
       void main() {
+        if (along.x > 1.5) {
+          vec2 offset = (along - vec2(2.5,.5)) * 2.;
+          float r2 = dot(offset,offset);
+          float glow = .48*exp(-5.*r2) + .62*exp(-32.*r2);
+          gl_FragColor = vec4(mix(tint, vec3(1.), exp(-64.*r2)), glow * (.36+.64*facing));
+          #include <colorspace_fragment>
+          return;
+        }
         float distance = along.x, radius = abs(along.y * 2.0 - 1.0);
         float width = mix(0.66, 0.30, distance);
         float envelope = exp(-3.0 * pow(radius / width, 2.0));
@@ -102,9 +121,9 @@ function exhaustMaterial() {
 export function createHullMaterials() {
   const sky=reflectionSky();
   const materials = {
-    paint: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.68, metalness:.4, envMap:sky, envMapIntensity:.62 }), .32),
+    paint: rimLit(new T.MeshPhysicalMaterial({ vertexColors:true, roughness:.68, metalness:.4, envMap:sky, envMapIntensity:.62 }), .32),
     alloy: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.3, metalness:.7, envMap:sky, envMapIntensity:1 }), .26),
-    glass: rimLit(new T.MeshStandardMaterial({ vertexColors:true, roughness:.1, metalness:.45, envMap:sky, envMapIntensity:1.3 }), .2),
+    glass: rimLit(new T.MeshPhysicalMaterial({ vertexColors:true, roughness:.1, metalness:.45, envMap:sky, envMapIntensity:1.3 }), .2),
     lamp: new T.MeshBasicMaterial({ vertexColors:true, toneMapped:false }),
     clear: new T.MeshStandardMaterial({ vertexColors:true, transparent:true, opacity:.2, roughness:.06, metalness:.2, envMap:sky, envMapIntensity:1.5, depthWrite:false, side:T.DoubleSide }),
     plume: exhaustMaterial(),

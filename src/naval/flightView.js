@@ -9,6 +9,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   const ships=new Map(), shields=createShields();
   const originMaterial=new T.MeshBasicMaterial({color:0x9feafa,transparent:true,opacity:.26,depthWrite:false});
   const listeners=new AbortController();
+  let visibilityChanged=false;
   let selected=null, drag=null, enabled=true, press=null;
   // Set the whole rotation: an object whose quaternion was copied (the shield bubble)
   // holds x = z = π for headings past 90°, and changing only y would mirror it.
@@ -67,9 +68,12 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   }
   function tick(now=performance.now()) {
     camera().updateMatrixWorld();
+    let moving = visibilityChanged;
+    visibilityChanged = false;
     for(const e of ships.values()) {
       const {motion,object,bubble,plume}=e;
       if(motion) {
+        moving = true;
         // Start on the first presented frame, even after a slow snapshot or a
         // shader compile. An inactive tab must not skip the entire departure.
         motion.elapsed += Math.min(100, now-(motion.lastFrame ?? now));
@@ -96,6 +100,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(drag?.changed) drag.shown=drag.changed;
     const selectedShip=enabled?ships.get(selected):null;
     handles.draw(selectedShip,drag);
+    return moving;
   }
   function hit(e) {
     const p=handles.pointer(e), ray=handles.cast(p);
@@ -147,9 +152,10 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(!pose) return;
     if(!drag.changed) {
       drag.preview=drag.entry.object.clone();
-      drag.preview.traverse(part=>{if(part.isMesh) part.material=originMaterial;});
+      drag.preview.traverse(part=>{if(part.isMesh) { part.material=originMaterial; part.castShadow=false; }});
       scene.add(drag.preview);
       drag.entry.object.visible=false;
+      visibilityChanged=true;
     }
     drag.changed=pose;
     at(drag.preview,drag.mode==='yaw'?pose:drag.pose);
@@ -162,6 +168,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     if(d.preview) {
       scene.remove(d.preview);
       d.entry.object.visible=true;
+      visibilityChanged=true;
     }
     canvas.style.cursor='';
     if(canvas.hasPointerCapture(d.pointerId))canvas.releasePointerCapture(d.pointerId);
@@ -195,7 +202,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       }
       if(entry.pending===changed) {
         entry.pending=null;
-        if(mode==='yaw') at(entry.object,entry.pose);
+        if(mode==='yaw') { at(entry.object,entry.pose); visibilityChanged=true; }
         invalidate();
       }
     } else if(entry.canSelect) onPick(entry.id,e);

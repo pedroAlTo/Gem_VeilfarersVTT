@@ -88,15 +88,17 @@ export function shadeHull(shader, volume) {
     // Sample a widening cone towards the key light. The view and normal
     // transforms cancel, so the shadow moves with the heading, never the camera.
     #if NUM_DIR_LIGHTS > 0
-      vec3 sun = normalize(directionalLights[0].direction * normalMatrix);
-      vec3 start = surface + outward * 1.45;
-      float shade = textureLod(hullVolume, (start + sun * 2.5) / hullSize, 1.).a
-                  + textureLod(hullVolume, (start + sun * 5.) / hullSize, 1.6).a
-                  + textureLod(hullVolume, (start + sun * 9.) / hullSize, 2.3).a
-                  + textureLod(hullVolume, (start + sun * 15.) / hullSize, 3.).a;
-      float direct = 1. - smoothstep(.015,.54,shade) * smoothstep(.04,.48,dot(outward,sun)) * .87;
-      reflectedLight.directDiffuse *= direct;
-      reflectedLight.directSpecular *= direct;
+      if (NUM_DIR_LIGHT_SHADOWS == 0 || !receiveShadow) {
+        vec3 sun = normalize(directionalLights[0].direction * normalMatrix);
+        vec3 start = surface + outward * 1.45;
+        float shade = textureLod(hullVolume, (start + sun * 2.5) / hullSize, 1.).a
+                    + textureLod(hullVolume, (start + sun * 5.) / hullSize, 1.6).a
+                    + textureLod(hullVolume, (start + sun * 9.) / hullSize, 2.3).a
+                    + textureLod(hullVolume, (start + sun * 15.) / hullSize, 3.).a;
+        float direct = 1. - smoothstep(.015,.54,shade) * smoothstep(.04,.48,dot(outward,sun)) * .87;
+        reflectedLight.directDiffuse *= direct;
+        reflectedLight.directSpecular *= direct;
+      }
     #endif
     reflectedLight.indirectDiffuse *= 1. - cavity;
     reflectedLight.indirectSpecular *= 1. - cavity;
