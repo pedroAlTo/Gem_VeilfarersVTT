@@ -1,3 +1,4 @@
+import { sweep, vein } from './sculpt.js';
 import * as T from 'three';
 import { HullBuilder, slab, chamferedBox } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
@@ -10,8 +11,8 @@ import { driveBell } from './engines.js';
 // Bow at +X, starboard at +Z, up at +Y.
 // Two tones (v2.75): warm bronze above, a dark smoked belly and inset plates below, so the
 // hull, the wings and the nacelles read apart instead of melting into one bronze shape.
-const bronze = paint(0x8a6b46), umber = paint(0x5a4a38), dusk = paint(0x34302b), slate = paint(0x3c3e43), iron = paint(0x45474d);
-const copper = alloy(0xb98140), gunmetal = alloy(0x2c2e33), steel = alloy(0x8b8984), black = alloy(0x141519);
+const bronze = paint(0x665747), umber = paint(0x433938), dusk = paint(0x34302b), slate = paint(0x3c3e43), iron = paint(0x45474d);
+const copper = alloy(0xb98140), gunmetal = alloy(0x2c2e33), steel = alloy(0x88847e), black = alloy(0x141519);
 const smoked = glass(0x2e2416), cabin = glass(0x4a2a0c), pearl = glass(0xe4dccb);
 const amber = lamp(0xffa53a), ember = lamp(0xff8a24);
 
@@ -129,8 +130,8 @@ function prow(b) {
 }
 
 // Swept blade wings, drooping a little: base plate, armoured top and a dark belly plate.
-const WING = [[.75,.1],[.35,.24],[-.1,.42],[-.5,.62],[-.78,.64],[-.92,.5],[-1.15,.34],[-1.32,.1]];
-const WING_TOP = [[.5,.1],[.15,.24],[-.25,.42],[-.55,.56],[-.8,.52],[-1.0,.36],[-1.18,.1]];
+const WING = [[.75,.1],[.35,.215],[.04,.302],[-.21,.416],[-.4,.542],[-.5,.62],[-.78,.64],[-.92,.5],[-1.15,.34],[-1.32,.1]];
+const WING_TOP = [[.5,.1],[.15,.23],[-.25,.397],[-.55,.56],[-.8,.52],[-1.0,.36],[-1.18,.1]];
 const WING_Y = -.01, DROOP = .07;
 function wingPoint(x, z, up) {
   return [x, WING_Y + up*Math.cos(DROOP) - Math.abs(z)*Math.sin(DROOP), up*Math.sign(z)*Math.sin(DROOP) + z*Math.cos(DROOP)];
@@ -151,6 +152,12 @@ function clipSpan(outline, lo, hi) {
 }
 
 function wing(b, side) {
+  // Scalloped shoulders joining the forebody to the wing roots.
+  const pad=[[-1.25,0,.13,.01],[-.83,.028,.213,.137,.106],[-.59,.056,.241,.15,.115],[-.17,.037,.179,.104,.082],[.28,.04,.145,.066,.059],[.71,.045,.147,.105,.068],[1.16,.025,.092,.032,.031],[1.44,.012,.06,.001]];
+  sweep(b,bronze,pad.map(([x,y,z,w,h])=>[x,y,side*z,w,h]),36);
+  vein(b,copper,pad.map(([x,y,z,w,h])=>[x,y+(h??w)*.79,side*(z+w*.61)]),.005);
+  sweep(b,gunmetal,[[-.99,.092,side*.235,.001],[-.74,.145,side*.245,.051,.011],[-.55,.17,side*.245,.046,.017],[-.422,.144,side*.232,.002]]);
+  for(let i=0;i<5;i++)b.strut(iron,[-.76+i*.041,.153+i*.006,side*.205],[-.8+i*.041,.148+i*.006,side*.274],.006);
   const tilt = [side*DROOP, 0, 0], at = [0, WING_Y, 0], mirror = outline => outline.map(([x,z]) => [x, side*z]);
   slab(b, bronze, mirror(WING), .04, at, tilt, .012);
   // The top in three inset panels with seams between them (v2.75), the underside smoked dark.
@@ -160,7 +167,7 @@ function wing(b, side) {
   }
   slab(b, dusk, mirror(WING_TOP), .014, wingPoint(0, 0, -.026), tilt, .004);
   // Rounded leading edge and copper seams across the top.
-  path(b, gunmetal, WING.slice(0,4).map(([x,z]) => wingPoint(x, side*z, 0)), .021, 7);
+  path(b, gunmetal, WING.slice(0,6).map(([x,z]) => wingPoint(x, side*z, 0)), .021, 7);
   for (const [a, c] of [[[.05,.15],[-.48,.52]], [[-.4,.15],[-.76,.5]], [[-.8,.14],[-.96,.38]]]) {
     b.strut(copper, wingPoint(a[0], side*a[1], .034), wingPoint(c[0], side*c[1], .034), .004, 4);
   }

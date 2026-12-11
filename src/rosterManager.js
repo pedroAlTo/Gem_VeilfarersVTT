@@ -1,3 +1,4 @@
+import { navalRoster, bindNavalRoster } from './naval/roster.js';
 import { actorPortrait } from './tokenAvatars.js';
 import { openCharacterImport } from './characterManager.js';
 import { dossierDialog } from './dossierDialog.js';
@@ -16,7 +17,7 @@ export class RosterManager {
     this.container = containerElement;
     this.render();
     store.subscribe((state, keys) => {
-      if (['tokens', 'selectedTokenId', 'userRole', 'activeMapId', 'players'].some(k => keys.includes(k))) {
+      if ((keys.includes('maps') && (store.getActiveMap()?.naval || this.container.querySelector('[data-fleet-map]'))) || (keys.includes('starship') && store.getActiveMap()?.naval) || ['tokens', 'selectedTokenId', 'userRole', 'activeMapId', 'players'].some(k => keys.includes(k))) {
         if (!deferWhileSelecting(this.container, () => this.render())) this.render();
       }
     });
@@ -28,6 +29,7 @@ export class RosterManager {
     const reserveTokens = store.getReserveTokens ? store.getReserveTokens() : state.tokens.filter(t => t.inReserve || t.mapId === 'reserve');
     const isKeeper = state.userRole === 'keeper';
 
+    const expanded = this.container.querySelector("[data-fleet-map] details[open]")?.closest("section").dataset.fleetMap;
     this.container.innerHTML = sanitizeHTML(`
       <div class="roster-sidebar-content">
         <div class="sidebar-header-row">
@@ -43,6 +45,7 @@ export class RosterManager {
         </div>
 
         ${isKeeper ? '<div class="roster-import-actions"><button class="hud-btn" id="bestiary_open">Biblioteca de adversarios</button><button class="hud-btn hud-btn-primary" id="import_actors_btn">IMPORTAR PERSONAJES JSON</button></div>' : ''}
+        ${navalRoster(store.getActiveMap(),state.starship,isKeeper && store.sessionRole!=='player')}
         <div class="roster-tokens-list">
           ${tokens.map(tok => {
             const isSelected = tok.id === state.selectedTokenId;
@@ -121,6 +124,9 @@ export class RosterManager {
       </div>
     `);
 
+    const details = this.container.querySelector("[data-fleet-map] details");
+    if (details && expanded === store.getActiveMap()?.id) details.open = true;
+    bindNavalRoster(this.container,store,network);
     this.initEvents();
   }
 
@@ -133,7 +139,7 @@ export class RosterManager {
       catch (error) { notify(error.message, 'error'); }
     };
     // Select & focus token
-    this.container.querySelectorAll('.roster-tokens-list:not(.roster-reserve-list) .roster-token-card').forEach(card => {
+    this.container.querySelectorAll('.roster-tokens-list:not(.roster-reserve-list):not([data-fleet-map]) .roster-token-card').forEach(card => {
       card.onclick = (e) => {
         if (e.target.closest('.focus-token-btn, .toggle-hide-btn, .send-reserve-btn, .open-sheet-btn, .roster-control')) return;
         const tokId = card.dataset.id;

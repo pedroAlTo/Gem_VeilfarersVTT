@@ -1,3 +1,4 @@
+import { FAUNA } from './fauna.js';
 import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
 import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES, defaultSheetFor, validMountRating } from './shipCatalog.js';
@@ -161,7 +162,8 @@ export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 // Scene elements the Keeper places to build the scene (v2.72): space debris, a destroyed ship,
 // one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
 // v2.73: the asteroid belt (once a fixed backdrop) is one of them, plus nebulae, stars, planets and moons.
-export const PROPS = { wreck: 'Chatarra espacial', hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
+export const PROPS = { wreck: 'Chatarra espacial', scrap: 'Campo de chatarra',
+  ...Object.fromEntries(Object.entries(FAUNA).map(([id,f])=>[id,f.name])), hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
   belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
 export const KINDS = ['ship', ...Object.keys(PROPS)];
 // The side of a ship in the scene (v2.74): any ship fires at any other, so the Keeper says whose side
@@ -174,6 +176,7 @@ export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind)
 export const isPinned = contact => isProp(contact) && contact.pinned === true;
 // The look of a star, a planet or a nebula (its colours and surface), chosen by the Keeper.
 export const PROP_LOOKS = {
+  scrap:{debris:'Restos de casco',cargo:'Carga a la deriva',solar:'Satélite roto'},
   star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
   planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },
   nebula: { violet: 'Violeta', blue: 'Azul', crimson: 'Carmesí', green: 'Esmeralda' },
@@ -210,18 +213,24 @@ export function validEncounter(n) {
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
         Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
-      typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || !n.contacts.length || n.contacts.length > 64 ||
+      typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
+  if(n.reserve!==undefined && (!Array.isArray(n.reserve)||n.reserve.length>64))return false;
+  const all=[...n.contacts,...(n.reserve||[])];
+  if(new Set(all.map(c=>c?.id)).size!==all.length)return false;
   const impact = n.impact;
   if (impact && (!int(impact.revision,n.revision) || !short(impact.target) || !short(impact.source) || !Object.hasOwn(ARCS,impact.arc) ||
       (impact.fx !== undefined && !WEAPON_FX.includes(impact.fx)) || (impact.hit !== undefined && typeof impact.hit !== 'boolean'))) return false;
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
-  return n.contacts.every(c => {
+  return all.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
         !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
         (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || (c.side !== undefined && (c.kind !== 'ship' || typeof c.side !== 'string' || !Object.hasOwn(SHIP_SIDES, c.side))) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+    for(const key of ['hp','stress']){
+      if(c[key]!==undefined && !int(c[key],FAUNA[c.kind]?.[key]))return false;
+    }
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
     return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&

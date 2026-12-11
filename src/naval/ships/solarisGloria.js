@@ -9,7 +9,7 @@ import { driveBell } from './engines.js';
 // the command cathedral and noble bridge with its spires, an imperial quantum pearl
 // core, a fighter hangar, a ventral radiator fin and a high-capacity drive cluster.
 // Bow at +X, starboard at +Z, up at +Y.
-const ivory = paint(0xf1e8d2), cream = paint(0xe0d5bd), navy = paint(0x1d2945);
+const ivory = paint(0xd3c5a9), cream = paint(0xb7aa93), navy = paint(0x263344);
 const gold = alloy(0xe0b055), brass = alloy(0xb58936), graphite = alloy(0x2b303a), black = alloy(0x11131a);
 const bridgeGlass = glass(0x4f8fae);
 const window_ = lamp(0xffe2a6), pearl = lamp(0xffe39a), cyan = lamp(0x9fe6ff);
@@ -48,6 +48,23 @@ function inlay(b, x0, x1, y, halfWidth, rows = 3) {
 // centre deck and keel plate, gold filigree along the strakes and the House's windows.
 function hull(b) {
   b.loft(navy, HULL);
+  // Raised midnight-blue galleries around the cathedral, with gilded gunwales.
+  for(const s of [-1,1]){
+    const outline=[[-1.87,.24],[-1.5,.42],[-1.19,.56],[-.86,.56],[-.63,.425],[-.38,.338],[.4,.292],[1.23,.231],[1.69,.13],[1.18,.08],[-1.69,.1]];
+    const edge=outline.map(([x,z])=>[x,s*z]);
+    slab(b,navy,edge,.077,[0,.171,0],[0,0,0],.014);
+    path(b,gold,edge.slice(0,9).map(([x,z])=>[x,.208,z]),.009);
+    for(const x of [-1.12,-.94]){
+      disc(b,brass,[x,.217,s*.469],.068,.022);
+      disc(b,navy,[x,.233,s*.469],.054,.018);
+      disc(b,cream,[x,.25,s*.469],.035,.021);
+    }
+    for(let i=0;i<9;i++){
+      const x=-.48+i*.171,z=s*(.295-i*.012);
+      b.box(gold,[x,.213,z],.086,.008,.026);
+      b.box(bridgeGlass,[x,.219,z],.074,.006,.02);
+    }
+  }
   const body = HULL.slice(1, -2);
   for (const k of [1,-1]) b.loft(ivory, body.map(([x,w,h,y]) => [x, w+.004, h*.24, y+k*h*.64]));
   b.loft(cream, body.map(([x,w,h,y]) => [x, w*.46, .014, y+h]));

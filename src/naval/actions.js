@@ -1,9 +1,10 @@
+import { FAUNA } from './fauna.js';
 import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
 import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
-import { arcFacing, bandBetween } from './formation.js';
+import { arcFacing, bandBetween, freezePositions } from './formation.js';
 import { weaponById } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -222,9 +223,33 @@ function openBearing(n, band = 'Standard', within) {
 // table (behind the enemy as the default camera sees it), like a backdrop.
 const FAR_PROPS = ['planet', 'star', 'nebula'];
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
+  // Reserve belongs to this scene. Stored contacts never participate in a turn or a public snapshot.
+  if(action.order==='reserve'){
+    demand(contact,'Selecciona un contacto desplegado.');
+    demand((n.reserve?.length||0)<64,'La reserva de esta escena está llena.');
+    demand(!n.pending?.some(e=>e.source===contact.id||e.target===contact.id),'Resuelve primero el daño pendiente.');
+    freezePositions(n,false);
+    contact.locked=false;
+    (n.reserve ||= []).push(contact);
+    n.contacts=n.contacts.filter(c=>c!==contact);
+    if(n.pilotEffect.flankId===contact.id){delete n.pilotEffect.flankId;delete n.pilotEffect.flankArc;}
+    if(n.targetContactId===contact.id)delete n.targetContactId;
+    if(n.impact?.target===contact.id||n.impact?.source===contact.id)delete n.impact;
+    return {message:'Contacto retirado a la reserva',privateNote:contact.name+' · en reserva'};
+  }
+  if(action.order==='deploy'){
+    const stored=n.reserve?.find(c=>c.id===action.contactId);
+    demand(stored,'El contacto ya no está en la reserva.');
+    demand(n.contacts.length<64,'La escena está al límite de contactos.');
+    freezePositions(n,false);
+    n.reserve=n.reserve.filter(c=>c!==stored);
+    n.contacts.push(stored);
+    return {message:'Contacto desplegado',privateNote:stored.name+' · desplegado',contactId:stored.id};
+  }
+  const allocated=n.reserve?.length?[...n.contacts,...n.reserve]:n.contacts;
   if (action.order === 'addFighter') {
     demand(n.contacts.length < 64, 'La escena está al límite de contactos.');
-    const fighter = createFighterContact(n.contacts);
+    const fighter = createFighterContact(allocated);
     n.contacts.push(fighter);
     return { message: fighter.name + ' · ' + fighter.band, contactId: fighter.id };
   }
@@ -236,7 +261,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(spec.weapons === undefined || (Array.isArray(spec.weapons) && spec.weapons.length <= 12), 'Armas inválidas.');
     demand(spec.mountRating === undefined || (Number.isInteger(spec.mountRating) && spec.mountRating >= 1 && spec.mountRating <= 3), 'MR inválido.');
     demand(spec.catalogId === undefined || typeof spec.catalogId === 'string' && spec.catalogId.length <= 80, 'Nave del libro inválida.');
-    const added = createShipContact(n.contacts, { ...spec, bearing: openBearing(n) });
+    const added = createShipContact(allocated, { ...spec, bearing: openBearing(n) });
     n.contacts.push(added);
     return { message: added.name + ' entra en escena · ' + added.band, contactId: added.id };
   }
@@ -248,7 +273,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(action.size === undefined || validSize(action.prop, action.size), 'Escala inválida.');
     demand(action.look === undefined || validLook(action.prop, action.look), 'Aspecto inválido.');
     const band = FAR_PROPS.includes(action.prop) ? 'Long' : 'Standard';
-    const added = createPropContact(n.contacts, action.prop, { name: action.name, size: action.size, look: action.look, band, bearing: openBearing(n, band, band === 'Long' ? [Math.PI / 12, Math.PI * 11 / 12] : undefined) });
+    const added = createPropContact(allocated, action.prop, { name: action.name, size: action.size, look: action.look, band, bearing: openBearing(n, band, band === 'Long' ? [Math.PI / 12, Math.PI * 11 / 12] : undefined) });
     n.contacts.push(added);
     return { message: added.name + ' · elemento de escena', contactId: added.id };
   }
@@ -398,6 +423,8 @@ function editShip({ n, ship, contact, action }) {
     demand(has(PROPS, p.kind), 'Elemento de escena desconocido.');
     if (contact.kind !== p.kind) {
       contact.kind = p.kind;
+      delete contact.hp;
+      delete contact.stress;
       if (PROP_LOOKS[p.kind]) contact.look = validLook(p.kind, contact.look) ? contact.look : Object.keys(PROP_LOOKS[p.kind])[0]; else delete contact.look;
     }
     changes.push(PROPS[p.kind]);
@@ -411,6 +438,13 @@ function editShip({ n, ship, contact, action }) {
     demand(validLook(contact.kind, p.look), 'Aspecto inválido.');
     contact.look = p.look;
     changes.push(PROP_LOOKS[contact.kind][p.look]);
+  }
+  for(const key of ['hp','stress']){
+    if(p[key]===undefined)continue;
+    const max=FAUNA[contact?.kind]?.[key];
+    demand(max && int(p[key],max),'Valor de criatura inválido.');
+    contact[key]=p[key];
+    changes.push(key+' '+p[key]);
   }
   if (p.size !== undefined) {
     const prop = !own && isProp(contact);

@@ -400,3 +400,66 @@ test('la estación Aguja-Celeste tiene modelo propio, cúpula transparente y bur
   assert.ok(dome && dome.material.transparent && dome.material.opacity < .5 && !dome.material.depthWrite);
   assert.equal(dome.renderOrder, 2);
 });
+
+test('reserva naval privada por escena, conserva posición, ficha e identificadores',async()=>{
+  const {store,current,run}=await table();
+  const id=run('addShip',{ship:{name:'Rescate',model:'errante'}}).contactId;
+  run('reserve',{contactId:id});
+  const saved=structuredClone(current().reserve[0]);
+  assert.ok(saved.pose && saved.privateShip);
+  assert.ok(!JSON.stringify(publicEncounter(current())).includes('Rescate'));
+  assert.ok(validEncounter(current()));
+  assert.notEqual(run('addShip',{ship:{name:'Rescate',model:'errante'}}).contactId,id);
+  run('deploy',{contactId:id});
+  assert.deepEqual(current().contacts.find(c=>c.id===id),saved);
+  assert.throws(()=>run('deploy',{contactId:id}));
+  assert.throws(()=>run('reserve',{contactId:'own'}));
+  for(const c of [...current().contacts])run('reserve',{contactId:c.id});
+  assert.equal(current().contacts.length,0);
+  assert.ok(validEncounter(current()) && validEncounter(publicEncounter(current())));
+  assert.ok(validateCampaign({...store.state})!==false);
+  run('deploy',{contactId:id});
+  assert.equal(current().contacts.length,1);
+});
+
+test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>{
+  const {navalRoster,bindNavalRoster}=await import('../src/naval/roster.js');
+  const {sanitizeHTML}=await import('../src/ui.js');
+  const {store,current}=await table();
+  const panel=document.createElement('div');
+  const render=keeper=>{
+    panel.innerHTML=sanitizeHTML(navalRoster(store.getActiveMap(),store.state.starship,keeper));
+    bindNavalRoster(panel,store,{requestAction:a=>performGameAction(a,store)});
+  };
+  render(true);
+  panel.querySelector('[data-contact="skarrh"] [data-fleet="reserve"]').click();
+  assert.equal(current().reserve[0].id,'skarrh');
+  render(false);
+  assert.equal(panel.querySelector('[data-contact="skarrh"],[data-fleet="reserve"]'),null);
+  render(true);
+  panel.querySelector('[data-fleet="deploy"]').click();
+  assert.ok(current().contacts.some(c=>c.id==='skarrh'));
+});
+
+test('fauna espacial y restos tienen ficha, escala y reserva independientes',async()=>{
+  const {current,run}=await table();
+  for(const [prop,max] of [['starEater',55],['voidKraken',60],['leviathan',0]]){
+    const contactId=run('addProp',{prop}).contactId;
+    assert.throws(()=>run('edit',{contactId,patch:{hp:max+1}}));
+    if(!max)continue;
+    run('edit',{contactId,patch:{hp:max-3,stress:2}});
+    assert.equal(publicEncounter(current()).contacts.find(c=>c.id===contactId).hp,undefined);
+    run('reserve',{contactId});
+    run('deploy',{contactId});
+    const c=current().contacts.find(c=>c.id===contactId);
+    assert.deepEqual([c.hp,c.stress],[max-3,2]);
+    run('edit',{contactId,patch:{kind:'scrap',look:'solar',size:2}});
+    assert.equal(current().contacts.find(c=>c.id===contactId).hp,undefined);
+  }
+  for(const look of ['solar','cargo','debris']){
+    const id=run('addProp',{prop:'scrap',look,size:2}).contactId;
+    const c=publicEncounter(current()).contacts.find(c=>c.id===id);
+    assert.deepEqual([c.look,c.size],[look,2]);
+  }
+  assert.ok(validEncounter(current()));
+});

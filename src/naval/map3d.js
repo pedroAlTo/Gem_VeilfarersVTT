@@ -214,7 +214,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     own.scale.setScalar(ownSize);
     shells.clear();
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
-      scale:[2.04,.94,1.34].map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
+      scale:(MODEL_TYPES[ownKind]?.shell ?? [2.04,.94,1.34]).map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
     const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? ' · ✕ FUERA DE ALCANCE' : ' · ◎ OBJETIVO');
     const aimedTone = aimed && (aimed.inRange === true ? ' aimed in' : aimed.inRange === false ? ' aimed out' : ' aimed');
     label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),null,2.14*ownSize);
@@ -232,7 +232,9 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
       const k=sized(c.size);
-      m.scale.setScalar(k);
+      // Preserve the authored proportions, even after repeated scene updates.
+      m.userData.baseScale ??= m.scale.toArray();
+      m.scale.fromArray(m.userData.baseScale).multiplyScalar(k);
       cloak.apply(m, c.kind === 'ship' && c.stealth === true);
       const small = key === 'fighter' || key.startsWith('fighter@') || (c.kind === 'ship' && c.model && MODEL_TYPES[c.model]?.fallback === 'fighter');
       const shell = c.kind === 'ship' && MODEL_TYPES[c.model]?.shell;
@@ -248,7 +250,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (isAimed) aimRadius = radius + .25;
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
-      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
+      items.push({id:c.id,kind:c.kind,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
         enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }

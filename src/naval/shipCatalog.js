@@ -25,7 +25,7 @@ export const MODEL_TYPES = {
   shuttle: { label: 'Lanzadera', fallback: 'fighter', file: null },
   fighter: { label: 'Caza', fallback: 'fighter', file: null },
   aurum: { label: 'Aurum-Striker (Casa Solari)', fallback: 'fighter', build: 'aurum', file: null },
-  gunship: { label: 'Cañonera', fallback: 'fighter', file: null },
+  gunship: { label: 'Cañonera · Kryx-Colmillo', build: 'gunship', fallback: 'fighter', file: null },
   courier: { label: 'Nave correo', fallback: 'fighter', file: null },
   mining: { label: 'Esquife minero', fallback: 'fighter', file: null },
   freighter: { label: 'Carguero ligero', fallback: 'freighter', file: null },
@@ -34,6 +34,10 @@ export const MODEL_TYPES = {
   hauler: { label: 'Carguero pesado', fallback: 'freighter', file: null },
   corvette: { label: 'Corbeta', fallback: 'corvette', file: null },
   krill: { label: 'Krill-Acantis (Kryllian)', fallback: 'corvette', build: 'krill', file: null },
+  xiphos: { label: 'Kryx-Xiphos (Kryxx)', fallback: 'corvette', build: 'xiphos', file: null },
+  aura: { label: 'Aura-Ω (Ethereal)', fallback: 'corvette', build: 'aura', file: null },
+  arboris: { label: 'Brote-IX · Arboris (Bloomstrider)', fallback: 'corvette', build: 'arboris', file: null },
+  errante: { label: 'Errante-VI (Voidborn)', fallback: 'freighter', build: 'errante', file: null },
   predator: { label: 'Predador-V (Ailurean)', fallback: 'corvette', build: 'predator', file: null },
   frigate: { label: 'Fragata', fallback: 'corvette', file: null },
   destroyer: { label: 'Destructor', fallback: 'corvette', file: null },
@@ -267,6 +271,7 @@ export const shipById = id => SHIP_CATALOG.find(s => s.id === id);
 // Predador-V a stealthy blockade runner, Solaris-Gloria a Solari frigate, Kryx-Titán a heavy
 // cruiser and the Aguja-Celeste station a platform.
 export const MODEL_SHEETS = {
+  xiphos: 'raider', aura: 'blockade-runner', arboris: 'research-vessel', errante: 'core-hauler',
   shuttle: 'atmospheric-shuttle', fighter: 'space-superiority-fighter', aurum: 'solari-sunlance-fighter', gunship: 'heavy-fighter-gunship',
   courier: 'core-courier', mining: 'mining-skiff', freighter: 'core-hauler', yacht: 'yacht', science: 'research-vessel',
   hauler: 'heavy-freighter', corvette: 'core-corvette', krill: 'raider', predator: 'blockade-runner', frigate: 'core-frigate',

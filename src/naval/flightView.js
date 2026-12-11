@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { angleDelta, distance, poseAt, worldPoint } from './pose.js';
+import { faunaMotion } from './faunaMotion.js';
 import { flightHandles } from './flightHandles.js';
 import { createShields } from './shields.js';
 
@@ -18,7 +19,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
   function sync(items,movable) {
     for(const [id,e] of ships) if(!items.some(x=>x.id===id && x.object===e.object)) {
       if(drag?.entry===e) cancel();
-      scene.remove(e.bubble);ships.delete(id);
+      e.fauna?.dispose();scene.remove(e.bubble);ships.delete(id);
     }
     for(const item of items) {
       const {id,object,pose}=item;
@@ -26,7 +27,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       if(!e) {
         const bubble=shields.make(item.scale);
         scene.add(bubble);
-        e={id,object,bubble,pose,plume:object.getObjectByName('plume')};
+        e={id,object,bubble,pose,fauna:faunaMotion(item.kind,object),plume:object.getObjectByName('plume')};
         ships.set(id,e);at(object,pose);
         if(e.plume) e.plume.visible=false;
       }
@@ -48,13 +49,16 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         const turn=angleDelta(object.rotation.y,pose.yaw);
         if(length<=1e-6 && Math.abs(turn)<=1e-6) {
           at(object,pose);
+          e.fauna?.resetSwim();
           e.motion=null;
           e.pose=pose;
           continue;
         }
-        e.motion={lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
+        const gait=length>.001 ? e.fauna?.start(length) : null;
+        if(!gait) e.fauna?.resetSwim();
+        e.motion={gait,lastFrame:null,elapsed:0,from:object.position.clone(),to:new T.Vector3(...worldPoint(pose)),
           yaw:object.rotation.y,turn,thrust:length>.001,
-          duration:length>.001?Math.min(1900,520+length*115):320};
+          duration:gait?.duration ?? (length>.001?Math.min(1900,520+length*115):320)};
         e.pose=pose;
       }
     }
@@ -73,7 +77,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         const t=Math.min(1,motion.elapsed/motion.duration), s=t*t*(3-2*t);
         object.position.lerpVectors(motion.from,motion.to,s);
         object.rotation.y=motion.yaw+motion.turn*s;
-        if(plume) {
+        motion.gait?.sample(t,s);
+        if(plume && !e.fauna) {
           plume.visible=motion.thrust && t<1;
           // Extend the exhaust behind the engine without moving its attachment point.
           const k=1+Math.sin(Math.PI*t)*(.95+.09*Math.sin(t*53));
@@ -175,7 +180,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     const {entry,pose,mode}=drag;
     // A quick release can arrive before the next render. Translation follows the
     // release point, while rotation confirms the last heading shown by the ghost.
-    const changed=drag.mode==='yaw' ? drag.shown : handles.move(e,drag) ?? drag.changed;
+    const changed=drag.mode==='yaw' ? (drag.shown ?? drag.changed) : handles.move(e,drag) ?? drag.changed;
     cancel();
     if(changed) {
       // A press that didn't move the ship is a touch: it selects it or fires at it while aiming.
@@ -218,7 +223,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
     setEnabled(flag){cancel();enabled=flag;invalidate();},
     dispose(){
       listeners.abort();cancel();handles.dispose();
-      for(const e of ships.values())scene.remove(e.bubble);
+      for(const e of ships.values()){e.fauna?.dispose();scene.remove(e.bubble);}
       ships.clear();shields.dispose();originMaterial.dispose();
     }
   };
