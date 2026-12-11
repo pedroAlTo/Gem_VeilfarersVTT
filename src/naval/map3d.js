@@ -250,7 +250,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (isAimed) aimRadius = radius + .25;
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
-      items.push({id:c.id,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
+      items.push({id:c.id,kind:c.kind,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
         enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }

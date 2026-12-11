@@ -49,7 +49,11 @@ export function createShipModels(onLoaded = () => {}) {
     if (kind === 'predator') return buildPredatorV(materials);
     if (kind === 'gloria') return buildSolarisGloria(materials);
     if (kind === 'kryx') return buildKryxTitan(materials);
-    if (kind === 'celeste') return buildAgujaCeleste(materials);
+    if (kind === 'celeste') {
+      const station = buildAgujaCeleste(materials);
+      cleanups.push(station.dispose);
+      return station.model;
+    }
     if (kind === 'corvette' || kind === 'ship') return buildCrimsonSkarrh(materials).model;
     if (kind === 'wreck') { const wreck = buildWreck(); cleanups.push(wreck.dispose); return wreck.model; }
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }

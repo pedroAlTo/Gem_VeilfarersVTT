@@ -1,3 +1,4 @@
+import { cityRoads } from './cityRoads.js';
 import { vein } from './sculpt.js';
 import * as T from 'three';
 import { HullBuilder, chamferedBox } from './geometry.js';
@@ -188,6 +189,16 @@ export function buildAgujaCeleste(materials) {
   wings(b);
   glassDome(b);
   const model = b.finish('Aguja-Celeste');
+  const roadRadius = R - .01;
+  const surface = cityRoads(roadRadius);
+  const ground = new T.Mesh(new T.CircleGeometry(roadRadius, 96).rotateX(-Math.PI/2), surface);
+  ground.name = 'Calzada urbana';
+  ground.position.y = DECK + .021;
+  model.add(ground);
   model.scale.setScalar(.95);
-  return model;
+  return {model, dispose() {
+    surface.map.dispose();
+    surface.normalMap.dispose();
+    surface.dispose();
+  }};
 }
