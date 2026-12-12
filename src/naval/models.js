@@ -75,7 +75,7 @@ export function createShipModels(onLoaded = () => {}) {
     if (kind === 'belt') return buildBelt(rocks);
     // Scenery with a look («planet:gas», «star:red»…): one template per look.
     const [base, look] = kind.split(':');
-    const scenery = { star: buildStar, planet: buildPlanet, nebula: buildNebula, moon: () => buildMoon(rocks) }[base];
+    const scenery = { star: buildStar, planet: buildPlanet, nebula: buildNebula, moon: buildMoon }[base];
     if (scenery) { const made = scenery(look); cleanups.push(made.dispose); return made.model; }
     return new T.Mesh(new T.OctahedronGeometry(.25),materials.beacon);
   };

@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { regolith } from './regolith.js';
+import { photosphere, worldMaps } from './worlds.js';
 import { fbm, hash } from './asteroid.js';
 
 // Scenery of the Keeper (v2.73, user: «añade elementos tipo nebulosa espacial, estrella (soles),
@@ -25,13 +27,8 @@ function paint(width, height, pixel) {
   texture.anisotropy = 4;
   return texture;
 }
-const mix = (a, b, t) => a + (b - a) * t;
 const clamp01 = t => Math.max(0, Math.min(1, t));
 const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
-const blend = (out, a, b, t) => { for (let k = 0; k < 3; k++) out[k] = mix(a[k], b[k], clamp01(t)); };
-// Noise sampled on a cylinder: the texture wraps around the sphere without a seam.
-const around = (u, v, f, seed, octaves = 4) => fbm(Math.cos(u * Math.PI * 2) * f + 9, v * f * 2.2 + 3, Math.sin(u * Math.PI * 2) * f + 9, seed, octaves);
-
 // A soft round glow (stars, haloes).
 function glowTexture(size = 128) {
   return paint(size, size, (u, v, out) => {
@@ -51,8 +48,8 @@ function cloudTexture(seed, size = 128) {
 function rimMaterial(color, power = 2.6, strength = 1) {
   return new T.ShaderMaterial({
     uniforms: { color: { value: new T.Color(color) }, power: { value: power }, strength: { value: strength } },
-    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 color; uniform float power; uniform float strength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), power) * strength; gl_FragColor = vec4(color * f, f); }',
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = isOrthographic ? vec3(0.,0.,1.) : normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 color; uniform float power; uniform float strength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(max(0.,1.0 - abs(dot(normalize(vN), normalize(vV)))), power) * strength; gl_FragColor = vec4(color * f, f); }',
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
   });
 }
@@ -67,24 +64,55 @@ export const STAR_LOOKS = {
 };
 export function buildStar(look = 'yellow') {
   const tone = STAR_LOOKS[look] || STAR_LOOKS.yellow, hot = rgb(tone.hot), cool = rgb(tone.cool);
-  // Granulation: bright cells and darker lanes, a few sunspots.
-  const surface = paint(256, 128, (u, v, out) => {
-    const cells = around(u, v, 6, 21, 3), lanes = around(u, v, 2.2, 5, 4);
-    blend(out, cool, hot, cells * 1.1 + lanes * .5 - .15);
-    if (around(u, v, 1.4, 77, 3) > .72 && Math.abs(v - .5) < .3) { out[0] *= .55; out[1] *= .45; out[2] *= .4; }
-  });
+  const surface=photosphere(hot,cool);
   const halo = glowTexture();
-  const body = new T.Mesh(new T.SphereGeometry(1.6, 48, 32), new T.MeshBasicMaterial({ color: tone.core, map: surface, toneMapped: false }));
-  const corona = decorative(new T.Mesh(new T.SphereGeometry(1.72, 48, 32), rimMaterial(tone.glow, 1.6, 1.6)));
+  const body = new T.Mesh(new T.SphereGeometry(1.6, 80, 48), new T.MeshBasicMaterial({ color: tone.core, map: surface, toneMapped: false }));
+  // Limb darkening on the photosphere, independent of the camera type.
+  body.material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying float viewCos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-mvPosition.xyz);
+      viewCos=max(0.,dot(normalize(normalMatrix*normal),eye));
+    `);
+    shader.fragmentShader='varying float viewCos;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      diffuseColor.rgb*=mix(vec3(.58,.26,.17),vec3(1.),viewCos);
+    `);
+  };
+  const corona = decorative(new T.Mesh(new T.SphereGeometry(1.628, 80, 48), rimMaterial(tone.glow, 2.45, 1.05)));
   const glow = decorative(new T.Sprite(new T.SpriteMaterial({ map: halo, color: tone.glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, opacity: .85 })));
   glow.scale.setScalar(9);
   const flare = decorative(new T.Sprite(new T.SpriteMaterial({ map: halo, color: tone.core, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, opacity: .9 })));
   flare.scale.setScalar(4.6);
+  // Thin magnetic loops around the limb, batched into a single draw.
+  const positions=[], colors=[];
+  const tint=new T.Color(tone.glow);
+  for(let i=0;i<36;i++){
+    const a=2.4*i,b=2*hash(i,8,2,4)-1;
+    const radial=new T.Vector3(Math.cos(a)*Math.sqrt(1-b*b),b,Math.sin(a)*Math.sqrt(1-b*b));
+    const tangent=new T.Vector3(-Math.sin(a),0,Math.cos(a));
+    const size=.03+.245*hash(i,1,3,7)**3;
+    for(let n=0;n<5;n++){
+      for(let j=0;j<20;j++)for(const t of [j/20,(j+1)/20]){
+        const arch=Math.sin(t*Math.PI);
+        const point=radial.clone().multiplyScalar(1.59+arch*size*(1-.067*n))
+          .addScaledVector(tangent,size*(1.9*t-.95+.17*arch));
+        positions.push(...point.toArray());
+        colors.push(...tint.clone().multiplyScalar(1.15-.78*arch).toArray());
+      }
+    }
+  }
+  const lines=new T.BufferGeometry();
+  lines.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  lines.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const arcs=decorative(new T.LineSegments(lines,new T.LineBasicMaterial({
+    vertexColors:true,transparent:true,opacity:.24,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false
+  })));
   // The star lights what is near it (ships, planets) without washing out the rest of the table.
   const light = new T.PointLight(tone.light, 34, 36, 1.3);
   const model = new T.Group(); model.name = 'star';
-  model.add(body, corona, glow, flare, light);
-  return { model, dispose() { surface?.dispose(); halo?.dispose(); [body, corona, glow, flare].forEach(o => o.material.dispose()); } };
+  model.add(body, corona, glow, flare, light, arcs);
+  return { model, dispose() { surface?.dispose(); halo?.dispose(); [body, corona, glow, flare, arcs].forEach(o => o.material.dispose()); } };
 }
 
 // --- Planets -----------------------------------------------------------------------------------
@@ -96,55 +124,6 @@ export const PLANET_LOOKS = {
   lava: { label: 'Volcánico', air: 0xff7a3a },
   desert: { label: 'Desértico', air: 0xffc78a },
 };
-function planetSurface(look) {
-  const P = {
-    rocky: [rgb(0x4d4640), rgb(0x8d8174), rgb(0xb8ab98)], gas: [rgb(0x8a5a36), rgb(0xd8a874), rgb(0xf3e2c4)],
-    ice: [rgb(0x7f9fb8), rgb(0xcfe4f2), rgb(0xffffff)], ocean: [rgb(0x0f2e66), rgb(0x2f6a3a), rgb(0xb59a6a)],
-    lava: [rgb(0x1a1210), rgb(0x3d2a22), rgb(0xff6a1f)], desert: [rgb(0x8a4d26), rgb(0xcf8a4c), rgb(0xf0c48a)],
-  }[look] || [rgb(0x4d4640), rgb(0x8d8174), rgb(0xb8ab98)];
-  const [low, mid, high] = P;
-  return paint(384, 192, (u, v, out, x, y) => {
-    if (look === 'gas') {
-      // Bands bent by turbulence, and a storm.
-      const t = around(u, v, 2.4, 13, 4), band = Math.sin((v + t * .18) * 34) * .5 + .5, fine = Math.sin((v + t * .1) * 120) * .5 + .5;
-      blend(out, low, high, band * .7 + fine * .2 + t * .3 - .1);
-      const sx = Math.min(Math.abs(u - .3), 1 - Math.abs(u - .3)) / .07, sy = (v - .62) / .035, storm = sx * sx + sy * sy;
-      if (storm < 1) blend(out, out.slice(0, 3), rgb(0xb4462a), (1 - storm) * .85);
-      return;
-    }
-    const h = around(u, v, 1.8, 31, 5), detail = around(u, v, 7, 47, 3);
-    const lat = Math.abs(v - .5) * 2;
-    if (look === 'ocean') {
-      if (h > .52) blend(out, mid, high, (h - .52) * 5 + detail * .3); else blend(out, low, rgb(0x2a63a8), h * 1.6);
-      if (lat > .84) blend(out, out.slice(0, 3), [245, 250, 255], (lat - .84) * 8);
-      const cloud = around(u + .1, v, 3.2, 91, 4);
-      if (cloud > .55) blend(out, out.slice(0, 3), [250, 252, 255], (cloud - .55) * 3.2);
-      return;
-    }
-    if (look === 'lava') {
-      blend(out, low, mid, h * 1.4 + detail * .4 - .3);
-      const crack = Math.abs(around(u, v, 3.4, 63, 4) - .5);
-      if (crack < .035) blend(out, out.slice(0, 3), high, 1 - crack / .035);
-      return;
-    }
-    if (look === 'ice') {
-      blend(out, mid, high, h * .9 + detail * .5 - .2);
-      const crack = Math.abs(around(u, v, 4, 71, 3) - .5);
-      if (crack < .02) blend(out, out.slice(0, 3), low, .7 * (1 - crack / .02));
-      return;
-    }
-    blend(out, low, look === 'desert' ? high : mid, h * 1.3 + detail * .5 - .35);
-    if (look === 'rocky' && hash(x, y, 5, 3) > .996) blend(out, out.slice(0, 3), [30, 26, 24], .8);
-    if (look === 'desert') { const dune = Math.sin(u * 220 + h * 30) * .5 + .5; blend(out, out.slice(0, 3), mid, dune * .25); if (lat > .9) blend(out, out.slice(0, 3), [250, 244, 236], (lat - .9) * 10); }
-  });
-}
-// Only a volcanic world glows on its night side: its cracks, as an emissive map.
-function lavaGlow() {
-  return paint(384, 192, (u, v, out) => {
-    const crack = Math.abs(around(u, v, 3.4, 63, 4) - .5), k = crack < .035 ? 1 - crack / .035 : 0;
-    out[0] = 255 * k; out[1] = 110 * k; out[2] = 30 * k;
-  });
-}
 function ringTexture() {
   return paint(256, 4, (u, v, out, x) => {
     const n = hash(x, 1, 9, 5), band = Math.sin(u * 60) * .5 + .5;
@@ -154,14 +133,22 @@ function ringTexture() {
 }
 export function buildPlanet(look = 'rocky') {
   const kind = PLANET_LOOKS[look] ? look : 'rocky';
-  const map = planetSurface(kind), glow = kind === 'lava' ? lavaGlow() : null;
-  const surface = new T.MeshStandardMaterial({ map, roughness: kind === 'ocean' || kind === 'ice' ? .55 : .9, metalness: 0,
+  const {map,normalMap,glow,clouds}=worldMaps(kind);
+  const surface = new T.MeshStandardMaterial({ map, normalMap, roughness: kind === 'ocean' || kind === 'ice' ? .76 : .9, metalness: 0,
     ...(glow ? { emissive: 0xffffff, emissiveMap: glow, emissiveIntensity: 1.4 } : {}) });
   const body = new T.Mesh(new T.SphereGeometry(1.8, 64, 40), surface);
   body.rotation.z = .22;
-  const air = decorative(new T.Mesh(new T.SphereGeometry(1.92, 64, 40), rimMaterial(PLANET_LOOKS[kind].air, 2.8, kind === 'rocky' ? .45 : 1.1)));
+  const air = decorative(new T.Mesh(new T.SphereGeometry(1.844, 64, 40), rimMaterial(PLANET_LOOKS[kind].air, 2.8, kind === 'rocky' ? .45 : 1.1)));
   const model = new T.Group(); model.name = 'planet';
   model.add(body, air);
+  let sky;
+  if(clouds){
+    sky=decorative(new T.Mesh(new T.SphereGeometry(1.819,64,40),
+      new T.MeshStandardMaterial({map:clouds,transparent:true,depthWrite:false,roughness:1})));
+    sky.rotation.copy(body.rotation);
+    sky.name='clouds';
+    model.add(sky);
+  }
   let rings = null, ringMap = null;
   if (PLANET_LOOKS[kind].ring) {
     // Concentric bands: the texture runs from the inner to the outer edge.
@@ -172,18 +159,17 @@ export function buildPlanet(look = 'rocky') {
     rings.rotation.set(-Math.PI / 2 + .38, 0, .22);
     model.add(rings);
   }
-  return { model, dispose() { map?.dispose(); glow?.dispose(); ringMap?.dispose(); surface.dispose(); air.material.dispose(); rings?.material.dispose(); } };
+  return { model, dispose() { map.dispose(); normalMap?.dispose(); clouds?.dispose(); sky?.material.dispose(); glow?.dispose(); ringMap?.dispose(); surface.dispose(); air.material.dispose(); rings?.material.dispose(); } };
 }
 
-// --- Moons: cratered grey rock, with the asteroids' regolith -------------------------------------
-export function buildMoon(kit) {
-  // Grey dust over the same regolith as the rocks.
-  const material = new T.MeshStandardMaterial({ color: 0xa6b0c4, roughness: .97, metalness: 0, map: kit.rock.map, bumpMap: kit.rock.bumpMap, bumpScale: 1.8 });
-  const body = new T.Mesh(new T.SphereGeometry(.95, 48, 32), material);
+export function buildMoon() {
+  const {map,normalMap}=regolith(true);
+  const material = new T.MeshStandardMaterial({roughness:.98,map,normalMap});
+  const body = new T.Mesh(new T.SphereGeometry(.95,80,48),material);
   body.rotation.set(.3, .8, .1);
   const model = new T.Group(); model.name = 'moon';
   model.add(body);
-  return { model, dispose() { material.dispose(); } };
+  return { model, dispose() { map.dispose(); normalMap.dispose(); material.dispose(); } };
 }
 
 // --- Nebulae -------------------------------------------------------------------------------------

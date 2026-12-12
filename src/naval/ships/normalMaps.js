@@ -1,15 +1,16 @@
 import * as T from 'three';
 
 // Central differences across the tile boundary keep the tangent-space normal seamless.
-export function normalFromHeight(height, size, depth, name) {
-  const pixels = new Uint8Array(size * size * 4);
+export function normalFromHeight(height, size, depth, name, rows=size) {
+  const pixels = new Uint8Array(size * rows * 4);
   const heightAt = (x, y) => height[4 * (y * size + x)];
   const slope = depth * size / (2 * 255);
-  for (let y = 0; y < size; y++) {
-    const above = (y + 1) % size, below = (y + size - 1) % size;
+  for (let y = 0; y < rows; y++) {
+    const above = rows===size ? (y+1)%rows : Math.min(rows-1,y+1);
+    const below = rows===size ? (y+rows-1)%rows : Math.max(0,y-1);
     for (let x = 0; x < size; x++) {
       const dx = (heightAt((x + size - 1) % size, y) - heightAt((x + 1) % size, y)) * slope;
-      const dy = (heightAt(x, below) - heightAt(x, above)) * slope;
+      const dy = (heightAt(x, below) - heightAt(x, above)) * slope * rows/size;
       const length = Math.sqrt(1 + dx * dx + dy * dy);
       const i = 4 * (y * size + x);
       pixels[i] = Math.round(127.5 + 127.5 * dx / length);
@@ -18,9 +19,10 @@ export function normalFromHeight(height, size, depth, name) {
       pixels[i+3] = 255;
     }
   }
-  const map = new T.DataTexture(pixels, size, size);
+  const map = new T.DataTexture(pixels, size, rows);
   map.name = name;
-  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.wrapS = T.RepeatWrapping;
+  if(rows===size)map.wrapT = T.RepeatWrapping;
   map.magFilter = T.LinearFilter;
   map.minFilter = T.LinearMipmapLinearFilter;
   map.generateMipmaps = true;

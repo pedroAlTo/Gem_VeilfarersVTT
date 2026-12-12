@@ -1,3 +1,4 @@
+import { regolith } from './regolith.js';
 import * as T from 'three';
 
 // Asteroids (v2.72, user request: «mejora el aspecto de los asteroides actuales… añade textura»).
@@ -42,65 +43,49 @@ export function asteroidGeometry(seed = 1, detail = 4) {
       const d = dir.angleTo(c.at) / c.size;
       if (d < 1.25) r += d < 1 ? -c.depth * (1 - d * d) : c.depth * .6 * (1 - (d - 1) / .25); // bowl and raised rim
     }
+    if(detail>5){
+      const fault=Math.abs(fbm(dir.x*4,dir.y*4,dir.z*4,seed+7)-.46);
+      r+=fault*.19-.042*Math.exp(-fault*38);
+    }
     p.setXYZ(i, dir.x * r * squash.x, dir.y * r * squash.y, dir.z * r * squash.z);
   }
   geometry.computeVertexNormals();
+  // UV seams must keep separate vertices, but adjacent rock faces should
+  // share most of their lighting. Retain some sharpness at the ridges.
+  const normals=geometry.attributes.normal, sums=new Map(), group=[];
+  for(let i=0;i<p.count;i++){
+    const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e5)).join(',');
+    if(!sums.has(key))sums.set(key,new T.Vector3());
+    group.push(sums.get(key).add(dir.fromBufferAttribute(normals,i)));
+  }
+  for(const n of sums.values())n.normalize();
+  for(let i=0;i<p.count;i++){
+    dir.fromBufferAttribute(normals,i).lerp(group[i],.82).normalize();
+    normals.setXYZ(i,dir.x,dir.y,dir.z);
+  }
   return geometry;
 }
 
-// Regolith: dust, darker stains, bright mineral flecks and small craters, tiled around the rock.
-export function asteroidTexture(size = 256, seed = 11) {
-  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-  if (!canvas) return null;
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext?.('2d');
-  if (!ctx) return null; // no 2D canvas (tests, very old browsers): plain rock colour
-  const image = ctx.createImageData(size, size), px = image.data;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    // Sampled on a torus so the texture tiles without a seam.
-    const a = x / size * Math.PI * 2, b = y / size * Math.PI * 2;
-    const nx = Math.cos(a) * 1.6, ny = Math.sin(a) * 1.6, nz = Math.cos(b) * 1.6 + Math.sin(b) * .9;
-    const base = fbm(nx + 3, ny + 3, nz + Math.sin(b) * 1.6, seed, 5);
-    const stain = fbm(nx * 2.4, ny * 2.4, nz * 2.4 + 7, seed + 5, 3);
-    const fleck = hash(x, y, seed, 13) > .985 ? 40 : 0;
-    const v = 70 + base * 95 - (stain > .58 ? (stain - .58) * 160 : 0) + fleck;
-    const i = (y * size + x) * 4;
-    px[i] = v * 1.02 + 6; px[i + 1] = v * .94 + 2; px[i + 2] = v * .86; px[i + 3] = 255;
-  }
-  ctx.putImageData(image, 0, 0);
-  // Small craters: a dark bowl with a lit rim.
-  for (let k = 0; k < 26; k++) {
-    const x = hash(k, 1, seed, 17) * size, y = hash(k, 2, seed, 17) * size, r = 2 + hash(k, 3, seed, 17) * 9;
-    for (const [dx, dy] of [[0, 0], [size, 0], [-size, 0], [0, size], [0, -size]]) {
-      const g = ctx.createRadialGradient(x + dx, y + dy, r * .2, x + dx, y + dy, r);
-      g.addColorStop(0, 'rgba(20,16,14,.55)'); g.addColorStop(.75, 'rgba(30,24,20,.25)'); g.addColorStop(.9, 'rgba(210,190,170,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  const texture = new T.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-}
-
-// One set of materials for every rock of the encounter (background belt and the Keeper's props).
+// Keep belt geometry light. Only a standalone rock gets the close-up mesh.
 export function createRockKit() {
-  const texture = asteroidTexture();
-  const relief = texture && texture.clone();
-  if (relief) { relief.colorSpace = T.NoColorSpace; relief.needsUpdate = true; }
-  const rock = new T.MeshStandardMaterial({ color: 0xb8aea4, roughness: .95, metalness: .04, map: texture, bumpMap: relief, bumpScale: 2.2 });
-  const dark = new T.MeshStandardMaterial({ color: 0x8d8590, roughness: .97, metalness: .02, map: texture, bumpMap: relief, bumpScale: 2.6 });
+  let textures,rock,dark;
+  function material(darker) {
+    textures??=regolith(false);
+    return new T.MeshStandardMaterial({ color:darker?0x9d9baa:0xe3ded9,
+      roughness:.94,metalness:.07,...textures });
+  }
   const shapes = [asteroidGeometry(3), asteroidGeometry(17), asteroidGeometry(41), asteroidGeometry(77, 3)];
   return {
-    rock, dark, shapes,
-    dispose() { shapes.forEach(g => g.dispose()); rock.dispose(); dark.dispose(); texture?.dispose(); relief?.dispose(); },
+    shapes,
+    get rock(){return rock??=material(false);},
+    get dark(){return dark??=material(true);},
+    dispose() { shapes.forEach(g => g.dispose()); rock?.dispose(); dark?.dispose(); textures?.map.dispose(); textures?.normalMap.dispose(); },
   };
 }
 
 // The Keeper's props. A single asteroid about the size of a corvette; a field of a dozen rocks.
 export function buildAsteroid(kit) {
-  const model = new T.Group(), body = new T.Mesh(kit.shapes[0], kit.rock);
+  const model = new T.Group(), body = new T.Mesh(asteroidGeometry(3,27), kit.rock);
   body.scale.setScalar(.85); body.rotation.set(.4, .9, .2);
   model.add(body); model.name = 'asteroid';
   return model;
