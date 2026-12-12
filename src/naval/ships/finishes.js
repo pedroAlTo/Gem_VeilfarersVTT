@@ -1,3 +1,4 @@
+import { inlaySize, inlayTile } from './inlay.js';
 import { helmetTexture } from './pilotHelmet.js';
 import { panelTile } from './panelTile.js';
 import { hullLight, shadeHull } from './hullLight.js';
@@ -14,6 +15,7 @@ const profiles = {
   corvette: ['armour',1.35,.49,.59],
   ship: ['armour',1.35,.49,.59],
   wreck: ['salvage',1.4,.72,.48],
+  derelict: ['bronze',.78,.67,.53],
   hulk: ['salvage',1.4,.72,.48],
   aurum:    ['solari', .91, .28, .54],
   gloria:   ['solari', 1.48, .36, .44],
@@ -50,10 +52,12 @@ function texture(data,name,color=false){
 
 function bake(family){
   const mechanical=family==='salvage'||family==='armour';
-  const size=dimensions[family]||(mechanical?512:256);
+  const ornate=family==='solari'||family==='bronze';
+  const size=ornate?inlaySize:dimensions[family]||(mechanical?512:256);
   const pigment=new Uint8Array(size*size*4), surface=new Uint8Array(pigment.length);
   const organic=['opal','chitin','carapace'].includes(family);
-  if(mechanical)panelTile(family,pigment,surface);
+  if(ornate)inlayTile(family,pigment,surface);
+  else if(mechanical)panelTile(family,pigment,surface);
   else if(dimensions[family])organicTile(family,size,pigment,surface);
   else for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const u=x*tau/size,v=y*tau/size,i=(y*size+x)*4;
@@ -92,18 +96,13 @@ function bake(family){
       if(seam||rivet||grille){value=seam?99:75;relief=43;rough=248;metal=96;}
       else if(lip){value=252;relief=161;rough=121;metal=251;}
       else if(hatch){value-=28;relief=102;}
-      if(family==='solari'||family==='bronze'){
-        const damask=line(dy-7-2.8*Math.sin(a*tau/32),1.25);
-        const foil=edge>3 && (damask>.2 || edge<4.4);
-        if(foil){red=23;blue=-102;value=195;metal=254;rough=108;relief=165;}
-        else if(seam)value=156;
-      }else if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
+      if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
     }
     pigment[i]=byte(value+red);pigment[i+1]=byte(value);pigment[i+2]=byte(value+blue);pigment[i+3]=255;
     surface[i]=byte(relief+grain*6);surface[i+1]=byte(rough+grain*11);
     surface[i+2]=byte(metal);surface[i+3]=byte(glow);
   }
-  return {normal:normalFromHeight(surface,size,mechanical?.004:.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
+  return {normal:normalFromHeight(surface,size,ornate?.0026:mechanical?.004:.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
 }
 
 // Triplanar projection blends across the curved flanks without a UV seam.
@@ -151,13 +150,15 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     m.clearcoat=family==='armour'?.32:.58;
     m.clearcoatRoughness=family==='armour'?.25:.14;
   }
+  const inlaid=!glass && (family==='solari'||family==='bronze');
+  if(inlaid) m.envMapIntensity=alloy?.95:.64;
   const weathered=family==='armour'||family==='salvage';
   const luminous=family==='opal';
   const city=family==='night', iridescent=family==='elytra';
   if(reliefOnly){
     m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
   }
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'');
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(volume)shadeHull(shader,volume);
@@ -170,6 +171,10 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
+    if(inlaid){
+      shader.uniforms.inlayMetal={value:new T.Color(family==='solari'?0xffc15a:0xe98e46)};
+      shader.fragmentShader='uniform vec3 inlayMetal;\n'+shader.fragmentShader;
+    }
     if(helmet){
       shader.uniforms.pilotSkin={value:helmet};
       shader.vertexShader='attribute vec2 decalUV; varying vec2 pilotUV;\n'+shader.vertexShader.replace(
@@ -195,9 +200,14 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         vec3 weights=pow(abs(hullN),vec3(5.0));
         weights/=max(dot(weights,vec3(1.0)),0.00001);
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
+        ${inlaid?'sampleAt.z=hullP.z*tileScale;':''}
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
         vec4 paint=projectHull(pigmentTile,sampleAt,weights);
         diffuseColor.rgb*=mix(vec3(1.),paint.rgb,coating);
+        ${inlaid?`
+          float foil=paint.a*coating;
+          diffuseColor.rgb=mix(diffuseColor.rgb,inlayMetal,foil);
+        `:''}
         ${weathered?`
           float wear=paint.a*coating;
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.205,.24),wear);
@@ -231,6 +241,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*mix(1.,finishData.g,coating);')
       .replace('#include <metalnessmap_fragment>',`
         float metalnessFactor=metalness*mix(1.,finishData.b,coating);
+        ${inlaid?'metalnessFactor=mix(metalnessFactor,.93,foil);':''}
         ${weathered?'metalnessFactor=mix(metalnessFactor,.91,wear);':''}
       `)
       .replace('#include <normal_fragment_maps>',`

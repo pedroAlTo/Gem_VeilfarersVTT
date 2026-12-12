@@ -463,3 +463,15 @@ test('fauna espacial y restos tienen ficha, escala y reserva independientes',asy
   }
   assert.ok(validEncounter(current()));
 });
+
+test('el pecio precursor se despliega y retira como escenografía independiente', async () => {
+  const { current, run } = await table();
+  const { contactId } = run('addProp', { prop: 'derelict', size: 2 });
+  const visible = () => publicEncounter(current()).contacts.find(c => c.id === contactId);
+  assert.equal(visible().kind, 'derelict');
+  run('reserve', { contactId });
+  assert.equal(visible(), undefined);
+  run('deploy', { contactId });
+  assert.equal(visible().size, 2);
+  assert.ok(validEncounter(current()));
+});

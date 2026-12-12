@@ -163,7 +163,7 @@ export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 // one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
 // v2.73: the asteroid belt (once a fixed backdrop) is one of them, plus nebulae, stars, planets and moons.
 export const PROPS = { wreck: 'Chatarra espacial', scrap: 'Campo de chatarra',
-  ...Object.fromEntries(Object.entries(FAUNA).map(([id,f])=>[id,f.name])), hulk: 'Nave destruida', asteroid: 'Asteroide', field: 'Campo de asteroides',
+  ...Object.fromEntries(Object.entries(FAUNA).map(([id,f])=>[id,f.name])), hulk: 'Nave destruida', derelict: 'Pecio precursor', asteroid: 'Asteroide', field: 'Campo de asteroides',
   belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
 export const KINDS = ['ship', ...Object.keys(PROPS)];
 // The side of a ship in the scene (v2.74): any ship fires at any other, so the Keeper says whose side
