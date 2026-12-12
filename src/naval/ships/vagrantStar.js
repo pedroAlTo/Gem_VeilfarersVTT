@@ -21,7 +21,8 @@ function cargoBay(b, x, side, index) {
   b.box(shadow,[x,y,outer],.206,.132,.012);
   b.box(cargoPaint[index],[x+.007,y+.005,outer+side*.008],.172,.103,.013);
   b.box(bronze,[x-.045,y-.024,outer+side*.018],.058,.012,.010);
-  for(let i=0;i<=index;i++) b.box(bone,[x-.045+i*.030,y+.196,z],.013,.006,.070);
+  b.box(iron,[x,y+.194,z],.164,.012,.12);
+  for (let i=0;i<5;i++) b.box(i<=index ? bone : steel,[x-.064+i*.032,y+.202,z],.014,.009,.105);
   // Locking rails, two grab handles and recessed service panels on the outward hatch.
   b.strut(steel,[x-.109,y-.065,outer+side*.019],[x+.113,y-.065,outer+side*.019],.010,6);
   for(const a of [-.082,.082]) {
@@ -140,6 +141,22 @@ export function buildVagrantStar(materials) {
     b.strut(shadow,[1.02,-.065,s*.342],[1.25,-.053,s*.284],.014,6);
     b.strut(steel,[1.06,-.072,s*.337],[1.23,-.063,s*.289],.005,5);
     b.box(cyan,[1.006,-.055,s*.343],.032,.012,.006);
+  }
+  // The recessed docking face has a dark gasket, service teeth and a pair
+  // of illuminated guides. The long keels run back into the casting.
+  b.loft(shadow,[[1.592,.167,.116,-.005],[1.637,.148,.098,-.005]]);
+  b.loft(steel,[[1.637,.128,.081,-.005],[1.65,.119,.074,-.005]]);
+  b.loft(iron,[[1.65,.111,.066,-.005],[1.658,.105,.061,-.005]]);
+  for (const side of [-1,1]) {
+    b.box(shadow,[1.66,0,side*.052],.008,.099,.094);
+    b.box(steel,[1.666,-.004,side*.052],.007,.085,.081);
+    b.box(cyan,[1.671,.025,side*.055],.004,.009,.054);
+    b.strut(iron,[1.16,.22,side*.161],[1.55,.125,side*.088],.011,6);
+    b.strut(bronze,[1.18,.225,side*.157],[1.53,.14,side*.091],.005,5);
+    for(let i=0;i<5;i++){
+      const x=.987+i*.048, z=side*(.248-i*.009);
+      b.strut(shadow,[x,.249-i*.008,z-side*.041],[x+.017,.198-i*.005,z+side*.048],.009,5);
+    }
   }
   commandDeck(b);
   // An exposed service line and its saddle brackets give the port silhouette a working-ship asymmetry.

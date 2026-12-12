@@ -12,7 +12,7 @@ const plans = {
   corvette: '/assets/space/crimson-skarrh-plan.webp',
   fighter: '/assets/space/fighter-plan.webp',
 };
-const SCENERY = { planet: 1.9, star: 1.7, moon: 1.05, nebula: 3 };
+const SCENERY = { derelict: 1.38, planet: 1.9, star: 1.7, moon: 1.05, nebula: 3 };
 const TONES = { beacon: '#e4d9ca', star: '#ffd27a', planet: '#9fc3ff', moon: '#c8c4cc', nebula: '#c59cff', belt: '#b9aeb4' };
 const outlines = {
   fighter: [[1.185,0],[.63,-.24],[.4,-.4],[.35,-.43],[.075,-.56],[-.115,-.85],[-.024,-.97],[-.24,-.92],[-.42,-.42],[-1.18,-.37],[-.98,-.28],[-.98,-.1],[-.82,0],[-.98,.1],[-.98,.28],[-1.18,.37],[-.42,.42],[-.24,.92],[-.024,.97],[-.115,.85],[.075,.56],[.35,.43],[.4,.4],[.63,.24]],
@@ -20,6 +20,11 @@ const outlines = {
   // Space debris left by a destroyed ship.
   wreck: [[.62,-.08],[.3,-.34],[.08,-.18],[-.22,-.42],[-.6,-.22],[-.78,.06],[-.44,.18],[-.3,.44],[.06,.3],[.24,.46],[.5,.2]],
   // Scene elements of the Keeper (v2.72): a destroyed ship, an asteroid, an asteroid field.
+  derelict: [
+    [[.91,-.6],[1.44,-.8],[2.44,-.67],[3.69,-.27],[2.44,-.08],[3.69,-.12],[2.44,.42],[1.18,.61],[.82,.29],[1.15,.04],[.72,-.21]],
+    [[-.77,-.46],[-1.44,-1.2],[-1.72,-.8],[-3.4,-1.38],[-2.64,-.42],[-3.4,.15],[-1.75,.24],[-1.27,.83],[-.96,.36],[-1.13,.02],[-.75,-.09]],
+    [[-.2,.3],[.08,.14],[.17,.43]], [[.14,-.6],[-.1,-.68],[.02,-.44]],
+  ],
   hulk: [[1.3,-.2],[.4,-.5],[.1,-.32],[-.5,-.62],[-1.1,-.4],[-.9,-.05],[-1.2,.3],[-.6,.58],[-.1,.36],[.5,.48],[1.0,.12]],
   asteroid: [[.62,0],[.5,-.36],[.16,-.6],[-.24,-.54],[-.58,-.3],[-.66,.06],[-.48,.42],[-.1,.6],[.3,.52],[.56,.28]],
   field: [[[.28,0],[.18,-.2],[-.06,-.24],[-.24,-.08],[-.18,.18],[.06,.24]],[[.92,-.38],[.8,-.52],[.64,-.44],[.66,-.26],[.82,-.24]],
@@ -126,7 +131,7 @@ export function createMap2D(root, onPick) {
     for (const {x,y,id,angle,kind,unit,ring} of hits) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;
       const along=dx*Math.cos(angle)+dy*Math.sin(angle), across=dy*Math.cos(angle)-dx*Math.sin(angle);
-      const [length,span]=kind==='fighter'?[1.19,.98]:[1.64,.76];
+      const [length,span]=kind==='derelict'?[3.69,1.38]:kind==='fighter'?[1.19,.98]:[1.64,.76];
       const hit=ring ? Math.abs(Math.hypot(dx,dy)-ring)<Math.max(10,unit*.6) :
         ['beacon','wreck','asteroid','field','hulk','planet','star','moon','nebula'].includes(kind) ? Math.hypot(dx,dy)<Math.max(28,(kind==='beacon'?0:SCENERY[kind]||1.1)*unit) : Math.abs(along)<Math.max(28,length*unit) && Math.abs(across)<Math.max(19,span*unit);
       if (hit) { onPick(id,e); return; }

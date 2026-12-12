@@ -18,22 +18,27 @@ function triangles(positions) {
   return geometry;
 }
 
-// A lofted hull: one strip of faces per pair of neighbouring points of the profile, each with its
-// own vertices, so every chine (and every chamfer) keeps a hard edge while the two triangles of a
-// tapered panel share normals. This prevents a diagonal facet from cutting across a painted plate.
+// The wide panels define the tangents at each side of a fillet. Join the
+// panels only after computing normals, so reflections roll across the narrow
+// strips without rounding off the flat decks or the end caps.
 function loftGeometry(sections, [ox,oy,oz], profile) {
   const rings = sections.map(([x,w,h,y=0,z=0]) => profile.map(([side,up]) => [ox+x,oy+y+up*h,oz+z+side*w]));
   const vertices = [], indices = [];
-  for (let k = 0; k < profile.length; k++) {
-    const next = (k + 1) % profile.length;
+  const rounded = profile === BEVELLED;
+  const stride = 2 * rings.length;
+  const strip = (left, right) => {
+    for (let i=0; i<stride-2; i+=2) {
+      const a = left+i, b = right+i;
+      indices.push(a,b,b+2,a,b+2,a+2);
+    }
+  };
+  for (let k=rounded ? 1 : 0; k<profile.length; k+=rounded ? 2 : 1) {
+    const next = (k+1) % profile.length;
     const base = vertices.length / 3;
-    rings.forEach((ring,i) => {
-      vertices.push(...ring[k],...ring[next]);
-      if (!i) return;
-      const a = base + (i-1)*2;
-      indices.push(a,a+1,a+3,a,a+3,a+2);
-    });
+    for (const ring of rings) vertices.push(...ring[k], ...ring[next]);
+    strip(base, base+1);
   }
+  const capStart = vertices.length / 3;
   for (const [ring,reverse] of [[rings[0],true],[rings.at(-1),false]]) {
     const base = vertices.length / 3;
     ring.forEach(p => vertices.push(...p));
@@ -43,6 +48,10 @@ function loftGeometry(sections, [ox,oy,oz], profile) {
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+  if (rounded) {
+    for (let base=0; base<capStart; base+=stride) strip(base+1, (base+stride)%capStart);
+    geometry.setIndex(indices);
+  }
   return geometry;
 }
 
@@ -53,7 +62,19 @@ export function chamferedBox(length, height, width) {
   if (c < .003) return new T.BoxGeometry(length, height, width);
   const h = [length/2, height/2, width/2], i = h.map(v => v - c);
   // The corner points: on each axis's face, inset on the other two.
-  const at = (axis, s) => [0,1,2].map(k => s[k] * (k === axis ? h[k] : i[k]));
+  // Each corner has one vertex per adjacent flat face. Reuse those 24
+  // vertices for the bevels and corner triangles with the face tangents.
+  const positions = [], normals = [], indices = [];
+  const at = (axis, signs) => {
+    const [x,y,z] = signs;
+    const id = axis*8 + (x>0 ? 4 : 0) + (y>0 ? 2 : 0) + (z>0 ? 1 : 0);
+    if (positions[3*id] !== undefined) return id;
+    for (let k=0; k<3; k++) {
+      positions[3*id+k] = signs[k] * (k === axis ? h[k] : i[k]);
+      normals[3*id+k] = k === axis ? signs[k] : 0;
+    }
+    return id;
+  };
   const faces = [];
   for (let axis = 0; axis < 3; axis++) for (const sign of [1,-1]) {
     const [u, v] = [0,1,2].filter(k => k !== axis);
@@ -64,13 +85,16 @@ export function chamferedBox(length, height, width) {
     faces.push([at(p, s(-1)), at(p, s(1)), at(q, s(1)), at(q, s(-1))]);
   }
   for (const x of [1,-1]) for (const y of [1,-1]) for (const z of [1,-1]) faces.push([0,1,2].map(axis => at(axis, [x,y,z])));
-  const positions = [];
   for (const face of faces) {
-    const [a, b, d] = face.map(p => new T.Vector3(...p)), centre = face.reduce((m, p) => m.add(new T.Vector3(...p)), new T.Vector3());
-    const out = b.clone().sub(a).cross(d.clone().sub(a)).dot(centre) > 0;
-    for (let k = 1; k < face.length - 1; k++) appendTriangle(positions, face[0], face[out ? k : k+1], face[out ? k+1 : k]);
+    const [a,b,d] = face.map(id => new T.Vector3().fromArray(positions, id*3));
+    const out = b.sub(a).cross(d.sub(a)).dot(a) > 0;
+    for (let k=1; k<face.length-1; k++) indices.push(face[0], face[out ? k : k+1], face[out ? k+1 : k]);
   }
-  return triangles(positions);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  return geometry;
 }
 
 // Parts are authored individually. The finished miniature has one mesh per surface finish.
@@ -89,6 +113,10 @@ export class HullBuilder {
     const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
     const index = geometry.index;
     const base = batch.position.length/3;
+    // Keep an optional decal on its own vertices inside the shared draw.
+    // Zero tags undecorated parts, leaving (0,0) available on the image.
+    const decal=geometry.getAttribute('decalUV');
+    if (decal) batch.decalUV ??= new Array(base*2).fill(0);
     for (let i=0; i<(index?.count ?? position.count); i++) batch.indices.push(base+(index?index.getX(i):i));
     for (let j=0; j<position.count; j++) {
       const x = position.getX(j), y = position.getY(j), z = position.getZ(j);
@@ -96,6 +124,7 @@ export class HullBuilder {
       batch.position.push(x,y,z);
       batch.normal.push(nx,ny,nz);
       batch.color.push(tint.r,tint.g,tint.b);
+      if (batch.decalUV) batch.decalUV.push(decal ? 1+decal.getX(j) : 0, decal ? decal.getY(j) : 0);
       if (layer === 'paint') {
         // Planar projection in ship coordinates gives adjoining plates the same scale of detail.
         if (Math.abs(ny) >= Math.max(Math.abs(nx), Math.abs(nz))) batch.uv.push(x * .86, z * .86);
@@ -156,6 +185,14 @@ export class HullBuilder {
   exhaust(at, radius, length, tint) {
     if (!this.layers.has('plume')) this.layers.set('plume',{ position: [], normal: [], color: [], uv: [] });
     const data = this.layers.get('plume'), [x,y,z] = at;
+    // A view-facing halo packed into the same draw as the three exhaust sheets.
+    // UVs in [2,3] mark the quad. Its normal.x stores the local nozzle radius.
+    for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
+      data.position.push(x-radius*.48,y,z);
+      data.normal.push(radius,0,0);
+      data.color.push(tint.r,tint.g,tint.b);
+      data.uv.push(u+2,v);
+    }
     for (let i=0; i<3; i++) {
       const angle = i*Math.PI/3, dy = Math.cos(angle), dz = Math.sin(angle);
       for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
@@ -177,6 +214,7 @@ export class HullBuilder {
       for (const key of ['position','normal','color','uv']) {
         if (data[key]?.length) geometry.setAttribute(key,new T.Float32BufferAttribute(data[key],key==='uv'?2:3));
       }
+      if (data.decalUV) geometry.setAttribute('decalUV',new T.Float32BufferAttribute(data.decalUV,2));
       geometry.computeBoundingSphere();
       const mesh = new T.Mesh(geometry,this.materials[layer]);
       mesh.name = layer;

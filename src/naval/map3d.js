@@ -1,3 +1,4 @@
+import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
 import { flightPoses } from './formation.js';
 import * as T from 'three';
@@ -12,7 +13,7 @@ const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
 const sized = size => Number.isFinite(size) && size > 0 ? size : 1;
 // Where the name of each scene element floats, above a model of scale 1.
-const LIFT = { beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
+const LIFT = { derelict: 1.65, beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
 function trace(points, color, opacity, dashed = false) {
   const opt = { color, transparent: true, opacity, depthWrite:false };
   const mat = dashed ? new T.LineDashedMaterial({ ...opt,dashSize:.18,gapSize:.13 }) : new T.LineBasicMaterial(opt);
@@ -40,9 +41,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
-  scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
-  const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
-  const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
+  const lighting = lightFleet(scene, renderer);
   // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
   const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
@@ -151,11 +150,19 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     boom.visible = age < 1;
     if (age < 1) invalidate(); else boomStarted = null;
   }
+  // The fragment cloud requests another frame only when actually rendered.
+  // One timer for the entire table, including scenes with several wrecks.
+  let driftTimer;
+  function driftFrame() {
+    if (gone || driftTimer !== undefined) return;
+    driftTimer=setTimeout(()=>{ driftTimer=undefined; invalidate(); }, 40);
+  }
   function render() {
     frame=0;if(gone || !data) return;
     if (boomStarted !== null) animateBoom();
     if (shots.active && shots.tick()) invalidate();
-    flight.tick();
+    const moving = flight.tick();
+    lighting.update(controls.target, camera === orbital && controls.getDistance() < 8, moving);
     trackAim();
     if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
@@ -189,6 +196,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     });
   }
   function update(next) {
+    lighting.invalidate();
     const initialized = !!data;
     data=next;layout=layoutEncounter(next.n,next.target);
     const impact = next.n.impact;
@@ -228,6 +236,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (m?.userData.key !== key) {
         if (m) ships.remove(m);
         m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
+        if (key === 'derelict') m.getObjectByName('drift').onAfterRender=driftFrame;
       }
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
@@ -273,6 +282,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   renderer.domElement.addEventListener('webglcontextlost',lost);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
-    dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
+    dispose(){gone=true;clearTimeout(driftTimer);lighting.dispose();flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships);reticle.traverse(o=>o.geometry?.dispose());reticleMat.dispose();fireLine.geometry.dispose();fireLine.material.dispose();cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

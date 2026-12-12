@@ -1,8 +1,10 @@
+import { buildDerelict } from './ships/derelict.js';
 import { FAUNA } from './fauna.js';
 import { buildCreature, buildScrap } from './ships/encounters.js';
 import { fleetFinishes } from './ships/finishes.js';
 import { buildColmillo, buildErrante } from './ships/industrial.js';
-import { buildAura, buildArboris } from './ships/livingHulls.js';
+import { buildAura } from './ships/aura.js';
+import { buildArboris } from './ships/livingHulls.js';
 import { buildXiphos } from './ships/xiphos.js';
 import * as T from 'three';
 import { createHullMaterials } from './ships/materials.js';
@@ -55,6 +57,11 @@ export function createShipModels(onLoaded = () => {}) {
       return station.model;
     }
     if (kind === 'corvette' || kind === 'ship') return buildCrimsonSkarrh(materials).model;
+    if (kind === 'derelict') {
+      const relic = buildDerelict(materials);
+      cleanups.push(relic.dispose);
+      return relic.model;
+    }
     if (kind === 'wreck') { const wreck = buildWreck(); cleanups.push(wreck.dispose); return wreck.model; }
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }
     if (kind === 'asteroid') return buildAsteroid(rocks);
@@ -93,7 +100,10 @@ export function createShipModels(onLoaded = () => {}) {
   function contact(kind) {
     if (MODEL_TYPES[kind]) load(kind);
     const glb = MODEL_TYPES[kind] && loaded.get(kind);
-    return (glb || template(resolve(kind))).clone();
+    const model = (glb || template(resolve(kind))).clone();
+    // Fragments move in the vertex shader. Only the stationary hull is pickable.
+    if (kind === 'derelict') model.getObjectByName('drift').raycast = () => {};
+    return model;
   }
   return {
     own: freighter.model.clone(),

@@ -27,7 +27,7 @@ const bookMR = ship => { const book=shipById(ship?.catalogId); return book ? boo
 // Attack as with a 2D token (user request): pick the weapon, then Normal, Advantage or Disadvantage, and attack.
 const EDGES = [['disadvantage', 'Desventaja'], ['normal', 'Normal'], ['advantage', 'Ventaja']];
 const EDGE_LABEL = { advantage: 'con Ventaja', disadvantage: 'con Desventaja' };
-const LIST_ICON = { wreck: '✕', hulk: '⌧', asteroid: '●', field: '⁘', belt: '◌', nebula: '☁', star: '✹', planet: '◍', moon: '◐', beacon: '◇' };
+const LIST_ICON = { wreck: '✕', hulk: '⌧', derelict: '◈', asteroid: '●', field: '⁘', belt: '◌', nebula: '☁', star: '✹', planet: '◍', moon: '◐', beacon: '◇' };
 
 export function mountNavalScreen(viewport, store, network) {
   const root=document.createElement('section');

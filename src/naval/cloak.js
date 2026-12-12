@@ -42,10 +42,12 @@ export function createCloak() {
     model.traverse(part => {
       if (!(part.isMesh || part.isPoints || part.isSprite)) return;
       if (on) {
-        originals.set(part, { material: part.material, visible: part.visible });
+        originals.set(part, { material: part.material, visible: part.visible, castShadow: part.castShadow });
+        part.castShadow = false;
         if (part.isMesh) part.material = material; else part.visible = false;
       } else if (originals.has(part)) {
         const was = originals.get(part);
+        part.castShadow = was.castShadow;
         part.material = was.material; if (!part.isMesh) part.visible = was.visible;
         originals.delete(part);
       }

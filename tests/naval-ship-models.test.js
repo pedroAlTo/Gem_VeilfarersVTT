@@ -159,3 +159,49 @@ test('cada diseño usa normales lineales compartidas y solo la piel del Leviatá
   fleet.dispose();
   assert.equal(releases,2);
 });
+
+test('la iluminación local se comparte por diseño y se libera al cerrar la mesa', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function volume(kind, layer) {
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    fleet.contact(kind).getObjectByName(layer).material.onBeforeCompile(shader);
+    return shader.uniforms.hullVolume.value;
+  }
+  const fighter=volume('fighter','paint');
+  assert.equal(fighter,volume('fighter','alloy'));
+  assert.notEqual(fighter,volume('corvette','paint'));
+  assert.ok(fighter.image.data.some((value,i)=>i%4===3 && value>0));
+  assert.ok(fighter.image.data.some((value,i)=>i%4!==3 && value>0));
+  let releases=0;
+  fighter.addEventListener('dispose',()=>releases++);
+  fleet.dispose();
+  assert.equal(releases,1);
+});
+
+test('Aura-Ω conserva las velas cerradas y reutiliza los mapas de nácar entre instancias', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  const ship = fleet.contact('aura');
+  const paint = ship.getObjectByName('paint');
+  const crystal = ship.getObjectByName('glass');
+  assert.equal(paint.material.map.image.width, 1024);
+  assert.equal(paint.material.map.image.height, 1024);
+  assert.equal(fleet.contact('aura').getObjectByName('paint').material.map, paint.material.map);
+  assert.ok(paint.material.iridescence > 0);
+  assert.equal(crystal.material.transparent, false);
+  // A backwards winding on a mirrored sail makes one face vanish in the hangar.
+  const { position, normal } = paint.geometry.attributes;
+  const lobes = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    if (x < -1.6 && Math.abs(y) > .12) {
+      lobes.add([Math.sign(y), Math.sign(z)].join(','));
+      assert.ok(Math.abs(new Vector3().fromBufferAttribute(normal, i).length() - 1) < .001);
+    }
+  }
+  assert.equal(lobes.size, 4);
+  const triangles = ship.children.reduce((sum, { geometry }) =>
+    sum + (geometry.index ?? geometry.attributes.position).count / 3, 0);
+  assert.ok(triangles <= 32000);
+});

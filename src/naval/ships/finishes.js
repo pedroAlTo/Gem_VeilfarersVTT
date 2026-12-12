@@ -1,3 +1,8 @@
+import { opalSize, opalTile } from './opal.js';
+import { inlaySize, inlayTile } from './inlay.js';
+import { helmetTexture } from './pilotHelmet.js';
+import { panelTile } from './panelTile.js';
+import { hullLight, shadeHull } from './hullLight.js';
 import { normalFromHeight, triplanarNormals } from './normalMaps.js';
 import { leviathanEye } from './eyeTexture.js';
 import { dimensions, organicTile } from './organicTiles.js';
@@ -6,11 +11,12 @@ import * as T from 'three';
 // Each family owns a seamless tile. Scale is in hull coordinates, independent
 // of camera distance, token size, world position and the direction of travel.
 const profiles = {
-  fighter: ['armour',1.14,.42,.49],
-  freighter: ['salvage',1.28,.6,.48],
+  fighter: ['armour',1.02,.37,.45],
+  freighter: ['salvage',1.13,.53,.42],
   corvette: ['armour',1.35,.49,.59],
   ship: ['armour',1.35,.49,.59],
   wreck: ['salvage',1.4,.72,.48],
+  derelict: ['bronze',.78,.67,.53],
   hulk: ['salvage',1.4,.72,.48],
   aurum:    ['solari', .91, .28, .54],
   gloria:   ['solari', 1.48, .36, .44],
@@ -46,11 +52,15 @@ function texture(data,name,color=false){
 }
 
 function bake(family){
-  const size=dimensions[family]||256;
+  const mechanical=family==='salvage'||family==='armour';
+  const ornate=family==='solari'||family==='bronze';
+  const size=family==='opal'?opalSize:ornate?inlaySize:dimensions[family]||(mechanical?512:256);
   const pigment=new Uint8Array(size*size*4), surface=new Uint8Array(pigment.length);
-  const organic=['opal','chitin','carapace'].includes(family);
-  const worn=family==='salvage'||family==='armour';
-  if(dimensions[family])organicTile(family,size,pigment,surface);
+  const organic=['chitin','carapace'].includes(family);
+  if(family==='opal')opalTile(pigment,surface);
+  else if(ornate)inlayTile(family,pigment,surface);
+  else if(mechanical)panelTile(family,pigment,surface);
+  else if(dimensions[family])organicTile(family,size,pigment,surface);
   else for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const u=x*tau/size,v=y*tau/size,i=(y*size+x)*4;
     const hash=Math.imul(x+8191*y,1597334677)>>>0;
@@ -60,18 +70,11 @@ function bake(family){
     if(organic){
       const warp=v+.24*Math.sin(2*u+Math.sin(v))+.09*cloud;
       const rib=Math.sin(warp*5), wave=Math.cos(3*u+2*Math.cos(warp*5));
-      if(family==='opal'){
-        const silk=Math.sin(warp*8+2*Math.sin(u*2));
-        const thread=line(silk,.13);
-        value=219+21*silk+12*cloud; red=20*wave; blue=29;
-        relief+=17*silk+29*thread; glow=thread*104; rough=159+63*wave;
-      }else{
-        const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
-        const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
-        value=221+18*cloud-87*seam+31*ridge;
-        relief+=33*scales-41*seam; rough=187+48*seam-41*ridge;
-        blue=13*wave; glow=family==='chitin'?seam*line(rib,.29)*104:0;
-      }
+      const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
+      const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
+      value=221+18*cloud-87*seam+31*ridge;
+      relief+=33*scales-41*seam; rough=187+48*seam-41*ridge;
+      blue=13*wave; glow=family==='chitin'?seam*line(rib,.29)*104:0;
     }else{
       // Staggered chamfered access panels, inset bolt heads and polished edges.
       const row=y>>6, px=(x+[0,43,78,22][row])%256;
@@ -84,26 +87,17 @@ function bake(family){
       const hatch=key%3===0 && dx>33 && dy>16;
       const grille=hatch && dx>39 && dy>19 && a%6<3;
       const brush=Math.sin(45*v+Math.sin(2*u))*.5+grain;
-      value=206+key*6+brush*(worn?18:7)+cloud*(worn?14:4);
+      value=206+key*6+brush*7+cloud*4;
       if(seam||rivet||grille){value=seam?99:75;relief=43;rough=248;metal=96;}
       else if(lip){value=252;relief=161;rough=121;metal=251;}
       else if(hatch){value-=28;relief=102;}
-      if(worn){
-        const oxidized=Math.max(0,cloud+.32*grain+.42*line(edge,12)-.43);
-        red+=oxidized*27;blue-=oxidized*84;value-=oxidized*58;rough+=oxidized*47;
-        if(dy===13 && dx>23 && dx<47 && grain>.06){value=250;metal=255;rough=75;}
-      }else if(family==='solari'||family==='bronze'){
-        const damask=line(dy-7-2.8*Math.sin(a*tau/32),1.25);
-        const foil=edge>3 && (damask>.2 || edge<4.4);
-        if(foil){red=23;blue=-102;value=195;metal=254;rough=108;relief=165;}
-        else if(seam)value=156;
-      }else if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
+      if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
     }
     pigment[i]=byte(value+red);pigment[i+1]=byte(value);pigment[i+2]=byte(value+blue);pigment[i+3]=255;
     surface[i]=byte(relief+grain*6);surface[i+1]=byte(rough+grain*11);
     surface[i+2]=byte(metal);surface[i+3]=byte(glow);
   }
-  return {normal:normalFromHeight(surface,size,.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
+  return {normal:normalFromHeight(surface,size,family==='opal'?.0018:ornate?.0026:mechanical?.004:.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
 }
 
 // Triplanar projection blends across the curved flanks without a UV seam.
@@ -119,35 +113,88 @@ const projection = triplanarNormals + `
     return texture2D(tex,p.zy)*w.x + texture2D(tex,p.xz)*w.y + texture2D(tex,p.xy)*w.z;
   }
 `;
-function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly=false){
+function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly,volume,helmet){
   const m=base.clone(), glass=layer==='glass', alloy=layer==='alloy';
   m.name=family+' · '+layer;
-  if(!reliefOnly)m.map=m.bumpMap=m.roughnessMap=null;
+  const cockpit=glass && ['armour','salvage','bronze','solari'].includes(family);
+  if (!reliefOnly && layer==='paint') {
+    // The paint layer exposes its actual maps to material inspectors.
+    m.map=tiles.color;
+    m.bumpMap=m.roughnessMap=tiles.detail;
+  }
   m.roughness=glass?.17:Math.min(.94,roughness*1.22);
   m.metalness=glass?.39:Math.min(.95,metalness*1.14+(alloy?.12:0));
-  m.envMapIntensity=glass?.88:alloy?.72:.51;
+  m.envMapIntensity=glass?.88:alloy?.65:.38;
   if(dimensions[family]){
     m.metalness=metalness;
     m.roughness=roughness;
     m.envMapIntensity=family==='night'?.1:family==='wood'?.16:.53;
   }
+  if(cockpit) {
+    m.clearcoat=.95;
+    m.clearcoatRoughness=.065;
+    m.iridescence=.32;
+    m.iridescenceIOR=1.38;
+    m.iridescenceThicknessMinimum=220;
+    m.iridescenceThicknessMaximum=360;
+    m.roughness=.115;
+    m.metalness=.56;
+    m.envMapIntensity=1.38;
+  }
+  if(layer==='paint' && ['armour','solari','elytra','opal'].includes(family)){
+    m.clearcoat=family==='armour'?.32:.58;
+    m.clearcoatRoughness=family==='armour'?.25:.14;
+  }
+  const inlaid=!glass && (family==='solari'||family==='bronze');
+  if(inlaid) m.envMapIntensity=alloy?.95:.64;
+  const weathered=family==='armour'||family==='salvage';
   const luminous=family==='opal';
+  if(luminous){
+    m.envMapIntensity=alloy?.88:glass?.38:.62;
+    if(alloy){m.metalness=.83; m.roughness=.28;}
+    else {
+      m.iridescence=glass?.35:.74;
+      m.iridescenceIOR=1.36;
+      m.iridescenceThicknessMinimum=220;
+      m.iridescenceThicknessMaximum=390;
+    }
+  }
   const city=family==='night', iridescent=family==='elytra';
   if(reliefOnly){
     m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
   }
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'');
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'')+(luminous?'-opal':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
+    if(volume)shadeHull(shader,volume);
     shader.uniforms.fineNormals={value:tiles.normal};
     if(eye)shader.uniforms.irisDecal={value:eye};
     Object.assign(shader.uniforms,{
       pigmentTile:{value:tiles.color},finishTile:{value:tiles.detail},tileScale:{value:scale},
-      coating:{value:dimensions[family]?1:glass?(luminous?.67:.08):alloy&&!luminous&&family!=='chitin'?.44:1},
+      coating:{value:luminous?(alloy?.12:glass?.52:1):dimensions[family]?1:glass?.08:alloy&&family!=='chitin'?.44:1},
       veinColor:{value:new T.Color(({night:0xffe6bc,foliage:0xb6ffa5,chitin:0xb6fc46,opal:0x9feaff})[family]??0x84e8ff)}
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
+    if(inlaid){
+      shader.uniforms.inlayMetal={value:new T.Color(family==='solari'?0xffc15a:0xe98e46)};
+      shader.fragmentShader='uniform vec3 inlayMetal;\n'+shader.fragmentShader;
+    }
+    if(helmet){
+      shader.uniforms.pilotSkin={value:helmet};
+      shader.vertexShader='attribute vec2 decalUV; varying vec2 pilotUV;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\n pilotUV=decalUV;');
+      shader.fragmentShader='uniform sampler2D pilotSkin; varying vec2 pilotUV;\n'+shader.fragmentShader;
+    }
+    if(cockpit){
+      shader.fragmentShader=projection+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+        vec3 eyeDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+        float edge=pow(1.-clamp(dot(normal,eyeDir),0.,1.),2.);
+        diffuseColor.rgb*=.35+.55*edge;
+        totalEmissiveRadiance+=vec3(.035,.12,.19)*edge;
+      `);
+      return;
+    }
     if(reliefOnly){
       shader.fragmentShader=projection+shader.fragmentShader.replace('#include <normal_fragment_maps>',
         'normal=fineNormal(hullP*tileScale,hullN, .46);');
@@ -158,8 +205,29 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         vec3 weights=pow(abs(hullN),vec3(5.0));
         weights/=max(dot(weights,vec3(1.0)),0.00001);
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
+        ${luminous?'sampleAt=vec3(hullP.x,abs(hullP.y),abs(hullP.z))*tileScale;':''}
+        ${inlaid?'sampleAt.z=hullP.z*tileScale;':''}
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
-        diffuseColor.rgb*=mix(vec3(1.),projectHull(pigmentTile,sampleAt,weights).rgb,coating);
+        vec4 paint=projectHull(pigmentTile,sampleAt,weights);
+        diffuseColor.rgb*=mix(vec3(1.),paint.rgb,coating);
+        ${inlaid?`
+          float foil=paint.a*coating;
+          diffuseColor.rgb=mix(diffuseColor.rgb,inlayMetal,foil);
+        `:''}
+        ${weathered?`
+          float wear=paint.a*coating;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.205,.24),wear);
+          finishData.g=mix(finishData.g,.43,wear);
+        `:''}
+        ${helmet?`
+          bool onHelmet=pilotUV.x>.5;
+          if(onHelmet){
+            vec4 skin=texture2D(pilotSkin,pilotUV-vec2(1.,0.));
+            diffuseColor.rgb=skin.rgb;
+            finishData.g=skin.a;
+            totalEmissiveRadiance+=skin.rgb*.21;
+          }
+        `:''}
         ${eye?`
           vec2 uv=vec2((hullP.x-1.752)/.26,(hullP.y-.177+.19*(hullP.x-1.752))/.109)+.5;
           if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
@@ -177,7 +245,11 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         `:'totalEmissiveRadiance+=veinColor*finishData.a*coating;'}
       `)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*mix(1.,finishData.g,coating);')
-      .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*mix(1.,finishData.b,coating);')
+      .replace('#include <metalnessmap_fragment>',`
+        float metalnessFactor=metalness*mix(1.,finishData.b,coating);
+        ${inlaid?'metalnessFactor=mix(metalnessFactor,.93,foil);':''}
+        ${weathered?'metalnessFactor=mix(metalnessFactor,.91,wear);':''}
+      `)
       .replace('#include <normal_fragment_maps>',`
         ${iridescent?`
           vec3 lookDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
@@ -186,6 +258,31 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
           totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
         `:''}
         normal=fineNormal(sampleAt,hullN,coating);
+        ${luminous&&!alloy?`
+          vec3 toEye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+          float facing=clamp(dot(normal,toEye),0.,1.);
+          ${glass?`
+            // The core sits behind a dark rim. Its filaments stay in hull space.
+            float heart=pow(facing,16.);
+            float strands=smoothstep(.04,.23,finishData.a);
+            float corona=pow(1.-facing,4.);
+            diffuseColor.rgb*=vec3(.12,.21,.37);
+            totalEmissiveRadiance+=vec3(.012,.19,.53)*pow(facing,4.)
+              +vec3(.12,1.,1.4)*heart+vec3(.91,.82,.95)*heart*heart*heart
+              +vec3(.08,.47,.74)*(corona+strands);
+          `:`
+            float sheen=smoothstep(.15,.92,facing+.17*(paint.g-paint.r));
+            diffuseColor.rgb*=mix(vec3(1.37,.74,1.23),vec3(.89,1.16,1.),sheen);
+            totalEmissiveRadiance+=vec3(.19,.42,.71)*pow(1.-facing,3.);
+          `}
+        `:''}
+        ${helmet?`
+          if(onHelmet){
+            normal=normalize(normalMatrix*hullN);
+            roughnessFactor=finishData.g;
+            metalnessFactor=.28;
+          }
+        `:''}
 
       `);
   };
@@ -193,15 +290,16 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
 }
 
 export function fleetFinishes(){
-  const tiles=new Map(), surfaces=new Set();
-  let eye;
+  const tiles=new Map(), surfaces=new Set(), volumes=new Set();
+  let eye, helmet;
   return {
     apply(kind,model){
       const profile=profiles[kind.split(':')[0]];
       if(!profile)return model;
 
       const debris=kind==='wreck'||kind==='hulk';
-      const classic=['fighter','freighter','corvette','ship'].includes(kind);
+      const volume=debris?null:hullLight(model);
+      if(volume)volumes.add(volume.texture);
       const replacements=new Map();
       model.traverse(mesh=>{
         if(kind==='celeste'&&mesh.name==='clear'){
@@ -211,17 +309,27 @@ export function fleetFinishes(){
           surfaces.add(mesh.material);
         }
         if(!mesh.material?.isMeshStandardMaterial || (!debris && !['paint','alloy','glass'].includes(mesh.name)))return;
+        // The swimming skin deforms in its vertex shader, outside the depth pass.
+        if (!mesh.material.transparent && kind !== 'leviathan') mesh.castShadow = mesh.receiveShadow = true;
         if(debris && replacements.has(mesh.material)){mesh.material=replacements.get(mesh.material);return;}
         let style=profile;
         if(kind==='arboris'&&mesh.name==='paint')style=['foliage',1.03,.54,.01];
         if(kind==='celeste'&&mesh.name==='glass')style=['night',2.24,.47,.16];
-        const reliefOnly=classic||debris||(kind==='krill'&&mesh.name!=='paint')
+        const reliefOnly=debris||(kind==='krill'&&mesh.name!=='paint')
           ||(mesh.name==='glass'&&dimensions[style[0]]&&style[0]!=='night');
         if(kind==='leviathan'&&mesh.name==='paint')eye??=leviathanEye();
         const [family]=style;
         if(!tiles.has(family))tiles.set(family,bake(family));
         const base=mesh.material;
-        mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly);
+        const pilot=mesh.geometry.hasAttribute('decalUV') ? (helmet??=helmetTexture()) : null;
+        mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly,volume,pilot);
+        if(kind==='fighter' && mesh.name==='glass'){
+          // Draw after the cockpit interior and before the four shield sectors.
+          mesh.castShadow=false;
+          mesh.material.transparent=true;
+          mesh.material.opacity=.665;
+          mesh.material.depthWrite=false;
+        }
         if(debris)replacements.set(base,mesh.material);
         surfaces.add(mesh.material);
       });
@@ -230,7 +338,10 @@ export function fleetFinishes(){
     dispose(){
       surfaces.forEach(m=>m.dispose());
       tiles.forEach(t=>{t.color.dispose();t.detail.dispose();t.normal.dispose();});
+      for(const volume of volumes)volume.dispose();
+      volumes.clear();
       eye?.dispose();
+      helmet?.dispose();
       tiles.clear();surfaces.clear();
     }
   };
