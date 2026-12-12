@@ -13,6 +13,7 @@ import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
 import { buildAurumStriker } from './ships/aurumStriker.js';
 import { buildKrillAcantis } from './ships/krillAcantis.js';
+import { tentacleMotion } from './ships/tentacles.js';
 import { buildPredatorV } from './ships/predatorV.js';
 import { buildSolarisGloria } from './ships/solarisGloria.js';
 import { buildKryxTitan } from './ships/kryxTitan.js';
@@ -34,6 +35,7 @@ export function createShipModels(onLoaded = () => {}) {
   const freighter = buildVagrantStar(materials);
   const templates = new Map([['freighter',finishes.apply('freighter',freighter.model)]]);
   const cleanups = [];
+  const distant = new Map(), tentacles = new WeakMap();
   const loaded = new Map(); // hull type → glTF scene (normalised), or null while loading / failed
   let gone = false;
   const built = kind => {
@@ -101,6 +103,12 @@ export function createShipModels(onLoaded = () => {}) {
     if (MODEL_TYPES[kind]) load(kind);
     const glb = MODEL_TYPES[kind] && loaded.get(kind);
     const model = (glb || template(resolve(kind))).clone();
+    if (kind === 'voidKraken' || kind === 'starEater') {
+      tentacles.set(model,tentacleMotion(model,kind,()=>{
+        if (!distant.has(kind)) distant.set(kind,buildCreature(materials,kind,true));
+        return distant.get(kind);
+      }));
+    }
     // Fragments move in the vertex shader. Only the stationary hull is pickable.
     if (kind === 'derelict') model.getObjectByName('drift').raycast = () => {};
     return model;
@@ -109,6 +117,7 @@ export function createShipModels(onLoaded = () => {}) {
     own: freighter.model.clone(),
     ghost: freighter.outline,
     contact,
+    tentacles: model => tentacles.get(model),
     rocks,
     // Changes when a type's glTF arrives, so the scene knows to swap the miniature.
     key: kind => resolve(kind),
@@ -118,6 +127,8 @@ export function createShipModels(onLoaded = () => {}) {
       for (const template of templates.values()) template.traverse(part => part.geometry?.dispose());
       for (const model of loaded.values()) model?.traverse(part => { part.geometry?.dispose(); for (const m of [part.material].flat()) m?.dispose?.(); });
       freighter.outline.geometry.dispose();
+      for (const low of distant.values()) low.traverse(part => part.geometry?.dispose());
+      distant.clear();
       templates.clear(); loaded.clear();
       cleanups.forEach(fn => fn());
       finishes.dispose();

@@ -1,3 +1,4 @@
+import { bakeArms } from './tentacles.js';
 import { leviathan } from './leviathan.js';
 import * as T from 'three';
 import { HullBuilder } from './geometry.js';
@@ -5,11 +6,14 @@ import { alloy, paint } from './materials.js';
 import { starEater, voidKraken } from './voidFauna.js';
 import { FAUNA } from '../fauna.js';
 
-export function buildCreature(materials,kind){
+export function buildCreature(materials,kind,far=false){
   const b=new HullBuilder(materials);
   const sculpt={leviathan,voidKraken,starEater}[kind];
-  sculpt(b);
-  return b.finish(FAUNA[kind].name);
+  const arms=[];
+  sculpt(b,arms,far);
+  const model=b.finish(FAUNA[kind].name);
+  if(arms.length)bakeArms(model,arms);
+  return model;
 }
 
 export function buildScrap(materials,look='debris'){

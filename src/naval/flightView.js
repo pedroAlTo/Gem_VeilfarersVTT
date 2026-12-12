@@ -4,7 +4,8 @@ import { faunaMotion } from './faunaMotion.js';
 import { flightHandles } from './flightHandles.js';
 import { createShields } from './shields.js';
 
-export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onDrop,ares=false}) {
+export function createFlightView({root,canvas,scene,camera,invalidate,idleFrame,onPick,onDrop,ares=false}) {
+  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const handles=flightHandles(root,canvas,camera,ares);
   const ships=new Map(), shields=createShields();
   const originMaterial=new T.MeshBasicMaterial({color:0x9feafa,transparent:true,opacity:.26,depthWrite:false});
@@ -28,7 +29,7 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
       if(!e) {
         const bubble=shields.make(item.scale);
         scene.add(bubble);
-        e={id,object,bubble,pose,fauna:faunaMotion(item.kind,object),plume:object.getObjectByName('plume')};
+        e={id,object,bubble,pose,tentacles:item.tentacles,fauna:faunaMotion(item.kind,object),plume:object.getObjectByName('plume')};
         ships.set(id,e);at(object,pose);
         if(e.plume) e.plume.visible=false;
       }
@@ -90,6 +91,10 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         }
         if(t===1){at(object,e.pose);e.motion=null;}
         else invalidate();
+      }
+      if(e.tentacles?.update(camera(),canvas.clientHeight,now,!!motion?.gait,reducedMotion?.matches)) {
+        moving=true;
+        if(!e.motion) idleFrame?.();
       }
       bubble.visible=enabled && !e.beacon;
       bubble.position.copy(object.position);

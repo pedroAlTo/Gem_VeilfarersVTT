@@ -52,7 +52,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   top.position.set(focus.x,35,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map();
-  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,onPick,onDrop});
+  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,idleFrame:driftFrame,onPick,onDrop});
   let inspecting = false;
   // The target of the attack being prepared (user request): a reticle under it and a line of fire
   // from the shooter, green when the picked weapon reaches it and red when it does not.
@@ -150,8 +150,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     boom.visible = age < 1;
     if (age < 1) invalidate(); else boomStarted = null;
   }
-  // The fragment cloud requests another frame only when actually rendered.
-  // One timer for the entire table, including scenes with several wrecks.
+  // One low-frequency idle timer for all visible wrecks and creatures.
   let driftTimer;
   function driftFrame() {
     if (gone || driftTimer !== undefined) return;
@@ -259,7 +258,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (isAimed) aimRadius = radius + .25;
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
-      items.push({id:c.id,kind:c.kind,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
+      items.push({id:c.id,kind:c.kind,object:m,tentacles:models.tentacles(m),pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
         enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }

@@ -138,6 +138,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
   if(inlaid) m.envMapIntensity=alloy?.95:.64;
   const weathered=family==='armour'||family==='salvage';
   const luminous=family==='opal';
+  const flexible=family==='chitin'||family==='carapace';
   if(luminous){
     m.envMapIntensity=alloy?.88:glass?.38:.62;
     if(alloy){m.metalness=.83; m.roughness=.28;}
@@ -152,7 +153,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
   if(reliefOnly){
     m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
   }
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'')+(luminous?'-opal':'');
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'')+(luminous?'-opal':'')+(flexible?'-flex':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(volume)shadeHull(shader,volume);
@@ -246,7 +247,9 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
           diffuseColor.rgb*=mix(vec3(.81,1.14,1.),vec3(1.43,.67,1.36),smoothstep(.15,.83,angle));
           totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
         `:''}
-        normal=fineNormal(sampleAt,hullN,coating);
+        // Keep texture coordinates on the resting skin, but follow the bent surface normal.
+        ${flexible?'normal=normalize(normal+fineNormal(sampleAt,hullN,coating)-normalize(normalMatrix*hullN));':
+          'normal=fineNormal(sampleAt,hullN,coating);'}
         ${luminous&&!alloy?`
           vec3 toEye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
           float facing=clamp(dot(normal,toEye),0.,1.);
