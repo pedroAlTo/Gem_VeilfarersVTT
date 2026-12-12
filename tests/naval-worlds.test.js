@@ -21,7 +21,7 @@ test('los mundos comparten los mapas por aspecto y liberan el relieve al cerrar 
   const sun=fleet.contact('star:yellow');
   assert.ok(sun.children.some(o=>o.isLineSegments && o.userData.noPick));
   const textures=[moon.material.normalMap,rock.material.map,rock.material.normalMap,
-    ocean.getObjectByName('clouds').material.map,sun.children[0].material.map];
+    ocean.getObjectByName('clouds').material.map,sun.children[0].material.uniforms.field.value];
   let released=0;
   for(const tex of textures)tex.addEventListener('dispose',()=>released++);
   fleet.dispose();
@@ -43,4 +43,19 @@ test('el gigante comparte el perfil de densidad entre los anillos y su sombra',t
   bands.addEventListener('dispose',()=>disposed++);
   fleet.dispose();
   assert.equal(disposed,1);
+});
+
+test('la corona usa la textura de la fotosfera y deja pasar la selección',t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  for(const look of ['yellow','blue','red','white']){
+    const star=fleet.contact('star:'+look);
+    const [body,corona,loops,light]=star.children;
+    assert.ok(light.isPointLight && light.intensity===34);
+    assert.ok(corona.userData.noPick && loops.userData.noPick);
+    assert.equal(corona.material.depthWrite,false);
+    assert.equal(corona.material.uniforms.field.value,body.material.uniforms.field.value);
+    assert.equal(body.material.uniforms.field.value.image.width,1024);
+    assert.equal(loops.geometry.attributes.color.count,loops.geometry.attributes.position.count);
+  }
 });

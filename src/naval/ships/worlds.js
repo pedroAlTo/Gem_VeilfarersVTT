@@ -71,22 +71,3 @@ export function worldMaps(kind) {
   return {map:pixels(color,w,h), normalMap:kind==='gas'?null:normalFromHeight(heights,w,.006,kind,h),
     clouds:clouds&&pixels(clouds,w,h),glow:fire&&pixels(fire,w,h)};
 }
-
-export function photosphere(hot,cool){
-  const w=768,h=w/2, data=new Uint8ClampedArray(w*h*4);
-  for(let j=0;j<h;j++){
-    const lat=Math.PI*((j+.5)/h-.5),r=Math.cos(lat), y=Math.sin(lat);
-    for(let i=0;i<w;i++){
-      const a=i/w*2*Math.PI,x=r*Math.cos(a),z=r*Math.sin(a),k=4*(j*w+i);
-      const eddy=terrain(x,y,z,5,3);
-      const cells=terrain(x+eddy*.068,y+eddy*.035,z,42,6,3);
-      const lane=Math.abs(terrain(x,y,z,14,7,4)-.45);
-      const spot=smooth(eddy+lane*.18,.752,.842);
-      const glow=clamp((cells-.28)*1.5+.37*Math.exp(-lane*14)+.46*(eddy-.5));
-      const value=(1-.84*spot)*(.72+.28*noise(x*185,y*185,z*185)+glow*.23);
-      for(let d=0;d<3;d++)data[k+d]=value*(cool[d]+(hot[d]-cool[d])*glow);
-      data[k+3]=255;
-    }
-  }
-  return pixels(data,w,h);
-}

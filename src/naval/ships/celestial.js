@@ -1,7 +1,8 @@
 import { ringWorld } from './ringWorld.js';
 import * as T from 'three';
 import { regolith } from './regolith.js';
-import { photosphere, worldMaps } from './worlds.js';
+import { stellarPlasma } from './stellar.js';
+import { worldMaps } from './worlds.js';
 import { fbm, hash } from './asteroid.js';
 
 // Scenery of the Keeper (v2.73, user: «añade elementos tipo nebulosa espacial, estrella (soles),
@@ -29,14 +30,6 @@ function paint(width, height, pixel) {
   return texture;
 }
 const clamp01 = t => Math.max(0, Math.min(1, t));
-const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
-// A soft round glow (stars, haloes).
-function glowTexture(size = 128) {
-  return paint(size, size, (u, v, out) => {
-    const a = clamp01(1 - Math.hypot(u - .5, v - .5) * 2);
-    out[0] = out[1] = out[2] = 255; out[3] = 255 * Math.pow(a, 2.2);
-  });
-}
 // A wisp of gas for the nebula: noise faded towards the edge.
 function cloudTexture(seed, size = 128) {
   return paint(size, size, (u, v, out) => {
@@ -58,62 +51,13 @@ const decorative = object => { object.userData.noPick = true; return object; };
 
 // --- Stars -----------------------------------------------------------------------------------
 export const STAR_LOOKS = {
-  yellow: { label: 'Amarilla', core: 0xfff0c2, hot: 0xffffff, cool: 0xffa23c, glow: 0xffb45a, light: 0xffd9a0 },
-  red: { label: 'Enana roja', core: 0xffa070, hot: 0xffd2a8, cool: 0xc8321a, glow: 0xff5a32, light: 0xff9a70 },
-  blue: { label: 'Gigante azul', core: 0xdbe6ff, hot: 0xffffff, cool: 0x5f86ff, glow: 0x7aa2ff, light: 0xc4d6ff },
-  white: { label: 'Enana blanca', core: 0xffffff, hot: 0xffffff, cool: 0xb8c8ff, glow: 0xe0e8ff, light: 0xf2f4ff },
+  yellow: { label: 'Amarilla', core: 0xff910c, hot: 0xffffce, cool: 0x810d00, glow: 0xffb45a, light: 0xffd9a0 },
+  red: { label: 'Enana roja', core: 0xf4310c, hot: 0xffdda1, cool: 0x470117, glow: 0xff5a32, light: 0xff9a70 },
+  blue: { label: 'Gigante azul', core: 0x448dff, hot: 0xe7fbff, cool: 0x1d1571, glow: 0x7aa2ff, light: 0xc4d6ff },
+  white: { label: 'Enana blanca', core: 0xc0d7ff, hot: 0xffffff, cool: 0x5d70b5, glow: 0xe0e8ff, light: 0xf2f4ff },
 };
 export function buildStar(look = 'yellow') {
-  const tone = STAR_LOOKS[look] || STAR_LOOKS.yellow, hot = rgb(tone.hot), cool = rgb(tone.cool);
-  const surface=photosphere(hot,cool);
-  const halo = glowTexture();
-  const body = new T.Mesh(new T.SphereGeometry(1.6, 80, 48), new T.MeshBasicMaterial({ color: tone.core, map: surface, toneMapped: false }));
-  // Limb darkening on the photosphere, independent of the camera type.
-  body.material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying float viewCos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-      #include <project_vertex>
-      vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(-mvPosition.xyz);
-      viewCos=max(0.,dot(normalize(normalMatrix*normal),eye));
-    `);
-    shader.fragmentShader='varying float viewCos;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-      #include <map_fragment>
-      diffuseColor.rgb*=mix(vec3(.58,.26,.17),vec3(1.),viewCos);
-    `);
-  };
-  const corona = decorative(new T.Mesh(new T.SphereGeometry(1.628, 80, 48), rimMaterial(tone.glow, 2.45, 1.05)));
-  const glow = decorative(new T.Sprite(new T.SpriteMaterial({ map: halo, color: tone.glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, opacity: .85 })));
-  glow.scale.setScalar(9);
-  const flare = decorative(new T.Sprite(new T.SpriteMaterial({ map: halo, color: tone.core, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, opacity: .9 })));
-  flare.scale.setScalar(4.6);
-  // Thin magnetic loops around the limb, batched into a single draw.
-  const positions=[], colors=[];
-  const tint=new T.Color(tone.glow);
-  for(let i=0;i<36;i++){
-    const a=2.4*i,b=2*hash(i,8,2,4)-1;
-    const radial=new T.Vector3(Math.cos(a)*Math.sqrt(1-b*b),b,Math.sin(a)*Math.sqrt(1-b*b));
-    const tangent=new T.Vector3(-Math.sin(a),0,Math.cos(a));
-    const size=.03+.245*hash(i,1,3,7)**3;
-    for(let n=0;n<5;n++){
-      for(let j=0;j<20;j++)for(const t of [j/20,(j+1)/20]){
-        const arch=Math.sin(t*Math.PI);
-        const point=radial.clone().multiplyScalar(1.59+arch*size*(1-.067*n))
-          .addScaledVector(tangent,size*(1.9*t-.95+.17*arch));
-        positions.push(...point.toArray());
-        colors.push(...tint.clone().multiplyScalar(1.15-.78*arch).toArray());
-      }
-    }
-  }
-  const lines=new T.BufferGeometry();
-  lines.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  lines.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const arcs=decorative(new T.LineSegments(lines,new T.LineBasicMaterial({
-    vertexColors:true,transparent:true,opacity:.24,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false
-  })));
-  // The star lights what is near it (ships, planets) without washing out the rest of the table.
-  const light = new T.PointLight(tone.light, 34, 36, 1.3);
-  const model = new T.Group(); model.name = 'star';
-  model.add(body, corona, glow, flare, light, arcs);
-  return { model, dispose() { surface?.dispose(); halo?.dispose(); [body, corona, glow, flare, arcs].forEach(o => o.material.dispose()); } };
+  return stellarPlasma(STAR_LOOKS[look] || STAR_LOOKS.yellow);
 }
 
 // --- Planets -----------------------------------------------------------------------------------
