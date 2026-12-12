@@ -24,3 +24,32 @@ export function leviathanEye() {
   t.anisotropy=4;t.needsUpdate=true;
   return t;
 }
+
+// A single polar iris shared by all lenses of a species. The slender pupil
+// and limbal ring are baked, while highlights follow the environment.
+export function swarmIris(cold) {
+  const size=256, pixels=new Uint8Array(size*size*4);
+  const clamp=v=>Math.min(1,Math.max(0,v));
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const u=(x+.5)/128-1, v=(y+.5)/128-1, i=4*(y*size+x);
+    const r=Math.hypot(u*1.25,v), a=Math.atan2(v,u*1.25);
+    const pupil=clamp(23*(Math.hypot(u*4.8,v*1.24)-.706));
+    const fibres=.62+.24*Math.sin(a*53+2*Math.sin(a*13)+12*r)+.14*Math.cos(a*31-8*r);
+    const glow=pupil*clamp((.88-r)*10)*(.39+1.19*(1-r))*fibres;
+    const ring=Math.exp(-((r-.806)**2)*630);
+    const glint=Math.exp(-((u+.22)**2+(v-.32)**2)*130);
+    const f=glow+.36*ring;
+    pixels[i]=255*clamp(.015+glint+f*(cold?.15:1.6));
+    pixels[i+1]=255*clamp(.007+glint+f*(cold?1.19:.76));
+    pixels[i+2]=255*clamp(.047+glint+f*(cold?1.55:.10));
+    pixels[i+3]=255;
+  }
+  const map=new T.DataTexture(pixels,size,size);
+  map.name=(cold?'Void Kraken':'Star-Eater')+' · iris';
+  map.colorSpace=T.SRGBColorSpace;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  return map;
+}

@@ -17,7 +17,7 @@ function noise(u,v,n,m=n){
     +(random(bottom+left)*(1-a)+random(bottom+right)*a)*b-.5;
 }
 
-export const dimensions={wood:512,foliage:512,elytra:512,lamella:1024,abyss:512,night:256};
+export const dimensions={chitin:512,carapace:512,wood:512,foliage:512,elytra:512,lamella:1024,abyss:512,night:256};
 export function organicTile(family,size,pigment,surface){
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const u=x/size,v=y/size,i=(y*size+x)*4;
@@ -44,7 +44,26 @@ export function organicTile(family,size,pigment,surface){
       const cloud=noise(u,v,4)+.48*noise(u,v,8)+.22*noise(u,v,16);
       const warp=v+.082*cloud+.009*noise(u,v,32);
       const fibre=noise(u,warp,8,128), grain=noise(u,warp,32,256);
-      if(family==='wood'){
+      if(family==='chitin'){
+        // A mottled mantle with closely spaced muscle fibres and star-like pores.
+        const cell=noise(u,warp,64,128);
+        const pore=edge(cell-.38,.08), spot=Math.max(0,noise(u,v,16)-.22);
+        const wrinkle=edge(fract(warp*42+1.4*cloud)-.5,.16);
+        value=206+77*cloud+42*fibre+24*cell-68*spot-24*wrinkle;
+        red=34*cloud;blue=21-36*cloud;
+        height=132+27*fibre+18*grain-14*wrinkle-28*pore;
+        rough=146+64*cell+53*wrinkle;metal=96;light=460*spot*pore;
+      }else if(family==='carapace'){
+        // Overlapping scorched scutes, with embers down inside the fissures.
+        const row=warp*10+.45*cloud;
+        const arc=fract(11*u+.35*cloud+.41*Math.cos(Math.PI*row));
+        const seam=edge(arc-.5,.067), rim=edge(arc-.61,.063);
+        const ember=Math.max(0,noise(u,v,16)+.13);
+        value=202+69*cloud+35*grain-86*seam+44*rim;
+        height=125+21*grain+23*fibre-37*seam+13*rim;
+        red=21;blue=-13;light=seam*ember*255;
+        rough=157+52*seam+42*cloud;metal=187-85*seam;
+      }else if(family==='wood'){
         const rings=fract(warp*16+noise(u,warp,4,16)*1.6);
         const cut=edge(rings-.84,.13), fissure=Math.max(0,fibre-.21);
         value=212+39*cloud+42*fibre+32*grain-51*cut-189*fissure;

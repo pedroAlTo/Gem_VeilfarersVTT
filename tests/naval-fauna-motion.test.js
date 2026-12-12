@@ -38,3 +38,35 @@ test('one Leviathan can swim and settle while a second instance stays still', ()
   assert.equal(mesh.material, original);
   assert.equal(otherMesh.material, original);
 });
+
+test('los monstruos comparten piel e iris sin acoplar su giro ni añadir propulsores', async t => {
+  const {createShipModels} = await import('../src/naval/models.js');
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  const irises = new Set();
+  let disposed = 0;
+  for (const kind of ['voidKraken', 'starEater']) {
+    const active = fleet.contact(kind), still = fleet.contact(kind);
+    assert.equal(active.getObjectByName('plume'), undefined);
+    assert.equal(active.children.length, 4);
+    const skin = active.getObjectByName('paint').material.map;
+    assert.equal(skin.image.width, 512);
+    assert.equal(skin, still.getObjectByName('paint').material.map);
+    const eyes = active.getObjectByName('glass');
+    assert.equal(eyes.geometry.attributes.uv.count, eyes.geometry.attributes.position.count);
+    assert.ok(eyes.geometry.attributes.uv.array.every(v => v >= 0 && v <= 1));
+    assert.equal(eyes.material.map, eyes.material.emissiveMap);
+    assert.equal(eyes.material.map, still.getObjectByName('glass').material.map);
+    irises.add(eyes.material.map);
+    eyes.material.map.addEventListener('dispose', () => disposed++);
+    const motion = faunaMotion(kind, active);
+    motion.start(4).sample(.5, .5);
+    assert.ok(active.getObjectByName('Fauna body').rotation.x > 0);
+    assert.equal(still.getObjectByName('Fauna body'), undefined);
+    motion.dispose();
+    assert.equal(eyes.parent, active);
+  }
+  assert.equal(irises.size, 2);
+  fleet.dispose();
+  assert.equal(disposed, 2);
+});

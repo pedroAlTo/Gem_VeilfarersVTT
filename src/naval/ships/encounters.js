@@ -1,61 +1,14 @@
 import { leviathan } from './leviathan.js';
 import * as T from 'three';
 import { HullBuilder } from './geometry.js';
-import { alloy, paint, lamp, glass } from './materials.js';
-import { bead, sweep, vein } from './sculpt.js';
+import { alloy, paint } from './materials.js';
+import { starEater, voidKraken } from './voidFauna.js';
 import { FAUNA } from '../fauna.js';
-
-function tendril(b, skin, light, points, radius) {
-  const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
-  const tube=new T.TubeGeometry(path,32,1,9,false);
-  const pos=tube.attributes.position, normal=tube.attributes.normal;
-  const centre=new T.Vector3(), offset=new T.Vector3(), line=[];
-  for(let i=0;i<=32;i++){
-    path.getPointAt(i/32,centre);
-    const r=radius*(1-i/33)**1.25;
-    for(let j=0;j<=9;j++){
-      const index=i*10+j;
-      offset.fromBufferAttribute(normal,index).multiplyScalar(r).add(centre);
-      pos.setXYZ(index,offset.x,offset.y,offset.z);
-      if(j===2 && i<27)line.push(offset.toArray());
-    }
-  }
-  b.add(skin,tube);
-  vein(b,light,line,.007);
-}
 
 export function buildCreature(materials,kind){
   const b=new HullBuilder(materials);
-  const kraken=kind==='voidKraken', serpent=kind==='leviathan';
-  const skin=paint(kraken?0x593477:0x432141);
-  const crest=alloy(kraken?0xb171ab:0xb96345);
-  const glow=lamp(kraken?0xe190ff:0xffaf35);
-  const dark=glass(0x100d22);
-  if(serpent){
-    leviathan(b);
-  }else{
-    const count=kraken?8:14;
-    bead(b,skin,[-.45,0,0],kraken?1.09:.86,.62,.65);
-    for(let i=0;i<count;i++){
-      const a=i*Math.PI*2/count, curl=i%2?1:-1;
-      const at=(x,r,phase=0)=>[x,r*Math.sin(a+phase),r*Math.cos(a+phase)];
-      const root=at(-.52,.47);
-      if(kraken){
-        tendril(b,skin,glow,[root,at(.34,.61),at(1,.86,.27),at(1.48,.78,.66),at(1.95+.25*curl,1.26,.79),at(2.14+.26*Math.cos(i*4),1.45+.32*Math.sin(i*5),.54*curl)],.21);
-        sweep(b,crest,[[-1.73,0,0,.001],at(-1.04,.47).concat(.12),root.concat(.045)],14,8);
-      }else{
-        tendril(b,skin,glow,[root,at(-1,.74),at(-1.6,1,.46),at(-2.16,.95,.94),at(-2.35+.3*Math.cos(i*5),.63+.23*curl,1.36)],.126);
-        tendril(b,crest,glow,[root,at(.07,.62),at(.68,.47,.12),at(.92,.33,.2)],.14);
-      }
-      const eye=at(kraken?-.12:.47,kraken?.69:.54);
-      bead(b,dark,eye,.14);
-      bead(b,glow,[eye[0]+.064,eye[1]*1.09,eye[2]*1.09],.087);
-    }
-    if(!kraken){
-      bead(b,dark,[.26,0,0],.48);
-      for(const r of [.32,.39,.45])b.add(glow,new T.TorusGeometry(r,.012,6,40).rotateY(Math.PI/2).translate(.63,0,0));
-    }
-  }
+  const sculpt={leviathan,voidKraken,starEater}[kind];
+  sculpt(b);
   return b.finish(FAUNA[kind].name);
 }
 

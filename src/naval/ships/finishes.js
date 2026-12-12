@@ -4,7 +4,7 @@ import { helmetTexture } from './pilotHelmet.js';
 import { panelTile } from './panelTile.js';
 import { hullLight, shadeHull } from './hullLight.js';
 import { normalFromHeight, triplanarNormals } from './normalMaps.js';
-import { leviathanEye } from './eyeTexture.js';
+import { leviathanEye, swarmIris } from './eyeTexture.js';
 import { dimensions, organicTile } from './organicTiles.js';
 import * as T from 'three';
 
@@ -36,7 +36,7 @@ const profiles = {
 };
 const tau=Math.PI*2;
 const byte=x=>Math.max(0,Math.min(255,Math.round(x)));
-const line=(d,w)=>Math.max(0,1-Math.abs(d)/w);
+
 function texture(data,name,color=false){
   const size=Math.sqrt(data.length/4);
   const t=new T.DataTexture(data,size,size,T.RGBAFormat);
@@ -56,7 +56,6 @@ function bake(family){
   const ornate=family==='solari'||family==='bronze';
   const size=family==='opal'?opalSize:ornate?inlaySize:dimensions[family]||(mechanical?512:256);
   const pigment=new Uint8Array(size*size*4), surface=new Uint8Array(pigment.length);
-  const organic=['chitin','carapace'].includes(family);
   if(family==='opal')opalTile(pigment,surface);
   else if(ornate)inlayTile(family,pigment,surface);
   else if(mechanical)panelTile(family,pigment,surface);
@@ -67,32 +66,22 @@ function bake(family){
     const grain=((hash^(hash>>>13))&255)/255-.5;
     const cloud=Math.sin(3*u+Math.cos(5*v))*Math.sin(4*v+Math.sin(7*u));
     let value=233, red=0, blue=0, relief=128, rough=201, metal=205, glow=0;
-    if(organic){
-      const warp=v+.24*Math.sin(2*u+Math.sin(v))+.09*cloud;
-      const rib=Math.sin(warp*5), wave=Math.cos(3*u+2*Math.cos(warp*5));
-      const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
-      const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
-      value=221+18*cloud-87*seam+31*ridge;
-      relief+=33*scales-41*seam; rough=187+48*seam-41*ridge;
-      blue=13*wave; glow=family==='chitin'?seam*line(rib,.29)*104:0;
-    }else{
-      // Staggered chamfered access panels, inset bolt heads and polished edges.
-      const row=y>>6, px=(x+[0,43,78,22][row])%256;
-      const cell=px>>7,a=px%128,b=y%64;
-      const dx=Math.min(a,127-a),dy=Math.min(b,63-b);
-      const edge=Math.min(dx,dy,(dx+dy-9)*.707);
-      const seam=edge<1, lip=edge>=1&&edge<2.8;
-      const rivet=Math.hypot(dx-9,dy-8)<1.9;
-      const key=(row*3+cell*5)%7;
-      const hatch=key%3===0 && dx>33 && dy>16;
-      const grille=hatch && dx>39 && dy>19 && a%6<3;
-      const brush=Math.sin(45*v+Math.sin(2*u))*.5+grain;
-      value=206+key*6+brush*7+cloud*4;
-      if(seam||rivet||grille){value=seam?99:75;relief=43;rough=248;metal=96;}
-      else if(lip){value=252;relief=161;rough=121;metal=251;}
-      else if(hatch){value-=28;relief=102;}
-      if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
-    }
+    // Staggered chamfered access panels, inset bolt heads and polished edges.
+    const row=y>>6, px=(x+[0,43,78,22][row])%256;
+    const cell=px>>7,a=px%128,b=y%64;
+    const dx=Math.min(a,127-a),dy=Math.min(b,63-b);
+    const edge=Math.min(dx,dy,(dx+dy-9)*.707);
+    const seam=edge<1, lip=edge>=1&&edge<2.8;
+    const rivet=Math.hypot(dx-9,dy-8)<1.9;
+    const key=(row*3+cell*5)%7;
+    const hatch=key%3===0 && dx>33 && dy>16;
+    const grille=hatch && dx>39 && dy>19 && a%6<3;
+    const brush=Math.sin(45*v+Math.sin(2*u))*.5+grain;
+    value=206+key*6+brush*7+cloud*4;
+    if(seam||rivet||grille){value=seam?99:75;relief=43;rough=248;metal=96;}
+    else if(lip){value=252;relief=161;rough=121;metal=251;}
+    else if(hatch){value-=28;relief=102;}
+    if(family==='ceramic'&&b===10&&a>47&&a<80){blue=28;red=-50;glow=165;}
     pigment[i]=byte(value+red);pigment[i+1]=byte(value);pigment[i+2]=byte(value+blue);pigment[i+3]=255;
     surface[i]=byte(relief+grain*6);surface[i+1]=byte(rough+grain*11);
     surface[i+2]=byte(metal);surface[i+3]=byte(glow);
@@ -172,7 +161,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     Object.assign(shader.uniforms,{
       pigmentTile:{value:tiles.color},finishTile:{value:tiles.detail},tileScale:{value:scale},
       coating:{value:luminous?(alloy?.12:glass?.52:1):dimensions[family]?1:glass?.08:alloy&&family!=='chitin'?.44:1},
-      veinColor:{value:new T.Color(({night:0xffe6bc,foliage:0xb6ffa5,chitin:0xb6fc46,opal:0x9feaff})[family]??0x84e8ff)}
+      veinColor:{value:new T.Color(({night:0xffe6bc,foliage:0xb6ffa5,chitin:0x50cde6,carapace:0xff6226,opal:0x9feaff})[family]??0x84e8ff)}
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
@@ -290,7 +279,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
 }
 
 export function fleetFinishes(){
-  const tiles=new Map(), surfaces=new Set(), volumes=new Set();
+  const irises=new Map(), tiles=new Map(), surfaces=new Set(), volumes=new Set();
   let eye, helmet;
   return {
     apply(kind,model){
@@ -315,6 +304,18 @@ export function fleetFinishes(){
         let style=profile;
         if(kind==='arboris'&&mesh.name==='paint')style=['foliage',1.03,.54,.01];
         if(kind==='celeste'&&mesh.name==='glass')style=['night',2.24,.47,.16];
+        if(mesh.name==='glass' && (kind==='voidKraken'||kind==='starEater')){
+          if(!irises.has(kind))irises.set(kind,swarmIris(kind==='voidKraken'));
+          const lens=mesh.material=mesh.material.clone();
+          lens.map=lens.emissiveMap=irises.get(kind);
+          lens.emissive.set(0xffffff);
+          lens.emissiveIntensity=.85;
+          lens.color.setScalar(.32);
+          lens.roughness=.16;
+          lens.metalness=.08;
+          surfaces.add(lens);
+          return;
+        }
         const reliefOnly=debris||(kind==='krill'&&mesh.name!=='paint')
           ||(mesh.name==='glass'&&dimensions[style[0]]&&style[0]!=='night');
         if(kind==='leviathan'&&mesh.name==='paint')eye??=leviathanEye();
@@ -340,6 +341,8 @@ export function fleetFinishes(){
       tiles.forEach(t=>{t.color.dispose();t.detail.dispose();t.normal.dispose();});
       for(const volume of volumes)volume.dispose();
       volumes.clear();
+      irises.forEach(map=>map.dispose());
+      irises.clear();
       eye?.dispose();
       helmet?.dispose();
       tiles.clear();surfaces.clear();
