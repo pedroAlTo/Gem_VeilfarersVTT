@@ -56,7 +56,8 @@ test('el caza conserva el perfil ancho, la cabina adelantada y las dos estelas e
   const skin = first.getObjectByName('paint');
   assert.equal(skin.geometry,second.getObjectByName('paint').geometry);
   assert.notEqual(skin.geometry,fleet.contact('ship').getObjectByName('paint').geometry);
-  const bounds = new Box3().setFromObject(first);
+  // Measure the resting silhouette, excluding the full range of the boost morph.
+  const bounds = new Box3().setFromObject(first,true);
   const size = bounds.getSize(new Vector3());
   assert.ok(size.z / size.x > .73 && size.z / size.x < .85);
   assert.ok(Math.abs(bounds.min.z + bounds.max.z) < .001);
@@ -204,4 +205,29 @@ test('Aura-Ω conserva las velas cerradas y reutiliza los mapas de nácar entre 
   const triangles = ship.children.reduce((sum, { geometry }) =>
     sum + (geometry.index ?? geometry.attributes.position).count / 3, 0);
   assert.ok(triangles <= 32000);
+});
+
+test('cada tobera conserva su halo y el origen de la estela durante el impulso', t => {
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  for(const kind of ['predator','gloria','freighter','fighter']) {
+    const plume=fleet.contact(kind).getObjectByName('plume');
+    const other=fleet.contact(kind).getObjectByName('plume');
+    const {position,uv}=plume.geometry.attributes;
+    const roots=new Set(), vertex=new Vector3();
+    for(const power of [.42,1.04,0]) {
+      plume.morphTargetInfluences[0]=power;
+      assert.equal(other.morphTargetInfluences[0],0);
+      for(let i=0;i<position.count;i++) {
+        const u=uv.getX(i);
+        plume.getVertexPosition(i,vertex);
+        if(u===0) roots.add(position.getX(i));
+        if(u===1 && power>0) assert.ok(vertex.x<position.getX(i));
+        else assert.equal(vertex.x,position.getX(i));
+        assert.equal(vertex.y,position.getY(i));
+        assert.equal(vertex.z,position.getZ(i));
+      }
+    }
+    if(kind==='predator'||kind==='gloria') assert.ok(roots.size>1);
+  }
 });

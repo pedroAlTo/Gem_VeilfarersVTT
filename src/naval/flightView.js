@@ -84,10 +84,9 @@ export function createFlightView({root,canvas,scene,camera,invalidate,onPick,onD
         motion.gait?.sample(t,s);
         if(plume && !e.fauna) {
           plume.visible=motion.thrust && t<1;
-          // Extend the exhaust behind the engine without moving its attachment point.
-          const k=1+Math.sin(Math.PI*t)*(.95+.09*Math.sin(t*53));
-          if(!plume.geometry.boundingBox) plume.geometry.computeBoundingBox();
-          plume.scale.x=k;plume.position.x=plume.geometry.boundingBox.max.x*(1-k);
+          if(plume.morphTargetInfluences) {
+            plume.morphTargetInfluences[0]=plume.visible ? Math.sin(Math.PI*t)*(.95+.09*Math.sin(t*53)) : 0;
+          }
         }
         if(t===1){at(object,e.pose);e.motion=null;}
         else invalidate();

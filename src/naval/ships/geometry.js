@@ -183,12 +183,13 @@ export class HullBuilder {
 
   // Three intersecting light sheets fade at their edges and when seen edge-on.
   exhaust(at, radius, length, tint) {
-    if (!this.layers.has('plume')) this.layers.set('plume',{ position: [], normal: [], color: [], uv: [] });
+    if (!this.layers.has('plume')) this.layers.set('plume',{ position: [], normal: [], color: [], uv: [], boost: [] });
     const data = this.layers.get('plume'), [x,y,z] = at;
     // A view-facing halo packed into the same draw as the three exhaust sheets.
     // UVs in [2,3] mark the quad. Its normal.x stores the local nozzle radius.
     for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
       data.position.push(x-radius*.48,y,z);
+      data.boost.push(0,0,0);
       data.normal.push(radius,0,0);
       data.color.push(tint.r,tint.g,tint.b);
       data.uv.push(u+2,v);
@@ -198,6 +199,8 @@ export class HullBuilder {
       for (const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
         const offset = (2*v-1)*radius*1.5;
         data.position.push(x-u*length,y+dy*offset,z+dz*offset);
+        // Each nozzle has its own exit plane. Only move the trailing edge.
+        data.boost.push(-u*length,0,0);
         data.normal.push(0,-dz,dy);
         data.color.push(tint.r,tint.g,tint.b);
         data.uv.push(u,v);
@@ -213,6 +216,10 @@ export class HullBuilder {
       if (data.indices) geometry.setIndex(data.indices);
       for (const key of ['position','normal','color','uv']) {
         if (data[key]?.length) geometry.setAttribute(key,new T.Float32BufferAttribute(data[key],key==='uv'?2:3));
+      }
+      if (data.boost) {
+        geometry.morphTargetsRelative = true;
+        geometry.morphAttributes.position = [new T.Float32BufferAttribute(data.boost,3)];
       }
       if (data.decalUV) geometry.setAttribute('decalUV',new T.Float32BufferAttribute(data.decalUV,2));
       geometry.computeBoundingSphere();

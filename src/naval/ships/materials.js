@@ -80,8 +80,11 @@ function exhaustMaterial() {
       varying vec2 along;
       varying vec3 tint;
       varying float facing;
+      #include <morphtarget_pars_vertex>
       void main() {
-        vec4 eye = modelViewMatrix * vec4(position, 1.0);
+        #include <begin_vertex>
+        #include <morphtarget_vertex>
+        vec4 eye = modelViewMatrix * vec4(transformed, 1.0);
         vec3 viewDirection = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(-eye.xyz);
         facing = abs(dot(normalize(normalMatrix * normal), viewDirection));
         if (uv.x > 1.5) {
