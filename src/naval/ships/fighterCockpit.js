@@ -1,3 +1,4 @@
+import { pilotHelmet } from './pilotHelmet.js';
 import * as T from 'three';
 import { alloy, glass, lamp } from './materials.js';
 
@@ -54,7 +55,7 @@ function glazing(b) {
 }
 
 export function cockpit(b) {
-  // Dark tub, headrest, helmet, visor and instrument hood are real opaque
+  // Dark tub, headrest, helmet and instrument hood are real opaque
   // geometry behind the tinted glass, batched with the existing hull layers.
   b.loft(seal,hoops.map(([x,w,y])=>[x,w+.022,.05,y-.048]));
   b.loft(frame,[[.114,.062,.025,.201],[.205,.09,.052,.21],[.25,.085,.044,.208]]);
@@ -66,8 +67,7 @@ export function cockpit(b) {
     for(let i=0;i<4;i++) b.box(i===2?screen:brass,[.441+i*.024,.175,.105*s],.013,.003,.018);
   }
   b.loft(lining,[[.274,.079,.023,.188],[.32,.081,.028,.185],[.416,.053,.012,.171]]);
-  b.add(frame,new T.SphereGeometry(.062,16,12).scale(1.03,1,.92).translate(.364,.216,0));
-  b.add(brass,new T.SphereGeometry(.059,16,8).scale(.76,.64,.96).translate(.393,.218,0));
+  b.add(alloy(0xffffff),pilotHelmet());
   b.loft(seal,[[.569,.1,.036,.16],[.616,.117,.045,.162],[.742,.074,.019,.146]]);
   b.box(screen,[.594,.204,0],.016,.005,.087);
   b.box(frame,[.639,.201,0],.057,.012,.064);

@@ -1,3 +1,4 @@
+import { helmetTexture } from './pilotHelmet.js';
 import { panelTile } from './panelTile.js';
 import { hullLight, shadeHull } from './hullLight.js';
 import { normalFromHeight, triplanarNormals } from './normalMaps.js';
@@ -118,7 +119,7 @@ const projection = triplanarNormals + `
     return texture2D(tex,p.zy)*w.x + texture2D(tex,p.xz)*w.y + texture2D(tex,p.xy)*w.z;
   }
 `;
-function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly,volume){
+function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly,volume,helmet){
   const m=base.clone(), glass=layer==='glass', alloy=layer==='alloy';
   m.name=family+' · '+layer;
   const cockpit=glass && ['armour','salvage','bronze','solari'].includes(family);
@@ -150,12 +151,13 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     m.clearcoat=family==='armour'?.32:.58;
     m.clearcoatRoughness=family==='armour'?.25:.14;
   }
+  const weathered=family==='armour'||family==='salvage';
   const luminous=family==='opal';
   const city=family==='night', iridescent=family==='elytra';
   if(reliefOnly){
     m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
   }
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'');
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(volume)shadeHull(shader,volume);
@@ -168,6 +170,12 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\n hullP=position; hullN=normal;');
+    if(helmet){
+      shader.uniforms.pilotSkin={value:helmet};
+      shader.vertexShader='attribute vec2 decalUV; varying vec2 pilotUV;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\n pilotUV=decalUV;');
+      shader.fragmentShader='uniform sampler2D pilotSkin; varying vec2 pilotUV;\n'+shader.fragmentShader;
+    }
     if(cockpit){
       shader.fragmentShader=projection+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
         vec3 eyeDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
@@ -188,7 +196,22 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         weights/=max(dot(weights,vec3(1.0)),0.00001);
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
-        diffuseColor.rgb*=mix(vec3(1.),projectHull(pigmentTile,sampleAt,weights).rgb,coating);
+        vec4 paint=projectHull(pigmentTile,sampleAt,weights);
+        diffuseColor.rgb*=mix(vec3(1.),paint.rgb,coating);
+        ${weathered?`
+          float wear=paint.a*coating;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.205,.24),wear);
+          finishData.g=mix(finishData.g,.43,wear);
+        `:''}
+        ${helmet?`
+          bool onHelmet=pilotUV.x>.5;
+          if(onHelmet){
+            vec4 skin=texture2D(pilotSkin,pilotUV-vec2(1.,0.));
+            diffuseColor.rgb=skin.rgb;
+            finishData.g=skin.a;
+            totalEmissiveRadiance+=skin.rgb*.21;
+          }
+        `:''}
         ${eye?`
           vec2 uv=vec2((hullP.x-1.752)/.26,(hullP.y-.177+.19*(hullP.x-1.752))/.109)+.5;
           if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
@@ -206,7 +229,10 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         `:'totalEmissiveRadiance+=veinColor*finishData.a*coating;'}
       `)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*mix(1.,finishData.g,coating);')
-      .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*mix(1.,finishData.b,coating);')
+      .replace('#include <metalnessmap_fragment>',`
+        float metalnessFactor=metalness*mix(1.,finishData.b,coating);
+        ${weathered?'metalnessFactor=mix(metalnessFactor,.91,wear);':''}
+      `)
       .replace('#include <normal_fragment_maps>',`
         ${iridescent?`
           vec3 lookDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
@@ -215,6 +241,13 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
           totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
         `:''}
         normal=fineNormal(sampleAt,hullN,coating);
+        ${helmet?`
+          if(onHelmet){
+            normal=normalize(normalMatrix*hullN);
+            roughnessFactor=finishData.g;
+            metalnessFactor=.28;
+          }
+        `:''}
 
       `);
   };
@@ -223,7 +256,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
 
 export function fleetFinishes(){
   const tiles=new Map(), surfaces=new Set(), volumes=new Set();
-  let eye;
+  let eye, helmet;
   return {
     apply(kind,model){
       const profile=profiles[kind.split(':')[0]];
@@ -253,7 +286,8 @@ export function fleetFinishes(){
         const [family]=style;
         if(!tiles.has(family))tiles.set(family,bake(family));
         const base=mesh.material;
-        mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly,volume);
+        const pilot=mesh.geometry.hasAttribute('decalUV') ? (helmet??=helmetTexture()) : null;
+        mesh.material=coat(base,mesh.name,tiles.get(family),style,kind==='leviathan'&&mesh.name==='paint'?eye:null,reliefOnly,volume,pilot);
         if(kind==='fighter' && mesh.name==='glass'){
           // Draw after the cockpit interior and before the four shield sectors.
           mesh.castShadow=false;
@@ -272,6 +306,7 @@ export function fleetFinishes(){
       for(const volume of volumes)volume.dispose();
       volumes.clear();
       eye?.dispose();
+      helmet?.dispose();
       tiles.clear();surfaces.clear();
     }
   };

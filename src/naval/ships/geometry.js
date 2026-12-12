@@ -89,6 +89,10 @@ export class HullBuilder {
     const position = geometry.getAttribute('position'), normal = geometry.getAttribute('normal');
     const index = geometry.index;
     const base = batch.position.length/3;
+    // Keep an optional decal on its own vertices inside the shared draw.
+    // Zero tags undecorated parts, leaving (0,0) available on the image.
+    const decal=geometry.getAttribute('decalUV');
+    if (decal) batch.decalUV ??= new Array(base*2).fill(0);
     for (let i=0; i<(index?.count ?? position.count); i++) batch.indices.push(base+(index?index.getX(i):i));
     for (let j=0; j<position.count; j++) {
       const x = position.getX(j), y = position.getY(j), z = position.getZ(j);
@@ -96,6 +100,7 @@ export class HullBuilder {
       batch.position.push(x,y,z);
       batch.normal.push(nx,ny,nz);
       batch.color.push(tint.r,tint.g,tint.b);
+      if (batch.decalUV) batch.decalUV.push(decal ? 1+decal.getX(j) : 0, decal ? decal.getY(j) : 0);
       if (layer === 'paint') {
         // Planar projection in ship coordinates gives adjoining plates the same scale of detail.
         if (Math.abs(ny) >= Math.max(Math.abs(nx), Math.abs(nz))) batch.uv.push(x * .86, z * .86);
@@ -185,6 +190,7 @@ export class HullBuilder {
       for (const key of ['position','normal','color','uv']) {
         if (data[key]?.length) geometry.setAttribute(key,new T.Float32BufferAttribute(data[key],key==='uv'?2:3));
       }
+      if (data.decalUV) geometry.setAttribute('decalUV',new T.Float32BufferAttribute(data.decalUV,2));
       geometry.computeBoundingSphere();
       const mesh = new T.Mesh(geometry,this.materials[layer]);
       mesh.name = layer;
