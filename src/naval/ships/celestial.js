@@ -1,3 +1,4 @@
+import { machineWorld } from './machineWorld.js';
 import { ringWorld } from './ringWorld.js';
 import * as T from 'three';
 import { regolith } from './regolith.js';
@@ -63,6 +64,7 @@ export function buildStar(look = 'yellow') {
 // --- Planets -----------------------------------------------------------------------------------
 export const PLANET_LOOKS = {
   rocky: { label: 'Rocoso', air: 0xc9b9a6 },
+  cyber: { label: 'Cibernético' },
   gas: { label: 'Gigante gaseoso', air: 0xffcf9a, ring: true },
   ice: { label: 'Helado', air: 0xbfe6ff },
   ocean: { label: 'Oceánico', air: 0x7fb6ff },
@@ -71,6 +73,7 @@ export const PLANET_LOOKS = {
 };
 export function buildPlanet(look = 'rocky') {
   const kind = PLANET_LOOKS[look] ? look : 'rocky';
+  if(kind==='cyber')return machineWorld();
   const {map,normalMap,glow,clouds}=worldMaps(kind);
   if(PLANET_LOOKS[kind].ring) return ringWorld(map);
   const surface = new T.MeshStandardMaterial({ map, normalMap, roughness: kind === 'ocean' || kind === 'ice' ? .76 : .9, metalness: 0,

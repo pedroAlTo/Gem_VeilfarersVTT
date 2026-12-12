@@ -132,6 +132,11 @@ test('estrellas, planetas y nebulosas con aspecto, escala libre y todo editable 
   const { contactId } = run('addProp', { prop: 'planet', look: 'gas', size: 3.4, name: 'Kharon' });
   let planet = current().contacts.find(c => c.id === contactId);
   assert.deepEqual([planet.kind, planet.look, planet.size, planet.name], ['planet', 'gas', 3.4, 'Kharon']);
+  const machine = run('addProp', { prop: 'planet', look: 'cyber' }).contactId;
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===machine).look,'cyber');
+  run('edit',{contactId,patch:{look:'cyber'}});
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===contactId).look,'cyber');
+  assert.ok(validEncounter(current()));
   const star = run('addProp', { prop: 'star' }).contactId;
   assert.equal(current().contacts.find(c => c.id === star).look, 'yellow'); // a default look
   assert.throws(() => run('addProp', { prop: 'planet', look: 'red' }), /Aspecto/);

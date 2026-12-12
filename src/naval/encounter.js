@@ -179,7 +179,7 @@ export const PROP_LOOKS = {
   wreck: Object.fromEntries(['corvette',...Object.keys(MODEL_TYPES).filter(id=>id!=='corvette')].map(id=>[id,MODEL_TYPES[id].label])),
   scrap:{debris:'Restos de casco',cargo:'Carga a la deriva',solar:'Satélite roto'},
   star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
-  planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },
+  planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', cyber: 'Cibernético', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },
   nebula: { violet: 'Violeta', blue: 'Azul', crimson: 'Carmesí', green: 'Esmeralda' },
 };
 export const validLook = (kind, look) => typeof look === 'string' && !!PROP_LOOKS[kind] && Object.hasOwn(PROP_LOOKS[kind], look);

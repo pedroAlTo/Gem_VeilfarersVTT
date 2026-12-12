@@ -59,3 +59,23 @@ test('la corona usa la textura de la fotosfera y deja pasar la selección',t=>{
     assert.equal(loops.geometry.attributes.color.count,loops.geometry.attributes.position.count);
   }
 });
+
+test('el mundo cibernético comparte sus distritos y no duplica el coste de sus torres',t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const a=fleet.contact('planet:cyber'),b=fleet.contact('planet:cyber');
+  const meshes=[];
+  a.traverse(o=>{if(o.isMesh)meshes.push(o);});
+  assert.equal(meshes.length,3);
+  assert.equal(a.getObjectByName('alloy').geometry,b.getObjectByName('alloy').geometry);
+  const surface=meshes.find(o=>o.material.emissiveMap).material;
+  const textures=[surface.map,surface.normalMap,surface.emissiveMap];
+  let released=0;
+  for(const tex of textures){
+    assert.equal(tex.image.width,2048);
+    assert.equal(tex.image.height,1024);
+    tex.addEventListener('dispose',()=>released++);
+  }
+  fleet.dispose();
+  assert.equal(released,3);
+});
