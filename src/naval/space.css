@@ -269,3 +269,19 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-mr button { min-width: 30px; }
 .nv-mr button.nv-book { text-decoration: underline dotted; text-underline-offset: 3px; }
 .nv-mr .nv-mr-note { margin-left: 4px; opacity: .7; }
+
+/* The roster owns the sheet. Keep scrolling in the sidebar, even on narrow screens. */
+.nv-hud.nv-sidebar {
+  --nv-edge: #a19abd52;
+  --nv-cyan: #9ceaf0;
+  --nv-panel: linear-gradient(150deg,#181b30,#111422);
+  position: static;
+  pointer-events: auto;
+  color: #f6f2fc;
+  font: 500 13px/1.25 var(--font-body,system-ui),sans-serif;
+  margin-bottom: 12px;
+}
+.nv-sidebar .nv-sel { position: static; width: 100%; box-sizing: border-box; max-height: none; overflow: visible; }
+.nv-sidebar .nv-sel header { cursor: auto; }
+.nv-sidebar button { font: inherit; color: inherit; cursor: pointer; }
+.nv-sidebar button:focus-visible { outline: 2px solid #fff1b7; }

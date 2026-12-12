@@ -330,3 +330,9 @@
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.
 3. **Validación:** Ejecutar siempre `npm run build` y la suite de tests (`npm test`) antes de dar por cerrada cualquier tarea.
 4. **Git:** Realizar commit descriptivo y push al repositorio remoto al finalizar.
+
+## Continuidad del PR #50 · Combate naval 3D
+- Rama feat/fleet-surface-detail de pedroAlTo/Gem_VeilfarersVTT. Base de este cambio d7914b9, con los soles, anillos y planeta cibernético de la sesión anterior.
+- La ficha de la nave seleccionada está en Roster, sobre la flota y la reserva. «Ficha y roster» abre el panel y «Ver» cambia la ficha. Los mazos y la ventana de daño siguen en el mapa.
+- Esta revisión sustituye el paso de volver a elegir el arma en el anillo al preparar el ataque. Elegir arma, ajustar ventaja si procede, marcar objetivo y pulsar Atacar. El botón de disparo en mapa prepara un tiro directo al tocar una nave. Esc cancela. Se conserva el atajo de dos toques del jugador sin arma preparada.
+- La interfaz se monta en src/naval/screen.js. El listado y sus permisos siguen en src/naval/roster.js. Prueba de interacción en tests/naval-sidebar.test.js con mapa simulado. Pendiente comprobar visualmente en una partida real de Keeper y jugador.
