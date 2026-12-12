@@ -1,3 +1,4 @@
+import { ringWorld } from './ringWorld.js';
 import * as T from 'three';
 import { regolith } from './regolith.js';
 import { photosphere, worldMaps } from './worlds.js';
@@ -124,16 +125,10 @@ export const PLANET_LOOKS = {
   lava: { label: 'Volcánico', air: 0xff7a3a },
   desert: { label: 'Desértico', air: 0xffc78a },
 };
-function ringTexture() {
-  return paint(256, 4, (u, v, out, x) => {
-    const n = hash(x, 1, 9, 5), band = Math.sin(u * 60) * .5 + .5;
-    out[0] = 220; out[1] = 196; out[2] = 160;
-    out[3] = 255 * clamp01((.25 + band * .5 + n * .25) * (u < .08 || u > .95 ? .2 : 1) * (Math.abs(u - .62) < .03 ? .15 : 1));
-  });
-}
 export function buildPlanet(look = 'rocky') {
   const kind = PLANET_LOOKS[look] ? look : 'rocky';
   const {map,normalMap,glow,clouds}=worldMaps(kind);
+  if(PLANET_LOOKS[kind].ring) return ringWorld(map);
   const surface = new T.MeshStandardMaterial({ map, normalMap, roughness: kind === 'ocean' || kind === 'ice' ? .76 : .9, metalness: 0,
     ...(glow ? { emissive: 0xffffff, emissiveMap: glow, emissiveIntensity: 1.4 } : {}) });
   const body = new T.Mesh(new T.SphereGeometry(1.8, 64, 40), surface);
@@ -149,17 +144,10 @@ export function buildPlanet(look = 'rocky') {
     sky.name='clouds';
     model.add(sky);
   }
-  let rings = null, ringMap = null;
-  if (PLANET_LOOKS[kind].ring) {
-    // Concentric bands: the texture runs from the inner to the outer edge.
-    const geometry = new T.RingGeometry(2.5, 4.1, 96, 1), uv = geometry.attributes.uv, p = geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (Math.hypot(p.getX(i), p.getY(i)) - 2.5) / 1.6, .5);
-    ringMap = ringTexture();
-    rings = new T.Mesh(geometry, new T.MeshStandardMaterial({ map: ringMap, color: ringMap ? 0xffffff : 0xcbb894, transparent: true, side: T.DoubleSide, roughness: .9, depthWrite: false }));
-    rings.rotation.set(-Math.PI / 2 + .38, 0, .22);
-    model.add(rings);
-  }
-  return { model, dispose() { map.dispose(); normalMap?.dispose(); clouds?.dispose(); sky?.material.dispose(); glow?.dispose(); ringMap?.dispose(); surface.dispose(); air.material.dispose(); rings?.material.dispose(); } };
+  return { model, dispose() {
+    map.dispose(); normalMap?.dispose(); clouds?.dispose(); sky?.material.dispose(); glow?.dispose();
+    surface.dispose(); air.material.dispose();
+  } };
 }
 
 export function buildMoon() {

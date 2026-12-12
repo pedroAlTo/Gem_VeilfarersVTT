@@ -24,14 +24,13 @@ export function worldMaps(kind) {
       const ridge=Math.abs(detail-.5);
       let elevation=continental*.48+ridge*.7;
       if(kind==='gas'){
-        const wave=terrain(x,y,z,4.7,4,5);
-        // Curl the wind bands around a large anticyclone.
-        const u=(x-.61)*3, v=(y+.24)*7;
-        const d=Math.hypot(u,v), storm=z<0?Math.exp(-d*d):0;
-        const wind=y+.057*(wave-.5)+.016*(detail-.5)+storm*(u*.13-v*.07);
-        const bands=.48+.19*Math.sin(30*wind)+.13*Math.sin(65*wind+2*wave)+.11*Math.sin(142*wind)+.09*Math.sin(367*wind)+.09*detail;
-        mix(c,[68,49,61],[255,222,174],bands);
-        mix(c,c,[227,115,55],storm*(.8+.23*Math.sin(d*23+wave*5)));
+        // A broad equatorial haze and finer counter-flowing jet streams.
+        const latBand=y+.022*(continental-.5)+.011*(detail-.5);
+        const bands=noise(12*latBand,9,15)*.64+noise(64*latBand,5,8)*.21
+          +noise(175*latBand,3,8)*.08+.07*detail;
+        mix(c,[154,105,66],[255,238,199],bands+.16-.25*Math.abs(y));
+        mix(c,c,[101,130,148],smooth(Math.abs(latBand),.58,1)*.86);
+        mix(c,c,[255,242,214],.59*(1-smooth(Math.abs(latBand),.025,.138)));
       }else if(kind==='ocean'){
         const land=continental+.09*(detail-.5);
         if(land>.535){

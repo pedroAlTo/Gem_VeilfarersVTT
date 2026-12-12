@@ -27,3 +27,20 @@ test('los mundos comparten los mapas por aspecto y liberan el relieve al cerrar 
   fleet.dispose();
   assert.equal(released,textures.length);
 });
+
+test('el gigante comparte el perfil de densidad entre los anillos y su sombra',t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const world=fleet.contact('planet:gas');
+  const rings=world.getObjectByName('rings'), body=rings.parent.children[0];
+  const bands=rings.material.uniforms.bands.value;
+  assert.ok(rings.userData.noPick);
+  assert.equal(bands,body.material.uniforms.bands.value);
+  const alpha=u=>bands.image.data[Math.floor(u*bands.image.width)*4+3];
+  assert.ok(alpha(.64)<alpha(.45)*.15);
+  assert.ok(alpha(.64)<alpha(.8)*.15);
+  let disposed=0;
+  bands.addEventListener('dispose',()=>disposed++);
+  fleet.dispose();
+  assert.equal(disposed,1);
+});
