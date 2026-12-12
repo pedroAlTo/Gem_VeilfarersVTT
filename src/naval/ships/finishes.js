@@ -1,3 +1,4 @@
+import { opalSize, opalTile } from './opal.js';
 import { inlaySize, inlayTile } from './inlay.js';
 import { helmetTexture } from './pilotHelmet.js';
 import { panelTile } from './panelTile.js';
@@ -53,10 +54,11 @@ function texture(data,name,color=false){
 function bake(family){
   const mechanical=family==='salvage'||family==='armour';
   const ornate=family==='solari'||family==='bronze';
-  const size=ornate?inlaySize:dimensions[family]||(mechanical?512:256);
+  const size=family==='opal'?opalSize:ornate?inlaySize:dimensions[family]||(mechanical?512:256);
   const pigment=new Uint8Array(size*size*4), surface=new Uint8Array(pigment.length);
-  const organic=['opal','chitin','carapace'].includes(family);
-  if(ornate)inlayTile(family,pigment,surface);
+  const organic=['chitin','carapace'].includes(family);
+  if(family==='opal')opalTile(pigment,surface);
+  else if(ornate)inlayTile(family,pigment,surface);
   else if(mechanical)panelTile(family,pigment,surface);
   else if(dimensions[family])organicTile(family,size,pigment,surface);
   else for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -68,18 +70,11 @@ function bake(family){
     if(organic){
       const warp=v+.24*Math.sin(2*u+Math.sin(v))+.09*cloud;
       const rib=Math.sin(warp*5), wave=Math.cos(3*u+2*Math.cos(warp*5));
-      if(family==='opal'){
-        const silk=Math.sin(warp*8+2*Math.sin(u*2));
-        const thread=line(silk,.13);
-        value=219+21*silk+12*cloud; red=20*wave; blue=29;
-        relief+=17*silk+29*thread; glow=thread*104; rough=159+63*wave;
-      }else{
-        const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
-        const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
-        value=221+18*cloud-87*seam+31*ridge;
-        relief+=33*scales-41*seam; rough=187+48*seam-41*ridge;
-        blue=13*wave; glow=family==='chitin'?seam*line(rib,.29)*104:0;
-      }
+      const scales=Math.cos(6*u+2.1*Math.abs(Math.sin(v*4))+.22*cloud);
+      const seam=line(1+scales,.19), ridge=line(scales+.71,.25);
+      value=221+18*cloud-87*seam+31*ridge;
+      relief+=33*scales-41*seam; rough=187+48*seam-41*ridge;
+      blue=13*wave; glow=family==='chitin'?seam*line(rib,.29)*104:0;
     }else{
       // Staggered chamfered access panels, inset bolt heads and polished edges.
       const row=y>>6, px=(x+[0,43,78,22][row])%256;
@@ -102,7 +97,7 @@ function bake(family){
     surface[i]=byte(relief+grain*6);surface[i+1]=byte(rough+grain*11);
     surface[i+2]=byte(metal);surface[i+3]=byte(glow);
   }
-  return {normal:normalFromHeight(surface,size,ornate?.0026:mechanical?.004:.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
+  return {normal:normalFromHeight(surface,size,family==='opal'?.0018:ornate?.0026:mechanical?.004:.012,family+' · normal'),color:texture(pigment,family+' · albedo',true),detail:texture(surface,family+' · relief / roughness / metal / glow')};
 }
 
 // Triplanar projection blends across the curved flanks without a UV seam.
@@ -154,11 +149,21 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
   if(inlaid) m.envMapIntensity=alloy?.95:.64;
   const weathered=family==='armour'||family==='salvage';
   const luminous=family==='opal';
+  if(luminous){
+    m.envMapIntensity=alloy?.88:glass?.38:.62;
+    if(alloy){m.metalness=.83; m.roughness=.28;}
+    else {
+      m.iridescence=glass?.35:.74;
+      m.iridescenceIOR=1.36;
+      m.iridescenceThicknessMinimum=220;
+      m.iridescenceThicknessMaximum=390;
+    }
+  }
   const city=family==='night', iridescent=family==='elytra';
   if(reliefOnly){
     m.roughness=base.roughness; m.metalness=base.metalness; m.envMapIntensity=base.envMapIntensity;
   }
-  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'');
+  m.customProgramCacheKey=()=>base.customProgramCacheKey()+(city?'-city':iridescent?'-elytra':'-fleet-v3')+(eye?'-iris':'')+(reliefOnly?'-normal':'')+(volume?'-occlusion':'')+(cockpit?'-canopy':'')+(helmet?'-helmet':'')+(weathered?'-weathered':'')+(inlaid?'-inlay':'')+(luminous?'-opal':'');
   m.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile(shader,renderer);
     if(volume)shadeHull(shader,volume);
@@ -166,7 +171,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
     if(eye)shader.uniforms.irisDecal={value:eye};
     Object.assign(shader.uniforms,{
       pigmentTile:{value:tiles.color},finishTile:{value:tiles.detail},tileScale:{value:scale},
-      coating:{value:dimensions[family]?1:glass?(luminous?.67:.08):alloy&&!luminous&&family!=='chitin'?.44:1},
+      coating:{value:luminous?(alloy?.12:glass?.52:1):dimensions[family]?1:glass?.08:alloy&&family!=='chitin'?.44:1},
       veinColor:{value:new T.Color(({night:0xffe6bc,foliage:0xb6ffa5,chitin:0xb6fc46,opal:0x9feaff})[family]??0x84e8ff)}
     });
     shader.vertexShader='varying vec3 hullP; varying vec3 hullN;\n'+shader.vertexShader.replace(
@@ -200,6 +205,7 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
         vec3 weights=pow(abs(hullN),vec3(5.0));
         weights/=max(dot(weights,vec3(1.0)),0.00001);
         vec3 sampleAt=hullP*tileScale+vec3(.183,.27,.12);
+        ${luminous?'sampleAt=vec3(hullP.x,abs(hullP.y),abs(hullP.z))*tileScale;':''}
         ${inlaid?'sampleAt.z=hullP.z*tileScale;':''}
         vec4 finishData=projectHull(finishTile,sampleAt,weights);
         vec4 paint=projectHull(pigmentTile,sampleAt,weights);
@@ -252,6 +258,24 @@ function coat(base,layer,tiles,[family,scale,roughness,metalness],eye,reliefOnly
           totalEmissiveRadiance+=vec3(.008,.045,.036)*sin(angle*3.14159);
         `:''}
         normal=fineNormal(sampleAt,hullN,coating);
+        ${luminous&&!alloy?`
+          vec3 toEye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+          float facing=clamp(dot(normal,toEye),0.,1.);
+          ${glass?`
+            // The core sits behind a dark rim. Its filaments stay in hull space.
+            float heart=pow(facing,16.);
+            float strands=smoothstep(.04,.23,finishData.a);
+            float corona=pow(1.-facing,4.);
+            diffuseColor.rgb*=vec3(.12,.21,.37);
+            totalEmissiveRadiance+=vec3(.012,.19,.53)*pow(facing,4.)
+              +vec3(.12,1.,1.4)*heart+vec3(.91,.82,.95)*heart*heart*heart
+              +vec3(.08,.47,.74)*(corona+strands);
+          `:`
+            float sheen=smoothstep(.15,.92,facing+.17*(paint.g-paint.r));
+            diffuseColor.rgb*=mix(vec3(1.37,.74,1.23),vec3(.89,1.16,1.),sheen);
+            totalEmissiveRadiance+=vec3(.19,.42,.71)*pow(1.-facing,3.);
+          `}
+        `:''}
         ${helmet?`
           if(onHelmet){
             normal=normalize(normalMatrix*hullN);

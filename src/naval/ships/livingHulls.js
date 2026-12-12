@@ -3,48 +3,8 @@ import { HullBuilder } from './geometry.js';
 import { paint, alloy, glass, lamp } from './materials.js';
 import { sweep, bead, vein } from './sculpt.js';
 
-const gold=alloy(0xdfbc80), nacre=alloy(0x9ca8d8), violet=glass(0x504677);
-const ice=lamp(0x96edff), core=lamp(0xe4ffff), prism=glass(0x589cc3);
 const bark=alloy(0xd19c68), moss=alloy(0x98603f), leaf=paint(0x96bd53);
 const sap=lamp(0x87edb2), jade=glass(0x236e4c);
-
-export function buildAura(materials){
-  const b=new HullBuilder(materials);
-  sweep(b,violet,[[-1.42,0,0,.005],[-.91,0,0,.145,.12],[-.42,0,0,.08],[.1,0,0,.165],[.62,0,0,.08],[1.08,0,0,.145,.11],[1.46,0,0,.004]],40);
-  for(const s of [-1,1]){
-    // Recurved fore vanes frame a genuine opening on either side of the hull.
-    const bow=[[-.05,0,0,.03],[.42,.02,s*.17,.052,.044],[.72,.05,s*.33,.095,.063],[1.08,.04,s*.29,.085,.044],[1.55,0,s*.14,.05,.024],[1.84,0,s*.064,.001]];
-    sweep(b,nacre,bow);
-    sweep(b,prism,bow.map(([x,y,z,w,h])=>[x,y+(h??w)*.66,z,w*.73,w*.42]));
-    vein(b,gold,bow.map(([x,y,z,w,h])=>[x,y,z+s*w]),.009);
-    sweep(b,nacre,[[.34,0,s*.10,.01],[.69,.035,s*.14,.044],[.84,.045,s*.29,.025],[.94,.04,s*.3,.001]]);
-    for(const t of [-1,1]){
-      const sail=[[-1.75,t*.31,s*.31,.001],[-1.39,t*.27,s*.27,.062,.047],[-1.03,t*.14,s*.23,.115,.084],[-.72,t*.05,s*.15,.093,.057],[-.15,0,s*.035,.001]];
-      sweep(b,t>0?prism:violet,sail,28);
-      vein(b,nacre,sail.map(([x,y,z,w,h])=>[x,y+t*(h??w),z]),.012);
-      vein(b,ice,sail.map(([x,y,z,w])=>[x,y,z+s*w]),.005);
-      sweep(b,nacre,[[-1.21,t*.39,s*.4,.001],[-.92,t*.32,s*.32,.066,.056],[-.64,t*.12,s*.2,.062],[-.16,0,0,.001]]);
-    }
-    vein(b,gold,[[-1.25,0,s*.04],[-.92,.1,s*.09],[-.42,.07,s*.04],[.09,.135,s*.12],[.57,.06,s*.04],[1.11,.1,s*.1],[1.44,0,0]],.01);
-    sweep(b,nacre,[[-1.52,0,0,.001],[-.82,.013,s*.064,.069,.094],[-.26,0,s*.044,.045],[.07,0,s*.124,.012]]);
-    vein(b,gold,[[-1.48,0,0],[-.79,.106,s*.069],[-.36,.063,s*.033],[.04,.148,s*.081]],.008);
-    for(const t of [-1,1]){
-      vein(b,ice,[[.39,t*.01,s*.16],[.73,t*.043+.047,s*.31],[1.06,t*.033+.04,s*.295],[1.52,.012,s*.14]],.004);
-      vein(b,nacre,[[-1.32,t*.265,s*.27],[-1.02,t*.2,s*.24],[-.78,t*.109,s*.19],[-.37,t*.055,s*.093]],.009);
-    }
-    b.exhaust([-1.16,0,s*.083],.084,.65,new T.Color(0x81dfff));
-  }
-  for(const [x,r] of [[.105,.34],[-.13,.263]]){
-    for(const [mat,offset,width] of [[nacre,0,.018],[ice,.019,.006],[gold,-.019,.004]])
-      b.add(mat,new T.TorusGeometry(r+offset,width,8,64).rotateY(Math.PI/2).translate(x,0,0));
-  }
-  for(const [x,r] of [[.1,.145],[-.84,.077],[1.07,.064]]){
-    bead(b,prism,[x,.075,0],r*1.35,r,r);
-    bead(b,ice,[x,.075+r*.67,0],r,r*.49,r*.77);
-    bead(b,core,[x,.075+r*1.1,0],r*.43,r*.13,r*.36);
-  }
-  return b.finish('Aura-Ω');
-}
 
 export function buildArboris(materials){
   const b=new HullBuilder(materials);
