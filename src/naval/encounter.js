@@ -176,6 +176,7 @@ export const isProp = contact => !!contact && Object.hasOwn(PROPS, contact.kind)
 export const isPinned = contact => isProp(contact) && contact.pinned === true;
 // The look of a star, a planet or a nebula (its colours and surface), chosen by the Keeper.
 export const PROP_LOOKS = {
+  wreck: Object.fromEntries(['corvette',...Object.keys(MODEL_TYPES).filter(id=>id!=='corvette')].map(id=>[id,MODEL_TYPES[id].label])),
   scrap:{debris:'Restos de casco',cargo:'Carga a la deriva',solar:'Satélite roto'},
   star: { yellow: 'Amarilla', red: 'Enana roja', blue: 'Gigante azul', white: 'Enana blanca' },
   planet: { rocky: 'Rocoso', gas: 'Gigante gaseoso', ice: 'Helado', ocean: 'Oceánico', lava: 'Volcánico', desert: 'Desértico' },

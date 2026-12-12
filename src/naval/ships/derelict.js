@@ -92,7 +92,7 @@ function relic(b) {
 
 // A single draw for all fragments. Each vertex carries its shard's centre
 // and phase. The whole cloud stays local to the Keeper's transform.
-function fragments(sky){
+export function fragments(sky){
   const b=new HullBuilder({}), centres=[];
   const seed=n=>Math.abs(Math.sin(n*76.831+35.07)*1741.07)%1;
   for(let i=0;i<88;i++){

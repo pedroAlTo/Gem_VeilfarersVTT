@@ -50,3 +50,21 @@ test('los acabados Solari comparten mapas de 1024 y el Predador usa su propio me
   }
   assert.ok(!a.inlayMetal.value.equals(c.inlayMetal.value));
 });
+
+test('la destrucción conserva el diseño sin alterar el casco original ni duplicar los restos',t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const live=fleet.contact('predator').getObjectByName('paint').geometry.attributes.position;
+  const before=live.array.slice();
+  const wreck=fleet.contact('wreck:predator'),other=fleet.contact('wreck:predator');
+  assert.deepEqual(live.array,before);
+  assert.equal(wreck.getObjectByName('plume'),undefined);
+  assert.equal(wreck.getObjectByName('drift').geometry,other.getObjectByName('drift').geometry);
+  const hull=wreck.getObjectByName('alloy').geometry;
+  assert.equal(hull,other.getObjectByName('alloy').geometry);
+  assert.notEqual(hull,fleet.contact('wreck:gloria').getObjectByName('alloy').geometry);
+  assert.equal(fleet.contact('wreck').getObjectByName('alloy').geometry,
+    fleet.contact('wreck:corvette').getObjectByName('alloy').geometry);
+  assert.ok(hull.attributes.position.array.every(Number.isFinite));
+  assert.equal(hull.attributes.position.count,hull.attributes.color.count);
+});

@@ -396,7 +396,7 @@ function settleDamage({ n, ship, action }) {
 export function wreck(n, contact) {
   const name = contact.name;
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
-  Object.assign(contact, { kind: 'wreck', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
+  Object.assign(contact, { kind: 'wreck', look: validLook('wreck',contact.model) ? contact.model : 'corvette', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
   for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected', 'side']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
   if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }

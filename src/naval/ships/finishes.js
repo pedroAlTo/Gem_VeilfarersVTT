@@ -289,11 +289,12 @@ export function fleetFinishes(){
       const profile=profiles[kind.split(':')[0]];
       if(!profile)return model;
 
-      const debris=kind==='wreck'||kind==='hulk';
+      const debris=kind.split(':')[0]==='wreck'||kind==='hulk';
       const volume=debris?null:hullLight(model);
       if(volume)volumes.add(volume.texture);
       const replacements=new Map();
       model.traverse(mesh=>{
+        if(mesh.name==='drift')return;
         if(kind==='celeste'&&mesh.name==='clear'){
           mesh.material=mesh.material.clone();
           mesh.material.opacity=.085;

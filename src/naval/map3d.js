@@ -235,7 +235,8 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (m?.userData.key !== key) {
         if (m) ships.remove(m);
         m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
-        if (key === 'derelict') m.getObjectByName('drift').onAfterRender=driftFrame;
+        const drift=m.getObjectByName('drift');
+        if (drift) drift.onAfterRender=driftFrame;
       }
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;

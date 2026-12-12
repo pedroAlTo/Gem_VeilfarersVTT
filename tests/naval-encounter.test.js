@@ -537,6 +537,7 @@ test('a Casco 0 la nave enemiga explota y deja chatarra espacial fija, que ya no
   run('edit',{contactId:fighter.id,patch:{hull:0}});
   const debris=current().contacts.find(c=>c.id===fighter.id);
   assert.equal(debris.kind,'wreck'); assert.equal(debris.size,0.5);
+  assert.equal(debris.look,'fighter'); assert.equal(debris.model,undefined);
 });
 
 test('atacar desde la ficha como con un token 2D: arma, Normal / Ventaja / Desventaja y disparo', async () => {
