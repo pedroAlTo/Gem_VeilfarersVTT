@@ -18,27 +18,48 @@ function arch([x,w,y,h], u, offset=0) {
   return [x,y+(h+offset)*Math.cos(a),(w+offset)*Math.sin(a)];
 }
 
-// Weld the rows so highlights travel across the windscreen. The frame follows
-// the same surface, including its taper, instead of intersecting it with rods.
+// Keep each station and its trim fixed. Fit the longer runs of glass with
+// cubic Hermite arcs, using slopes in X because the hoops are unevenly spaced.
+const slopes = hoops.map((_,i) => {
+  const a=hoops[Math.max(0,i-1)], b=hoops[Math.min(hoops.length-1,i+1)];
+  return b.map((v,k)=>(v-a[k])/(b[0]-a[0]));
+});
+const glazingRows = hoops.flatMap((row,i) => {
+  const start={row, slope:slopes[i], trim:i%2===0};
+  const next=hoops[i+1];
+  if (!next || next[0]-row[0]<.1) return [start];
+  const dx=next[0]-row[0];
+  const mid=row.map((v,k)=>(v+next[k])*.5 + dx*(slopes[i][k]-slopes[i+1][k])/8);
+  const slope=row.map((v,k)=>1.5*(next[k]-v)/dx - .25*(slopes[i][k]+slopes[i+1][k]));
+  return [start,{row:mid,slope}];
+});
+
+// Derive the glass normal from the longitudinal and arch tangents. The
+// reflection is symmetric even at the sill, where half the triangles end.
 function glazing(b) {
-  const vertices=[], indices=[], segments=28;
-  for (const [j,row] of hoops.entries()) {
-    const last=j===hoops.length-1;
+  const vertices=[], normals=[], indices=[], segments=28;
+  for (const [j,{row,slope,trim}] of glazingRows.entries()) {
+    const last=j===glazingRows.length-1;
     for (let i=0;i<=segments;i++) {
       const n=vertices.length/3, prev=n-segments-1;
       vertices.push(...arch(row,i/segments));
+      const angle=(i/segments-.5)*Math.PI;
+      const tangent=new T.Vector3(...arch(slope,i/segments));
+      const arc=new T.Vector3(0,-row[3]*Math.sin(angle),row[1]*Math.cos(angle));
+      normals.push(...arc.cross(tangent).normalize().toArray());
       if (i && j) indices.push(prev-1,prev,n,prev-1,n,n-1);
-      if (!i || ![0,2,4,6,8,hoops.length-1].includes(j)) continue;
+      if (!i || !trim) continue;
       const end=!j || last, width=end?.009:.0018;
       const edge=(u,s)=>{
         const [x,y,z]=arch(row,u/segments,end?.004:.0014);
-        return [x+s*width,y,z];
+        const [,dy,dz]=arch(slope,u/segments);
+        return [x+s*width,y+s*width*dy,z+s*width*dz];
       };
       b.plate(end?frame:brass,[edge(i-1,-1),edge(i,-1),edge(i,1),edge(i-1,1)],[0,1,0]);
     }
     if (!j) continue;
     for (const side of [-1,1]) {
-      const pt=(k,u)=>arch(hoops[k],side>0?1-u:u,.003);
+      const pt=(k,u)=>arch(glazingRows[k].row,side>0?1-u:u,.003);
       const band=(finish,start,end)=>b.plate(finish,
         [pt(j-1,start),pt(j,start),pt(j,end),pt(j-1,end)],[0,1,side]);
       band(seal,0,.051);
@@ -50,7 +71,7 @@ function glazing(b) {
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);
-  geometry.computeVertexNormals();
+  geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
   b.add(amber,geometry);
 }
 

@@ -15,6 +15,29 @@ const wingSections = [
   [1.227,-.038,-.257,-.287,-.094,.012],
 ];
 
+// A continuous tangent from the steel leading edge into the painted skin.
+// The stripe changes material without introducing a ridge. Keep the rear
+// bevel and flap sharp. Reversing the underside also mirrors the winding.
+function wingSkin(b, vertex, finishes, side, face) {
+  const points=[0,1].map(k=>finishes.map((_,j)=>new T.Vector3(...vertex(k,j,face))));
+  const normals=points.map(row=>row.map((p,j)=>{
+    const span=points[1][j].clone().sub(points[0][j]);
+    const chord=j===0 ? new T.Vector3(0,face,0)
+      : j>=4 ? row[5].clone().sub(row[4])
+      : p.clone().sub(row[j-1]).normalize().add(row[j+1].clone().sub(p).normalize());
+    return chord.cross(span).normalize().multiplyScalar(face*side);
+  }));
+  for (let j=0;j<5;j++) {
+    const corners=[[0,j],[0,j+1],[1,j+1],[1,j]];
+    const g=new T.BufferGeometry();
+    g.setFromPoints(corners.map(([k,t])=>points[k][t]));
+    g.setAttribute('normal',new T.Float32BufferAttribute(corners.flatMap(([k,t])=>normals[k][t].toArray()),3));
+    g.setIndex(face===side ? [0,1,2,0,2,3] : [0,2,1,0,3,2]);
+    b.add(finishes[j],g);
+  }
+  b.plate(finishes[5],[vertex(0,5,face),vertex(0,6,face),vertex(1,6,face),vertex(1,5,face)],[0,face,0]);
+}
+
 export function wing(b, side) {
   for (let i=1;i<wingSections.length;i++) {
     const tip=i>6;
@@ -36,8 +59,7 @@ export function wing(b, side) {
       return [x,y+face*h*rise,side*z];
     };
     for(const face of [-1,1]){
-      cross.forEach((finish,j)=>b.plate(finish,
-        [vertex(0,j,face),vertex(0,j+1,face),vertex(1,j+1,face),vertex(1,j,face)],[0,face,0]));
+      wingSkin(b,vertex,cross,side,face);
       // Interpolate on the same ruled panel for seams, chevrons and lights.
       const surface=(k,t,off=.002)=>{
         const along=j=>new T.Vector3(...vertex(j,4,face)).lerp(new T.Vector3(...vertex(j,5,face)),t);
