@@ -192,16 +192,25 @@ const SCREENS = [
     });
     await wait(page, 4500);
   }],
+  ['Naval · editar nave de la tripulación', async page => {
+    await tryClick(page, 'button[data-nav="list"]', 400);
+    await tryClick(page, '.nv-sel.own button[data-nav="editing"]', 700);
+  }],
   ['Naval · nave enemiga', async page => {
+    await tryClick(page, '.nv-sel.own button[data-nav="principal"]', 400);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('veil:naval-select', { detail: { id: 'skarrh' } })));
     await wait(page, 900);
   }],
   ['Naval · editar', async page => { await tryClick(page, '.nv-sel button[data-nav="editing"]', 700); }],
   ['Naval · lista', async page => {
-    await tryClick(page, '.nv-sel button[data-nav="editing"]', 400);
+    await tryClick(page, '.nv-sel button[data-nav="principal"]', 400);
     await tryClick(page, 'button[data-nav="list"]', 700);
+    await tryClick(page, '[data-list="fleet"] > summary', 500);
   }],
-  ['Naval · añadir nave', async page => { await tryClick(page, 'button[data-nav="addShip"]', 1200); }],
+  ['Naval · añadir nave', async page => {
+    await tryClick(page, '.nv-sel button[data-nav="editing"]', 400);
+    await tryClick(page, 'button[data-nav="addShip"]', 1200);
+  }],
   ['Naval · jugador', async page => {
     await closeDialogs(page);
     await page.evaluate(() => { const s = window.__s, t = s.state.tokens.find(x => /Harker/.test(x.name)); s.update({ userRole: 'player', claimedTokenId: t.id }); });
@@ -232,7 +241,7 @@ async function sweep(browser, url, lang) {
 }
 
 const url = await startServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 let failed = false;
 const report = {};
 try {

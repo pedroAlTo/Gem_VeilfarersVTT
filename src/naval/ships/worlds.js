@@ -1,0 +1,73 @@
+import * as T from 'three';
+import { terrain, noise, pixels } from './regolith.js';
+import { normalFromHeight } from './normalMaps.js';
+
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=T.MathUtils.smoothstep;
+function mix(color,a,b,t){
+  const k=clamp(t);
+  for(let j=0;j<3;j++)color[j]=a[j]+k*(b[j]-a[j]);
+}
+
+export function worldMaps(kind) {
+  const w=768,h=w/2;
+  const color=new Uint8ClampedArray(w*h*4), heights=new Uint8ClampedArray(w*h*4);
+  const clouds=kind==='ocean'?new Uint8ClampedArray(w*h*4):null;
+  const fire=kind==='lava'?new Uint8ClampedArray(w*h*4):null;
+  const c=[0,0,0];
+  for(let j=0;j<h;j++){
+    const lat=Math.PI*((j+.5)/h-.5),r=Math.cos(lat), y=Math.sin(lat);
+    for(let i=0;i<w;i++){
+      const a=i/w*2*Math.PI,x=r*Math.cos(a),z=r*Math.sin(a),k=4*(j*w+i);
+      const continental=terrain(x,y,z,2.2,15,7);
+      const detail=terrain(x,y,z,17,29,4);
+      const ridge=Math.abs(detail-.5);
+      let elevation=continental*.48+ridge*.7;
+      if(kind==='gas'){
+        // A broad equatorial haze and finer counter-flowing jet streams.
+        const latBand=y+.022*(continental-.5)+.011*(detail-.5);
+        const bands=noise(12*latBand,9,15)*.64+noise(64*latBand,5,8)*.21
+          +noise(175*latBand,3,8)*.08+.07*detail;
+        mix(c,[154,105,66],[255,238,199],bands+.16-.25*Math.abs(y));
+        mix(c,c,[101,130,148],smooth(Math.abs(latBand),.58,1)*.86);
+        mix(c,c,[255,242,214],.59*(1-smooth(Math.abs(latBand),.025,.138)));
+      }else if(kind==='ocean'){
+        const land=continental+.09*(detail-.5);
+        if(land>.535){
+          mix(c,[32,84,64],[185,160,103],(land-.53)*5+ridge*2);
+          mix(c,c,[230,230,210],smooth(land+ridge*.36,.76,.84));
+        }else{
+          mix(c,[4,17,48],[17,93,145],smooth(land,.23,.54));
+          mix(c,c,[48,194,182],smooth(land,.503,.537));
+          elevation=.17;
+        }
+        mix(c,c,[224,237,251],smooth(Math.abs(y)+.14*(detail-.5),.91,.99));
+        const water=terrain(x+detail*.07,y*1.65,z+detail*.05,3.8,37);
+        clouds[k]=235;clouds[k+1]=244;clouds[k+2]=255;
+        clouds[k+3]=221*smooth(water,.49,.73);
+      }else if(kind==='lava'){
+        const crack=Math.abs(terrain(x,y,z,3.8,6)-.48+ridge*.087);
+        const heat=.58*Math.exp(-crack*39)+.74*Math.exp(-crack*195);
+        mix(c,[15,12,22],[106,78,67],detail+continental*.31-.24);
+        fire[k]=310*heat;fire[k+1]=142*heat**1.8;fire[k+2]=36*heat**3;fire[k+3]=255;
+        elevation-=.19*heat;
+      }else if(kind==='ice'){
+        const fault=Math.abs(terrain(x,y,z,5,21)-.485);
+        mix(c,[24,69,105],[222,248,255],continental*1.5+ridge-.17);
+        mix(c,c,[29,111,161],.86*Math.exp(-fault*73));
+        elevation+=Math.min(.18,4*fault);
+      }else if(kind==='desert'){
+        const sand=.5+.5*Math.sin(170*y+44*continental+3*detail);
+        mix(c,[100,37,29],[247,190,115],continental*1.7-.41+ridge+.09*sand);
+        elevation+=sand*.043;
+      }else{
+        mix(c,[43,35,41],[199,177,142],continental*1.42+detail*.55-.49);
+        mix(c,c,[101,74,63],.57*Math.exp(-ridge*22));
+      }
+      color[k]=c[0];color[k+1]=c[1];color[k+2]=c[2];color[k+3]=255;
+      heights[k]=255*elevation;
+    }
+  }
+  return {map:pixels(color,w,h), normalMap:kind==='gas'?null:normalFromHeight(heights,w,.006,kind,h),
+    clouds:clouds&&pixels(clouds,w,h),glow:fire&&pixels(fire,w,h)};
+}

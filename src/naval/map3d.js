@@ -1,20 +1,23 @@
+import { LIMIT } from './pose.js';
+import { setWreckEnergy } from './ships/wreckEnergy.js';
+import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
-import { flightPoses } from './formation.js';
+import { arcSector, dragRange, flightPoses, distanceLabel } from './formation.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { boundaries, layoutEncounter } from './layout.js';
+import { sceneBoundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, bandLabel, MODEL_TYPES, sideOf } from './encounter.js';
+import { ARCS, BANDS, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
 const sized = size => Number.isFinite(size) && size > 0 ? size : 1;
 // Where the name of each scene element floats, above a model of scale 1.
-const LIFT = { beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
-function trace(points, color, opacity, dashed = false) {
-  const opt = { color, transparent: true, opacity, depthWrite:false };
+const LIFT = { derelict: 1.65, beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
+function trace(points, color, opacity, dashed = false, toneMapped = true) {
+  const opt = { color, transparent: true, opacity, depthWrite:false, toneMapped };
   const mat = dashed ? new T.LineDashedMaterial({ ...opt,dashSize:.18,gapSize:.13 }) : new T.LineBasicMaterial(opt);
   const line=new T.Line(new T.BufferGeometry().setFromPoints(points),mat);
   if (dashed) line.computeLineDistances();
@@ -40,20 +43,43 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   own.add(ownBody);
   const scene=new T.Scene(), ships=new T.Group(), marks=new T.Group();
   ships.add(own); scene.add(ships,marks);
-  scene.add(new T.HemisphereLight(0xc8deff,0x554157,2));
-  const sun=new T.DirectionalLight(0xffe0b7,3);sun.position.set(3,8,6);scene.add(sun);
-  const rim=new T.DirectionalLight(0x919cff,2);rim.position.set(-6,3,-8);scene.add(rim);
+  const lighting = lightFleet(scene, renderer);
   // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
-  const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
+  // Allow an overview of the entire flight volume, including ships at either altitude limit.
+  const orbital=new T.PerspectiveCamera(39,1,.1,12*LIMIT), top=new T.OrthographicCamera(-15,15,10,-10,.1,4*LIMIT);
   const focus=new T.Vector3(-3.5,0,1.5);
   orbital.position.set(-1.4,10.4,17.3);
   const controls=new OrbitControls(orbital,renderer.domElement);
-  controls.target.copy(focus);controls.minDistance=5; controls.maxDistance=40;controls.maxPolarAngle=Math.PI*.48;controls.update();
-  top.position.set(focus.x,35,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
+  controls.target.copy(focus);controls.minDistance=5; controls.maxDistance=6*LIMIT;controls.maxPolarAngle=Math.PI*.48;controls.update();
+  top.position.set(focus.x,2*LIMIT,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
+  // Separate camera states so inspection never overwrites the overhead framing.
+  // Flight handles claim ship drags in capture phase before either camera sees them.
+  const overhead=new OrbitControls(top,renderer.domElement);
+  overhead.target.copy(focus);
+  overhead.enableRotate=false;
+  overhead.mouseButtons.LEFT=T.MOUSE.PAN;
+  overhead.touches.ONE=T.TOUCH.PAN;
+  overhead.touches.TWO=T.TOUCH.DOLLY_PAN;
+  overhead.minZoom=.04;
+  overhead.maxZoom=10;
+  overhead.zoomToCursor=true;
+  overhead.update();
+  overhead.enabled=false;
+  // Labels sit above the canvas. Scrolling over a name should still zoom the map.
+  labels.addEventListener('wheel',e=>{
+    e.preventDefault();
+    renderer.domElement.dispatchEvent(new WheelEvent('wheel',e));
+  },{passive:false});
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map();
-  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,onPick,onDrop});
+  // The ruler of a drag measures the miniature against its counterpart, where it would land.
+  const measure=(id,pose)=>{
+    if(!data) return null;
+    const r=dragRange(data.n,id,pose,data.target);
+    return r && {...r,name:r.id==='own'?data.ship.name:data.n.contacts.find(c=>c.id===r.id)?.name||''};
+  };
+  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,idleFrame:driftFrame,onPick,onDrop,measure});
   let inspecting = false;
   // The target of the attack being prepared (user request): a reticle under it and a line of fire
   // from the shooter, green when the picked weapon reaches it and red when it does not.
@@ -82,7 +108,8 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   }
   function followTarget() {
     const offset = orbital.position.clone().sub(controls.target);
-    controls.target.fromArray(layout.center);
+    // Inspect the selected miniature even when it cannot be attacked (e.g. a wreck).
+    controls.target.fromArray(layout.points.get(data.selected) || layout.center);
     orbital.position.copy(controls.target).add(offset);
     controls.update();
   }
@@ -90,6 +117,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     flight.setEnabled(mode!=='detail');
     camera = mode === 'top' ? top : orbital;
     controls.enabled = camera === orbital;
+    overhead.enabled = camera === top;
     if ((mode === 'detail') !== inspecting) {
       inspecting = mode === 'detail';
       controls.minDistance = inspecting ? 1.9 : 5;
@@ -151,11 +179,25 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     boom.visible = age < 1;
     if (age < 1) invalidate(); else boomStarted = null;
   }
-  function render() {
+  // One low-frequency idle timer for all visible wrecks, creatures and stars.
+  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let driftTimer;
+  function driftFrame() {
+    if (gone || driftTimer !== undefined) return;
+    driftTimer=setTimeout(()=>{ driftTimer=undefined; invalidate(); }, 40);
+  }
+  // A shared frame clock keeps the disc and the arcs in step, even with
+  // a stationary camera. Cap the step after tab suspension or shader setup.
+  let starTime=0,previousFrame;
+  function render(now) {
     frame=0;if(gone || !data) return;
+    const elapsed=Math.min(250,now-(previousFrame??now));
+    previousFrame=now;
+    starTime+=elapsed*.001*(reducedMotion?.matches ? .25 : 1);
     if (boomStarted !== null) animateBoom();
     if (shots.active && shots.tick()) invalidate();
-    flight.tick();
+    const moving = flight.tick();
+    lighting.update(controls.target, camera === orbital && controls.getDistance() < 8, moving);
     trackAim();
     if (cloak.tick()) invalidate(); // a cloaked ship keeps shimmering
     renderer.render(scene,camera);
@@ -189,6 +231,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     });
   }
   function update(next) {
+    lighting.invalidate();
     const initialized = !!data;
     data=next;layout=layoutEncounter(next.n,next.target);
     const impact = next.n.impact;
@@ -215,9 +258,9 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     shells.clear();
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
       scale:(MODEL_TYPES[ownKind]?.shell ?? [2.04,.94,1.34]).map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
-    const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? ' · ✕ FUERA DE ALCANCE' : ' · ◎ OBJETIVO');
+    const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? (aimed.outOfArc ? ' · ✕ FUERA DE ARCO' : ' · ✕ FUERA DE ALCANCE') : ' · ◎ OBJETIVO');
     const aimedTone = aimed && (aimed.inRange === true ? ' aimed in' : aimed.inRange === false ? ' aimed out' : ' aimed');
-    label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),null,2.14*ownSize);
+    label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),'own',2.14*ownSize);
     let aimRadius = 2.1*ownSize;
     arcs('own',own,2.06*ownSize,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
@@ -228,7 +271,28 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (m?.userData.key !== key) {
         if (m) ships.remove(m);
         m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
+        const drift=m.getObjectByName('drift');
+        if (drift) drift.onAfterRender=driftFrame;
+        if(isWreck(c.kind)){
+          const energy=m.getObjectByName('residualEnergy');
+          const offset=(energy.id*.618)%4.7;
+          energy.onBeforeRender=()=>{
+            energy.material.uniforms.phase.value=reducedMotion?.matches ? .21 : (performance.now()*.001+offset)%4.7;
+            energy.material.uniformsNeedUpdate=true;
+          };
+          energy.onAfterRender=()=>{if(!reducedMotion?.matches)driftFrame();};
+        }
+        if(c.kind==='star'){
+          // Either part can be in view at the edge of the frame.
+          for(const name of ['photosphere','prominences']){
+            const part=m.getObjectByName(name);
+            const time=part.material.uniforms.time;
+            part.onBeforeRender=()=>{time.value=starTime;};
+            part.onAfterRender=driftFrame;
+          }
+        }
       }
+      if(isWreck(c.kind))setWreckEnergy(m,c.residualEnergy!==false);
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
       const k=sized(c.size);
@@ -242,7 +306,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
       const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:shell?shell[1]*k+.32:radius+.32;
-      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
+      const copy=c.name+(c.id===next.target?' · '+distanceLabel(next.n,'own',c.id):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
       const pick=c.pinned?null:c.id;
@@ -250,7 +314,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       if (isAimed) aimRadius = radius + .25;
       if (c.kind==='belt') label(copy,v([0,.9*k,15*k]),tone,pick,0,{id:c.id,body:m,keep:true});
       else label(copy+(isAimed?rangeText:''),m.position,tone+(isAimed?aimedTone:''),pick,lift);
-      items.push({id:c.id,kind:c.kind,object:m,pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
+      items.push({id:c.id,kind:c.kind,object:m,tentacles:models.tentacles(m),pose:poses.get(c.id),seq:c.flightSeq,beacon,wide:c.kind==='belt',canSelect:!c.pinned,slots,highlight:active,
         enemy:sideOf(c)==='hostile',scale:(shell||(small?[1.38,.71,1.23]:[1.82,.94,1.31])).map(n=>n*k)});
       if(!beacon) arcs(c.id,m,radius+.12,slots,active);
     }
@@ -263,16 +327,41 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       reticle.scale.setScalar(aimRadius);
     }
     flight.sync(items,next.movable || []);
-    const [x,,z]=layout.center;
-    boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
+    // The range bands, named, always around the ship whose weapons are shown (user request): with a
+    // weapon picked, its reach in green (amber where it is too close, with Disadvantage); otherwise
+    // every weapon of the selected ship, fainter. Each zone covers only its mount's arc.
+    const reach=next.reach, shooter=reach?.zones?.length ? layout.points.get(reach.from) : null;
+    const [x,,z]=shooter || layout.center, limits=sceneBoundaries(next.n), zones=shooter ? reach.zones : [], armed=!!reach?.armed;
+    const yaw=shooter ? poses.get(reach.from)?.yaw ?? 0 : 0;
+    // RingGeometry turns the other way once laid flat: world angle φ is θ = −φ.
+    const zone=(inner,outer,color,opacity,sector)=>{
+      const sweep=sector?[-sector[1],Math.PI/2]:[0,Math.PI*2];
+      const band=new T.Mesh(new T.RingGeometry(inner,outer,128,1,...sweep).rotateX(-Math.PI/2),
+        new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+      band.position.set(x,-.26,z);band.renderOrder=-1;marks.add(band);
+    };
+    for(const {bands:[low,high],mount} of zones){
+      const sector=arcSector(mount,yaw);
+      zone(low?limits[low-1]:0,limits[high],RANGE_TONE.in,armed?.1:.07,sector);
+      if(armed && low) zone(0,limits[low-1],RANGE_TONE.unknown,.06,sector);
+      if(sector) for(const a of sector) marks.add(trace([v([x,-.24,z]),v([x+Math.cos(a)*limits[high],-.24,z+Math.sin(a)*limits[high]])],RANGE_TONE.in,armed?.55:.3,true,false));
+    }
+    limits.forEach((r,i)=>{
+      const inReach=zones.some(({bands})=>i>=bands[0] && i<=bands[1]), close=armed && !inReach && zones.some(({bands})=>i<bands[0]);
+      marks.add(trace(ring(x,-.24,z,r),inReach?RANGE_TONE.in:close?RANGE_TONE.unknown:i===1?0x749da4:0x9186b7,inReach?(armed?.7:.45):close?.5:i===1?.38:.22,false,!zones.length));
+      // Range bands are Corebook terms: they stay in English in both languages.
+      label(BANDS[i],v([x,-.24,z+r]),'band'+(inReach?' reach':close?' close':''));
+      labels.lastChild.dataset.noI18n='';
+    });
     if (inspecting) followTarget();
     invalidate();
   }
   function lost(e){e.preventDefault();onLoss();}
 
   renderer.domElement.addEventListener('webglcontextlost',lost);
+  overhead.addEventListener('change',invalidate);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
-    dispose(){gone=true;flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
+    dispose(){gone=true;clearTimeout(driftTimer);lighting.dispose();flight.dispose();cancelAnimationFrame(frame);ro.disconnect();overhead.dispose();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships);reticle.traverse(o=>o.geometry?.dispose());reticleMat.dispose();fireLine.geometry.dispose();fireLine.material.dispose();cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }

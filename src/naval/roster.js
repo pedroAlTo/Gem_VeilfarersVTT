@@ -1,7 +1,9 @@
-import { MODEL_TYPES, PROPS, publicEncounter, withScenery, sideOf, SHIP_SIDES } from './encounter.js';
+import { rosterVitals } from './vitals.js';
+import { visibleModel } from './shipCatalog.js';
+import { crewEvasion, MODEL_TYPES, PROPS, publicEncounter, withScenery, sideOf, SHIP_SIDES } from './encounter.js';
 import { escapeHTML as esc, notify } from '../ui.js';
 
-export function navalRoster(map,ship,keeper){
+export function navalRoster(map,ship,keeper,tokens=[]){
   if(!map?.naval)return '';
   const n=keeper?withScenery(map.naval):publicEncounter(map.naval);
   const ships=n.contacts.filter(c=>c.kind==='ship');
@@ -10,14 +12,17 @@ export function navalRoster(map,ship,keeper){
   function row(c,stored=false){
     const own=c.id==='own';
     const kind=own?'Tripulación':c.kind==='ship'?SHIP_SIDES[sideOf(c)]:PROPS[c.kind];
-    const label=MODEL_TYPES[c.model]?.label;
+    const label=own||c.kind==='ship'?MODEL_TYPES[visibleModel(c.model|| (own?'freighter':'corvette'))]?.label:'';
+    const stats=keeper && (own?ship:c.privateShip);
+    const glance=stats?.shieldArcs?rosterVitals(stats,own?crewEvasion(ship,n,tokens):stats.evasion):'';
     const action=(key,title)=>`<button type="button" class="hud-btn hud-btn-xs" data-fleet="${key}" aria-label="${title} · ${esc(c.name)}">${title}</button>`;
-    return `<div class="roster-token-card glass-panel" data-contact="${esc(c.id)}">
+    return `<div class="roster-token-card glass-panel nv-roster-contact" data-contact="${esc(c.id)}">
       <div class="roster-token-info" style="min-width:0;overflow-wrap:anywhere">
         <div class="roster-name">${esc(c.name)}</div>
-        <div class="roster-stats-row">${esc([kind,label,c.hidden?'Oculta':'',c.pinned?'Fijo':''].filter(Boolean).join(' · '))}</div>
+        <div class="roster-stats-row">${[kind,label,c.hidden?'Oculta':'',c.pinned?'Fijo':''].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>').join(' · ')}</div>
       </div>
       <div class="roster-card-actions">${stored?action('deploy','Desplegar'):action('select','Ver')+(keeper&&!own?action('reserve','Retirar'):'')}</div>
+      ${glance}
     </div>`;
   }
   return `<section class="roster-tokens-list" data-fleet-map="${esc(map.id)}" data-revision="${n.revision}">

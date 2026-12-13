@@ -8,14 +8,18 @@ import { network } from './networkManager.js';
 import { nextSpotlightRound, roundKey } from './combatState.js';
 import { shipWithChanges } from './starshipJump.js';
 import { audio } from './audioEngine.js';
-import { crewEvasion, hullLoss } from './naval/encounter.js';
+import { shipIcon } from './naval/vitals.js';
+import { modelOptions } from './naval/modelOptions.js';
+import { mountArc, fixedForward } from './naval/mountRules.js';
+import { recoverArcs, resolveHullHit } from './naval/hull.js';
+import { crewEvasion } from './naval/encounter.js';
 import {
   ARC_IDS, ARC_LABELS, ARC_NOTE, CLASS_ACTIONS, CLASS_ACTIONS_NOTE, CLASS_NOTE, DRIVE_MODES, ENGINEERING, ENGINEERING_NOTE,
-  HEAT_NOTE, HULL_BANDS, HULL_NOTE, HULL_STATES, MANEUVERS, MANEUVER_NOTE, MODULES_NOTE, MODULE_SLOTS, MOVE_NOTE,
+  HEAT_NOTE, hullBands, HULL_NOTE, HULL_STATES, MANEUVERS, MANEUVER_NOTE, MODULES_NOTE, MODULE_SLOTS, MOVE_NOTE,
   QUIRKS_NOTE, RANGE_BANDS, SENSOR_LOCK, SHIP_CLASSES, SHIP_SIZES, STATIONS, SYSTEMS, SYSTEMS_NOTE, WEAPONS_NOTE,
   applyClass, applyCatalog, shipEvasion, shipSheet,
 } from './starshipSheetData.js';
-import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, FAMILIES,
+import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, visibleModel, FAMILIES,
   familiesFor, scaleOf, mountRatingFor, weaponById, moduleById, shipById, MOUNT_RATINGS, validMountRating } from './naval/shipCatalog.js';
 // Where the Mount Rating comes from, when it is not the hull scale's: the book or the Keeper's choice.
 const mrNote = ship => { const book = shipById(ship.catalogId)?.mr, scale = mountRatingFor(ship.tier); return ship.mountRating === (book || scale) ? (book && book !== scale ? ' (según el libro)' : '') : ' (elegido a mano)'; };
@@ -110,11 +114,12 @@ export class StarshipManager {
       const list = SHIP_WEAPONS.filter(x => x.family === family);
       return list.length ? groupLine(family + (allowed.includes(family) ? '' : ' · no cabe en este Tier')) + list.map(x => opt(x.id, `${x.name} · ${x.damage || 'especial'} · ${x.range}`, x.id === book?.id, !allowed.includes(family) && x.id !== book?.id)).join('') : '';
     }).join('');
-    const arcs = MOUNT_ARCS.map(a => opt(a, a, a === w.arc)).join('');
+    const currentArc = mountArc(book || w, i, w.arc);
+    const arcs = MOUNT_ARCS.map(a => opt(a, a, a === currentArc)).join('');
     const stats = book ? `<span class="ss-weapon-book"><b>${esc(book.damage || '—')}</b> · ${esc(book.range)}${book.min && book.min !== 'Engagement' ? ' (mín. ' + esc(book.min) + ')' : ''} · ${esc(book.tags || '')} · <small>${esc(book.family)} · ${esc(book.source)}${book.hardpoints > 1 ? ' · ' + book.hardpoints + ' hardpoints' : ''}</small></span>`
       : `<div class="ss-weapon-stats">${[['range', 'Range'], ['damage', 'Damage'], ['tags', 'Tags']].map(([k, label]) => this.cell(`weapons.${i}.${k}`, w[k], label)).join('')}</div>`;
     return `<div class="ss-weapon"><div class="ss-weapon-name"><vf-select class="hud-select" data-ship-weapon="${i}" aria-label="Arma ${i + 1}">${options}</vf-select>
-        <vf-select class="hud-select ss-arc-select" data-ship-text="weapons.${i}.arc" aria-label="Arco">${opt('', 'Arco', !w.arc)}${arcs}</vf-select>
+        <vf-select class="hud-select ss-arc-select" data-ship-text="weapons.${i}.arc" aria-label="Arco" ${fixedForward(book || w)?'disabled':''}>${arcs}</vf-select>
         <button type="button" class="ss-x" data-act="remove" data-list="weapons" data-index="${i}" aria-label="Quitar arma">×</button></div>
       ${book ? '' : this.cell(`weapons.${i}.name`, w.name, 'Name')}${stats}</div>`;
   }
@@ -149,8 +154,8 @@ export class StarshipManager {
       <label class="ss-field"><small>Registry / Transponder</small>${this.text('registry', ship.registry, { label: 'Registry / Transponder' })}</label>
       <label class="ss-field"><small>Captain</small>${this.captainField(ship, crew)}</label>
       <label class="ss-field"><small>Modelo 3D</small>${keeper
-        ? `<vf-select class="hud-select" data-ship-model aria-label="Modelo 3D">${Object.entries(MODEL_TYPES).map(([id, m]) => opt(id, m.label + (m.file ? '' : ' · provisional'), id === ship.model)).join('')}</vf-select>`
-        : `<span class="ss-value">${esc(MODEL_TYPES[ship.model]?.label || '—')}</span>`}</label>
+        ? `<vf-select class="hud-select" data-ship-model aria-label="Modelo 3D">${modelOptions(ship.model)}</vf-select>`
+        : `<span class="ss-value">${esc(MODEL_TYPES[visibleModel(ship.model)]?.label || '—')}</span>`}</label>
       <label class="ss-field"><small>Home Port</small>${this.text('homePort', ship.homePort, { label: 'Home Port' })}</label>
       <label class="ss-field"><small>Tamaño en la mesa</small>${keeper
         ? `<vf-select class="hud-select" data-ship-size aria-label="Tamaño en la mesa">${SHIP_SIZES.map(z => `<option value="${z.value}" ${z.value === ship.size ? 'selected' : ''}>${z.label} ×${String(z.value).replace('.', ',')}</option>`).join('')}</vf-select>`
@@ -192,14 +197,16 @@ export class StarshipManager {
       ${note(ARC_NOTE)}</section>`;
 
     const damage = `<section class="ss-box">${title('Damage & Hull')}${note(HULL_NOTE)}
-      <ol class="ss-bands">${HULL_BANDS.map((band, i) => `<li style="--step:${i}"><b>${band.range}</b><small>${band.label}</small></li>`).join('')}</ol>
+      <ol class="ss-bands">${hullBands(ship).map((band, i) => `<li style="--step:${i}"><b>${band.range}</b><small>${band.label}</small></li>`).join('')}</ol>
       <div class="ss-track"><span>Hull</span><div class="ss-pips">${pips(ship.hull, ship.maxHull, 'hex')}</div></div>
       <div class="ss-track"><span>Heat</span><div class="ss-pips">${pips(ship.heat, Math.max(ship.heatCap, ship.heat), 'hex heat')}</div><em>${esc(HEAT_NOTE)}</em></div>
       ${keeper ? `<div class="ss-row"><label class="ss-mini">Max Hull ${this.number('maxHull', ship.maxHull, 10000, 'Max Hull')}</label><label class="ss-mini">Heat Cap ${this.number('heatCap', ship.heatCap, 10000, 'Heat Cap')}</label></div>` : ''}
+      ${keeper ? `<div class="ss-row"><label class="ss-mini">Major ${this.number('major', ship.major, 9999, 'Major')}</label><label class="ss-mini">Severe ${this.number('severe', ship.severe, 10000, 'Severe')}</label></div>` : ''}
       ${note(HULL_STATES)}
       ${keeper ? `<div class="ss-damage"><small>Daño entrante (tras Mount Rating)</small>
         <input id="naval_raw" class="hud-input ss-num" type="number" min="0" value="0" aria-label="Daño naval entrante">
         <vf-select id="naval_arc" class="hud-select">${ARC_IDS.map(a => `<option value="${a}">${ARC_LABELS[a]}</option>`).join('')}</vf-select>
+        <vf-select id="naval_type" class="hud-select" aria-label="Tipo de daño"><option value="physical">Physical</option><option value="energy">Energy</option><option value="void">Void</option><option value="neural">Neural</option></vf-select>
         <vf-select id="naval_system" class="hud-select"><option value="">Sin sistema declarado</option>${SYSTEMS.map(s => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join('')}</vf-select>
         <label class="hud-checkbox-label"><input type="checkbox" id="naval_critical"> Crítico</label>
         <button type="button" class="hud-btn hud-btn-danger" data-act="damage">Aplicar a esta nave</button></div>` : ''}</section>`;
@@ -259,10 +266,7 @@ export class StarshipManager {
     const silhouette = `<section class="ss-box">${title('Ship Silhouette')}<div class="ss-silhouette">
       <span class="ss-sil-label is-fore">Fore</span><span class="ss-sil-label is-aft">Aft</span><span class="ss-sil-label is-port">Port</span><span class="ss-sil-label is-stbd">Stbd</span>
       ${ARC_IDS.map(arcPips).join('')}
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-dasharray="3 4" opacity=".4"/>
-        ${[[-38, 38], [52, 128], [142, 218], [232, 308]].map(([a, b]) => { const p = d => [60 + 38 * Math.sin(d * Math.PI / 180), 60 - 38 * Math.cos(d * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
-          return `<path d="M ${p(a)} A 38 38 0 0 1 ${p(b)}" fill="none" stroke="currentColor" stroke-width="5"/>`; }).join('')}
-        <path d="M60 30 L74 80 L60 72 L46 80 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 40 L66 70 L60 66 L54 70 Z" fill="none" stroke="currentColor"/></svg>
+      ${shipIcon()}
       </div>${note('Shield arc diagram — mark Armor Slot damage per arc (Fore / Aft / Port / Stbd)')}</section>`;
 
     // A quirk of the Corebook d10 tables, or written by hand.
@@ -286,7 +290,7 @@ export class StarshipManager {
     const classes = `<section class="ss-box">${title('Ship Classes')}
       <div class="ss-table ss-classes-table"><span>Class</span><span>Tier</span><span>Hull</span><span>Slots/Arc</span><span>Heat</span><span>Evasion</span><span>MR</span>
       ${SHIP_CLASSES.map(c => `<span>${keeper ? `<button type="button" class="ss-link" data-act="class" data-class="${c.id}" title="Aplicar a la nave">${c.name}</button>` : c.name}</span><span>${c.tier}</span>
-        <span>${c.hull}</span><span>${c.slots ?? '—'}</span><span>${c.heat ?? '—'}</span><span>${c.evasion}</span><span>×${c.mr}</span>`).join('')}</div>
+        <span title="Major / Severe ${c.major}/${c.severe}">${c.hull}</span><span>${c.slots ?? '—'}</span><span>${c.heat ?? '—'}</span><span>${c.evasion}</span><span>×${c.mr}</span>`).join('')}</div>
       ${note(CLASS_NOTE)}${keeper ? '<p class="ss-note">Pulsa una clase para aplicar sus valores a la nave.</p>' : ''}</section>`;
 
     const cargo = `<section class="ss-box">${title('Cargo Hold')}${this.text('cargo', ship.cargo, { label: 'Cargo Hold', long: true })}</section>`;
@@ -326,7 +330,7 @@ export class StarshipManager {
       const i = Number(weapon ? el.dataset.shipWeapon : el.dataset.shipModule), rows = [...current[list]], old = rows[i] || {};
       const book = weapon ? weaponById(el.value) : moduleById(el.value);
       rows[i] = !book ? { ...old, id: '' } : weapon
-        ? { id: book.id, name: book.name, arc: old.arc || '', range: book.range, damage: book.damage, tags: book.tags }
+        ? { id: book.id, name: book.name, arc: mountArc(book, i, old.arc), range: book.range, damage: book.damage, tags: book.tags }
         : { id: book.id, name: book.name, slots: String(book.slots), type: book.type, status: old.status || 'Online' };
       return this.updateShip({ [list]: rows });
     }
@@ -342,6 +346,11 @@ export class StarshipManager {
     if (el.dataset.shipInt) {
       const value = Math.round(Number(el.value));
       if (!Number.isFinite(value) || value < 0 || value > Number(el.dataset.max)) { notify('Valor fuera de rango.', 'error'); return this.render(); }
+      if ((el.dataset.shipInt === 'major' && (value < 1 || value >= root.severe)) ||
+          (el.dataset.shipInt === 'severe' && value <= root.major)) {
+        notify('Severe debe superar a Major.', 'error');
+        return this.render();
+      }
       setPath(root, el.dataset.shipInt, value);
       if (el.dataset.shipInt === 'maxHull') root.hull = Math.min(root.hull, value);
       // Mount Rating follows the hull's scale when the Tier changes (Small ×1 · Standard ×2 · Capital ×3).
@@ -419,10 +428,9 @@ export class StarshipManager {
 
   endRound(ship, log) {
     nextSpotlightRound(store);
-    const arcs = { ...ship.shieldArcs };
-    ARC_IDS.forEach(arc => { arcs[arc] = Math.min(arcs.maxPerArc, arcs[arc] + 2); });
+    const arcs = recoverArcs(ship.shieldArcs, ship.plasmaArcs);
     const cooled = (ship.firedThisRound ? 0 : 1) + (ship.compensated ? 1 : 0);
-    this.updateShip({ shieldArcs: arcs, heat: Math.max(0, ship.heat - cooled), firedThisRound: false, visible: false, lockSpent: false });
+    this.updateShip({ shieldArcs: arcs, plasmaArcs: undefined, heat: Math.max(0, ship.heat - cooled), firedThisRound: false, visible: false, lockSpent: false });
     log('ROUND_RESET', 'End of ship round', `Arcs +2 (max ${arcs.maxPerArc}) · Heat −${cooled}.`);
     audio.playClockTick();
   }
@@ -432,11 +440,13 @@ export class StarshipManager {
     if (!Number.isFinite(raw) || raw < 0 || raw > 100000) { notify('Introduce un daño válido.', 'error'); return; }
     const arc = this.container.querySelector('#naval_arc').value, system = this.container.querySelector('#naval_system').value;
     const critical = this.container.querySelector('#naval_critical').checked;
-    const loss = hullLoss(Math.max(0, raw - ship.shieldArcs[arc]));
+    const type = this.container.querySelector('#naval_type').value;
+    const naval = store.getActiveMap()?.naval;
+    const { lost: loss, spent, severity, armor, line } = resolveHullHit(ship, arc, raw, type, '', naval);
     const systems = { ...ship.systems };
     if (critical && loss > 0 && system in systems) systems[system] = Math.max(0, systems[system] - 1);
-    this.updateShip({ shieldArcs: { ...ship.shieldArcs, [arc]: Math.max(0, ship.shieldArcs[arc] - raw) }, hull: Math.max(0, ship.hull - loss), systems });
-    notify(`Impacto naval · −${loss} Hull.`);
+    this.updateShip({ shieldArcs: { ...ship.shieldArcs, [arc]: ship.shieldArcs[arc] - spent }, hull: Math.max(0, ship.hull - loss), systems }, !!line);
+    notify(`Impacto naval · ${severity}${armor?' · Blindaje −1':''}${line?' · Ship of the Line −1':''} · −${loss} Hull.`);
   }
 
   async overheat() {
@@ -474,10 +484,13 @@ export class StarshipManager {
     } catch (e) { notify(e.message, 'error'); } finally { if (button.isConnected) button.disabled = false; }
   }
 
-  updateShip(partial) {
+  updateShip(partial, spendLine = false) {
     if (store.sessionRole === 'player') { notify('La nave la gestiona el Keeper.'); return; }
     const cur = store.state.starship, updated = shipWithChanges(cur, partial);
     if (!cur.heatCheckPending && updated.heatCheckPending) notify('Heat por encima del Cap: cada sistema pierde 1 Integrity. Selecciona al piloto y resuelve Instinct DC 15.', 'error');
-    store._beforeTacticalMutation('Update starship'); store.update({ starship: updated }); network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
+    store._beforeTacticalMutation('Update starship'); const map=store.getActiveMap();
+    const maps=spendLine && map?.naval ? store.state.maps.map(m=>m.id===map.id
+      ? {...m,naval:{...m.naval,lineHits:(m.naval.lineHits??0)+1,revision:m.naval.revision+1}} : m) : null;
+    store.update({ starship: updated, ...(maps?{maps}:{}) }); network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
   }
 }

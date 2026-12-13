@@ -14988,7 +14988,7 @@ Every ship is defined by a stat block that is easy to read and use at a glance. 
 
 The allocation lasts until combat ends. Once per combat, the Engineer may spend their station Action and mark 1 Stress to move one point to a different allocation. Remove all temporary allocation bonuses when combat ends.
 
-**Hull Integrity (Hull):** The ship's structural HP, on the Core Rules ship scale (a courier sits around 10, a line frigate around 30). At 0 Hull, the ship is **Dying** (see Damage Resolution, below).
+**Hull Integrity (Hull):** The ship's structural HP, on the Core Rules ship scale (a Courier has 9, a Line Frigate has 27). At 0 Hull, the ship is **Dying** (see Damage Resolution, below).
 
 **Armor Slots (per arc):** The ship's **shield array** provides its Armor Slots, organized in four firing arcs (Fore, Aft, Port, Starboard). A hit depletes the Slots of the arc it comes from before touching Hull. Arc Slots **regenerate 2 per arc at the end of each round**, up to their maximum; an Engineer can add to this. A ship with 0 Armor Slots in its stat block carries no shield array at all.
 
@@ -15023,15 +15023,19 @@ When an attack hits (Attack Roll ≥ Evasion), damage resolves in sequence:
 
 **Step 1, The Targeted Arc:** Damage strikes the **Armor Slots of the arc the attack comes from** (Fore, Aft, Port, or Starboard) and depletes them point for point. Shields flare; the ship is unharmed. Slots regenerate 2 per arc at the end of the round.
 
-**Step 2, Into the Hull:** Damage left over after the arc's Slots are gone reaches the Hull. Convert it to Hull loss with the ship-scale severity table from Core Rules Chapter 17:
+**Step 2, Into the Hull.** Read the HULL (M/S) column as Hull followed by the frame's Major and Severe Armor Thresholds. For example, **20 (6/12)** means 20 Hull, Major 6 and Severe 12. These thresholds already include the hull's scale. Never add Tier or MR to them.
 
-| HULL DAMAGE | HULL LOSS |
+If the arc absorbs everything, lose 0 Hull. Otherwise apply any further reductions and use Core Rules Chapters 10 and 17. For this hit, subtract 2 from both thresholds for Energy or 4 for Void or Neural, with a minimum of 1. Physical uses the printed values. The [Penetrating N] naval property affects shield Slots separately. Shields never reduce severity a second time.
+
+| DAMAGE REACHING HULL | HULL LOST |
 | --- | --- |
-| **1 to 5** | 1 |
-| **6 to 12** | 2 |
-| **13 to 20** | 3 |
-| **21 to 30** | 4 |
-| **31+ (Overkill)** | 5, +1 per 10 over |
+| Below Major | 1 |
+| Major to below Severe | 2 |
+| Severe or higher | 3, plus Overkill |
+
+**Overkill.** Mark 1 more Hull per full 10 above effective Severe. A Blockade Runner's Light Missile rolls 2, 2 and 6. Add 1, then multiply by MR ×2 for 22 Physical damage. Against a Patrol Corvette with Severe 12, an empty arc means 4 Hull lost. Six remaining Slots reduce the hit to 16, costing 3 Hull. Direct Hull loss bypasses shields and thresholds.
+
+**Capital armor (Tier 4).** After shields, thresholds and Overkill, reduce Hull loss by 1 per hit, to a minimum of 0. Minor, Major and Severe cost 0, 1 and 2 Hull respectively. A hit for 4 costs 3. Spent Slots stay spent. Direct Hull loss bypasses this reduction.
 
 On a player attack Critical Success, double the printed weapon dice, add the flat modifier once, then multiply by the firing hull's **MR**. On a Keeper attack Critical Success, maximize the printed dice, add the flat modifier once, then multiply by the firing hull's **MR**. Before every attack Roll, name its targeted arc and at most one target System; the target crew confirms that System is reachable through that arc or names one reachable alternative before dice are rolled. If that Critical Success causes Hull loss, the declared System loses 1 Integrity once. If no System was declared before the Roll, no System Integrity is lost. A noncritical hit causes no System loss unless a printed property says so.
 
@@ -15055,7 +15059,7 @@ On a player attack Critical Success, double the printed weapon dice, add the fla
 
 - Core Power: 1
 
-- Hull: 6-12 / Heat Cap: 6-10
+- Hull: 5-11 / Heat Cap: 6-10
 
 - Armor Slots: 0-6 per arc
 
@@ -15075,9 +15079,9 @@ In the pre-Silence era, Tier 1 craft were produced by the millions, standardized
 *Getting from orbit to ground and back, nothing more, nothing less.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 0 | 8 | 16 | ×1 | 0W / 2S | +0 | +0 |
+| **9** (3/6) | 0 | 8 | 16 | ×1 | 0W / 2S | +0 | +0 |
 
 
 **Core Power:** 1
@@ -15116,9 +15120,9 @@ obsessive to pre-Silence engineers. A working shuttle is a community's lifeline 
 *Speed is survival.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 3 | 8 | 16 | ×1 | 2W / 1S | +2 | +0 |
+| **9** (4/8) | 3 | 8 | 16 | ×1 | 2W / 1S | +2 | +0 |
 
 
 **Core Power:** 1
@@ -15150,7 +15154,7 @@ in minutes. Those who survive develop either ice-cold calm or burning aggression
 
 - **House Volkov "Fang":** 4 Armor Slots per arc, 3W / 0S slots, overgunned for its frame. Same cost.
 
-- **Frontier "Scrapwing":** Hull 6, no shield array, improvised construction. WT 1 / 2 Credits. Common among desperate militias.
+- **Frontier "Scrapwing":** Hull 5 (3/6), no shield array, improvised construction. WT 1 / 2 Credits. Common among desperate militias.
 
 - **House Kurogane "Whisper":**+2 Sensors; its coating imposes -2 on opposing Active Scan Rolls. WT 3 / 6 Credits. Scout-hunter variant.
 
@@ -15161,9 +15165,9 @@ in minutes. Those who survive develop either ice-cold calm or burning aggression
 *Invisible until it's too late.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **6** | 0 | 6 | 16 | ×1 | 0W / 3S | +1 | +1 |
+| **5** (3/6) | 0 | 6 | 16 | ×1 | 0W / 3S | +1 | +1 |
 
 
 **Core Power:** 1
@@ -15203,9 +15207,9 @@ The psychological toll of stealth operations is different from combat but no les
 *The backbone of carrier operations.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 4 | 10 | 16 | ×1 | 2W / 2S | +1 | +1 |
+| **9** (4/8) | 4 | 10 | 16 | ×1 | 2W / 2S | +1 | +1 |
 
 
 **Core Power:** 1
@@ -15233,7 +15237,7 @@ mixed formations, some fighters configured for anti-fighter work, others carryin
 
 **Variants:**
 
-- **House Joric "Gladius":** 6 Armor Slots per arc, Hull 12, Maneuver +0. Built to survive sustained combat. WT 3 / 7 Credits.
+- **House Joric "Gladius":** 6 Armor Slots per arc, Hull 11 (5/10), Maneuver +0. Built to survive sustained combat. WT 3 / 7 Credits.
 
 - **House Kurogane "Type-7":** Heat Cap 12, Sensors +2. Technological superiority. WT 3 / 7 Credits.
 
@@ -15248,9 +15252,9 @@ mixed formations, some fighters configured for anti-fighter work, others carryin
 *When you need something dead.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **12** | 6 | 10 | 16 | ×1 | 3W / 1S | +0 | +0 |
+| **11** (5/10) | 6 | 10 | 16 | ×1 | 3W / 1S | +0 | +0 |
 
 
 **Core Power:** 1
@@ -15293,9 +15297,9 @@ dogfight interceptors effectively, but anything slower is prey.
 *Your own ship, small but yours.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 3 | 8 | 16 | ×1 | 1W / 3S | +0 | +1 |
+| **9** (4/8) | 3 | 8 | 16 | ×1 | 1W / 3S | +0 | +1 |
 
 
 **Core Power:** 1
@@ -15338,9 +15342,9 @@ minimal, limiting jump distance. Their defensive capabilities are nearly nonexis
 *Speed is survival.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 3 | 8 | 16 | ×1 | 1W / 2S | +2 | +1 |
+| **9** (4/8) | 3 | 8 | 16 | ×1 | 1W / 2S | +2 | +1 |
 
 
 **Core Power:** 1
@@ -15383,9 +15387,9 @@ ransom valuable passengers. Smart couriers cultivate reputations for having noth
 *Extracting wealth from the void.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **12** | 4 | 8 | 16 | ×1 | 0W / 4S | -1 | +1 |
+| **11** (4/8) | 4 | 8 | 16 | ×1 | 0W / 4S | -1 | +1 |
 
 
 **Core Power:** 1
@@ -15429,9 +15433,9 @@ The economics of skiff mining are marginal. Independent operators scrape by, sel
 *Law and order in the void.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **12** | 4 | 10 | 16 | ×1 | 2W / 2S | +1 | +1 |
+| **11** (4/8) | 4 | 10 | 16 | ×1 | 2W / 2S | +1 | +1 |
 
 
 **Core Power:** 1
@@ -15469,17 +15473,17 @@ competent smuggler may have better weapons, better armor, and nothing to lose. T
 ### TIER 1 SUMMARY TABLE
 
 
-| SHIP | HULL | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
+| SHIP | HULL (M/S) | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Atmospheric Shuttle** | 10 | 0 | 8 | 16 | ×1 | 0W/2S | Planetary Lander | 1 | 1 |
-| **Interceptor** | 10 | 3 | 8 | 16 | ×1 | 2W/1S | Dogfighter | 2 | 4 |
-| **Stealth Pod** | 6 | 0 | 6 | 16 | ×1 | 0W/3S | Silent Running | 2 | 4 |
-| **Space Superiority Fighter** | 10 | 4 | 10 | 16 | ×1 | 2W/2S | Multi-Role | 2 | 5 |
-| **Heavy Fighter** | 12 | 6 | 10 | 16 | ×1 | 3W/1S | Strike Craft | 3 | 7 |
-| **Personal Transport** | 10 | 3 | 8 | 16 | ×1 | 1W/3S | Independent (FTL) | 3 | 8 |
-| **Courier** | 10 | 3 | 8 | 16 | ×1 | 1W/2S | Fast FTL | 3 | 10 |
-| **Mining Skiff** | 12 | 4 | 8 | 16 | ×1 | 0W/4S | Extraction Suite | 2 | 5 |
-| **Patrol Boat** | 12 | 4 | 10 | 16 | ×1 | 2W/2S | Authority | 2 | 6 |
+| **Atmospheric Shuttle** | **9** (3/6) | 0 | 8 | 16 | ×1 | 0W/2S | Planetary Lander | 1 | 1 |
+| **Interceptor** | **9** (4/8) | 3 | 8 | 16 | ×1 | 2W/1S | Dogfighter | 2 | 4 |
+| **Stealth Pod** | **5** (3/6) | 0 | 6 | 16 | ×1 | 0W/3S | Silent Running | 2 | 4 |
+| **Space Superiority Fighter** | **9** (4/8) | 4 | 10 | 16 | ×1 | 2W/2S | Multi-Role | 2 | 5 |
+| **Heavy Fighter** | **11** (5/10) | 6 | 10 | 16 | ×1 | 3W/1S | Strike Craft | 3 | 7 |
+| **Personal Transport** | **9** (4/8) | 3 | 8 | 16 | ×1 | 1W/3S | Independent (FTL) | 3 | 8 |
+| **Courier** | **9** (4/8) | 3 | 8 | 16 | ×1 | 1W/2S | Fast FTL | 3 | 10 |
+| **Mining Skiff** | **11** (4/8) | 4 | 8 | 16 | ×1 | 0W/4S | Extraction Suite | 2 | 5 |
+| **Patrol Boat** | **11** (4/8) | 4 | 10 | 16 | ×1 | 2W/2S | Authority | 2 | 6 |
 
 
 ## 12.3: TIER 2: LIGHT VESSELS
@@ -15492,7 +15496,7 @@ competent smuggler may have better weapons, better armor, and nothing to lose. T
 
 - Core Power: 2
 
-- Hull: 12-22 / Heat Cap: 12-16
+- Hull: 11-20 / Heat Cap: 12-16
 
 - Armor Slots: 4-8 per arc
 
@@ -15514,9 +15518,9 @@ The economics of Tier 2 operations are brutal but achievable. A skilled crew run
 *The independent trader's foundation.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **14** | 4 | 10 | 12 | ×2 | 1W / 4S | +0 | +1 |
+| **13** (5/10) | 4 | 10 | 12 | ×2 | 1W / 4S | +0 | +1 |
 
 
 **Core Power:** 2
@@ -15559,9 +15563,9 @@ reputations for reliability. The ship is the tool; the captain's contacts are th
 *The smallest true warship.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 12 | 12 | ×2 | 2W / 2S | +1 | +1 |
+| **20** (6/12) | 6 | 12 | 12 | ×2 | 2W / 2S | +1 | +1 |
 
 
 **Core Power:** 2
@@ -15589,7 +15593,7 @@ captains know when to fight and when to run; the ones who forget this lesson ten
 
 **Variants:**
 
-- **House Joric "Sentinel":** 8 Armor Slots per arc, Hull 24, Maneuver +0. Built to take punishment. WT 4 / 19 Credits.
+- **House Joric "Sentinel":** 8 Armor Slots per arc, Hull 23 (7/14), Maneuver +0. Built to take punishment. WT 4 / 19 Credits.
 
 - **House Valerius "Whisper":** Silent Running feature, 1W/3S. Intelligence operations. WT 4 / 18 Credits.
 
@@ -15604,9 +15608,9 @@ captains know when to fight and when to run; the ones who forget this lesson ten
 *First to see, first to know.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 4 | 16 | 12 | ×2 | 1W / 5S | +0 | +2 |
+| **14** (5/10) | 4 | 16 | 12 | ×2 | 1W / 5S | +0 | +2 |
 
 
 **Core Power:** 2
@@ -15650,9 +15654,9 @@ The best survey crews develop an intuition for anomalies, the subtle sensor retu
 *Cargo that fights back.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 12 | 12 | ×2 | 2W / 3S | +0 | +1 |
+| **20** (6/12) | 6 | 12 | 12 | ×2 | 2W / 3S | +0 | +1 |
 
 
 **Core Power:** 2
@@ -15695,9 +15699,9 @@ supplies. Many independent operators start with freighters and upgrade to armed 
 *Strike fast, take everything, disappear.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 6 | 13 | 12 | ×2 | 2W / 3S | +2 | +1 |
+| **14** (5/10) | 6 | 13 | 12 | ×2 | 2W / 3S | +2 | +1 |
 
 
 **Core Power:** 2
@@ -15742,9 +15746,9 @@ But raiding is dangerous work. Crews who become too predictable find ambushes wa
 *Travel in style.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **12** | 4 | 12 | 12 | ×2 | 1W / 4S | +1 | +1 |
+| **11** (4/8) | 4 | 12 | 12 | ×2 | 1W / 4S | +1 | +1 |
 
 
 **Core Power:** 2
@@ -15787,9 +15791,9 @@ by hospitality become more amenable to agreements. And private transportation me
 *One civilization's wreck is another's treasure.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 13 | 12 | ×2 | 1W / 4S | -1 | +2 |
+| **20** (6/12) | 6 | 13 | 12 | ×2 | 1W / 4S | -1 | +2 |
 
 
 **Core Power:** 2
@@ -15817,7 +15821,7 @@ hauler's enhanced sensors help identify threats, but they can't eliminate them.
 
 **Variants:**
 
-- **Heavy Salvage:** Tier 3 conversion, Hull 30, cargo x3, larger crew. WT 4 / 22 Credits.
+- **Heavy Salvage:** Tier 3 conversion, Hull 27 (7/14), cargo x3, larger crew. WT 4 / 22 Credits.
 
 - **Combat Salvage:** Enhanced weapons (2W/3S), armor. Recovers wrecks in contested areas. WT 4 / 16 Credits.
 
@@ -15832,9 +15836,9 @@ hauler's enhanced sensors help identify threats, but they can't eliminate them.
 *Mercy on wings.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 4 | 13 | 12 | ×2 | 0W / 5S | +1 | +2 |
+| **14** (5/10) | 4 | 13 | 12 | ×2 | 0W / 5S | +1 | +2 |
 
 
 **Core Power:** 2
@@ -15873,16 +15877,16 @@ Under interstellar convention, medical vessels are protected, attacking them is 
 ### TIER 2 SUMMARY TABLE
 
 
-| SHIP | HULL | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
+| SHIP | HULL (M/S) | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Light Freighter** | 14 | 4 | 10 | 12 | ×2 | 1W/4S | Cargo King | 3 | 9 |
-| **Patrol Corvette** | 22 | 6 | 12 | 12 | ×2 | 2W/2S | Rapid Response | 4 | 16 |
-| **Surveyor** | 16 | 4 | 16 | 12 | ×2 | 1W/5S | Deep Scanners | 4 | 16 |
-| **Armed Transport** | 22 | 6 | 12 | 12 | ×2 | 2W/3S | Secure Cargo | 4 | 14 |
-| **Raider** | 16 | 6 | 13 | 12 | ×2 | 2W/3S | Ambush Predator | 4 | 18 |
-| **Yacht** | 12 | 4 | 12 | 12 | ×2 | 1W/4S | Luxury | 4 | 20 |
-| **Salvage Hauler** | 22 | 6 | 13 | 12 | ×2 | 1W/4S | Salvage Suite | 3 | 12 |
-| **Medical Cutter** | 16 | 4 | 13 | 12 | ×2 | 0W/5S | Hospital Ship | 4 | 16 |
+| **Light Freighter** | **13** (5/10) | 4 | 10 | 12 | ×2 | 1W/4S | Cargo King | 3 | 9 |
+| **Patrol Corvette** | **20** (6/12) | 6 | 12 | 12 | ×2 | 2W/2S | Rapid Response | 4 | 16 |
+| **Surveyor** | **14** (5/10) | 4 | 16 | 12 | ×2 | 1W/5S | Deep Scanners | 4 | 16 |
+| **Armed Transport** | **20** (6/12) | 6 | 12 | 12 | ×2 | 2W/3S | Secure Cargo | 4 | 14 |
+| **Raider** | **14** (5/10) | 6 | 13 | 12 | ×2 | 2W/3S | Ambush Predator | 4 | 18 |
+| **Yacht** | **11** (4/8) | 4 | 12 | 12 | ×2 | 1W/4S | Luxury | 4 | 20 |
+| **Salvage Hauler** | **20** (6/12) | 6 | 13 | 12 | ×2 | 1W/4S | Salvage Suite | 3 | 12 |
+| **Medical Cutter** | **14** (5/10) | 4 | 13 | 12 | ×2 | 0W/5S | Hospital Ship | 4 | 16 |
 
 
 ## 12.4: TIER 3: MEDIUM VESSELS
@@ -15894,7 +15898,7 @@ Under interstellar convention, medical vessels are protected, attacking them is 
 
 - Core Power: 3
 
-- Hull: 22-30 / Heat Cap: 16-18
+- Hull: 20-27 / Heat Cap: 16-18
 
 - Armor Slots: 8-10 per arc
 
@@ -15918,9 +15922,9 @@ The economics of Tier 3 operation are demanding. These ships require substantial
 *The fleet's workhorse.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 9 | 16 | 12 | ×2 | 3W / 3S | +0 | +1 |
+| **27** (8/16) | 9 | 16 | 12 | ×2 | 3W / 3S | +0 | +1 |
 
 
 **Core Power:** 3
@@ -15948,7 +15952,7 @@ For independent operators, acquiring a frigate transforms capability. A frigate-
 
 **Variants:**
 
-- **House Joric "Praetorian":** 10 Armor Slots per arc, Hull 40, Maneuver -1. Anchor of defensive lines. WT 5 / 30 Credits.
+- **House Joric "Praetorian":** 10 Armor Slots per arc, Hull 36 (9/18), Maneuver -1. Anchor of defensive lines. WT 5 / 30 Credits.
 
 - **House Solari "Daybreak":** Sensors +2, fleet coordination capability. Command vessel. WT 5 / 28 Credits.
 
@@ -15965,9 +15969,9 @@ For independent operators, acquiring a frigate transforms capability. A frigate-
 *Speed and firepower.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 9 | 16 | 12 | ×2 | 4W / 2S | +1 | +1 |
+| **27** (8/16) | 9 | 16 | 12 | ×2 | 4W / 2S | +1 | +1 |
 
 
 **Core Power:** 3
@@ -15995,7 +15999,7 @@ destroyer captains develop an instinct for enemy weakness, sensing the moment wh
 
 **Variants:**
 
-- **Assault-Pattern Destroyer:** Hull 26, 8 Armor Slots per arc and Heat Cap 17. Otherwise use this Destroyer profile.
+- **Assault-Pattern Destroyer:** Hull 23 (7/14), 8 Armor Slots per arc and Heat Cap 17. Otherwise use this Destroyer profile.
 
 - **House Volkov "Ravager":** 5W/1S, +2d6 at Engagement range or closer. Maximum aggression. WT 5 / 33 Credits.
 
@@ -16012,9 +16016,9 @@ destroyer captains develop an instinct for enemy weakness, sensing the moment wh
 *Through any barrier.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 18 | 12 | ×2 | 2W / 4S | +2 | +2 |
+| **20** (6/12) | 6 | 18 | 12 | ×2 | 2W / 4S | +2 | +2 |
 
 
 **Core Power:** 3
@@ -16057,9 +16061,9 @@ bold, committing fully when that moment arrives. Panic kills; hesitation kills; 
 *The commerce king.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 8 | 16 | 12 | ×2 | 2W / 5S | -1 | +0 |
+| **27** (8/16) | 8 | 16 | 12 | ×2 | 2W / 5S | -1 | +0 |
 
 
 **Core Power:** 3
@@ -16103,9 +16107,9 @@ For independent operators, a heavy freighter represents a massive investment wit
 *Small craft anywhere.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **26** | 8 | 17 | 12 | ×2 | 2W / 4S | +0 | +1 |
+| **23** (7/14) | 8 | 17 | 12 | ×2 | 2W / 4S | +0 | +1 |
 
 
 **Core Power:** 3
@@ -16150,9 +16154,9 @@ The complexity of managing a small air wing requires additional skills, but the 
 *Deliver the troops.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 9 | 16 | 12 | ×2 | 3W / 3S | +0 | +0 |
+| **27** (8/16) | 9 | 16 | 12 | ×2 | 3W / 3S | +0 | +0 |
 
 
 **Core Power:** 3
@@ -16190,15 +16194,15 @@ The relationship between assault ship crews and their embarked troops is unique.
 ### TIER 3 SUMMARY TABLE
 
 
-| SHIP | HULL | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
+| SHIP | HULL (M/S) | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | WT | CR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Line Frigate** | 30 | 9 | 16 | 12 | ×2 | 3W/3S | Rugged | 5 | 25 |
-| **Destroyer** | 30 | 9 | 16 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
-| **Assault-Pattern Destroyer** | 26 | 8 | 17 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
-| **Blockade Runner** | 22 | 6 | 18 | 12 | ×2 | 2W/4S | Ghost Ship | 5 | 35 |
-| **Heavy Freighter** | 30 | 8 | 16 | 12 | ×2 | 2W/5S | Bulk Hauler | 4 | 22 |
-| **Escort Carrier** | 26 | 8 | 17 | 12 | ×2 | 2W/4S | Carrier Ops | 5 | 35 |
-| **Assault Ship** | 30 | 9 | 16 | 12 | ×2 | 3W/3S | Troop Deploy | 5 | 38 |
+| **Line Frigate** | **27** (8/16) | 9 | 16 | 12 | ×2 | 3W/3S | Rugged | 5 | 25 |
+| **Destroyer** | **27** (8/16) | 9 | 16 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
+| **Assault-Pattern Destroyer** | **23** (7/14) | 8 | 17 | 12 | ×2 | 4W/2S | Assault Vessel | 5 | 30 |
+| **Blockade Runner** | **20** (6/12) | 6 | 18 | 12 | ×2 | 2W/4S | Ghost Ship | 5 | 35 |
+| **Heavy Freighter** | **27** (8/16) | 8 | 16 | 12 | ×2 | 2W/5S | Bulk Hauler | 4 | 22 |
+| **Escort Carrier** | **23** (7/14) | 8 | 17 | 12 | ×2 | 2W/4S | Carrier Ops | 5 | 35 |
+| **Assault Ship** | **27** (8/16) | 9 | 16 | 12 | ×2 | 3W/3S | Troop Deploy | 5 | 38 |
 
 
 ## 12.5: TIER 4: CAPITAL SHIPS
@@ -16210,7 +16214,7 @@ The relationship between assault ship crews and their embarked troops is unique.
 
 - Core Power: 4
 
-- Hull: 34-52 / Heat Cap: 18-22
+- Hull: 31-47 / Heat Cap: 18-22
 
 - Armor Slots: 10-13 per arc
 
@@ -16234,15 +16238,15 @@ Capital ship operations demand institutional support. Crew in the hundreds, main
 *The iron fist.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **40** | 12 | 18 | 8 | ×3 | 4W / 4S | -1 | +2 |
+| **36** (10/20) | 12 | 18 | 8 | ×3 | 4W / 4S | -1 | +2 |
 
 
 **Core Power:** 4
 
 
-**Feature: Ship of the Line**, The first two hits that reach Hull each combat deal 1 less Hull loss. Built to absorb punishment.
+**Feature: Ship of the Line**, On the first two hits each combat that would still cost Hull after capital armor, lose 1 less Hull, to a minimum of 0.
 
 **Crew:** 80-150
 
@@ -16266,7 +16270,7 @@ experience, political connections, and proven judgment. The responsibility is im
 
 **Variants:**
 
-- **House Joric "Bastion":** 14 Armor Slots per arc, Hull 52, Maneuver -2. Ultimate defensive cruiser.
+- **House Joric "Bastion":** 14 Armor Slots per arc, Hull 47 (12/24), Maneuver -2. Ultimate defensive cruiser.
 
 - **House Kurogane "Sovereign":** Crew reduced (Min 50), Sensors +3. Automation superiority.
 
@@ -16281,9 +16285,9 @@ experience, political connections, and proven judgment. The responsibility is im
 *Air power projection.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **34** | 10 | 22 | 8 | ×3 | 2W / 6S | -1 | +2 |
+| **31** (9/18) | 10 | 22 | 8 | ×3 | 2W / 6S | -1 | +2 |
 
 
 **Core Power:** 4
@@ -16314,9 +16318,9 @@ The relationship between carrier and air wing is symbiotic. The pilots depend on
 
 - **Assault Carrier:** 16 fighters + 8 dropships, troops 100. Combined operations.
 
-- **Light Fleet Carrier:** 18 fighter capacity, Hull 26. Economical carrier.
+- **Light Fleet Carrier:** 18 fighter capacity, Hull 23 (8/16). Economical carrier.
 
-- **Supercarrier:** 48 fighter capacity, Hull 52. Maximum air power.
+- **Supercarrier:** 48 fighter capacity, Hull 47 (11/22). Maximum air power.
 
 - **Drone Carrier:** Autonomous craft, reduced crew, experimental systems.
 
@@ -16327,9 +16331,9 @@ The relationship between carrier and air wing is symbiotic. The pilots depend on
 *The ultimate expression of naval power.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **52** | 13 | 22 | 8 | ×3 | 5W / 4S | -2 | +2 |
+| **47** (11/22) | 13 | 22 | 8 | ×3 | 5W / 4S | -2 | +2 |
 
 
 **Core Power:** 4
@@ -16363,7 +16367,7 @@ and their commanders bear responsibility for House honor alongside tactical succ
 
 - **House Volkov "Devastator":** 6W/3S, 10 Armor Slots per arc. Maximum firepower, reduced protection.
 
-- **Super-Dreadnought:** Hull 64, 16 Armor Slots per arc. The largest warships built.
+- **Super-Dreadnought:** Hull 58 (14/28), 16 Armor Slots per arc. The largest warships built.
 
 - **Command Dreadnought:** Sensors +4, fleet coordination. Mobile fleet headquarters.
 
@@ -16374,9 +16378,9 @@ and their commanders bear responsibility for House honor alongside tactical succ
 *Moving civilizations.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **40** | 9 | 18 | 8 | ×3 | 2W / 6S | -2 | +0 |
+| **36** (9/18) | 9 | 18 | 8 | ×3 | 2W / 6S | -2 | +0 |
 
 
 **Core Power:** 4
@@ -16416,12 +16420,12 @@ Operating a bulk carrier requires institutional scale. The ship itself costs as 
 ### TIER 4 SUMMARY TABLE
 
 
-| SHIP | HULL | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | ACQUISITION |
+| SHIP | HULL (M/S) | ARMOR/ARC | HEAT | EV | MR | SLOTS | FEATURE | ACQUISITION |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Heavy Cruiser** | 40 | 12 | 18 | 8 | ×3 | 4W/4S | Ship of the Line | Faction/Capture |
-| **Fleet Carrier** | 34 | 10 | 22 | 8 | ×3 | 2W/6S | Full Carrier | Faction/Capture |
-| **Dreadnought** | 52 | 13 | 22 | 8 | ×3 | 5W/4S | Overwhelming Fire | Legendary only |
-| **Bulk Carrier** | 40 | 9 | 18 | 8 | ×3 | 2W/6S | Mega-Hauler | WT 5 / 50 Cr |
+| **Heavy Cruiser** | **36** (10/20) | 12 | 18 | 8 | ×3 | 4W/4S | Ship of the Line | Faction/Capture |
+| **Fleet Carrier** | **31** (9/18) | 10 | 22 | 8 | ×3 | 2W/6S | Full Carrier | Faction/Capture |
+| **Dreadnought** | **47** (11/22) | 13 | 22 | 8 | ×3 | 5W/4S | Overwhelming Fire | Legendary only |
+| **Bulk Carrier** | **36** (9/18) | 9 | 18 | 8 | ×3 | 2W/6S | Mega-Hauler | WT 5 / 50 Cr |
 
 
 ## 12.6: TIER 5: LEGENDARY VESSELS (SET-PIECES)
@@ -16635,9 +16639,9 @@ Beyond military and commercial designs, specialized hulls serve specific functio
 *Knowledge is power.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 4 | 16 | 12 | ×2 | 1W / 5S | +0 | +3 |
+| **14** (5/10) | 4 | 16 | 12 | ×2 | 1W / 5S | +0 | +3 |
 
 
 **Core Power:** 2
@@ -16663,9 +16667,9 @@ Beyond military and commercial designs, specialized hulls serve specific functio
 *Mercy among the stars.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **26** | 8 | 17 | 12 | ×2 | 1W / 5S | +0 | +1 |
+| **23** (7/14) | 8 | 17 | 12 | ×2 | 1W / 5S | +0 | +1 |
 
 
 **Core Power:** 3
@@ -16690,9 +16694,9 @@ Beyond military and commercial designs, specialized hulls serve specific functio
 *Justice delivered.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 8 | 12 | 12 | ×2 | 2W / 3S | +0 | +1 |
+| **20** (7/14) | 8 | 12 | 12 | ×2 | 2W / 3S | +0 | +1 |
 
 
 **Core Power:** 2
@@ -16717,9 +16721,9 @@ Beyond military and commercial designs, specialized hulls serve specific functio
 *Industrial extraction at scale.*
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 8 | 13 | 12 | ×2 | 0W / 6S | -2 | +2 |
+| **27** (8/16) | 8 | 13 | 12 | ×2 | 0W / 6S | -2 | +2 |
 
 
 **Core Power:** 3
@@ -16757,9 +16761,9 @@ Each Great House has developed distinctive ship philosophies, producing vessels 
 ### JORIC "SENTINEL" CORVETTE
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **26** | 8 | 13 | 12 | ×2 | 2W / 3S | +0 | +1 |
+| **23** (7/14) | 8 | 13 | 12 | ×2 | 2W / 3S | +0 | +1 |
 
 
 **Core Power:** 2
@@ -16774,9 +16778,9 @@ Each Great House has developed distinctive ship philosophies, producing vessels 
 ### JORIC "PRAETORIAN" FRIGATE
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **40** | 10 | 16 | 12 | ×2 | 3W / 4S | -1 | +1 |
+| **36** (9/18) | 10 | 16 | 12 | ×2 | 3W / 4S | -1 | +1 |
 
 
 **Core Power:** 3
@@ -16791,9 +16795,9 @@ Each Great House has developed distinctive ship philosophies, producing vessels 
 ### JORIC "BASTION" HEAVY CRUISER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **52** | 14 | 20 | 8 | ×3 | 4W / 5S | -2 | +2 |
+| **47** (12/24) | 14 | 20 | 8 | ×3 | 4W / 5S | -2 | +2 |
 
 
 **Core Power:** 4
@@ -16818,9 +16822,9 @@ Bastion, having survived seventeen major engagements while protecting evacuation
 ### KUROGANE "GHOST" SCOUT
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **12** | 4 | 17 | 12 | ×2 | 1W / 5S | +2 | +4 |
+| **11** (4/8) | 4 | 17 | 12 | ×2 | 1W / 5S | +2 | +4 |
 
 
 **Core Power:** 2
@@ -16835,9 +16839,9 @@ Bastion, having survived seventeen major engagements while protecting evacuation
 ### KUROGANE "RAZOR" DESTROYER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 18 | 12 | ×2 | 4W / 3S | +2 | +2 |
+| **20** (6/12) | 6 | 18 | 12 | ×2 | 4W / 3S | +2 | +2 |
 
 
 **Core Power:** 3
@@ -16852,9 +16856,9 @@ Bastion, having survived seventeen major engagements while protecting evacuation
 ### KUROGANE "SOVEREIGN" HEAVY CRUISER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **40** | 10 | 22 | 8 | ×3 | 4W / 6S | +0 | +4 |
+| **36** (9/18) | 10 | 22 | 8 | ×3 | 4W / 6S | +0 | +4 |
 
 
 **Core Power:** 4
@@ -16879,9 +16883,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VALERIUS "SWIFT" COURIER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 3 | 10 | 16 | ×1 | 1W / 3S | +3 | +1 |
+| **9** (4/8) | 3 | 10 | 16 | ×1 | 1W / 3S | +3 | +1 |
 
 
 **Core Power:** 1
@@ -16896,9 +16900,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VALERIUS "GOLDWING" LIGHT FREIGHTER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 4 | 13 | 12 | ×2 | 1W / 5S | +1 | +1 |
+| **14** (5/10) | 4 | 13 | 12 | ×2 | 1W / 5S | +1 | +1 |
 
 
 **Core Power:** 2
@@ -16913,9 +16917,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VALERIUS "MAJESTY" YACHT
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **16** | 6 | 13 | 12 | ×2 | 1W / 5S | +1 | +2 |
+| **14** (5/10) | 6 | 13 | 12 | ×2 | 1W / 5S | +1 | +2 |
 
 
 **Core Power:** 3
@@ -16939,9 +16943,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VOLKOV "FANG" INTERCEPTOR
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 4 | 8 | 16 | ×1 | 3W / 0S | +1 | +0 |
+| **9** (4/8) | 4 | 8 | 16 | ×1 | 3W / 0S | +1 | +0 |
 
 
 **Core Power:** 1
@@ -16956,9 +16960,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VOLKOV "REAVER" RAIDER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 8 | 12 | 12 | ×2 | 3W / 2S | +1 | +0 |
+| **20** (7/14) | 8 | 12 | 12 | ×2 | 3W / 2S | +1 | +0 |
 
 
 **Core Power:** 2
@@ -16973,9 +16977,9 @@ continues, but Sovereign-class cruisers keep winning engagements.
 ### VOLKOV "DEVASTATOR" DREADNOUGHT
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **46** | 10 | 18 | 8 | ×3 | 6W / 3S | -2 | +1 |
+| **41** (10/20) | 10 | 18 | 8 | ×3 | 6W / 3S | -2 | +1 |
 
 
 **Core Power:** 4
@@ -17000,9 +17004,9 @@ guns to destroy enemies before taking decisive damage. Often, they're right.
 ### SOLARI "SUNLANCE" FIGHTER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **10** | 4 | 10 | 16 | ×1 | 2W / 2S | +3 | +1 |
+| **9** (4/8) | 4 | 10 | 16 | ×1 | 2W / 2S | +3 | +1 |
 
 
 **Core Power:** 1
@@ -17019,9 +17023,9 @@ generations.
 ### SOLARI "DAYBREAK" FRIGATE
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **30** | 9 | 17 | 12 | ×2 | 3W / 4S | +1 | +2 |
+| **27** (8/16) | 9 | 17 | 12 | ×2 | 3W / 4S | +1 | +2 |
 
 
 **Core Power:** 3
@@ -17036,9 +17040,9 @@ generations.
 ### SOLARI "ETERNAL" CRUISER
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **46** | 12 | 20 | 8 | ×3 | 4W / 5S | +0 | +3 |
+| **41** (11/22) | 12 | 20 | 8 | ×3 | 4W / 5S | +0 | +3 |
 
 
 **Core Power:** 4
@@ -17061,9 +17065,9 @@ efficiency modern engineers cannot match. Each Eternal is a treasure beyond pric
 ### AMARANTH "SEEKER" RESEARCH FRIGATE
 
 
-| HULL | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
+| HULL (M/S) | ARMOR/ARC | HEAT CAP | EV | MR | SLOTS | MANEUVER | SENSORS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **22** | 6 | 18 | 12 | ×2 | 1W / 6S | +0 | +4 |
+| **20** (6/12) | 6 | 18 | 12 | ×2 | 1W / 6S | +0 | +4 |
 
 
 **Core Power:** 3
@@ -17186,15 +17190,23 @@ The ship weapons in this chapter are additional named models, not replacements f
 ### WEAPON RANGES
 
 
+**Firing arcs.** Check the target's bearing from the firing ship before rolling. Fore, Starboard, Aft and Port each cover 90 degrees, centred on the bow, right beam, stern and left beam. At an exact boundary use the next sector clockwise from Fore. A Turret covers all four. Height affects range. Use the horizontal bearing for the arc. Check the defender's facing separately to determine which shield takes the hit.
+
+Assign one arc to each mount at installation. Unless specified, assign mounts in order: Turret, Fore, Fore, Port, Starboard, Aft, then repeat. Count mounts, not the Hardpoints they cost. Spinal and Fixed-Forward always use Fore. Only ready mounts covering the target may fire. Guided, Sensor Lock and Flanking do not bypass the firing arc. A Heavy Cruiser with four default mounts can bring three to bear ahead, two to port and only its turret to starboard or astern.
+
+**Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
+
+A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
+
 Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists the band or span of bands at which it can engage.
 
 | RANGE | SPAN | IN PLAY |
 | --- | --- | --- |
 | **Adjacent** | 0 to 100m | Boarding range; most ship weapons are too imprecise |
 | **Engagement** | 100m to 5km | The standard band; most weapons at full effect |
-| **Standard** | 5 to 50km | Mid-range; Disadvantage at the far end |
+| **Standard** | 5 to 50km | Mid-range, no automatic penalty |
 | **Long** | 50 to 500 km | Specialized weapons only; Sensor Lock uses Knowledge, DC 20 |
-| **Extreme** | 500 to 5,000km | Sensor-only; guided weapons and spinal mounts |
+| **Extreme** | 500 to 5,000km | Sensor Lock and Guided or explicit sensor guidance required |
 
 **Damage and Mount Rating.** Roll the complete printed damage expression once, including its flat modifier, then multiply that total by the firing hull's **Mount Rating**. MR is determined by hull scale: Tier 1 ×1, Tier 2-3 ×2, Tier 4-5 ×3. It does not belong to the weapon and is not personal Proficiency. Weapon family controls what size of installation is required; MR controls the power scale available to that installation.
 
@@ -17210,7 +17222,7 @@ Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists t
 
 **[Blast]:** Make one attack Roll and compare it with every ship except the attacker within Engagement range of the target point, including allies. Roll damage once and apply it to each ship hit.
 
-**[Capital]:** Add +1d6 to the printed damage pool against Tier 4 or Tier 5 targets and take -2 on attack Rolls against Tier 1 targets. Add the die **before applying Mount Rating**.
+**[Capital]:** Add +1d6 to the printed damage pool against Tier 4 or Tier 5 targets. Use the hull Tier comparison above for accuracy. This tag adds no further size penalty. Add the die **before applying Mount Rating**.
 
 **[Engagement-Only]:** Cannot fire beyond Engagement range.
 
@@ -17234,13 +17246,13 @@ Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists t
 
 **[Shield-Vulnerable]:** If the targeted arc begins the hit with at least 1 Armor Slot, halve the complete damage total, rounded down, before applying it to Slots and Hull. If it begins at 0, apply full damage.
 
-**[Shield-Bypass]:** Apply the complete damage total directly through the Hull severity table. The targeted arc loses no Armor Slots from this hit.
+**[Shield-Bypass]:** Apply the complete damage total directly against the ship's Armor Thresholds. The targeted arc loses no Armor Slots from this hit.
 
 **[Shield-Piercing]:** At most half of the targeted arc's currently available Armor Slots, rounded down, may be spent against this hit. Unabsorbed damage continues to Hull normally and unspent Slots remain. It never becomes Shield-Bypass by implication.
 
 **[Plasma]:** If the hit removes at least 1 Armor Slot or causes Hull loss, the targeted arc regenerates 0 Armor Slots at the next end-of-round regeneration step instead of 2. Multiple Plasma hits before that step do not stack.
 
-**[Disruptor]:** Let D be the complete naval damage total **after Mount Rating** and S the targeted arc's Armor Slots when the hit begins. Remove up to `min(S, 2 × D)` Slots. If the arc is depleted, calculate remaining unmodified damage as `max(0, D - ceil(S / 2))`, halve it rounded down, and resolve that result through the Hull table. No doubled value carries into Hull. This naval tag is distinct from the personal-scale Disruptor property.
+**[Disruptor]:** Let D be the complete naval damage total **after Mount Rating** and S the targeted arc's Armor Slots when the hit begins. Remove up to `min(S, 2 × D)` Slots. If the arc is depleted, calculate remaining unmodified damage as `max(0, D - ceil(S / 2))`, halve it rounded down, and resolve that result against the ship's Armor Thresholds. No doubled value carries into Hull. This naval tag is distinct from the personal-scale Disruptor property.
 
 **[Heavy]:** This mount may fire at most once per round, even if a Feature grants another Action or Spotlight.
 

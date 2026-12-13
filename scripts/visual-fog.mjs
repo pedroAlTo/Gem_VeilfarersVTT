@@ -130,7 +130,7 @@ const CASES = [
 ];
 
 const url = await startServer();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const shots = process.env.VISUAL_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 const rows = [];

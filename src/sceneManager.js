@@ -8,6 +8,7 @@ import { account } from './cloudAccount.js';
 import { store } from './state.js';
 import { openEnvironment } from './environmentUI.js';
 import { network } from './networkManager.js';
+import { SCENE_SCALE, sceneScale } from './naval/pose.js';
 
 export class SceneManager {
   constructor(containerElement) {
@@ -167,6 +168,7 @@ export class SceneManager {
               <span style="font-size: 10px; color: #94a3b8;">[${e(activeMap.name)}]</span>
             </div>
 
+            ${activeMap.naval ? this.navalScaleBlock(activeMap) : ''}
             <div class="scene-rule-summary"><span class="dossier-eyebrow">REGLA DE DOS CAPAS · KEEPER, CAP. 9–10</span><p>${e(activeMap.environment?.microName || 'Microentorno sin definir')}</p><small>${e(activeMap.environment?.macroName || 'Sin modificador macro')}</small><button class="hud-btn hud-btn-primary scene-environment-btn" data-map-id="${activeMap.id}">Definir entorno / activar con Fear</button></div>
             <p class="dossier-muted">Ajustes visuales del mapa</p>
 
@@ -222,6 +224,23 @@ export class SceneManager {
     `);
 
     this.initEvents();
+  }
+
+  // The scale of a space combat scene (user request): how far apart the range bands lie on the table.
+  navalScaleBlock(map) {
+    const now = sceneScale(map.naval), fmt = v => '×' + String(v).replace('.', ',');
+    const step = v => Math.round(v / SCENE_SCALE.step) * SCENE_SCALE.step;
+    const button = (value, label, extra = '') => `<button type="button" class="hud-btn hud-btn-xs${value === now ? ' hud-btn-primary' : ''}" data-naval-scale="${value}" ${value < SCENE_SCALE.min || value > SCENE_SCALE.max || value === now ? 'disabled' : ''} ${extra}>${label}</button>`;
+    return `<div class="scene-naval-scale" data-map-id="${e(map.id)}" style="display: grid; gap: 6px; margin: 12px 0 4px;">
+      <span class="dossier-eyebrow">ESCALA DEL ESCENARIO · COMBATE ESPACIAL</span>
+      <div class="scene-naval-scale-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
+        ${button(step(now - SCENE_SCALE.step), '−', 'aria-label="Escenario más pequeño"')}
+        <b aria-live="polite" style="min-width: 3.2em; text-align: center; color: var(--cyan-pearl);">${fmt(now)}</b>
+        ${button(step(now + SCENE_SCALE.step), '+', 'aria-label="Escenario más grande"')}
+        ${[0.5, 1, 1.5, 2, 3, 4].map(v => button(v, fmt(v))).join('')}
+      </div>
+      <small style="color: #94a3b8;">Cuánta mesa ocupa cada banda de distancia, como los metros por casilla en 2D. Las naves no se mueven: con ×2 cada banda es el doble de ancha y las naves lejanas quedan a menos bandas.</small>
+    </div>`;
   }
 
   initEvents() {
@@ -380,6 +399,17 @@ export class SceneManager {
           store.updateActiveMap({ ambientLight: val });
         };
       }
+
+      this.container.querySelectorAll('[data-naval-scale]').forEach(btn => {
+        btn.onclick = async () => {
+          const map = store.getActiveMap(), n = map?.naval;
+          if (!n || btn.closest('[data-map-id]')?.dataset.mapId !== map.id) return;
+          btn.disabled = true;
+          try {
+            await network.requestAction({ type: 'NAVAL_KEEPER', order: 'sceneScale', scale: Number(btn.dataset.navalScale), mapId: map.id, round: n.round, revision: n.revision });
+          } catch (error) { notify(error.message, 'error'); btn.disabled = false; }
+        };
+      });
 
       const gridSizeSlider = this.container.querySelector('#scene_grid_size_slider');
       if (gridSizeSlider) {

@@ -2,6 +2,7 @@
 // (reading 'trim')» when creating an NPC). DOMPurify drops a name="…" that clobbers a property of
 // the form or the document (name="name" would replace form.name), so that field never reached the
 // form data: the manual actor lost its name and a new account its call sign.
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -15,7 +16,7 @@ const { sanitizeHTML } = await import('../src/ui.js');
 const files = dir => readdirSync(dir).flatMap(f => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : []; });
 
 test('every form field name in the templates survives the sanitizer', () => {
-  const src = new URL('../src', import.meta.url).pathname;
+  const src = fileURLToPath(new URL('../src', import.meta.url));
   const dropped = [];
   for (const file of files(src)) {
     for (const [, name] of readFileSync(file, 'utf8').matchAll(/\bname="([a-zA-Z_][\w-]*)"/g)) {

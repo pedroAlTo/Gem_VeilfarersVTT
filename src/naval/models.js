@@ -1,8 +1,10 @@
+import { buildDerelict } from './ships/derelict.js';
 import { FAUNA } from './fauna.js';
 import { buildCreature, buildScrap } from './ships/encounters.js';
 import { fleetFinishes } from './ships/finishes.js';
 import { buildColmillo, buildErrante } from './ships/industrial.js';
-import { buildAura, buildArboris } from './ships/livingHulls.js';
+import { buildAura } from './ships/aura.js';
+import { buildArboris } from './ships/livingHulls.js';
 import { buildXiphos } from './ships/xiphos.js';
 import * as T from 'three';
 import { createHullMaterials } from './ships/materials.js';
@@ -11,6 +13,7 @@ import { buildCrimsonSkarrh } from './ships/crimsonSkarrh.js';
 import { buildFighter } from './ships/fighter.js';
 import { buildAurumStriker } from './ships/aurumStriker.js';
 import { buildKrillAcantis } from './ships/krillAcantis.js';
+import { tentacleMotion } from './ships/tentacles.js';
 import { buildPredatorV } from './ships/predatorV.js';
 import { buildSolarisGloria } from './ships/solarisGloria.js';
 import { buildKryxTitan } from './ships/kryxTitan.js';
@@ -32,6 +35,7 @@ export function createShipModels(onLoaded = () => {}) {
   const freighter = buildVagrantStar(materials);
   const templates = new Map([['freighter',finishes.apply('freighter',freighter.model)]]);
   const cleanups = [];
+  const distant = new Map(), tentacles = new WeakMap();
   const loaded = new Map(); // hull type → glTF scene (normalised), or null while loading / failed
   let gone = false;
   const built = kind => {
@@ -55,14 +59,23 @@ export function createShipModels(onLoaded = () => {}) {
       return station.model;
     }
     if (kind === 'corvette' || kind === 'ship') return buildCrimsonSkarrh(materials).model;
-    if (kind === 'wreck') { const wreck = buildWreck(); cleanups.push(wreck.dispose); return wreck.model; }
+    if (kind === 'derelict') {
+      const relic = buildDerelict(materials);
+      cleanups.push(relic.dispose);
+      return relic.model;
+    }
+    if (kind.startsWith('wreck:')) {
+      const wreck = buildWreck(template(kind.slice(6)),materials);
+      cleanups.push(wreck.dispose);
+      return wreck.model;
+    }
     if (kind === 'hulk') { const hulk = buildHulk(template('corvette')); cleanups.push(hulk.dispose); return hulk.model; }
     if (kind === 'asteroid') return buildAsteroid(rocks);
     if (kind === 'field') return buildAsteroidField(rocks);
     if (kind === 'belt') return buildBelt(rocks);
     // Scenery with a look («planet:gas», «star:red»…): one template per look.
     const [base, look] = kind.split(':');
-    const scenery = { star: buildStar, planet: buildPlanet, nebula: buildNebula, moon: () => buildMoon(rocks) }[base];
+    const scenery = { star: buildStar, planet: buildPlanet, nebula: buildNebula, moon: buildMoon }[base];
     if (scenery) { const made = scenery(look); cleanups.push(made.dispose); return made.model; }
     return new T.Mesh(new T.OctahedronGeometry(.25),materials.beacon);
   };
@@ -89,16 +102,34 @@ export function createShipModels(onLoaded = () => {}) {
     }).catch(error => console.warn('Modelo 3D no disponible, se usa el provisional:', type, error?.message || error));
   }
   // What a contact draws: a hull type (its glTF, or its provisional model), a scene element, a beacon.
-  const resolve = kind => MODEL_TYPES[kind] ? (loaded.get(kind) ? kind + '@glb' : MODEL_TYPES[kind].build || MODEL_TYPES[kind].fallback) : kind;
+  function resolve(kind) {
+    if (kind==='wreck' || kind.startsWith('wreck:')) {
+      const type=MODEL_TYPES[kind.slice(6)];
+      return 'wreck:'+(type?.build || type?.fallback || 'corvette');
+    }
+    return resolveHull(kind);
+  }
+  const resolveHull = kind => MODEL_TYPES[kind] ? (loaded.get(kind) ? kind + '@glb' : MODEL_TYPES[kind].build || MODEL_TYPES[kind].fallback) : kind;
   function contact(kind) {
     if (MODEL_TYPES[kind]) load(kind);
     const glb = MODEL_TYPES[kind] && loaded.get(kind);
-    return (glb || template(resolve(kind))).clone();
+    const model = (glb || template(resolve(kind))).clone();
+    if (kind === 'voidKraken' || kind === 'starEater') {
+      tentacles.set(model,tentacleMotion(model,kind,()=>{
+        if (!distant.has(kind)) distant.set(kind,buildCreature(materials,kind,true));
+        return distant.get(kind);
+      }));
+    }
+    // Fragments move in the vertex shader. Only the stationary hull is pickable.
+    const cloud=model.getObjectByName('drift');
+    if (cloud) cloud.raycast = () => {};
+    return model;
   }
   return {
     own: freighter.model.clone(),
     ghost: freighter.outline,
     contact,
+    tentacles: model => tentacles.get(model),
     rocks,
     // Changes when a type's glTF arrives, so the scene knows to swap the miniature.
     key: kind => resolve(kind),
@@ -108,6 +139,8 @@ export function createShipModels(onLoaded = () => {}) {
       for (const template of templates.values()) template.traverse(part => part.geometry?.dispose());
       for (const model of loaded.values()) model?.traverse(part => { part.geometry?.dispose(); for (const m of [part.material].flat()) m?.dispose?.(); });
       freighter.outline.geometry.dispose();
+      for (const low of distant.values()) low.traverse(part => part.geometry?.dispose());
+      distant.clear();
       templates.clear(); loaded.clear();
       cleanups.forEach(fn => fn());
       finishes.dispose();

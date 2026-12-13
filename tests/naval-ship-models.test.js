@@ -56,7 +56,8 @@ test('el caza conserva el perfil ancho, la cabina adelantada y las dos estelas e
   const skin = first.getObjectByName('paint');
   assert.equal(skin.geometry,second.getObjectByName('paint').geometry);
   assert.notEqual(skin.geometry,fleet.contact('ship').getObjectByName('paint').geometry);
-  const bounds = new Box3().setFromObject(first);
+  // Measure the resting silhouette, excluding the full range of the boost morph.
+  const bounds = new Box3().setFromObject(first,true);
   const size = bounds.getSize(new Vector3());
   assert.ok(size.z / size.x > .73 && size.z / size.x < .85);
   assert.ok(Math.abs(bounds.min.z + bounds.max.z) < .001);
@@ -158,4 +159,75 @@ test('cada diseño usa normales lineales compartidas y solo la piel del Leviatá
   for(const texture of [first.fineNormals.value,first.irisDecal.value])texture.addEventListener('dispose',()=>releases++);
   fleet.dispose();
   assert.equal(releases,2);
+});
+
+test('la iluminación local se comparte por diseño y se libera al cerrar la mesa', t=>{
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  function volume(kind, layer) {
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+    fleet.contact(kind).getObjectByName(layer).material.onBeforeCompile(shader);
+    return shader.uniforms.hullVolume.value;
+  }
+  const fighter=volume('fighter','paint');
+  assert.equal(fighter,volume('fighter','alloy'));
+  assert.notEqual(fighter,volume('corvette','paint'));
+  assert.ok(fighter.image.data.some((value,i)=>i%4===3 && value>0));
+  assert.ok(fighter.image.data.some((value,i)=>i%4!==3 && value>0));
+  let releases=0;
+  fighter.addEventListener('dispose',()=>releases++);
+  fleet.dispose();
+  assert.equal(releases,1);
+});
+
+test('Aura-Ω conserva las velas cerradas y reutiliza los mapas de nácar entre instancias', t => {
+  const fleet = createShipModels();
+  t.after(() => fleet.dispose());
+  const ship = fleet.contact('aura');
+  const paint = ship.getObjectByName('paint');
+  const crystal = ship.getObjectByName('glass');
+  assert.equal(paint.material.map.image.width, 1024);
+  assert.equal(paint.material.map.image.height, 1024);
+  assert.equal(fleet.contact('aura').getObjectByName('paint').material.map, paint.material.map);
+  assert.ok(paint.material.iridescence > 0);
+  assert.equal(crystal.material.transparent, false);
+  // A backwards winding on a mirrored sail makes one face vanish in the hangar.
+  const { position, normal } = paint.geometry.attributes;
+  const lobes = new Set();
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    if (x < -1.6 && Math.abs(y) > .12) {
+      lobes.add([Math.sign(y), Math.sign(z)].join(','));
+      assert.ok(Math.abs(new Vector3().fromBufferAttribute(normal, i).length() - 1) < .001);
+    }
+  }
+  assert.equal(lobes.size, 4);
+  const triangles = ship.children.reduce((sum, { geometry }) =>
+    sum + (geometry.index ?? geometry.attributes.position).count / 3, 0);
+  assert.ok(triangles <= 32000);
+});
+
+test('cada tobera conserva su halo y el origen de la estela durante el impulso', t => {
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  for(const kind of ['predator','gloria','freighter','fighter']) {
+    const plume=fleet.contact(kind).getObjectByName('plume');
+    const other=fleet.contact(kind).getObjectByName('plume');
+    const {position,uv}=plume.geometry.attributes;
+    const roots=new Set(), vertex=new Vector3();
+    for(const power of [.42,1.04,0]) {
+      plume.morphTargetInfluences[0]=power;
+      assert.equal(other.morphTargetInfluences[0],0);
+      for(let i=0;i<position.count;i++) {
+        const u=uv.getX(i);
+        plume.getVertexPosition(i,vertex);
+        if(u===0) roots.add(position.getX(i));
+        if(u===1 && power>0) assert.ok(vertex.x<position.getX(i));
+        else assert.equal(vertex.x,position.getX(i));
+        assert.equal(vertex.y,position.getY(i));
+        assert.equal(vertex.z,position.getZ(i));
+      }
+    }
+    if(kind==='predator'||kind==='gloria') assert.ok(roots.size>1);
+  }
 });

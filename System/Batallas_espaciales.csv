@@ -1,0 +1,33 @@
+﻿Batalla;Variante;Objetivo;Partidas;Éxitos;Éxito %;Misión primero %;Rival primero %;Rondas mediana
+Escuadrón;Un caza;Crucero a 0 Hull;10000;553;5,53;5,74;5,32;5
+Escuadrón;3 cazas;Crucero a 0 Hull;10000;8072;80,72;83,48;77,96;8
+Escuadrón;6 cazas;Crucero a 0 Hull;10000;10000;100,00;100,00;100,00;4
+Escuadrón;12 cazas;Crucero a 0 Hull;10000;10000;100,00;100,00;100,00;2
+Escuadrón;Tres cazas por tres arcos;Crucero a 0 Hull;10000;8959;89,59;90,96;88,22;9
+Escuadrón;Tres contra crucero y dos interceptores;Crucero a 0 Hull;10000;3795;37,95;45,94;29,96;8
+Escuadrón;Seis contra crucero y dos interceptores;Crucero a 0 Hull;10000;9971;99,71;99,90;99,52;4
+Escuadrón;Seis contra crucero y cuatro interceptores;Crucero a 0 Hull;10000;9393;93,93;98,42;89,44;4
+Yavin;Sin cobertura;Acierto final;10000;145;1,45;1,40;1,50;2
+Yavin;Dos escoltas;Acierto final;10000;171;1,71;1,84;1,58;2
+Yavin;Dos escoltas y DC 15;Acierto final;10000;511;5,11;5,54;4,68;2
+Yavin;Dos escoltas atraen a dos perseguidores;Acierto final;10000;619;6,19;6,04;6,34;3
+Endor;Un caza;Ventana de escudo;10000;8227;82,27;90,44;74,10;3
+Endor;Tres cazas;Ventana de escudo;10000;9995;99,95;100,00;99,90;3
+Endor;Tres cazas y una fragata;Ventana de escudo;10000;10000;100,00;100,00;100,00;3
+Scarif;Sin oposición;Alineación;10000;2711;27,11;27,40;26,82;5
+Scarif;Un crucero de guardia;Alineación;10000;1487;14,87;16,56;13,18;4
+Scarif;Un guardia y DC 15;Alineación;10000;3342;33,42;37,24;29,60;4
+Mutara;Frente a frente con escudos;Victoria de la Enterprise;10000;5022;50,22;58,82;41,62;4
+Mutara;Frente a frente sin escudos;Victoria de la Enterprise;10000;5029;50,29;60,06;40,52;4
+Mutara;Por popa sin escudos;Victoria de la Enterprise;10000;5777;57,77;66,92;48,62;4
+Mutara;Por popa con escudos;Victoria de la Enterprise;10000;5620;56,20;63,94;48,46;4
+Donnager;Dos corbetas al ataque;Donnager a 0 Hull;10000;7764;77,64;82,66;72,62;6
+Donnager;Seis corbetas al ataque;Donnager a 0 Hull;10000;10000;100,00;100,00;100,00;2
+Donnager;Seis cazas en lugar de corbetas;Donnager a 0 Hull;10000;9993;99,93;99,96;99,90;5
+Donnager;Una de seis intenta abordar;Alcanzar Adjacent;10000;4645;46,45;50,12;42,78;2
+Donnager;Contener el fuego a 24 Hull;Alcanzar Adjacent;10000;6962;69,62;76,28;62,96;3
+Nueva Cáprica;Solo dos bases enemigas;Salto de Galactica;10000;2519;25,19;39,56;10,82;3
+Nueva Cáprica;Sin Pegasus;Salto de Galactica;10000;7;0,07;0,14;0,00;2
+Nueva Cáprica;Pegasus en R2, sin desvío;Salto de Galactica;10000;89;0,89;1,78;0,00;2
+Nueva Cáprica;Pegasus en R2, atrae el fuego;Salto de Galactica;10000;1402;14,02;26,04;2,00;3
+Nueva Cáprica;Pegasus en R3, atrae el fuego;Salto de Galactica;10000;291;2,91;5,34;0,48;2

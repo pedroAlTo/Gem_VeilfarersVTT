@@ -807,7 +807,8 @@ function pushResultCard(data){
   const actorDisplay = skill ? `${tokenName} · ${skill}` : tokenName;
 
   // The same roll is often announced twice by its caller (3D result and table callout).
-  const key=[tokenName,totalVal,hope,fear].join('|'), now=Date.now();
+  // A naval attack and its damage may have identical totals but belong to different cards.
+  const key=[tokenName,totalVal,hope,fear,data?.navalDamageId || ''].join('|'), now=Date.now();
   if (key===lastCardKey && now-lastCardAt<2500) return null;
   lastCardKey=key; lastCardAt=now;
   const stack=resultStack(), card=document.createElement('aside');

@@ -533,7 +533,7 @@ test('naval shields absorb first, then Hull and declared system damage', () => {
   el.querySelector('#naval_critical').checked = true;
   el.querySelector('[data-act="damage"]').click();
   assert.equal(store.state.starship.shieldArcs.fore, 0);
-  assert.equal(store.state.starship.hull, 12);
+  assert.equal(store.state.starship.hull, 11);
   assert.equal(store.state.starship.systems.Weapons, 2);
   el.remove();
 });

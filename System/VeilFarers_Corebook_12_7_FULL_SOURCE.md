@@ -7375,19 +7375,21 @@ A ship in combat needs roles filled. One character per station per round; on a s
 
 ## THE STARSHIP SHEET
 
-**Hull Integrity** is the ship's HP. At 0 the ship is *dying*. When a rule says a ship **loses Hull directly**, mark that amount on the Hull track without applying Armor Slots or converting through the Hull severity table.
+**Hull Integrity** is the ship's HP. At 0 the ship is *dying*. When a rule says a ship **loses Hull directly**, mark that amount on the Hull track without checking shields or thresholds.
 
 
-| COMMON HULL | TIER | HULL |
-| --- | --- | --- |
-| **Courier / Shuttle** | 1 | 10 |
-| **Cargo Hauler / Light Freighter** | 2 | 14 |
-| **Armed Transport** | 2 | 22 |
-| **Corvette** | 2 | 22 |
-| **Frigate / Destroyer** | 3 | 30 |
-| **Heavy Cruiser** | 4 | 40 |
-| **Dreadnought** | 4 | 52 |
-| **Legendary Set-Piece** | 5 | Variable; never a normal target |
+| COMMON HULL | TIER | HULL | MAJOR | SEVERE |
+| --- | --- | --- | --- | --- |
+| **Courier / Shuttle** | 1 | 9 | 4 | 8 |
+| **Cargo Hauler / Light Freighter** | 2 | 13 | 5 | 10 |
+| **Armed Transport** | 2 | 20 | 6 | 12 |
+| **Corvette** | 2 | 20 | 6 | 12 |
+| **Frigate / Destroyer** | 3 | 27 | 8 | 16 |
+| **Heavy Cruiser** | 4 | 36 | 10 | 20 |
+| **Dreadnought** | 4 | 47 | 11 | 22 |
+| **Legendary Set-Piece** | 5 | Special | - | - |
+
+**Armor Thresholds.** Major and Severe measure the strength of the hull under its shields. Use the values printed for the frame. They already include its scale. Changing weapons, Tier, Mount Rating or the charge of a shield arc leaves these thresholds unchanged. Tier 5 encounters use their own objectives.
 
 **Armor Slots** absorb damage before Hull; a ship's shield array provides its Armor Slots, organized in four arcs (Fore, Aft, Port, Starboard), and a hit reduces the arc it comes from. Arc Slots **regenerate 2 per arc at end of round**, up to maximum (an Engineer can add to this).
 
@@ -7489,18 +7491,31 @@ The Pilot declares intent, fixes the targeted movement-facing arc, and fixes a m
 
 ## ATTACKS
 
+**Firing arcs.** Check the target's bearing from the firing ship before rolling. Fore, Starboard, Aft and Port each cover 90 degrees, centred on the bow, right beam, stern and left beam. At an exact boundary use the next sector clockwise from Fore. A Turret covers all four. Height affects range. Use the horizontal bearing for the arc. Check the defender's facing separately to determine which shield takes the hit.
+
+Assign one arc to each mount at installation. Unless specified, assign mounts in order: Turret, Fore, Fore, Port, Starboard, Aft, then repeat. Count mounts, not the Hardpoints they cost. Spinal and Fixed-Forward always use Fore. Only ready mounts covering the target may fire. Guided, Sensor Lock and Flanking do not bypass the firing arc. A Heavy Cruiser with four default mounts can bring three to bear ahead, two to port and only its turret to starboard or astern.
+
+**Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
+
+A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
+
 The Gunner chooses a weapon (each has a damage expression, range band, and tags), rolls **Finesse or a Knowledge Duality Roll** plus any Aim, Sensor Lock, or Captain bonus, and compares to the target's Ship Evasion. Roll the weapon's complete printed damage expression, including its flat modifier, then multiply that total by the firing ship's **Mount Rating (MR)**. Mount Rating is determined by hull scale and is not character Proficiency. Never apply personal weapon Proficiency to a naval weapon unless a specific character Feature explicitly says otherwise. Damage then hits the **targeted arc's Armor Slots first, then Hull**.
 
-When damage reaches Hull, the threshold system (Chapter 10) applies at ship scale:
+**From impact to Hull loss.** Use the Chapter 10 severity rules. For a ship, the arc's Slots are a pool of raw absorption. Each Slot spent stops one point. If the shields absorb the entire hit, stop here. Never spend the same Slots again to reduce severity.
 
+Apply any remaining damage reductions, then lower both printed Armor Thresholds for this hit by the damage type's Penetration. Physical lowers neither, Energy lowers both by 2, and Void or Neural lowers both by 4, to a minimum of 1. This changes neither shield strength nor the printed thresholds. The naval tag [Penetrating N] removes shield Slots separately.
 
-| HULL DAMAGE | HULL LOSS |
-| --- | --- |
-| **1 to 5** | 1 |
-| **6 to 12** | 2 |
-| **13 to 20** | 3 |
-| **21 to 30** | 4 |
-| **31+ (Overkill)** | 5, +1 per 10 over |
+| DAMAGE REACHING HULL | SEVERITY | HULL LOST |
+| --- | --- | --- |
+| Below Major | Minor | 1 |
+| Major to below Severe | Major | 2 |
+| Severe or higher | Severe | 3 |
+
+**Overkill.** Add 1 Hull loss for each full 10 points above the effective Severe threshold. There is no cap on Overkill. Hull stops at 0. A rule that deals direct Hull loss skips this procedure.
+
+**Capital armor (Tier 4).** After shields, thresholds and Overkill, reduce Hull loss by 1 per hit, to a minimum of 0. Minor, Major and Severe cost 0, 1 and 2 Hull respectively. A hit for 4 costs 3. Spent Slots stay spent. Direct Hull loss bypasses this reduction.
+
+**Example.** A Blockade Runner fires a Light Missile at a Corvette (Major 6, Severe 12). The dice show 2, 2 and 6. Add 1 and multiply by the firing ship's MR of 2 for 22 Physical damage. An empty Port arc lets all 22 through. That is Severe plus 10, so the Corvette loses 4 Hull. With 6 Slots in Port, only 16 reaches Hull and the ship loses 3.
 
 A **Critical Hit** uses the same split as personal combat. When a **PC** fires the weapon, double the printed damage dice, add the printed flat modifier once, then apply the firing ship's **Mount Rating**. When a **Keeper-controlled vessel** fires, maximize the printed damage dice, add the flat modifier once, then apply the firing ship's **Mount Rating**. Before every attack Roll, name its targeted arc and at most one target System; the target crew confirms that System is reachable through that arc or names one reachable alternative before dice are rolled. If that Critical Success causes Hull loss, the declared System loses 1 Integrity once. If no System was declared before the Roll, no System Integrity is lost. A noncritical hit causes no System loss unless a printed property says so.
 
@@ -7562,7 +7577,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 
 ## SHIP WEAPONS
 
-**Light (Tier 2 to 3 ships)**
+**Light (Tier 1 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7573,7 +7588,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 | **Point Defense** | 1d8 | Engagement | Anti-Fighter |
 | **Light Slug Cannon** | 2d8 | Standard | Kinetic |
 
-**Medium (Tier 3 to 4 ships)**
+**Medium (Tier 2 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7584,7 +7599,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 | **Particle Lance** | 3d10 | Standard | Energy, Shield-Piercing |
 | **Medium Slug Cannon** | 3d10 | Standard | Kinetic |
 
-**Heavy (Tier 4 to 5 ships)**
+**Heavy (Tier 3 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7610,7 +7625,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 - **[Guided]:** Once per scene for that mounted weapon, after its attack misses, reroll the complete attack and use the new result. It never creates a Sensor Lock or ignores Evasion.
 - **[Anti-Fighter]:** Add +1 to the attack Roll and +1d6 to the printed damage pool against Tier 1 craft and missiles. Add the die **before applying Mount Rating**.
 - **[Plasma]:** If the hit removes at least 1 Armor Slot or causes Hull loss, the targeted arc regenerates 0 Armor Slots at the next end-of-round regeneration step instead of 2. Multiple Plasma hits before that step do not stack.
-- **[Disruptor]:** Let D be the complete naval damage total **after Mount Rating** and S the targeted arc's Armor Slots when the hit begins. Remove up to `min(S, 2 × D)` Slots. If the arc is depleted, calculate remaining unmodified damage as `max(0, D - ceil(S / 2))`, halve it rounded down, and resolve that result through the Hull table. No doubled value carries into Hull.
+- **[Disruptor]:** Let D be the complete naval damage total **after Mount Rating** and S the targeted arc's Armor Slots when the hit begins. Remove up to `min(S, 2 × D)` Slots. If the arc is depleted, calculate remaining unmodified damage as `max(0, D - ceil(S / 2))`, halve it rounded down, and resolve that result against the ship's Armor Thresholds. No doubled value carries into Hull.
 - **[Shield-Piercing]:** At most half of the targeted arc's currently available Armor Slots, rounded down, may be spent against the hit. The unabsorbed damage continues to Hull normally; the unspent Slots remain.
 - **[Heavy]:** This mount may fire at most once per round, even if a Feature grants another Action or Spotlight.
 - **[Fixed-Forward]:** This mount may target only a ship in the firing ship's Fore arc.
@@ -7760,13 +7775,17 @@ Sometimes, usually at a Set-Piece climax, the crew runs out of options: the ship
 
 ## A WORKED EXAMPLE: THE VAGRANT STAR VS THE CRIMSON SKARRH
 
-The crew of the *Vagrant Star* (Tier 2 Cargo Hauler: Hull 14, Armor Slots 4/arc, Heat Cap 10, Base Evasion 12, Evasion 14 with Maren's +2 Instinct, Light Plasma and Light Slug Cannon, Combat drive) is run down by the pirate *Crimson Skarrh* (Tier 2 Corvette: Hull 22, Armor Slots 6/arc, Heat Cap 12, Base Evasion 12, Pulse Cannon and Light Missile, Combat drive). Stations: Maren (Pilot), Vell (Engineer), Tovel (Mystic on Sensors), Saber (Gunner).
+The *Vagrant Star* is a Tier 2 Cargo Hauler with 13 Hull, Major 5, Severe 10, 4 Slots per arc and MR ×2. Maren pilots, Vell handles Engineering, Tovel takes Sensors and Saber operates the guns. The pirate *Crimson Skarrh* is a Corvette with 20 Hull, Major 6, Severe 12, 6 Slots per arc and MR ×2. Both ships start with full shields.
 
-**Round 1.** Maren calls the plan, then runs an **Aggressive Approach** (Instinct 15 vs DC 10: Success), closing to Engagement, prow forward, Evasion 13 this round, Gunner +1. Saber fires the **Light Plasma** (16 vs Evasion 12: hit). Its printed 2d10 rolls 14; MR ×2 makes 28. The Skarrh's Fore arc absorbs 6, leaving 22 into Hull: the 21 to 30 band removes 4 Hull, so the Skarrh falls to 18. Vell **Cools Systems** (-3 Heat, netting the round's buildup to 0). Tovel lands a **Sensor Lock** (Knowledge 14 vs DC 10), granting Advantage on Saber's next shot. The pirate **Opens Range** to Standard and fails its Instinct Roll, DC 15 attempt to break the pending lock. It then lands a Pulse Cannon hit: printed 2d8+1 rolls 10, MR ×2 makes 20; 4 Slots absorb damage and 16 reaches Hull, removing 3 Hull and leaving the *Vagrant Star* at 11. At end of round, both depleted Fore arcs regenerate 2 Armor Slots.
+**Round 1.** Maren closes to Engagement. Saber hits the Corvette with Light Plasma. The 2d10 roll 14 for 28 Energy damage after MR. Fore absorbs 6. The remaining 22 exceeds the effective Severe threshold of 10 by 12, costing 4 Hull. The Corvette has 16 left. Plasma prevents Fore from regenerating this round.
 
-**Round 2.** The Lock grants Advantage and is spent when Saber fires. The plasma **Crits** on matched 9s: its printed dice double to 4d10 and roll 24; MR ×2 makes 48. The regenerated Fore arc absorbs 2, leaving 46 into Hull: 6 Hull after Overkill, and the Critical also costs the Skarrh's Sensor Array 1 Integrity. Saber gains 1 Hope and clears 1 Stress. The Skarrh drops to Hull 12. The pirate overcommits an Aggressive Approach (**Failure with Fear**), exposing its Port arc, then lands a guided missile: printed 3d6+1 rolls 14, MR ×2 makes 28; the regenerated Fore arc absorbs 2 and 26 reaches Hull, removing 4 Hull and leaving the *Vagrant Star* at 7. Both arcs regenerate again at end of round.
+Tovel gains a Sensor Lock. The pirate opens to Standard and fails the DC 15 Instinct Roll to shake it. A Light Missile rolls 9 on 3d6. Adding 1 and doubling gives 20 Physical. The freighter's Fore arc absorbs 4. The remaining 16 costs 3 Hull, leaving 10. Fore recovers 2 Slots at round end.
 
-From here the exposed Port arc invites a Flanking run, the Skarrh's disengage-and-jump misfires under fire, and the pirate captain eventually hails a surrender, which Maren accepts. The fight took about thirty minutes at the table and gave every crew member something to do that fed the others. The math is simple; the **roles** are what make it dramatic, and the campaign now has a captured corvette to deal with.
+**Round 2.** Maren returns to Engagement. Saber spends the Lock for Advantage and scores a critical hit with matched 9s. The declared Sensor Array is reachable through Fore. The doubled plasma pool rolls 24 on 4d10, for 48 Energy after MR. Fore is empty. Against effective Severe 10, the excess of 38 adds 3 to the base loss of 3. The Corvette falls from 16 Hull to 10, and its Sensor Array loses 1 Integrity.
+
+The pirate's Light Missile deals 28 Physical after MR. The freighter's 2 Fore Slots absorb 2. The remaining 26 is 16 above Severe 10, so the freighter loses 4 Hull and has 6 left.
+
+From here the depleted Fore arc invites another pass, the Skarrh's disengage-and-jump misfires under fire, and the pirate captain eventually hails a surrender, which Maren accepts. The fight took about thirty minutes at the table and gave every crew member something to do that fed the others. The math is simple; the **roles** are what make it dramatic, and the campaign now has a captured corvette to deal with.
 
 ### CLOSING: THE VOID PAYS IN HULLS
 

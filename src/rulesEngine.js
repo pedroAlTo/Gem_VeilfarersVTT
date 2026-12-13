@@ -229,6 +229,14 @@ export function penetrationFor(type, { reflective = false, warded = false } = {}
   return PENETRATION[type] ?? 0;
 }
 
+// Chapter 10. Personal HP and ship Hull share one severity and Overkill scale.
+export function thresholdLoss(damage, major, severe) {
+  if (damage <= 0) return 0;
+  if (damage < major) return 1;
+  if (damage < severe) return 2;
+  return 3 + Math.floor((damage - severe) / 10);
+}
+
 export function resolveDamage({
   attackerName = 'Attacker',
   targetName = 'Target',
@@ -302,18 +310,8 @@ export function resolveDamage({
   } else if (perHit) {
     rawHpDamage = effectiveDamage > 0 ? 1 : 0;
   } else {
-    if (effectiveDamage < effectiveMajor) {
-      baseSeverity = 'Minor';
-      rawHpDamage = 1;
-    } else if (effectiveDamage < effectiveSevere) {
-      baseSeverity = 'Major';
-      rawHpDamage = 2;
-    } else {
-      baseSeverity = 'Severe';
-      const excess = effectiveDamage - effectiveSevere;
-      const extra = Math.floor(excess / 10);
-      rawHpDamage = 3 + extra;
-    }
+    rawHpDamage = thresholdLoss(effectiveDamage, effectiveMajor, effectiveSevere);
+    baseSeverity = rawHpDamage >= 3 ? 'Severe' : rawHpDamage === 2 ? 'Major' : 'Minor';
   }
 
   // Armor Slot mitigation (lowers hit by one severity step)

@@ -9,9 +9,11 @@ import { store } from '../state.js';
 import { network } from '../networkManager.js';
 import { dossierDialog } from '../dossierDialog.js';
 import { escapeHTML as e, notify } from '../ui.js';
+import { modelOptions } from './modelOptions.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { SHIP_CATALOG, CATALOG_GROUPS, MODEL_TYPES, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById, defaultSheetFor, MOUNT_RATINGS } from './shipCatalog.js';
-import { WEAPONS, PROPS, PROP_LOOKS, PROP_SCALE, BANDS } from './encounter.js';
+import { mountArc } from './mountRules.js';
+import { SHIP_CATALOG, CATALOG_GROUPS, visibleModel, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById, defaultSheetFor, MOUNT_RATINGS } from './shipCatalog.js';
+import { WEAPONS, PROPS, isWreck, PROP_LOOKS, PROP_SCALE, BANDS } from './encounter.js';
 
 const keeper = () => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const option = (value, label, selected = false, disabled = false) => `<option value="${e(value)}"${selected ? ' selected' : ''}${disabled ? ' disabled' : ''}>${e(label)}</option>`;
@@ -27,19 +29,18 @@ export function weaponOptions(tier, selectedId = '') {
   return option('', '— sin arma —', !selectedId) + families.map(family => {
     const list = Object.entries(WEAPONS).filter(([, w]) => w.family === family);
     return list.length ? option('fam:' + family, '── ' + family + ' ──', false, true) +
-      list.map(([id, w]) => { const book = weaponById(id); return option(id, `${w.name} · ${book?.damage || ''} · ${book?.range || ''}`, id === selectedId); }).join('') : '';
+      list.map(([id, w]) => { const book = weaponById(id); return option(id, `${w.name} · ${book?.damage || ''} · ${book?.range || ''} · ${book?.hardpoints || 1}W`, id === selectedId); }).join('') : '';
   }).join('');
 }
 const sizeOptions = value => SHIP_SIZES.map(s => option(String(s.value), `${s.label} ×${s.value}`, s.value === value)).join('');
-const modelOptions = value => Object.entries(MODEL_TYPES).map(([id, m]) => option(id, m.label + (m.file || m.build ? '' : ' · modelo provisional'), id === value)).join('');
 const mrOptions = value => MOUNT_RATINGS.map(m => option(String(m.value), m.label, m.value === value)).join('');
 const bandOptions = value => BANDS.slice(1).map(b => option(b, b, b === value)).join('');
 
 function statsHTML(book) {
-  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 22, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
+  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 20, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
   const scale = scaleOf(book.tier);
   const cell = (label, value) => `<div class="nv-add-stat"><small>${e(label)}</small><b>${e(String(value))}</b></div>`;
-  return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
+  return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Major / Severe', book.major + '/' + book.severe)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
     ${cell('Mount Rating', '×' + (book.mr || mountRatingFor(book.tier)))}${cell('Hardpoints', book.hardpoints)}${cell('Sistemas', book.systemSlots)}</div>
     <p class="nv-add-scale">${e(scale.label)} · daño de armas × MR ${book.mr || scale.mr}</p>
     ${book.feature ? `<p class="nv-add-feature"><b>${e(book.feature)}.</b> ${e(book.featureText || '')}</p>` : ''}
@@ -72,13 +73,14 @@ export function openAddShip({ tab = 'ship' } = {}) {
       <div class="session-actions"><button type="submit" class="hud-btn hud-btn-primary">Añadir nave</button></div>
     </form>
     <form class="nv-add-form" data-pane="prop" hidden>
-      <p class="dossier-muted">Elementos fijos para formar la escena: solo el Keeper los coloca, los mueve (arrástralos en la escena) y los edita (tipo, aspecto, escala). Nunca son objetivo.</p>
+      <p class="dossier-muted">El Keeper coloca y edita los elementos. Las criaturas pueden atacar y recibir daño.</p>
       <p data-f="fauna" hidden></p>
       <div class="nv-add-props">${Object.entries(PROPS).map(([id, label], i) => `<label class="nv-add-prop"><input type="radio" name="prop" value="${e(id)}"${i === 0 ? ' checked' : ''}><span>${e(label)}</span></label>`).join('')}</div>
       <div class="form-row">
         <label class="dossier-field"><span>Nombre (opcional)</span><input class="hud-input" data-f="propName" maxlength="60"></label>
         <label class="dossier-field" data-look-field><span>Aspecto</span><vf-select class="hud-select" data-f="propLook"></vf-select></label>
       </div>
+      <label data-energy-field hidden><input type="checkbox" data-f="residualEnergy" checked> <span>Rayos y chispas</span></label>
       <label class="dossier-field"><span>Escala <b data-f="propScaleOut">×1.0</b></span>
         <span class="nv-add-scale-row"><input type="range" data-f="propScale" min="${PROP_SCALE.min}" max="${PROP_SCALE.max}" step="${PROP_SCALE.step}" value="1"></span></label>
       <p class="dossier-error" role="alert"></p>
@@ -96,7 +98,7 @@ export function openAddShip({ tab = 'ship' } = {}) {
   // A 3D model picked by hand is kept (the model's default sheet brought that ship).
   function applyBook(keepModel = '') {
     const book = shipById(field('catalog').value);
-    const tier = book?.tier || 2, slots = book?.hardpoints || 2, model = keepModel || book?.model || 'corvette';
+    const tier = book?.tier || 2, slots = book?.hardpoints ?? 2, model = visibleModel(keepModel || book?.model || 'corvette');
     if (!nameTouched) field('name').value = book?.name || 'Nave';
     // A vf-select keeps the last value picked by hand: set it as well as the options.
     field('model').innerHTML = modelOptions(model); field('model').value = model;
@@ -106,20 +108,22 @@ export function openAddShip({ tab = 'ship' } = {}) {
     $('.nv-add-book').innerHTML = statsHTML(book);
     const allowed = familiesFor(tier);
     const usable = Object.keys(WEAPONS).filter(id => allowed.includes(WEAPONS[id].family));
-    weapons = Array.from({ length: Math.max(1, Math.min(6, slots)) }, (_, i) => i === 0 ? (usable.includes('pulse') ? 'pulse' : usable[0] || '') : i === 1 && usable.includes('missile') ? 'missile' : '');
+    weapons = Array.from({ length: Math.max(0, Math.min(6, slots)) }, (_, i) => i === 0 ? (usable.includes('pulse') ? 'pulse' : usable[0] || '') : i === 1 && usable.includes('missile') ? 'missile' : '');
     renderWeapons(tier);
   }
+  const usedSlots = () => weapons.reduce((n,id)=>n+(weaponById(id)?.hardpoints || 0),0);
   function renderWeapons(tier) {
-    $('.nv-add-weapons legend small').textContent = `· ${weapons.filter(Boolean).length}/${weapons.length} hardpoints · familias ${familiesFor(tier).join(', ')}`;
-    $('.nv-add-weapons > div').innerHTML = weapons.map((id, i) => `<label class="dossier-field"><span>Montura ${i + 1}</span><vf-select class="hud-select" data-weapon="${i}">${weaponOptions(tier, id)}</vf-select></label>`).join('');
+    $('.nv-add-weapons legend small').textContent = `· ${usedSlots()}/${weapons.length} hardpoints · familias ${familiesFor(tier).join(', ')}`;
+    $('.nv-add-weapons > div').innerHTML = weapons.map((id, i) => `<label class="dossier-field"><span>Montura ${i + 1}${id ? ' · '+mountArc(WEAPONS[id],weapons.slice(0,i).filter(Boolean).length) : ''}</span><vf-select class="hud-select" data-weapon="${i}">${weaponOptions(tier, id)}</vf-select></label>`).join('');
   }
   // The look of a star, a planet or a nebula; other elements have none.
   function applyProp() {
     const kind = modal.querySelector('input[name="prop"]:checked')?.value, looks = PROP_LOOKS[kind];
+    $('[data-energy-field]').hidden=!isWreck(kind);
     field('fauna').textContent=faunaInfo(kind);
     field('fauna').hidden=!faunaInfo(kind);
     $('[data-look-field]').hidden = !looks;
-    if (looks) { const first = Object.keys(looks)[0]; field('propLook').innerHTML = Object.entries(looks).map(([id, label]) => option(id, label, id === first)).join(''); field('propLook').value = first; }
+    if (looks) { const first = Object.keys(looks)[0]; field('propLook').innerHTML = kind==='wreck'?modelOptions(first):Object.entries(looks).map(([id, label]) => option(id, label, id === first)).join(''); field('propLook').value = first; }
   }
   modal.addEventListener('input', event => { if (event.target.dataset.f === 'name') nameTouched = !!event.target.value.trim(); if (event.target.dataset.f === 'propScale') field('propScaleOut').textContent = '×' + Number(event.target.value).toFixed(1); });
   modal.addEventListener('change', event => {
@@ -151,6 +155,10 @@ export function openAddShip({ tab = 'ship' } = {}) {
     event.preventDefault();
     const name = field('name').value.trim();
     if (!name) { $('[data-pane="ship"] .dossier-error').textContent = 'Ponle un nombre.'; return; }
+    if (usedSlots()>weapons.length) {
+      $('[data-pane="ship"] .dossier-error').textContent = 'Se superan los hardpoints disponibles.';
+      return;
+    }
     const catalogId = field('catalog').value;
     send(event.target, { order: 'addShip', ship: { catalogId, name, model: field('model').value, size: Number(field('size').value),
       band: field('band').value, weapons: weapons.filter(Boolean), mountRating: Number(field('mr').value) } });
@@ -159,7 +167,7 @@ export function openAddShip({ tab = 'ship' } = {}) {
     event.preventDefault();
     const prop = modal.querySelector('input[name="prop"]:checked')?.value, name = field('propName').value.trim(), size = Number(field('propScale').value);
     const look = PROP_LOOKS[prop] ? field('propLook').value : undefined;
-    send(event.target, { order: 'addProp', prop, ...(name ? { name } : {}), ...(size !== 1 ? { size } : {}), ...(look ? { look } : {}) });
+    send(event.target, { order: 'addProp', prop, ...(isWreck(prop)?{residualEnergy:field('residualEnergy').checked}:{}), ...(name ? { name } : {}), ...(size !== 1 ? { size } : {}), ...(look ? { look } : {}) });
   };
   applyBook();
   applyProp();

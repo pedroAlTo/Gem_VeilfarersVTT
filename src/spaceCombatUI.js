@@ -12,7 +12,7 @@ import { network } from './networkManager.js';
 import { audio } from './audioEngine.js';
 import {
   RANGE_BANDS, SENSOR_LOCK_DC, BAND_LABEL_KM, ENGINE_MODES, MANEUVERS, ARCS,
-  evasionBreakdown, weaponCanFireAtBand, hullLossFor,
+  evasionBreakdown, weaponCanFireAtBand,
 } from './spaceCombatRules.js';
 import {
   newCombatState, withCombatDefaults, ghostBandFor, applyManeuverResult, applySensorLock,
@@ -160,7 +160,7 @@ export class SpaceCombatUI {
       bar = `<div class="sc-preview">Órdenes del Capitán: sin tirada salvo una Feature del casco. Anuncia el modo de motor de la ronda y marca el objetivo.</div>`;
     } else if (st === 'keeper') {
       bar = target ? `
-        <div class="sc-preview keeper">Ficha oculta a jugadores — ${esc(target.name)}: Casco ${target.hull}/${target.maxHull} · Evasion base ${target.evasionBase} · Calor ${target.heat}/${target.heatCap} · Slots ${ARCS.map((a) => `${ARC_ES[a]} ${target.armorSlots[a]}`).join(' / ')}</div>
+        <div class="sc-preview keeper">Ficha oculta a jugadores — ${esc(target.name)}: Casco ${target.hull}/${target.maxHull} · M/S ${target.major}/${target.severe} · Evasion base ${target.evasionBase} · Calor ${target.heat}/${target.heatCap} · Slots ${ARCS.map((a) => `${ARC_ES[a]} ${target.armorSlots[a]}`).join(' / ')}</div>
         <div class="sc-outcomes keeper"><span>Mueve la nave como una sola entidad: una maniobra, sus armas en alcance y una acción de sistema.</span><span>Los jugadores solo ven la maniobra y los impactos.</span></div>` : '<div class="sc-preview">Sin contactos. Añade uno desde el panel del Keeper.</div>';
     }
     const stationButtons = Object.keys(STATION_LABELS)

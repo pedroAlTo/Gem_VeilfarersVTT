@@ -142,7 +142,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   import('./diceDock.js').then(({ DiceDock }) => { window.veilDiceDock = new DiceDock(document.getElementById('canvas_viewport_root'), dicePane); }).catch(error => console.warn('Dice dock unavailable:', error));
 
   const rosterPane = document.getElementById('tab_pane_roster');
-  new RosterManager(rosterPane);
+  const rosterList = document.createElement('div');
+  rosterPane.append(rosterList);
+  new RosterManager(rosterList);
 
   const scenesPane = document.getElementById('tab_pane_scenes');
   new SceneManager(scenesPane);

@@ -861,7 +861,9 @@ export class NetworkManager {
     // Card rules data is fetched on demand; the table resolving a card makes sure it is there.
     if (['CARD_PLAY', 'CARD_RECALL', 'CARD_LEARN', 'UNCANNY_ACCESS', 'ARCHIVE_EDIT', 'REACTION_PAY', 'POWER_USE', 'LUCKY_BREAK', 'CARD_DURATION'].includes(action?.type)) await (await import('./cardData.js')).loadCardData();
     const result = performGameAction(action, this.store);
-    if (result.log && result.log.visibility !== 'keeper') {
+    // The naval screen announces its own attack and damage cards with the exact dice.
+    const navalAttack = action.type === 'NAVAL_STATION' && result.navalHit != null && result.dc == null;
+    if (result.log && result.log.visibility !== 'keeper' && !navalAttack) {
       const rollPayload = {
         id: result.id,
         actorId: result.actorId,

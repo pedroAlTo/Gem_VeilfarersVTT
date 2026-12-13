@@ -31,6 +31,17 @@ function claw(b, side) {
     [-.43,.010,.012,.083,.729],[-.13,.012,.011,.053,.695],[.36,.011,.008,.011,.583],
     [.88,.009,.007,-.014,.436],[1.37,.005,.005,-.049,.266],
   ]));
+  // Recessed ribbing under the armour, with a bright lip on the outboard chine.
+  for(const [x,y,z,run,drop,drift] of [[-.36,.161,.64,.27,.048,-.025],[.18,.103,.565,.24,.037,-.053]]) {
+    for(let j=0;j<6;j++) {
+      const t=j/6, u=x+t*run, v=y-t*drop, w=z+t*drift;
+      b.strut(graphite,[u,v,side*(w-.027)],[u+.044,v-.045,side*(w+.043)],.011,5);
+      b.strut(copper,[u+.009,v+.002,side*(w-.027)],[u+.053,v-.043,side*(w+.043)],.003,4);
+    }
+  }
+  b.loft(oxblood,sections([[.54,.028,.009,.062,.437],[.71,.035,.012,.052,.395],
+    [1.01,.023,.009,.025,.315],[1.32,.006,.003,-.009,.238]]));
+  b.strut(copper,[.7,.062,side*.392],[1.24,.006,side*.256],.004,5);
   // A light well runs along the inner edge, leaving the void between the claws legible.
   b.strut(ember,[.32,.012,side*.396],[.88,-.015,side*.290],.009,5);
   b.strut(copper,[.90,-.032,side*.392],[1.54,-.070,side*.207],.010,5);

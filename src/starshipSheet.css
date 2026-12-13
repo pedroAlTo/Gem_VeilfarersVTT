@@ -110,7 +110,7 @@ button.ss-pip { cursor: pointer; }
 .ss-arc > b { font: 800 11px var(--font-hud, sans-serif); letter-spacing: .2em; text-transform: uppercase; }
 .ss-arc-count { font: 800 16px var(--font-hud, sans-serif); color: var(--ss-accent); }
 /* Damage bands. */
-.ss-bands { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ss-bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ss-bands li {
   display: grid; padding: 4px 8px 4px 10px; text-align: center; color: #fff;
   background: hsl(210 14% calc(58% - var(--step) * 11%));

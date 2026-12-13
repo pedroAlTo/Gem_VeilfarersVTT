@@ -5,6 +5,7 @@
 // Coordenadas persistentes XY, altura Z y giro en el plano de la mesa.
 
 import * as THREE from 'three';
+import { lightFleet } from './naval/ships/lighting.js';
 import { createShipModels, disposeObjects } from './naval/models.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createFlightView } from './naval/flightView.js';
@@ -52,12 +53,7 @@ export class SpaceScene3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.32;
-    this.scene.add(new THREE.HemisphereLight(0xc8deff, 0x554157, 2));
-    const key = new THREE.DirectionalLight(0xffe0b7, 3);
-    key.position.set(6, 12, 4);
-    const rim = new THREE.DirectionalLight(0x919cff, 2);
-    rim.position.set(-6, 3, -8);
-    this.scene.add(key, rim);
+    this.lighting = lightFleet(this.scene, this.renderer);
     this.starfield = this._makeStarfield();
     this.scene.add(this.starfield);
     this.rings = bandRings();
@@ -106,6 +102,7 @@ export class SpaceScene3D {
   /** Pinta el estado. `view` es SIEMPRE una vista pública o de Keeper ya filtrada por quien mira. */
   render(view) {
     const { starship, combat, isKeeper } = view;
+    this.lighting.invalidate();
     this.view=view;
     const poses=flightPoses(combat,true);
     const targetBand=combat.contacts.find(c=>c.id===combat.targetContactId)?.band ?? starship.rangeBand;
@@ -186,7 +183,8 @@ export class SpaceScene3D {
     if (!this.container.clientWidth || this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = null;
-      this.flight.tick();
+      const moving = this.flight.tick();
+      this.lighting.update(this.controls.target, this.controls.getDistance() < 8, moving);
       this.rings.position.copy(this.ownGroup.position);
       const lock=this.enemyGroups.get(this.view?.combat.targetContactId);
       if (lock && this.lockSprite?.visible) this.lockSprite.position.copy(lock.group.position).y+=1.6;
@@ -195,6 +193,7 @@ export class SpaceScene3D {
   }
 
   dispose() {
+    this.lighting.dispose();
     this.flight.dispose();
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();

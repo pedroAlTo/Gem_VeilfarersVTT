@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
 import { SHIP_CATALOG, SHIP_WEAPONS, MODEL_TYPES, mountRatingFor, familiesFor, shipById, validModel, MODEL_SHEETS, defaultSheetFor, validMountRating } from '../src/naval/shipCatalog.js';
-import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
+import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, tooClose, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
 import { roundRoster, resetRoundState } from '../src/roundTracker.js';
 import { applyCatalog, shipSheet, validSheetFields } from '../src/starshipSheetData.js';
 import { movableShips, flightCommand } from '../src/naval/flight.js';
@@ -35,6 +35,36 @@ async function table() {
   return { store, id, current, run, tokens };
 }
 
+test('el Keeper cambia la energía residual de un solo pecio y se conserva al desplegar y recargar',async()=>{
+  const {store,current,run}=await table();
+  const prop=(kind,on)=>run('addProp',{prop:kind,residualEnergy:on}).contactId;
+  const visible=id=>publicEncounter(current()).contacts.find(c=>c.id===id);
+  const a=prop('wreck',false),b=prop('wreck',true);
+  assert.equal(visible(a).residualEnergy,false);
+  assert.equal(visible(b).residualEnergy,undefined);
+  run('reserve',{contactId:a});
+  assert.equal(visible(a),undefined);
+  run('deploy',{contactId:a});
+  assert.equal(visible(a).residualEnergy,false);
+  assert.ok(validEncounter(JSON.parse(JSON.stringify(current()))));
+  assert.ok(validEncounter(publicEncounter(current())));
+  const toggle=(contactId,residualEnergy)=>run('edit',{contactId,patch:{residualEnergy}});
+  toggle(a,true);
+  assert.equal(visible(a).residualEnergy,undefined);
+  assert.throws(()=>toggle('skarrh',false),/residual/);
+  assert.throws(()=>toggle(a,'sí'),/residual/);
+  assert.throws(()=>prop('asteroid',false),/residual/);
+  run('edit',{contactId:'skarrh',patch:{hull:0}});
+  assert.equal(visible('skarrh').kind,'wreck');
+  toggle('skarrh',false);
+  assert.equal(visible('skarrh').residualEnergy,false);
+  run('edit',{contactId:'skarrh',patch:{kind:'asteroid'}});
+  assert.equal(current().contacts.find(c=>c.id==='skarrh').residualEnergy,undefined);
+  store.state.userRole='player';
+  assert.throws(()=>toggle(b,false));
+  assert.equal(visible(b).residualEnergy,undefined);
+});
+
 test('el catálogo trae las naves y armas de los libros con datos completos', () => {
   assert.ok(SHIP_CATALOG.length >= 50);
   for (const s of SHIP_CATALOG) {
@@ -52,8 +82,9 @@ test('el catálogo trae las naves y armas de los libros con datos completos', ()
   assert.ok(Object.keys(WEAPONS).length >= SHIP_WEAPONS.length - 5);
   assert.deepEqual(['plasma','slug','pulse','missile'].map(id => [WEAPONS[id].qty, WEAPONS[id].sides, WEAPONS[id].flat, WEAPONS[id].maxBand]),
     [[2,10,0,1],[2,8,0,2],[2,8,1,1],[3,6,1,2]]);
-  // A weapon with a minimum band cannot fire closer than it.
-  assert.ok(inRange({ minBand: 2, maxBand: 4 }, 'Long') && !inRange({ minBand: 2, maxBand: 4 }, 'Engagement'));
+  // Closer than its minimum band a weapon still fires, with Disadvantage (user decision); never beyond its maximum.
+  assert.ok(inRange({ minBand: 2, maxBand: 4 }, 'Long') && inRange({ minBand: 2, maxBand: 4 }, 'Engagement') && !inRange({ minBand: 0, maxBand: 1 }, 'Standard'));
+  assert.ok(tooClose({ minBand: 2, maxBand: 4 }, 'Engagement') && !tooClose({ minBand: 2, maxBand: 4 }, 'Long'));
   // A sheet row picked from the book carries its id and reads its numbers.
   const [row] = shipWeapons({ weapons: [{ id: 'heavy-missile', name: 'Heavy Missile', arc: 'Fore' }] });
   assert.equal(row.damage, '4d8+2'); assert.equal(row.range, 'Long'); assert.ok(row.ready);
@@ -78,7 +109,7 @@ test('«Añadir nave» crea una nave del libro con su modelo, tamaño y armas, y
   // A custom ship takes a standard corvette's numbers and the book's default model.
   const custom = run('addShip', { ship: { name: 'Sin nombre' } });
   const plain = current().contacts.find(c => c.id === custom.contactId);
-  assert.equal(plain.model, 'corvette'); assert.equal(plain.privateShip.maxHull, 22);
+  assert.equal(plain.model, 'corvette'); assert.equal(plain.privateShip.maxHull, 20);
   // The new ship fires its catalog weapon.
   store.state.tokens.forEach(t => { t.mapId = store.state.activeMapId; });
   const fired = run('enemyFire', { contactId: added.id, weapon: 'heavy-missile', faces: [20] });
@@ -91,7 +122,7 @@ test('«Añadir nave» crea una nave del libro con su modelo, tamaño y armas, y
   assert.equal(kryx.model, 'kryx'); assert.equal(kryx.privateShip.catalogId, heavy.id);
   assert.equal(kryx.privateShip.maxHull, heavy.hull); assert.equal(kryx.privateShip.mountRating, 3);
   const bare = added2({ ship: { catalogId: '', name: 'Casco suelto', model: 'kryx' } });
-  assert.equal(bare.privateShip.catalogId, undefined); assert.equal(bare.privateShip.maxHull, 22);
+  assert.equal(bare.privateShip.catalogId, undefined); assert.equal(bare.privateShip.maxHull, 20);
   // The Keeper chooses the Mount Rating, over the book's.
   const light = added2({ ship: { catalogId: book.id, name: 'Ligera', mountRating: 1 } });
   assert.equal(light.privateShip.mountRating, 1);
@@ -132,6 +163,11 @@ test('estrellas, planetas y nebulosas con aspecto, escala libre y todo editable 
   const { contactId } = run('addProp', { prop: 'planet', look: 'gas', size: 3.4, name: 'Kharon' });
   let planet = current().contacts.find(c => c.id === contactId);
   assert.deepEqual([planet.kind, planet.look, planet.size, planet.name], ['planet', 'gas', 3.4, 'Kharon']);
+  const machine = run('addProp', { prop: 'planet', look: 'cyber' }).contactId;
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===machine).look,'cyber');
+  run('edit',{contactId,patch:{look:'cyber'}});
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===contactId).look,'cyber');
+  assert.ok(validEncounter(current()));
   const star = run('addProp', { prop: 'star' }).contactId;
   assert.equal(current().contacts.find(c => c.id === star).look, 'yellow'); // a default look
   assert.throws(() => run('addProp', { prop: 'planet', look: 'red' }), /Aspecto/);
@@ -422,6 +458,24 @@ test('reserva naval privada por escena, conserva posición, ficha e identificado
   assert.equal(current().contacts.length,1);
 });
 
+test('cada modelo de nave real tiene una única opción y una ficha seleccionable',async t=>{
+  const {modelOptions}=await import('../src/naval/modelOptions.js');
+  const {SHIP_MODELS,visibleModel}=await import('../src/naval/shipCatalog.js');
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const select=document.createElement('select');
+  const keys=[...new Set(Object.keys(MODEL_TYPES).map(id=>fleet.key(id)))];
+  assert.deepEqual(Object.keys(SHIP_MODELS).sort(),keys.sort());
+  for(const id of Object.keys(MODEL_TYPES)){
+    const model=visibleModel(id);
+    select.innerHTML=modelOptions(id);
+    assert.equal(select.value,fleet.key(id));
+    assert.deepEqual(Array.from(select.options,o=>o.value).sort(),keys);
+    assert.equal(select.selectedOptions.length,1);
+    assert.ok(defaultSheetFor(model),model);
+  }
+});
+
 test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>{
   const {navalRoster,bindNavalRoster}=await import('../src/naval/roster.js');
   const {sanitizeHTML}=await import('../src/ui.js');
@@ -432,9 +486,14 @@ test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>
     bindNavalRoster(panel,store,{requestAction:a=>performGameAction(a,store)});
   };
   render(true);
+  const metrics=panel.querySelector('[data-contact="skarrh"] .nv-glance');
+  assert.ok(metrics.querySelector('svg'));
+  assert.equal(metrics.querySelectorAll('.nv-compass > span').length,4);
+  assert.match(metrics.textContent,/Hull.*Heat.*Evasion.*MR/s);
   panel.querySelector('[data-contact="skarrh"] [data-fleet="reserve"]').click();
   assert.equal(current().reserve[0].id,'skarrh');
   render(false);
+  assert.equal(panel.querySelector('.nv-glance'),null);
   assert.equal(panel.querySelector('[data-contact="skarrh"],[data-fleet="reserve"]'),null);
   render(true);
   panel.querySelector('[data-fleet="deploy"]').click();
@@ -461,5 +520,17 @@ test('fauna espacial y restos tienen ficha, escala y reserva independientes',asy
     const c=publicEncounter(current()).contacts.find(c=>c.id===id);
     assert.deepEqual([c.look,c.size],[look,2]);
   }
+  assert.ok(validEncounter(current()));
+});
+
+test('el pecio precursor se despliega y retira como escenografía independiente', async () => {
+  const { current, run } = await table();
+  const { contactId } = run('addProp', { prop: 'derelict', size: 2 });
+  const visible = () => publicEncounter(current()).contacts.find(c => c.id === contactId);
+  assert.equal(visible().kind, 'derelict');
+  run('reserve', { contactId });
+  assert.equal(visible(), undefined);
+  run('deploy', { contactId });
+  assert.equal(visible().size, 2);
   assert.ok(validEncounter(current()));
 });

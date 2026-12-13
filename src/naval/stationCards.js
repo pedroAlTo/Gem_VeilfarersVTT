@@ -1,10 +1,11 @@
 // The hand of each naval station: every action a crew member can take from their console,
 // as a card. Pure data: screen.js draws them with the table's card face and sends the order.
+import { combatant } from './fauna.js';
 import { actionArt } from '../actionCardArt.js';
 import { classArt } from '../loadoutCards.js';
-import { BANDS, DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, contactWeapon, shipWeapons, rangeLabel } from './encounter.js';
 import { ENGINEER_OPS, classActionFor } from './actions.js';
-import { bandBetween } from './formation.js';
+import { bandBetween, shotRange } from './formation.js';
 
 const COLORS = { captain: '#f5c451', pilot: '#5fd4e8', gunner: '#f0718a', gunner2: '#f0718a', engineer: '#f59e4b', sensors: '#9b8cff', keeper: '#c084fc' };
 const art = name => actionArt(name);
@@ -24,7 +25,7 @@ const ENGINEER = {
 };
 const weaponArt = tags => /guided/i.test(tags) ? 'Seize the Moment' : /plasma|energy/i.test(tags) ? 'Shockwave' : /kinetic/i.test(tags) ? 'Disciplined Strike' : 'Physical Attack';
 // What each class action asks for besides its cost.
-export const CLASS_PARAMS = { Engineer: ['overclock'], Pilot: ['greater'] };
+export const CLASS_PARAMS = { Soldier: ['enemy'], Scholar: ['enemy'], Vanguard: ['breach'], Diplomat: ['bridge'], Engineer: ['overclock'], Pilot: ['greater'], Mystic: ['vision'], Explorer: ['explore'] };
 
 // Movement is free (anyone aboard drags the ship), so the Pilot's hand keeps the maneuvers that
 // give an effect; closing or opening range is just moving the miniature.
@@ -38,14 +39,15 @@ const MOVE_TEXT = {
 };
 // The ship's weapons as cards (the basic attack). Without a contact the card is ready to aim:
 // pick it, then touch the enemy; the range is checked against the ship touched.
-export function weaponCards({ role, ship, contact }) {
-  const target = contact?.kind === 'ship', online = ship.systems?.Weapons > 0;
+export function weaponCards({ role, ship, contact, n }) {
+  const target = combatant(contact), online = ship.systems?.Weapons > 0;
   return shipWeapons(ship).map(w => {
-    const legal = w.ready && (!contact || (target && inRange(w, contact.band)));
-    return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name, art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
-      text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Elige el arma y toca la nave enemiga: Finesse contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.`,
-      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, range: w.range || '',
-      ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? 'Fuera de alcance (' + w.range + ')' : online ? '' : 'Weapons fuera de servicio' });
+    const check = w.ready && target ? shotRange(n || {contacts:[contact]}, 'own', contact.id, w, ship) : null;
+    const legal = w.ready && (!contact || (target && !check.why));
+    return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name+(n?.repeatMount===w.index?' · Overclock ×2':''), art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
+      text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Elige el arma y toca la nave enemiga: Finesse o Knowledge contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.`,
+      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, check, range: w.ready ? w.arc + ' · ' + rangeLabel(w) : '', bands: w.ready ? [w.minBand, w.maxBand] : null, mount: w.arc, needsLock: check?.needsLock,
+      ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? (check.outOfArc ? check.why : check.why + ' (' + rangeLabel(w) + ')') : online ? '' : 'Weapons fuera de servicio' });
   });
 }
 // Class actions aimed at another ship also appear in the action ring.
@@ -89,7 +91,7 @@ export function stationCards(ctx) {
         play: { order: 'act', move: id }, rolls: true, target: id === 'flank', ready: legal, why: legal ? '' : 'Toca la nave que flanqueas' }));
     }
   }
-  if (GUNNERS.includes(role)) cards.push(...weaponCards({ role, ship, contact }));
+  if (GUNNERS.includes(role)) cards.push(...weaponCards({ role, ship, contact, n }));
   if (role === 'engineer') {
     for (const [id, [picture, text, params]] of Object.entries(ENGINEER)) {
       const repairable = Object.entries(ship.systems || {}).some(([, v]) => v === 0);
@@ -99,14 +101,15 @@ export function stationCards(ctx) {
     }
   }
   if (role === 'sensors') {
-    const dc = target ? sensorDC(contact.band) : null;
+    const band = target && bandBetween(n, 'own', contact.id);
+    const dc = band ? sensorDC(band) : null;
     cards.push(card(role, { id: 'lock', name: 'Sensor Lock', art: art('Signal in the Noise'), rollText: dc ? `Knowledge · DC ${dc}` : 'Knowledge',
       text: 'Nombra una nave: con éxito, el próximo disparo de tu tripulación contra ella tiene Ventaja y la fijación se gasta. Requiere el Sensor Array operativo.',
-      play: { order: 'act' }, rolls: true, target: true, ready: target && ship.systems?.['Sensor Array'] > 0,
-      why: !target ? 'Toca una nave objetivo' : ship.systems?.['Sensor Array'] > 0 ? '' : 'Sensor Array fuera de servicio' }));
+      play: { order: 'act' }, rolls: true, target: true, ready: !!dc && ship.systems?.['Sensor Array'] > 0,
+      why: !target ? 'Toca una nave objetivo' : !dc ? 'Fuera de alcance' : ship.systems?.['Sensor Array'] > 0 ? '' : 'Sensor Array fuera de servicio' }));
   }
   const entry = role !== 'keeper' && classActionFor(actor);
-  if (entry) {
+  if (entry && (entry.cls !== 'Diplomat' || role === 'captain')) {
     const cost = { stress: 1, ...(entry.cls === 'Mystic' ? { hope: 1 } : {}) };
     cards.push({ kind: 'naval', id: 'class', name: entry.name, color: '#e9d5ff', foot: 'Clase · ' + entry.cls, art: actionArt(entry.name, classArt({ name: entry.cls })), cost,
       rollText: entry.cost || '', text: entry.text, params: CLASS_PARAMS[entry.cls] || [], play: { order: 'class' }, ready: !unpaid(actor, cost), why: unpaid(actor, cost), classAction: true,
@@ -118,19 +121,20 @@ export function stationCards(ctx) {
 // The Keeper's hand for the selected enemy ship: maneuvers that shed a lock, each mount and its systems.
 // The Keeper's cards for a ship of the scene. Its weapons fire at `targetId`: the crew's ship by
 // default, or any other ship (v2.74); the range is measured to that target.
-export function keeperCards({ n, contact, targetId = 'own' }) {
+export function keeperCards({ n, contact, ship, targetId = 'own' }) {
   const enemy = contact?.privateShip;
   if (!enemy) return [];
   const alive = enemy.hull > 0, cards = [];
   for (const id of ['evade', 'open', 'disengage']) cards.push(card('keeper', { id: 'enemy-move:' + id, name: MOVES[id].name, art: art(MANEUVER_ART[id]),
     rollText: '+1 · DC ' + maneuverDC(n, id), text: 'Si sale bien rompe un Sensor Lock pendiente (Long/Extreme siempre, Standard con DC 15). Mueve tú la miniatura.',
     play: { order: 'enemyMove', move: id }, ready: alive, why: alive ? '' : 'Nave destruida' }));
-  for (const w of enemy.weapons) {
-    const legal = inRange(WEAPONS[w], bandBetween(n, contact.id, targetId));
-    cards.push(card('keeper', { id: 'enemy-fire:' + w, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
+  for (const [mount,w] of enemy.weapons.entries()) {
+    const weapon = contactWeapon(enemy,mount);
+    const check = targetId === null ? null : shotRange(n, contact.id, targetId, weapon, ship);
+    cards.push(card('keeper', { id: 'enemy-fire:' + w + ':' + mount, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
       text: targetId === 'own' ? 'Dispara contra la Evasión de la tripulación, al arco de la nave que mira hacia este enemigo.' : 'Dispara contra la Evasión de la nave elegida, al arco que mira hacia el tirador.',
-      play: { order: 'enemyFire', weapon: w, ...(targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, range: BANDS[WEAPONS[w].maxBand] || '',
-      ready: alive && legal, why: !alive ? 'Nave destruida' : legal ? '' : 'Fuera de alcance' }));
+      play: { order: 'enemyFire', weapon: w, mount, ...(targetId == null || targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, check, range: weapon.arc + ' · ' + rangeLabel(weapon), bands: [weapon.minBand, weapon.maxBand], mount: weapon.arc, needsLock: check?.needsLock,
+      ready: alive && !check?.why, why: !alive ? 'Nave destruida' : check?.why || '' }));
   }
   cards.push(card('keeper', { id: 'enemy-cool', name: ENGINEER_OPS.cool, art: art('Stillness'), rollText: '−3 Calor', text: 'La nave enemiga disipa 3 de Calor.',
     play: { order: 'enemyCool' }, ready: alive, why: alive ? '' : 'Nave destruida' }));

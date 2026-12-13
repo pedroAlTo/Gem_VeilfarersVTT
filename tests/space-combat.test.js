@@ -57,16 +57,16 @@ test('daño del ejemplo del libro: 2d10=14 × MR2 = 28; Proa absorbe 6, resto 22
   assert.equal(d.totalDamage, 28);
   assert.equal(d.absorbedByArc, 6);
   assert.equal(d.toHull, 22);
-  assert.equal(d.hullLoss, 4); // Skarrh 22 → 18
+  assert.equal(d.hullLoss, 4); // Skarrh 20 → 16
 });
 
-test('tabla de casco: 1–5→1, 6–12→2, 13–20→3, 21–30→4, 31+→5 (+1/10)', () => {
+test('Corvette 6/12, con Overkill desde 22 y por cada diez más', () => {
   assert.equal(rules.hullLossFor(4), 1);
   assert.equal(rules.hullLossFor(10), 2);
   assert.equal(rules.hullLossFor(16), 3);
   assert.equal(rules.hullLossFor(22), 4);
-  assert.equal(rules.hullLossFor(31), 5);
-  assert.equal(rules.hullLossFor(41), 6);
+  assert.equal(rules.hullLossFor(31), 4);
+  assert.equal(rules.hullLossFor(41), 5);
   assert.equal(rules.hullLossFor(0), 0);
 });
 
@@ -148,7 +148,7 @@ test('ARES mantiene el modelo del caza al guardar y al enviar la vista pública'
   c.hull = 7;
   const ship = state.withCombatDefaults({ combat: { contacts: [c] } });
   assert.equal(ship.combat.contacts[0].hull,7);
-  assert.equal(ship.combat.contacts[0].maxHull,10);
+  assert.equal(ship.combat.contacts[0].maxHull,9);
   assert.equal(ship.combat.contacts[0].armorSlots.maxPerArc,4);
   const [seen] = state.publicCombatView(ship.combat).contacts;
   assert.equal(seen.model,'fighter');

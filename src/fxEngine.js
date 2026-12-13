@@ -1,3 +1,4 @@
+import { lightningPaths } from './lightning.js';
 import { CombatFX, drawFireArea } from './combatFX.js';
 import { HealFX } from './healFX.js';
 import { drawBlackHole } from './surfaceFX.js';
@@ -117,21 +118,7 @@ export class FXEngine {
     const targetX = params.targetX || (x + (Math.random() - 0.5) * 320);
     const targetY = params.targetY || (y + (Math.random() - 0.5) * 320);
 
-    // Optimized depth: 4 iterations = 16 crisp segments instead of 64
-    const mainPoints = this.generateFractalArc(x, y, targetX, targetY, 4, 55);
-
-    const branches = [];
-    const numBranches = 1 + Math.floor(Math.random() * 2);
-    for (let b = 0; b < numBranches; b++) {
-      const idx = Math.floor(Math.random() * (mainPoints.length - 2)) + 1;
-      const origin = mainPoints[idx];
-      const angle = Math.atan2(targetY - y, targetX - x) + (Math.random() - 0.5) * 1.4;
-      const length = 50 + Math.random() * 80;
-      const bx = origin.x + Math.cos(angle) * length;
-      const by = origin.y + Math.sin(angle) * length;
-      branches.push(this.generateFractalArc(origin.x, origin.y, bx, by, 3, 28));
-    }
-
+    const { mainPoints, branches } = lightningPaths(x, y, targetX, targetY);
     this.lightningBolts.push({
       mainPoints,
       branches,
@@ -154,37 +141,6 @@ export class FXEngine {
       life: 1.0,
       decay: 0.14
     });
-  }
-
-  generateFractalArc(x1, y1, x2, y2, depth, displacement) {
-    let pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
-
-    for (let d = 0; d < depth; d++) {
-      const newPts = [];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const midX = (p1.x + p2.x) / 2;
-        const midY = (p1.y + p2.y) / 2;
-        const dx = p2.x - p1.x;
-        const dy = p2.y - p1.y;
-        const len = Math.hypot(dx, dy);
-        const nx = -dy / (len || 1);
-        const ny = dx / (len || 1);
-
-        const currentDisp = (Math.random() - 0.5) * displacement * Math.pow(0.65, d);
-        const displacedPoint = {
-          x: midX + nx * currentDisp,
-          y: midY + ny * currentDisp
-        };
-
-        newPts.push(p1);
-        newPts.push(displacedPoint);
-      }
-      newPts.push(pts[pts.length - 1]);
-      pts = newPts;
-    }
-    return pts;
   }
 
   // --- 3. COSMIC BLACK HOLE IMPLOSION (INWARD SPIRAL & STAR POINTS) ---

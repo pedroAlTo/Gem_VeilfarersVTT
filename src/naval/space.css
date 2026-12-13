@@ -45,15 +45,6 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-hud button.primary:hover:enabled { background: #d2fbf8; color: #081322; }
 .nv-hud button.danger { border-color: #e88a9b88; color: #ffc2cc; }
 
-/* Ships list: folded by default, for ships outside the camera. */
-.nv-ships { flex-basis: 100%; width: max-content; max-width: 230px; padding: 3px; border-radius: 8px; }
-.nv-ships > button { border: 0; background: none; font-size: 11px; padding: 3px 7px; }
-.nv-list { display: grid; gap: 3px; padding: 3px; max-height: 40vh; overflow-y: auto; }
-.nv-list button { display: grid; grid-template-columns: 16px 1fr; align-items: center; gap: 0 5px; text-align: left; font-size: 12px; }
-.nv-list i { font-style: normal; color: #ff9fae; }
-.nv-list .beacon i { color: #efd9a6; }
-.nv-list span small { display: block; font-size: 9px; color: #b2a5bb; letter-spacing: .04em; }
-.nv-list .hidden-contact { opacity: .55; }
 .nv-note { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); max-width: min(560px,60%); padding: 4px 12px; border-radius: 7px;
   background: #0e1222cc; color: var(--nv-cyan); font-size: 12px; text-align: center; pointer-events: none; text-shadow: 0 1px 3px #000; }
 
@@ -79,10 +70,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-meta b { color: #fff; }
 .nv-stat { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 6px; font-size: 11px; }
 .nv-stat i { background: linear-gradient(to right,var(--ink) var(--fill),#42445a var(--fill)); height: 4px; border-radius: 2px; }
-.nv-stat b,.nv-arcs b,.nv-systems b { font: 600 11px/1.2 ui-monospace,monospace; }
-.nv-arcs,.nv-steps,.nv-systems { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; }
+.nv-stat b,.nv-systems b { font: 600 11px/1.2 ui-monospace,monospace; }
+.nv-systems { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; }
 .nv-systems:has(.nv-step) { grid-template-columns: 1fr; }
-.nv-arcs span,.nv-systems span { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #c2c4da; font-size: 10.5px; }
+.nv-systems span { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #c2c4da; font-size: 10.5px; }
 .nv-systems span.down { color: #f6b0bd; }
 .nv-step { display: grid !important; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 2px; }
 .nv-step small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px !important; letter-spacing: .04em !important; }
@@ -92,35 +83,27 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-row-btns small { margin-right: 3px; }
 .nv-row-btns button { font-size: 11px; padding: 3px 7px; }
 /* Weapons in the sheet: pick one, choose the edge and attack (as with a 2D token). */
-.nv-weapons { display: grid; gap: 4px; padding-top: 5px; border-top: 1px solid #8a84a740; }
-.nv-weapons > small { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
 .nv-weapon-list { display: grid; gap: 3px; }
 .nv-hud .nv-weapon { display: grid; justify-items: start; gap: 1px; padding: 4px 7px; text-align: left; }
 .nv-weapon b { font-size: 11.5px; font-weight: 650; }
 .nv-weapon small { font: 500 10px/1.2 ui-monospace,monospace; color: #c2c4da; }
 .nv-hud .nv-weapon[aria-pressed="true"] { border-color: #f0718a; box-shadow: inset 3px 0 0 #f0718a; }
-.nv-weapon.off { opacity: .55; }
-.nv-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
-.nv-targets small { width: 100%; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-cyan); }
-.nv-hud .nv-target { font-size: 10.5px; padding: 3px 7px; }
-.nv-hud .nv-target[aria-pressed="true"] { border-color: #f2d27c; color: #fff3d0; background: #3a3220; }
-.nv-hud .nv-target.in[aria-pressed="true"] { border-color: #6ff0a4; color: #d6ffe4; background: #1d3a2b; }
-.nv-hud .nv-target.out[aria-pressed="true"] { border-color: #ff6b7d; color: #ffe4ea; background: #3a2030; }
-.nv-hud .nv-target.out:not([aria-pressed="true"]) { color: #e5b9c1; }
-/* The side of each target ship (v2.74): a mark on the left of its chip. */
-.nv-hud .nv-target.nv-side-hostile { box-shadow: inset 3px 0 0 #db8699; }
-.nv-hud .nv-target.nv-side-ally { box-shadow: inset 3px 0 0 #65d9df; }
-.nv-hud .nv-target.nv-side-neutral { box-shadow: inset 3px 0 0 #e6cf95; }
-.nv-hud .nv-target.nv-side-crew { box-shadow: inset 3px 0 0 #83edfa; }
 .nv-hud button.nv-side-hostile[aria-pressed="true"] { border-color: #db8699; color: #ffe0e6; background: #3a2030; }
 .nv-hud button.nv-side-ally[aria-pressed="true"] { border-color: #65d9df; color: #d8fdff; background: #173a3e; }
 .nv-hud button.nv-side-neutral[aria-pressed="true"] { border-color: #e6cf95; color: #fff3d0; background: #3a3220; }
+.nv-gunner { display:grid; gap:5px; min-width:0; padding:4px 0; color:var(--nv-cyan); }
+.nv-gunner .nv-size { grid-template-columns:minmax(0,1fr); }
+.nv-traits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+.nv-hud .nv-traits button { font-size:11px; padding:4px 2px; }
 .nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
 .nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
 .nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }
 .nv-edge .nv-edge-disadvantage[aria-pressed="true"] { border-color: #f0718a; color: #ffd2dc; }
 .nv-size { display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
 .nv-size vf-select { min-width: 0; width: 100%; }
+.nv-identity { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; padding: 5px 0 8px; border-bottom: 1px solid var(--nv-edge); }
+.nv-identity .nv-size { min-width: 0; grid-template-columns: minmax(0,1fr); }
+.nv-identity input { min-width: 0; width: 100%; box-sizing: border-box; }
 /* Scene elements (v2.73): type, look and a free scale, edited in place by the Keeper. */
 .nv-prop-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .nv-scale { grid-column: 1 / -1; display: grid; gap: 3px; font-size: 11px; color: var(--nv-cyan); }
@@ -130,36 +113,17 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-add-looks { display: flex; flex-wrap: wrap; gap: 6px; }
 .nv-add-scale-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .nv-add-scale-row input { width: 100%; }
-.nv-crew-head { display: flex; justify-content: space-between; align-items: center; }
-.nv-crew-head button { font-size: 10px; padding: 2px 6px; }
 .nv-crew-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 8px; margin-top: 3px; }
 .nv-crew-grid span,.nv-crew-grid label { display: grid; font-size: 11px; color: #e7e3f3; min-width: 0; overflow-wrap: anywhere; }
 .nv-crew-grid i { font-style: normal; color: #a5f2ec; }
 .nv-crew-grid .nv-player { margin-top: 2px; font-size: 10px; color: #a5f2ec; }
 .nv-tip { margin: 0; font-size: 11px; color: var(--nv-cyan); }
-.nv-back { align-self: flex-start; font-size: 11px; }
 
 /* Damage window of the Keeper. */
 .nv-damage { position: absolute; right: 13px; top: 54px; width: 262px; padding: 10px 12px; display: grid; gap: 6px; border-top: 2px solid #f6b0bd; }
 .nv-big { min-width: 34px; text-align: center; font: 700 18px/1 ui-monospace,monospace; color: #ffe0a0; }
 .nv-preview { margin: 0; font-size: 12px; color: #dcdcec; }
 .nv-preview b { color: #fff; }
-
-/* Action ring: touch an enemy ship, pick a weapon (as with 2D tokens). */
-.nv-ring { position: absolute; width: 0; height: 0; z-index: 30; }
-.nv-ring::before { content: ''; position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px dashed #ffffff40; }
-.nv-ring-core { position: absolute; transform: translate(-50%,-50%); font: 650 10px/1.2 var(--font-mono,ui-monospace),monospace; color: #ffd3db; white-space: nowrap; text-shadow: 0 1px 3px #000; letter-spacing: .06em; }
-.nv-hud .nv-ring-item { position: absolute; transform: translate(-50%,-50%); display: grid; gap: 1px; min-width: 104px; max-width: 150px; padding: 5px 9px; text-align: center;
-  border: 1px solid var(--ink,#8a84a7); border-radius: 18px; background: #161a2ef2; box-shadow: 0 4px 14px #000a; }
-.nv-hud .nv-ring.fresh .nv-ring-item { animation: nv-ring-in .16s ease-out both; }
-.nv-ring-item b { font-size: 12px; font-weight: 650; }
-.nv-ring-item small { font-size: 9.5px !important; color: #cfd6e6 !important; letter-spacing: .02em !important; text-transform: none !important; font-family: inherit !important; }
-.nv-hud .nv-ring-item.off { opacity: .5; border-style: dashed; }
-.nv-hud .nv-ring-item.cls { background: #241a36f2; border-color: #d8b4fe; box-shadow: 0 4px 14px #000a, inset 0 0 0 1px #d8b4fe55; }
-.nv-ring-item.cls b::before { content: '✦ '; color: #d8b4fe; }
-.nv-hud .nv-ring-close { position: absolute; transform: translate(-50%,-50%); top: 26px; left: 0; padding: 0 7px; border-radius: 50%; font-size: 14px; line-height: 20px; }
-@keyframes nv-ring-in { from { opacity: 0; scale: .7; } }
-@media (prefers-reduced-motion: reduce) { .nv-hud .nv-ring-item { animation: none; } }
 
 /* Card window: only for cards that ask for an option. */
 .nv-pop { position: absolute; z-index: 31; width: 300px; padding: 10px 12px; display: grid; gap: 6px; }
@@ -181,7 +145,9 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
   border: 0; background: none; border-radius: 8px; }
 .nv-hud .nv-pile:hover:enabled { background: none; }
 .nv-stack { position: absolute; inset: 0 10px 30px; }
-.nv-stack i { position: absolute; inset: 0; border-radius: 7px; border: 2px solid var(--ink); background: linear-gradient(160deg,#272a46,#141628); box-shadow: 0 4px 10px #0008; }
+/* The back of the cards (user request): the Veilfarers back of the hand and Vault decks, framed in each deck's colour. */
+.nv-stack i { position: absolute; inset: 0; border-radius: 7px; border: 2px solid var(--ink); box-shadow: 0 4px 10px #0008;
+  background: url('/assets/cards/card-back.webp') center top / cover no-repeat, linear-gradient(160deg,#272a46,#141628); }
 .nv-stack i:nth-child(1) { transform: translate(-6px,5px) rotate(-7deg); }
 .nv-stack i:nth-child(2) { transform: translate(-3px,2px) rotate(-3deg); }
 .nv-deck.open .nv-stack i:last-child,.nv-pile:focus-visible .nv-stack i:last-child { box-shadow: 0 0 0 2px #fff4, 0 0 16px var(--ink); }
@@ -199,7 +165,7 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 /* Panels moved by hand (v2.73): they keep their place and stay above the map. */
 .nv-hud .is-moved { z-index: 4; }
 .nv-hud .is-moving { cursor: grabbing; opacity: .92; transition: none !important; }
-.nv-hud :is(.nv-sel,.nv-ships,.nv-damage) header { cursor: grab; }
+.nv-hud .nv-damage header { cursor: grab; }
 
 .nav-marker { position: absolute; transform: translate(-50%,-100%); white-space: nowrap; padding: 3px 6px; font: 600 11px/1.25 ui-monospace,monospace; text-shadow: 0 1px 4px #080b15; color: #d7faff; background: #121926d9; border: 0; border-radius: 3px; }
 button.nav-marker { pointer-events: auto; font-size: 11px; }
@@ -269,3 +235,84 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-mr button { min-width: 30px; }
 .nv-mr button.nv-book { text-decoration: underline dotted; text-underline-offset: 3px; }
 .nv-mr .nv-mr-note { margin-left: 4px; opacity: .7; }
+
+/* The roster owns the sheet. Keep scrolling in the sidebar, even on narrow screens. */
+.nv-hud.nv-sidebar {
+  --nv-edge: #a19abd52;
+  --nv-cyan: #9ceaf0;
+  --nv-panel: linear-gradient(150deg,#181b30,#111422);
+  position: static;
+  pointer-events: auto;
+  color: #f6f2fc;
+  font: 500 13px/1.25 var(--font-body,system-ui),sans-serif;
+  margin-bottom: 12px;
+}
+.nv-sidebar .nv-sel { position: static; width: 100%; box-sizing: border-box; max-height: none; overflow: visible; }
+.nv-sidebar .nv-sel header { cursor: auto; }
+.nv-sidebar button { font: inherit; color: inherit; cursor: pointer; }
+.nv-sidebar button:focus-visible { outline: 2px solid #fff1b7; }
+
+/* Compact ship sheet and collapsible rosters */
+.nv-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.nv-tabs button, .nv-sel header button { font-size:11px; }
+.nv-sel header { align-items:center; padding:4px 0; overflow-wrap:anywhere; }
+.nv-group { color:#e7edf5; border:1px solid #293b50; border-radius:8px; background:#0d1523; min-width:0; }
+.nv-group > summary { cursor:pointer; padding:8px; font:700 10.5px/1.2 var(--font-hud, sans-serif); letter-spacing:.12em; text-transform:uppercase; }
+.nv-group > summary::marker { color:#81dfeb; }
+.nv-group-body { display:grid; gap:5px; padding:0 6px 6px; grid-template-columns:minmax(0,1fr); }
+.nv-group-body .nv-tip { margin:2px 0; }
+.nv-group-body .nv-weapon { min-height:38px; }
+.nv-power-switch { display:flex; gap:7px; align-items:center; padding:4px; cursor:pointer; font-size:12px; }
+.nv-power-switch input, [data-energy-field] input { accent-color:#85e7f2; }
+.nv-dials { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.nv-dials > div { background:#101a2a; border:1px solid #2a3d50; border-radius:7px; padding:6px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#adc2d5; font-size:10px; }
+.nv-dials strong { color:#84e6f4; font:800 22px/1 var(--font-hud,sans-serif); }
+.nv-dials em { color:#92a7bb; font:700 12px var(--font-hud,sans-serif); }
+.nv-dials > div > b { background:#283948; border-radius:10px; padding:2px 7px; font:800 9px var(--font-hud,sans-serif); letter-spacing:.11em; color:#e8f1f8; text-transform:uppercase; }
+.nv-heat strong { color:#ffad64; }
+.nv-rating strong { color:#ffd653; }
+.nv-rating .nv-mr { justify-content:center; }
+.nv-rating .nv-mr > small:first-child { display:none; }
+.nv-hull-meter { display:grid; place-items:center; width:54px; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle closest-side,#101a2a 81%,transparent 84%),conic-gradient(#84e6f4 var(--pct),#2c4154 0); }
+.nv-hull-meter strong { font-size:16px; color:#e8f1f8; }
+.nv-hull-meter em { font-size:10px; }
+.nv-adjust,.nv-limit { display:flex; align-items:center; gap:5px; justify-content:center; }
+.nv-limit { font-size:10px; color:#9fb6c8; }
+.nv-limit input { padding:3px; border:1px solid #554079; border-radius:3px; background:#110c21; width:48px; color:white; font-size:12px; appearance:textfield; }
+.nv-limit input::-webkit-inner-spin-button { appearance:none; }
+.nv-hud .nv-adjust button,.nv-hud .nv-rating button { min-width:23px; padding:3px; background:#162436; border-color:#31475a; font-size:12px; }
+.nv-hud .nv-rating button[aria-pressed=true] { border-color:#ffd653; color:#ffd653; }
+.nv-shield-grid > div { align-items:start; padding:6px 9px; }
+.nv-shield-grid > div > b { background:none; padding:0; }
+.nv-shield-grid strong { font-size:16px; }
+.nv-pips { display:flex; gap:2px; flex-wrap:wrap; }
+.nv-pips i { display:block; height:11px; width:10px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:#2b3c4c; }
+.nv-pips i.filled { background:#83e5ed; }
+.nv-action-note { display:flex; justify-content:space-between; align-items:center; gap:5px; font-size:11px; color:#92f2ed; }
+.nv-group[data-list] { margin:5px 0; overflow:hidden; }
+.nv-group[data-list][open] { padding:0 6px 7px; }
+.nv-roster-contact.roster-token-card { flex-wrap:wrap; row-gap:6px; cursor:default; padding:7px; }
+.nv-roster-contact .roster-token-info { flex:1; }
+.nv-roster-contact .roster-card-actions { display:flex; gap:3px; flex-wrap:wrap; }
+.nv-roster-contact .roster-card-actions button { padding:4px 6px; font-size:10px; }
+.nv-glance { width:100%; display:grid; grid-template-columns: minmax(123px,1.55fr) 1fr; align-items:center; gap:7px; padding:5px; border-radius:6px; background:#0c1421; border:1px solid #293a4c; }
+.nv-glance > div:last-child { display:grid; gap:6px; }
+.nv-glance > div:last-child span { color:#abc1d3; display:flex; justify-content:space-between; gap:2px; font-size:10px; }
+.nv-glance > div:last-child b { font-size:12px; color:#8ee7f3; }
+.nv-glance > div:last-child span:nth-child(2) b { color:#ffad64; }
+.nv-glance > div:last-child span:nth-child(4) b { color:#ffd653; }
+.nv-compass { display:grid; place-items:center; color:#a4bcce; grid-template-columns:1fr 1.6fr 1fr; grid-template-areas:". fore ." "port ship starboard" ". aft ."; }
+.nv-compass svg { grid-area:ship; width:100%; max-width:94px; }
+.nv-compass > span { display:flex; flex-direction:column; gap:2px; align-items:center; font:700 8px var(--font-hud,sans-serif); letter-spacing:.12em; text-transform:uppercase; }
+.nv-compass em { font:600 9px var(--font-hud,sans-serif); }
+.nv-compass .nv-pips { justify-content:center; }
+.nv-compass .nv-pips i { width:8px; height:9px; }
+.nv-compass-fore { grid-area:fore; }
+.nv-compass-aft { grid-area:aft; }
+.nv-compass-port { grid-area:port; }
+.nv-compass-starboard { grid-area:starboard; }
+.nv-compass-port .nv-pips,.nv-compass-starboard .nv-pips { flex-direction:column; max-height:56px; }
+/* The name of each range band on its ring (the outer edge of the band). */
+.nav-marker.band { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #b9b2d6; opacity: .72; background: none; padding: 0 2px; transform: translate(-50%,-110%); pointer-events: none; }
+.nav-marker.band.reach { color: #6ff0a4; opacity: .95; }
+.nav-marker.band.close { color: #f2d27c; opacity: .9; }

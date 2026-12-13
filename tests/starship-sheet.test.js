@@ -16,20 +16,20 @@ test('la ficha rellena los campos que faltan sin cambiar los que ya existen', ()
   assert.equal(shipEvasion(sheet, 2), 14, 'Base + Instinct del piloto');
 });
 
-test('aplicar una clase usa la tabla de la ficha y deja lo que se imprime como «—»', () => {
+test('aplicar una clase usa los perfiles del catálogo', () => {
   const corvette = applyClass(vagrant, 'corvette');
   assert.equal(corvette.hullClass, 'Corvette');
-  assert.equal(corvette.maxHull, 22);
+  assert.equal(corvette.maxHull, 20);
   assert.equal(corvette.heatCap, 12);
   assert.equal(corvette.evasionBase, 12, 'Corebook: Standard Vessel, Evasion 12');
   assert.equal(corvette.mountRating, 2);
   assert.deepEqual(corvette.shieldArcs, { fore: 4, aft: 3, port: 4, starboard: 4, maxPerArc: 6 });
   const courier = applyClass(vagrant, 'courier');
-  assert.equal(courier.hull, 10, 'el Hull actual no supera el nuevo máximo');
+  assert.equal(courier.hull, 9, 'el Hull actual no supera el nuevo máximo');
   assert.equal(courier.shieldArcs.fore, 3);
   assert.deepEqual([courier.tier, courier.evasionBase, courier.mountRating], [1, 16, 1]);
   const transport = applyClass(vagrant, 'transport');
-  assert.equal(transport.heatCap, 10, 'Armed Transport no imprime Heat: se conserva');
+  assert.equal(transport.heatCap, 12, 'Armed Transport utiliza el catálogo');
   assert.equal(applyClass(vagrant, 'dreadnought').mountRating, 3);
   assert.equal(SHIP_CLASSES.length, 7);
 });
