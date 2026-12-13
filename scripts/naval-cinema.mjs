@@ -1,5 +1,6 @@
 // Run node scripts/naval-cinema.mjs from the repository root.
 import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
 import { profile, launch, check, warm, pilot, engineer, volley } from './naval-duels.mjs';
 import { covers } from '../src/naval/mountRules.js';
 import { inRange } from '../src/naval/encounter.js';
@@ -72,10 +73,15 @@ function act(s,t,i,r,mode='evade',band=2){
 
 // Opposite blocks alternate by trial. Within a block one ship focuses one target.
 // Escorted objectives count as won as soon as the principal hull reaches zero.
-function fight(i,cfg){
+export function fight(i,cfg){
   const a=cfg.attack.split('').map((id,j)=>make(id,j,'fore',cfg.bare));
   const b=cfg.defend.split('').map((id,j)=>make(id,16+j,cfg.rear?'aft':'fore',cfg.bare));
   const all=[...a,...b],order=i%2?[b,a]:[a,b];
+  // Counterfactual hull sizes apply only to fresh ships in the scale study.
+  if(cfg.hullScale)for(const s of all){
+    const factor=cfg.hullScale[s.h.id]??1;
+    s.hull=Math.round(s.hull*factor);
+  }
   let window=false, closed=false, progress=false;
   const limit=cfg.limit??30;
   for(let r=1;r<=limit;r++){
@@ -99,11 +105,13 @@ function fight(i,cfg){
         }
         const band=cfg.board && t===a[0] && progress?1:2;
         act(s,t,i,r,cfg.turn && s.facing==='aft'?'turn':'evade',band);
+        if(isA)cfg.afterVolley?.(t,r);
         // Record even a short opening between volleys, before a later Hull kill.
         if(cfg.window && isA && live(t) && !t.shieldArcs[t.facing] &&
            a.some(ship=>live(ship) && ship.h.tier===1))window=true;
       }
     }
+    cfg.endRound?.(a,b,r);
     const killed=!live(b[0]);
     if(closed||killed||!any(a)||r===limit){
       const win=cfg.board?closed:cfg.window?window:killed;
@@ -235,27 +243,29 @@ const cases=[
   ['Escuadrón','Seis contra crucero y dos interceptores',fight,{attack:'xxxxxx',defend:'hii'}],
   ['Escuadrón','Seis contra crucero y cuatro interceptores',fight,{attack:'xxxxxx',defend:'hiiii'}],
 ];
-const results=cases.map(([scene,variant,run,cfg])=>{
-  let wins=0,destroyed=0,lost=0,aux=0,odd=0;
-  const rounds=[];
-  for(let i=0;i<n;i++){
-    const [win,r,kill,loss,extra]=run(i,cfg);
-    assert.ok(r>=1 && r<=30 && !(kill && loss));
-    wins+=Number(win);
-    odd+=Number(!!win && i%2===1);
-    destroyed+=Number(kill);
-    lost+=Number(loss);
-    aux+=Number(!!extra);
-    rounds.push(r);
-  }
-  rounds.sort((a,b)=>a-b);
-  assert.ok(wins>=0 && wins<=n && odd<=wins);
-  if(run===fight && !cfg.window && !cfg.board)assert.equal(wins,destroyed);
-  if(run===trench || run===tow)assert.ok(wins<=aux);
-  if(run===rescue || cfg.board)assert.ok(wins+lost<=n);
-  const pct=x=>Math.round(x*10000/n)/100;
-  return {scene,variant,cfg,n,wins,success:pct(wins),first:pct(2*(wins-odd)),second:pct(2*odd),
-    p50:rounds[n/2-1],kill:pct(destroyed),loss:pct(lost),extra:pct(aux)};
-});
-console.log(JSON.stringify({seed,profiles:Object.fromEntries(Object.entries(profiles).map(([k,{h,guns}])=>
-  [k,{name:h.name,tier:h.tier,mr:h.mr,hull:h.hull,major:h.major,severe:h.severe,armor:h.armor,guns:guns.map(w=>w.name)}])),results}));
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
+  const results=cases.map(([scene,variant,run,cfg])=>{
+    let wins=0,destroyed=0,lost=0,aux=0,odd=0;
+    const rounds=[];
+    for(let i=0;i<n;i++){
+      const [win,r,kill,loss,extra]=run(i,cfg);
+      assert.ok(r>=1 && r<=30 && !(kill && loss));
+      wins+=Number(win);
+      odd+=Number(!!win && i%2===1);
+      destroyed+=Number(kill);
+      lost+=Number(loss);
+      aux+=Number(!!extra);
+      rounds.push(r);
+    }
+    rounds.sort((a,b)=>a-b);
+    assert.ok(wins>=0 && wins<=n && odd<=wins);
+    if(run===fight && !cfg.window && !cfg.board)assert.equal(wins,destroyed);
+    if(run===trench || run===tow)assert.ok(wins<=aux);
+    if(run===rescue || cfg.board)assert.ok(wins+lost<=n);
+    const pct=x=>Math.round(x*10000/n)/100;
+    return {scene,variant,cfg,n,wins,success:pct(wins),first:pct(2*(wins-odd)),second:pct(2*odd),
+      p50:rounds[n/2-1],kill:pct(destroyed),loss:pct(lost),extra:pct(aux)};
+  });
+  console.log(JSON.stringify({seed,profiles:Object.fromEntries(Object.entries(profiles).map(([k,{h,guns}])=>
+    [k,{name:h.name,tier:h.tier,mr:h.mr,hull:h.hull,major:h.major,severe:h.severe,armor:h.armor,guns:guns.map(w=>w.name)}])),results}));
+}
