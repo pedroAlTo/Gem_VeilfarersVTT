@@ -12,7 +12,7 @@ export const PAIRS = [
   ['Aproximación agresiva','Aggressive approach'], ['Cerrar distancia','Close range'], ['Abrir distancia','Open range'],
   ['Patrón evasivo','Evasive pattern'], ['Flanqueo','Flank'], ['Andanada','Broadside'], ['Cerrar ronda','End round'],
   ['Turno enemigo','Enemy turn'], ['Enfriar sistemas','Cool systems'], ['Ventilar','Vent heat'],
-  ['En alcance','In range'], ['Fuera de alcance','Out of range'], ['Altura visual','Visual altitude'],
+  ['En alcance','In range'], ['Fuera de alcance','Out of range'], ['Sensor Array fuera de servicio','Sensor Array offline'], ['Requiere Sensores o Artillería.','Requires Sensors or Gunnery.'], ['Altura visual','Visual altitude'],
   ['ESCALA DEL ESCENARIO · COMBATE ESPACIAL','SCENE SCALE · SPACE COMBAT'], ['Escenario más pequeño','Smaller scene'], ['Escenario más grande','Larger scene'],
   ['Cuánta mesa ocupa cada banda de distancia, como los metros por casilla en 2D. Las naves no se mueven: con ×2 cada banda es el doble de ancha y las naves lejanas quedan a menos bandas.','How much of the table each range band takes, like metres per square in 2D. Ships stay put: at ×2 each band is twice as wide and distant ships are fewer bands away.'],
   ['Más cerca que su alcance','Closer than its range'], ['Más cerca que su alcance · Desventaja','Closer than its range · Disadvantage'],

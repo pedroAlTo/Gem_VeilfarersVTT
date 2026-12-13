@@ -156,7 +156,9 @@ function sensorLock({ n, ship, contact, action, check }) {
   const source = keeperShot ? contact : n;
   const target = keeperShot ? (action.targetId === 'own' ? n : n.contacts.find(c => c.id === action.targetId)) : contact;
   if (keeperShot) demand(contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave activa.');
-  else demand(action.station === 'sensors' || GUNNERS.includes(action.station), 'Requiere Sensores o Artillería.');
+  // Sensors or the guns; with no Gunner seated, whoever doubles on the guns locks too (else an
+  // Extreme shot would ask for a lock nobody can make).
+  else demand(action.station === 'sensors' || canFire(n, action.station), 'Requiere Sensores o Artillería.');
   demand(target !== source && (target === n ? ship.hull > 0 : target?.kind === 'ship' && activeShip(target)), 'Elige una nave activa como objetivo.');
   demand((keeperShot ? source.privateShip : ship).systems['Sensor Array'] > 0, 'El Sensor Array está fuera de servicio.');
   const band = bandBetween(n, keeperShot ? contact.id : 'own', target === n ? 'own' : target.id);

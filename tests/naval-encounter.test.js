@@ -335,6 +335,16 @@ test('alcances navales en el mapa y la autoridad: 100 m, 5, 50, 500 y 5.000 km i
   assert.equal(current().pending.length,1);
 });
 
+test('sin Artillero sentado, el puesto que dispara también fija el Sensor Lock',async()=>{
+  const {current,run}=await table();
+  const target=()=>current().contacts[0];
+  target().band='Extreme';
+  assert.throws(()=>run('sensorLock',{station:'pilot',faces:[6,6]}),/Sensores o Artillería/);
+  current().crew.gunner='';current().crew.gunner2='';
+  run('sensorLock',{station:'pilot',faces:[6,6]});
+  assert.ok(target().locked);
+});
+
 test('Extreme requiere guía y Sensor Lock de la propia nave, con desventaja para Long-Range',async()=>{
   const {store,current,run}=await table();
   const {weaponCards}=await import('../src/naval/stationCards.js');

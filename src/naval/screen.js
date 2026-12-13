@@ -133,7 +133,9 @@ export function mountNavalScreen(viewport, store, network) {
     refresh();
   }
   function aiming(ctx){
-    if(!aim?.id)return null;
+    if(!aim)return null;
+    // A weapon picked with no target yet still shows its reach on the map (user request).
+    if(!aim.id)return {from:aim.from,id:null,bands:shots(ctx,aim.from).find(x=>x.id===aim.cardId)?.bands||null};
     const card=shots(ctx,aim.from,aim.id).find(x=>x.id===aim.cardId);
     return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock,bands:card?.bands||null};
   }
@@ -180,11 +182,13 @@ export function mountNavalScreen(viewport, store, network) {
       : atCrew && ctx.n.thread?.id!==aim.from && ctx.n.pilotEffect.exposed===arcFacing(ctx.n,'own',aim.from));
     const penalty=shot?.check?.modifier ? (shot.check.tierDisadvantage && !advantage?'Tier −2 · Desventaja':'Tier −2') : '';
     const close=shot?.inRange && shot.check?.close ? (advantage?'Más cerca que su alcance':'Más cerca que su alcance · Desventaja') : '';
-    return [message,penalty,close,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
+    const blind=shot?.needsLock && !lockStation(ctx) && (aim.from==='own'?!(ctx.ship.systems?.['Sensor Array']>0):ctx.keeper) ? 'Sensor Array fuera de servicio' : '';
+    return [message,blind,penalty,close,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
   }
   function lockStation(ctx){
     if(aim?.from!=='own')return ctx.keeper && ctx.n.contacts.find(c=>c.id===aim?.from)?.privateShip?.systems['Sensor Array']>0?'keeper':null;
-    return ctx.ship.systems?.['Sensor Array']>0 && ['sensors',...GUNNERS].find(role=>ctx.mine.includes(role));
+    // Sensors, a Gunner, or with no Gunner seated the seat that doubles on the guns (as the server allows).
+    return ctx.ship.systems?.['Sensor Array']>0 && (['sensors',...GUNNERS].find(role=>ctx.mine.includes(role)) || (aim.role!=='keeper' && GUNNERS.every(role=>!ctx.n.crew[role]) && ctx.mine.includes(aim.role) ? aim.role : null));
   }
   function gunnerOptions(ctx) {
     const actor=actorOf(ctx,aim.role);
