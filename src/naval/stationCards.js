@@ -46,8 +46,8 @@ export function weaponCards({ role, ship, contact, n }) {
     const legal = w.ready && (!contact || (target && !check.why));
     return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name+(n?.repeatMount===w.index?' · Overclock ×2':''), art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
       text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Elige el arma y toca la nave enemiga: Finesse o Knowledge contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.`,
-      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, check, range: w.ready ? w.arc + ' · ' + rangeLabel(w) : '', bands: w.ready ? [w.minBand, w.maxBand] : null, needsLock: check?.needsLock,
-      ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? check.why + ' (' + rangeLabel(w) + ')' : online ? '' : 'Weapons fuera de servicio' });
+      play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, check, range: w.ready ? w.arc + ' · ' + rangeLabel(w) : '', bands: w.ready ? [w.minBand, w.maxBand] : null, mount: w.arc, needsLock: check?.needsLock,
+      ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? (check.outOfArc ? check.why : check.why + ' (' + rangeLabel(w) + ')') : online ? '' : 'Weapons fuera de servicio' });
   });
 }
 // Class actions aimed at another ship also appear in the action ring.
@@ -133,7 +133,7 @@ export function keeperCards({ n, contact, ship, targetId = 'own' }) {
     const check = targetId === null ? null : shotRange(n, contact.id, targetId, weapon, ship);
     cards.push(card('keeper', { id: 'enemy-fire:' + w + ':' + mount, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
       text: targetId === 'own' ? 'Dispara contra la Evasión de la tripulación, al arco de la nave que mira hacia este enemigo.' : 'Dispara contra la Evasión de la nave elegida, al arco que mira hacia el tirador.',
-      play: { order: 'enemyFire', weapon: w, mount, ...(targetId == null || targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, check, range: weapon.arc + ' · ' + rangeLabel(weapon), bands: [weapon.minBand, weapon.maxBand], needsLock: check?.needsLock,
+      play: { order: 'enemyFire', weapon: w, mount, ...(targetId == null || targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, check, range: weapon.arc + ' · ' + rangeLabel(weapon), bands: [weapon.minBand, weapon.maxBand], mount: weapon.arc, needsLock: check?.needsLock,
       ready: alive && !check?.why, why: !alive ? 'Nave destruida' : check?.why || '' }));
   }
   cards.push(card('keeper', { id: 'enemy-cool', name: ENGINEER_OPS.cool, art: art('Stillness'), rollText: '−3 Calor', text: 'La nave enemiga disipa 3 de Calor.',

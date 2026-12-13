@@ -1,5 +1,5 @@
 import { contactTier, covers, tierPenalty } from './mountRules.js';
-import { BANDS, BAND_KM, rangeIssue, tooClose, isProp } from './encounter.js';
+import { ARCS, BANDS, BAND_KM, rangeIssue, tooClose, isProp } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
 import { distance, poseAt, validPose, worldPoint, sceneScale } from './pose.js';
 import { scenePositionForBand } from '../spaceCombatRules.js';
@@ -121,6 +121,24 @@ export function bandBetween(n, aId, bId) {
   return length == null ? null : bandOf(length, sceneScale(n));
 }
 
+// The sector a mount covers around a ship of heading `yaw`, as world angles on the plane
+// (atan2 of depth over x, the same reading as `arcFacing`); null for a Turret (all around).
+export function arcSector(mount, yaw = 0) {
+  const index = ['fore','starboard','aft','port'].indexOf(String(mount || '').toLowerCase());
+  if (index < 0) return null;
+  const middle = index * Math.PI / 2 - yaw;
+  return [middle - Math.PI / 4, middle + Math.PI / 4];
+}
+
+// The band two placed miniatures would be in without their difference in height. Height counts
+// for range (decision of the table), but the rings lie on the plane: when the two differ, the aim
+// says so (user report: a raised Corvette looked inside Long and was Extreme).
+export function flatBand(n, aId, bId) {
+  const poses = flightPoses(n), a = poses.get(aId), b = poses.get(bId);
+  if (!a || !b || !validPose(a) || !validPose(b)) return null;
+  return bandOf(Math.hypot(a.x - b.x, a.y - b.y), sceneScale(n));
+}
+
 export function distanceLabel(n, aId, bId, showLimit = true) {
   const length = separation(n, aId, bId);
   return length == null ? '' : distanceText(length, sceneScale(n), showLimit);
@@ -139,11 +157,14 @@ export function shotRange(n, source, target, weapon, crewShip) {
   const facing=thread?.to || arcFacing(n,source,target);
   const blocked=weapon.arc && (!covers(weapon.arc,facing) ||
     (!thread?.to && thread?.denied===facing && weapon.arc!=='Turret'));
-  const why = (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked))
-    || (blocked ? 'Fuera del arco de disparo' : '');
+  // Out of arc goes first: no Sensor Lock nor range fixes it, only turning the ship (user report:
+  // a Fore Missile Pod asked for a lock at a ship on its port side).
+  const mount = ARCS[String(weapon.arc || '').toLowerCase()] || weapon.arc;
+  const arcWhy = blocked ? `Fuera del arco de disparo (${mount}) · objetivo a ${ARCS[facing]}` : '';
+  const why = arcWhy || (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked));
   // Closer than the weapon's minimum band: it fires with Disadvantage (user decision).
   const close = tooClose(weapon, band);
-  return { band, locked, why, facing, close, needsLock: needsLock && ship && !blocked,
+  return { band, locked, why, facing, close, outOfArc: !!blocked, needsLock: needsLock && ship && !blocked,
     modifier: size.modifier, tierDisadvantage: size.disadvantage,
     disadvantage: size.disadvantage || close || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
 }

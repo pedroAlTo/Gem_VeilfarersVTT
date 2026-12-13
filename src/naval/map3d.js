@@ -2,7 +2,7 @@ import { LIMIT } from './pose.js';
 import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
-import { dragRange, flightPoses, distanceLabel } from './formation.js';
+import { arcSector, dragRange, flightPoses, distanceLabel } from './formation.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { sceneBoundaries, layoutEncounter } from './layout.js';
@@ -258,7 +258,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     shells.clear();
     const items=[{id:'own',object:own,pose:poses.get('own'),seq:next.n.flightSeq,slots:next.ship.shieldArcs,
       scale:(MODEL_TYPES[ownKind]?.shell ?? [2.04,.94,1.34]).map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
-    const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? ' · ✕ FUERA DE ALCANCE' : ' · ◎ OBJETIVO');
+    const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? (aimed.outOfArc ? ' · ✕ FUERA DE ARCO' : ' · ✕ FUERA DE ALCANCE') : ' · ◎ OBJETIVO');
     const aimedTone = aimed && (aimed.inRange === true ? ' aimed in' : aimed.inRange === false ? ' aimed out' : ' aimed');
     label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),'own',2.14*ownSize);
     let aimRadius = 2.1*ownSize;
@@ -332,14 +332,19 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     const shooter=aimed && layout.points.get(aimed.from);
     const [x,,z]=shooter || layout.center, limits=sceneBoundaries(next.n), reach=shooter && aimed.bands;
     // Closer than the weapon's minimum band it still fires, with Disadvantage: that zone is amber.
+    // Only the sector the weapon's mount covers (a Turret: all around), so what is green can be shot.
+    const sector=shooter && arcSector(aimed.mount, poses.get(aimed.from)?.yaw ?? 0);
+    // RingGeometry turns the other way once laid flat: world angle φ is θ = −φ.
     const zone=(inner,outer,color,opacity)=>{
-      const band=new T.Mesh(new T.RingGeometry(inner,outer,128,1).rotateX(-Math.PI/2),
+      const sweep=sector?[-sector[1],Math.PI/2]:[0,Math.PI*2];
+      const band=new T.Mesh(new T.RingGeometry(inner,outer,128,1,...sweep).rotateX(-Math.PI/2),
         new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
       band.position.set(x,-.26,z);band.renderOrder=-1;marks.add(band);
     };
     if(reach){
       zone(reach[0]?limits[reach[0]-1]:0,limits[reach[1]],RANGE_TONE.in,.1);
       if(reach[0]) zone(0,limits[reach[0]-1],RANGE_TONE.unknown,.06);
+      if(sector) for(const a of sector) marks.add(trace([v([x,-.24,z]),v([x+Math.cos(a)*limits[reach[1]],-.24,z+Math.sin(a)*limits[reach[1]]])],RANGE_TONE.in,.55,true,false));
     }
     limits.forEach((r,i)=>{
       const inReach=reach && i>=reach[0] && i<=reach[1], close=reach && i<reach[0];

@@ -1,5 +1,5 @@
 import { sceneBoundaries, headingYaw, layoutEncounter } from './layout.js';
-import { distanceLabel } from './formation.js';
+import { arcSector, distanceLabel, flightPoses } from './formation.js';
 import { BANDS, MODEL_TYPES, isProp, sideOf } from './encounter.js';
 import { translate } from '../i18n.js';
 // Drawn on the canvas, out of reach of the page's translation layer.
@@ -94,10 +94,14 @@ export function createMap2D(root, onPick) {
     const shooter=state.aimed && (state.aimed.from==='own'?own:points.get(state.aimed.from)), reach=shooter && state.aimed.bands;
     const [cx,cy]=pos(shooter||center), limits=sceneBoundaries(n);
     if (reach) {
+      // Only the sector the weapon's mount covers (a Turret: all around).
+      const [a0,a1]=arcSector(state.aimed.mount, flightPoses(n).get(state.aimed.from)?.yaw ?? 0) || [0,Math.PI*2];
+      const outer=limits[reach[1]]*scale, inner=(reach[0]?limits[reach[0]-1]:0)*scale;
       ctx.save();ctx.fillStyle='#6ff0a412';ctx.beginPath();
-      ctx.arc(cx,cy,limits[reach[1]]*scale,0,Math.PI*2);ctx.arc(cx,cy,(reach[0]?limits[reach[0]-1]:0)*scale,0,Math.PI*2,true);ctx.fill();
+      ctx.arc(cx,cy,outer,a0,a1);ctx.arc(cx,cy,inner,a1,a0,true);ctx.closePath();ctx.fill();
       // Closer than the minimum band: it fires with Disadvantage (amber).
-      if(reach[0]){ctx.fillStyle='#f2d27c10';ctx.beginPath();ctx.arc(cx,cy,limits[reach[0]-1]*scale,0,Math.PI*2);ctx.fill();}
+      if(reach[0]){ctx.fillStyle='#f2d27c10';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,inner,a0,a1);ctx.closePath();ctx.fill();}
+      if(a1-a0<Math.PI*2){ctx.strokeStyle='#6ff0a48c';ctx.setLineDash([5,4]);for(const a of [a0,a1]){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*outer,cy+Math.sin(a)*outer);ctx.stroke();}}
       ctx.restore();
     }
     ctx.lineWidth=1;ctx.font='600 9px ui-monospace,monospace';ctx.textAlign='center';
@@ -159,7 +163,7 @@ export function createMap2D(root, onPick) {
       ctx.beginPath();ctx.arc(tx,ty,r,0,Math.PI*2);ctx.stroke();
       for (let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(tx+Math.cos(a)*(r+4),ty+Math.sin(a)*(r+4));ctx.lineTo(tx+Math.cos(a)*(r+12),ty+Math.sin(a)*(r+12));ctx.stroke();}
       ctx.setLineDash([7,5]);ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);ctx.stroke();
-      if(state.labels!==false){ctx.setLineDash([]);ctx.globalAlpha=1;ctx.font='700 11px system-ui';ctx.fillStyle=tone;ctx.fillText(say(aimed.inRange===true?'◎ EN ALCANCE':aimed.inRange===false?'✕ FUERA DE ALCANCE':'◎ OBJETIVO'),tx+r+6,ty+r);}
+      if(state.labels!==false){ctx.setLineDash([]);ctx.globalAlpha=1;ctx.font='700 11px system-ui';ctx.fillStyle=tone;ctx.fillText(say(aimed.inRange===true?'◎ EN ALCANCE':aimed.inRange===false?(aimed.outOfArc?'✕ FUERA DE ARCO':'✕ FUERA DE ALCANCE'):'◎ OBJETIVO'),tx+r+6,ty+r);}
       ctx.restore();
     }
     if (ghost) {

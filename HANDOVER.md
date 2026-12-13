@@ -583,14 +583,21 @@ Petición del usuario: «las distancias no parecen funcionar» (el Missile Pod n
   - Sin nadie en Artillería, cualquier puesto dispara (`canFire`), pero el Sensor Lock solo se aceptaba desde Sensores o Artillería. El aviso pedía «Falta Sensor Lock» en Extreme y no salía el botón: el disparo quedaba bloqueado (captura del usuario, nave S4M50N).
   - Ahora `sensorLock` en `actions.js` acepta Sensores o `canFire(n, station)`. `lockStation` en `screen.js` ofrece el botón al puesto que hace de artillero.
   - Si falta el Sensor Array, el aviso añade «Sensor Array fuera de servicio».
+- **Arco antes que alcance (corrección, capturas del usuario con S4M50N):**
+  - El Missile Pod de S4M50N es de Proa. El Heavy Cruiser estaba a Estribor y la Corvette a Babor (y 6 u por encima). El aviso decía «Falta Sensor Lock (Long–Extreme)» o «Fuera del arco (Long–Extreme)», el mapa ponía «FUERA DE ALCANCE» y el verde cubría todo el anillo.
+  - `shotRange` pone el arco primero: «Fuera del arco de disparo (Proa) · objetivo a Babor». Ni Sensor Lock ni alcance lo arreglan; solo girar la nave o cambiar la montura. Devuelve `outOfArc`, y entonces no pide fijación (`needsLock` falso).
+  - En el mapa, el objetivo fuera de arco dice «✕ FUERA DE ARCO».
+  - La zona verde (y la ámbar) solo cubre el sector de la montura del arma: `arcSector(mount, yaw)` en `formation.js`, con bordes discontinuos en 3D y 2D. Una Turret cubre todo el anillo. Las cartas llevan `mount`.
+  - La altura sigue contando para la distancia (decisión vigente), pero los anillos están en el plano. Si la banda en plano (`flatBand`) es otra, el aviso añade «Cuenta la altura (en plano: …)».
 - **Alcance mínimo (decisión del usuario, sustituye «se respetan los mínimos impresos»):**
   - Más cerca que el mínimo del arma, se dispara con Desventaja: `tooClose` en `encounter.js` y `close` en `shotRange`, que suma a `disadvantage`. El aviso dice «Más cerca que su alcance · Desventaja».
   - Más lejos que el máximo, no se dispara.
   - Ejemplo: Missile Pod en Standard, con −d6 de Desventaja.
-- **Pruebas:** tres nuevas en `tests/naval-encounter.test.js` (la tercera: sin Artillero, el Piloto fija el Sensor Lock; con Artillero sentado, no). Se adaptaron las de alcances y catálogo al nuevo mínimo. En Chrome:
+- **Pruebas:** cuatro nuevas en `tests/naval-encounter.test.js`: la tercera, sin Artillero el Piloto fija el Sensor Lock (con Artillero sentado, no); la cuarta, el sector dibujado coincide con `arcFacing` en 16 rumbos, el aviso de arco va antes que el Sensor Lock y `flatBand` frente a la banda con altura. Se adaptaron las de alcances y catálogo al nuevo mínimo. En Chrome:
   - Al arrastrar la Skarrh, la regla marca «→ USC Vagrant Star · 1,49 km · Engagement» y la nave queda a 1,49 km · Engagement al soltarla.
   - Con la Skarrh a 26 u, a ×1 sale «Fuera de alcance (Long–Extreme)». A ×2 pasa a «260 km · Long» y el Missile Pod impacta.
   - A 8 u (Standard) el Missile Pod dispara con Desventaja: el registro muestra «− d6 (Desventaja)».
   - El Missile Pod impacta a Long.
+  - Missile Pod de Proa con la Skarrh a Babor: zona verde solo hacia proa, la Skarrh marca «✕ FUERA DE ARCO» y el aviso «Fuera del arco de disparo (Proa) · objetivo a Babor».
   - Sin Artillero sentado: al elegir el Missile Pod salen los anillos (ámbar hasta Standard, verde Long–Extreme). Con la Skarrh en Extreme, aparece «Sensor Lock · DC 25» y la tirada se resuelve.
 - **Reverso de las cartas en los mazos navales (petición del usuario):** los mazos del combate espacial (Armas, puestos y el del Keeper) muestran el reverso de Veilfarers (`/assets/cards/card-back.webp`), el mismo de los mazos de la mano y del Vault. Cada mazo conserva su borde de color (`.nv-stack i` en `space.css`).

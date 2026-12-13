@@ -14,7 +14,7 @@ import { canUseReading, gunneryExperiences } from './crewPowers.js';
 import { resolveHullHit } from './hull.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
-import { arcFacing, bandBetween, distanceLabel, shotRange } from './formation.js';
+import { arcFacing, bandBetween, distanceLabel, flatBand, shotRange } from './formation.js';
 import { MOUNT_RATINGS, shipById, mountRatingFor } from './shipCatalog.js';
 
 // The map and the roster share one armed weapon and one explicit target.
@@ -135,9 +135,9 @@ export function mountNavalScreen(viewport, store, network) {
   function aiming(ctx){
     if(!aim)return null;
     // A weapon picked with no target yet still shows its reach on the map (user request).
-    if(!aim.id)return {from:aim.from,id:null,bands:shots(ctx,aim.from).find(x=>x.id===aim.cardId)?.bands||null};
+    if(!aim.id){const card=shots(ctx,aim.from).find(x=>x.id===aim.cardId);return {from:aim.from,id:null,bands:card?.bands||null,mount:card?.mount||null};}
     const card=shots(ctx,aim.from,aim.id).find(x=>x.id===aim.cardId);
-    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock,bands:card?.bands||null};
+    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock,bands:card?.bands||null,mount:card?.mount||null,outOfArc:!!card?.check?.outOfArc};
   }
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id){
@@ -183,7 +183,10 @@ export function mountNavalScreen(viewport, store, network) {
     const penalty=shot?.check?.modifier ? (shot.check.tierDisadvantage && !advantage?'Tier −2 · Desventaja':'Tier −2') : '';
     const close=shot?.inRange && shot.check?.close ? (advantage?'Más cerca que su alcance':'Más cerca que su alcance · Desventaja') : '';
     const blind=shot?.needsLock && !lockStation(ctx) && (aim.from==='own'?!(ctx.ship.systems?.['Sensor Array']>0):ctx.keeper) ? 'Sensor Array fuera de servicio' : '';
-    return [message,blind,penalty,close,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
+    // Height counts for range but the rings lie flat: say so when it changes the band.
+    const flat=flatBand(ctx.n,aim.from,aim.id), band=bandBetween(ctx.n,aim.from,aim.id);
+    const height=flat && flat!==band ? `Cuenta la altura (en plano: ${flat})` : '';
+    return [message,blind,penalty,close,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange),height].filter(Boolean).join(' · ');
   }
   function lockStation(ctx){
     if(aim?.from!=='own')return ctx.keeper && ctx.n.contacts.find(c=>c.id===aim?.from)?.privateShip?.systems['Sensor Array']>0?'keeper':null;

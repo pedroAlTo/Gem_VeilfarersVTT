@@ -1203,6 +1203,35 @@ test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y 
   assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });
 
+test('fuera de arco se avisa antes que el Sensor Lock, la zona verde es el arco del arma y la altura se señala',async()=>{
+  const {current}=await table();
+  const {arcFacing,arcSector,flatBand,bandBetween,shotRange}=await import('../src/naval/formation.js');
+  const {shipWeapons}=await import('../src/naval/encounter.js');
+  const n=current(), own={x:0,y:0,z:0,yaw:.7};n.pose=own;
+  const crew={tier:2,weapons:[{id:'missile-pod',arc:'Fore'}]}, [pod]=shipWeapons(crew);
+  const skarrh=n.contacts.find(c=>c.id==='skarrh');
+  // The drawn sector agrees with the arc that decides the shot, all around the ship.
+  for(let k=0;k<16;k++){
+    const phi=k*Math.PI/8+.1;
+    skarrh.pose={x:own.x+16*Math.cos(phi),y:own.y-16*Math.sin(phi),z:0,yaw:0};
+    const [a0,a1]=arcSector('Fore',own.yaw), d=Math.atan2(Math.sin(phi-(a0+a1)/2),Math.cos(phi-(a0+a1)/2));
+    assert.equal(arcFacing(n,'own','skarrh')==='fore',Math.abs(d)<Math.PI/4,'φ='+phi);
+  }
+  assert.equal(arcSector('Turret',1),null);
+  // A ship at Extreme on the port side: the arc is the reason, not the missing lock.
+  const [p0,p1]=arcSector('Port',own.yaw), port=(p0+p1)/2;
+  skarrh.pose={x:own.x+16*Math.cos(port),y:own.y-16*Math.sin(port),z:0,yaw:0};
+  const shot=shotRange(n,'own','skarrh',pod,crew);
+  assert.equal(shot.band,'Extreme');
+  assert.equal(shot.outOfArc,true);
+  assert.equal(shot.needsLock,false);
+  assert.equal(shot.why,'Fuera del arco de disparo (Proa) · objetivo a Babor');
+  // Raised 12 u above a ship 9 u away on the plane: Standard flat, Extreme with the height.
+  skarrh.pose={x:own.x+9,y:own.y,z:12,yaw:0};
+  assert.equal(flatBand(n,'own','skarrh'),'Standard');
+  assert.equal(bandBetween(n,'own','skarrh'),'Extreme');
+});
+
 test('escala del escenario: las naves no se mueven, cada banda ocupa más mesa y la regla mide a la otra nave',async()=>{
   const {current,run}=await table();
   const {bandBetween,distanceLabel,dragRange,flightPoses,shotRange}=await import('../src/naval/formation.js');
