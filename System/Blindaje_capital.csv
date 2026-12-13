@@ -1,0 +1,49 @@
+﻿Atacantes;Defensores;Regla T4;Hull inicial;Combates;Escudo de proa agotado hasta R3 %;Montura inactiva hasta R6 %;Hull restante R6 % medio;Hull 0 por R6 %;Hull 0 por R10 %;Hull 0 por R60 %;Sin resolver R60 %;Rondas mediana
+1 × Caza;1 × Heavy Cruiser;Actual;36;10000;83,58;1,12;83,88;0;0;5,53;0;5
+1 × Caza;1 × Heavy Cruiser;Solo Minor a 0;36;10000;83,58;0,72;90,94;0;0;1,34;0;5
+1 × Caza;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;83,58;0,72;95,47;0;0;0;0,01;5
+1 × Caza;1 × Dreadnought;Actual;47;10000;82,27;1,12;88,97;0;0;1,86;0;5
+1 × Caza;1 × Dreadnought;Solo Minor a 0;47;10000;82,27;0,66;95;0;0;0,08;0;5
+1 × Caza;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;82,27;0,66;97,5;0;0;0;0,01;5
+3 × Caza;1 × Dreadnought;Actual;47;10000;99,95;23,65;44,48;0,07;34,97;66,98;0;10
+3 × Caza;1 × Dreadnought;Solo Minor a 0;47;10000;99,95;21,23;65,95;0;1,15;40,39;0;15
+3 × Caza;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;99,95;21,23;82,97;0;0;10,79;0,17;20
+1 × Corvette;1 × Heavy Cruiser;Actual;36;10000;93,89;0,58;45,84;10,3;27,51;27,97;0;5
+1 × Corvette;1 × Heavy Cruiser;Solo Minor a 0;36;10000;93,89;0,58;46;10,23;27,46;27,93;0;5
+1 × Corvette;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;93,89;0,89;58,07;1,34;14,23;16,08;0;5
+1 × Corvette;1 × Dreadnought;Actual;47;10000;93,85;1,02;60,51;0,29;10,3;12,7;0;5
+1 × Corvette;1 × Dreadnought;Solo Minor a 0;47;10000;93,85;1,02;60,72;0,28;10,22;12,61;0;5
+1 × Corvette;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;93,85;1,06;70,67;0;1,72;4,7;0;5
+3 × Caza;1 × Heavy Cruiser;Actual;36;10000;99,96;22,17;22,88;20,4;71,5;80,72;0;8
+3 × Caza;1 × Heavy Cruiser;Solo Minor a 0;36;10000;99,96;21,17;44,32;2,04;38;66,1;0;10
+3 × Caza;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;99,96;21,36;72,12;0;0;30,75;0,01;17
+6 × Caza;1 × Heavy Cruiser;Actual;36;10000;100;29,83;0,03;99,7;100;100;0;4
+6 × Caza;1 × Heavy Cruiser;Solo Minor a 0;36;10000;100;44,65;1,16;92,44;99,63;99,92;0;5
+6 × Caza;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;100;68,03;32,32;1,01;69,56;97,97;0;9
+6 × Caza;1 × Heavy Cruiser + 2 × Interceptor;Actual;36;10000;100;30,08;0,18;98,63;99,71;99,71;0;4
+6 × Caza;1 × Heavy Cruiser + 2 × Interceptor;Solo Minor a 0;36;10000;100;44,49;2,77;84,21;97,71;98,36;0;5
+6 × Caza;1 × Heavy Cruiser + 2 × Interceptor;Restar 1 Hull por impacto;36;10000;100;63,12;37,69;0,41;38,63;75,5;0;11
+6 × Caza;1 × Heavy Cruiser + 4 × Interceptor;Actual;36;10000;100;29,91;1,84;90,17;93,91;93,93;0;4
+6 × Caza;1 × Heavy Cruiser + 4 × Interceptor;Solo Minor a 0;36;10000;100;41,49;9,44;60,05;78,75;79,34;0;6
+6 × Caza;1 × Heavy Cruiser + 4 × Interceptor;Restar 1 Hull por impacto;36;10000;100;51,99;47,84;0,06;7,25;14,87;0;11
+12 × Caza;1 × Heavy Cruiser;Actual;36;10000;100;28,75;0;100;100;100;0;2
+12 × Caza;1 × Heavy Cruiser;Solo Minor a 0;36;10000;100;42,12;0;100;100;100;0;2
+12 × Caza;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;100;88,63;0,03;99,61;100;100;0;4
+6 × Caza;1 × Dreadnought;Actual;47;10000;100;51,4;0,88;91,96;99,75;99,93;0;5
+6 × Caza;1 × Dreadnought;Solo Minor a 0;47;10000;100;66,5;17,7;20,39;89,11;99,05;0;8
+6 × Caza;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;100;67,95;57,73;0;1,2;90,71;0;16
+12 × Caza;1 × Dreadnought;Actual;47;10000;100;50,12;0;100;100;100;0;2
+12 × Caza;1 × Dreadnought;Solo Minor a 0;47;10000;100;76,85;0;99,96;100;100;0;4
+12 × Caza;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;100;97,82;9,23;32,51;99,84;100;0;7
+2 × Corvette;1 × Heavy Cruiser;Actual;36;10000;99,94;1,22;5,35;80,65;88,93;89,03;0;4
+2 × Corvette;1 × Heavy Cruiser;Solo Minor a 0;36;10000;99,94;1,22;5,4;80,57;88,88;88,99;0;4
+2 × Corvette;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;99,94;2,83;11,71;58,41;80;80,74;0;6
+6 × Corvette;1 × Dreadnought;Actual;47;10000;100;4,24;0;100;100;100;0;2
+6 × Corvette;1 × Dreadnought;Solo Minor a 0;47;10000;100;4,28;0;100;100;100;0;2
+6 × Corvette;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;100;9,57;0;100;100;100;0;3
+1 × Heavy Cruiser;1 × Heavy Cruiser;Actual;36;10000;94,99;0;21,54;49,68;49,68;49,68;0;2
+1 × Heavy Cruiser;1 × Heavy Cruiser;Solo Minor a 0;36;10000;94,99;0;21,54;49,68;49,68;49,68;0;2
+1 × Heavy Cruiser;1 × Heavy Cruiser;Restar 1 Hull por impacto;36;10000;97,71;0;20,75;49,91;49,91;49,91;0;2
+1 × Dreadnought;1 × Dreadnought;Actual;47;10000;99,47;0;19,26;49,49;49,49;49,49;0;3
+1 × Dreadnought;1 × Dreadnought;Solo Minor a 0;47;10000;99,47;0;19,26;49,49;49,49;49,49;0;3
+1 × Dreadnought;1 × Dreadnought;Restar 1 Hull por impacto;47;10000;99,75;0,01;18,32;49,7;49,71;49,71;0;3
