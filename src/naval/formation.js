@@ -1,7 +1,7 @@
 import { contactTier, covers, tierPenalty } from './mountRules.js';
-import { BANDS, BAND_KM, rangeIssue, isProp } from './encounter.js';
+import { BANDS, BAND_KM, rangeIssue, tooClose, isProp } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
-import { distance, poseAt, validPose, worldPoint, sceneScale, LIMIT } from './pose.js';
+import { distance, poseAt, validPose, worldPoint, sceneScale } from './pose.js';
 import { scenePositionForBand } from '../spaceCombatRules.js';
 
 const aresRadii = BANDS.map(b => scenePositionForBand(b).radius);
@@ -106,7 +106,7 @@ function separation(n, aId, bId) {
   return a && b ? distance(a, b) : null;
 }
 
-// The scene scale (×0.5–×3, set by the Keeper) spreads the bands over the table: lengths are
+// The scene scale (×0.5–×4, set by the Keeper) spreads the bands over the table: lengths are
 // measured in table units and read at the scene's scale.
 const bandOf = (length, k) => length > boundaries.at(-1) * k ? null : bandAt(length, false, k);
 function distanceText(length, k, showLimit = true) {
@@ -141,9 +141,11 @@ export function shotRange(n, source, target, weapon, crewShip) {
     (!thread?.to && thread?.denied===facing && weapon.arc!=='Turret'));
   const why = (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked))
     || (blocked ? 'Fuera del arco de disparo' : '');
-  return { band, locked, why, facing, needsLock: needsLock && ship && !blocked,
+  // Closer than the weapon's minimum band: it fires with Disadvantage (user decision).
+  const close = tooClose(weapon, band);
+  return { band, locked, why, facing, close, needsLock: needsLock && ship && !blocked,
     modifier: size.modifier, tierDisadvantage: size.disadvantage,
-    disadvantage: size.disadvantage || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
+    disadvantage: size.disadvantage || close || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
 }
 
 // While a miniature is dragged, the ruler measures it against its counterpart, at the spot it would
@@ -163,13 +165,11 @@ export function dragRange(n, id, pose, targetId) {
   return { id: other, band: bandOf(length, k), label: distanceText(length, k) };
 }
 
-// The Keeper changes the scale of the scene: every miniature moves away from (or toward) the
-// middle of the table by the same factor, so each keeps its band to every other one.
+// The Keeper changes the scale of the scene, like the metres per square of a 2D map: the
+// miniatures stay where they are and each band takes that much more (or less) of the table, so
+// the bands are measured again (user request: ships spread over a wide table reach Long at ×2).
 export function rescaleScene(n, scale) {
   freezePositions(n, false);
-  const k = scale / sceneScale(n), fit = v => Math.max(-LIMIT, Math.min(LIMIT, v * k));
-  // Ships waiting in the scene's reserve come back at the new scale too.
-  for (const item of [n, ...n.contacts, ...(n.reserve || []).filter(c => c.pose)]) item.pose = { ...item.pose, x: fit(item.pose.x), y: fit(item.pose.y), z: fit(item.pose.z) };
   if (scale === 1) delete n.scale; else n.scale = scale;
   for (const c of n.contacts) c.band = bandAt(distance(n.pose, c.pose), false, scale);
 }

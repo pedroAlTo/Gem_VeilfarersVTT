@@ -1,7 +1,6 @@
 import { sceneBoundaries, headingYaw, layoutEncounter } from './layout.js';
-import { sceneScale } from './pose.js';
 import { distanceLabel } from './formation.js';
-import { MODEL_TYPES, isProp, sideOf } from './encounter.js';
+import { BANDS, MODEL_TYPES, isProp, sideOf } from './encounter.js';
 import { translate } from '../i18n.js';
 // Drawn on the canvas, out of reach of the page's translation layer.
 const say = text => translate(text) ?? text;
@@ -86,15 +85,28 @@ export function createMap2D(root, onPick) {
     if (!ctx || !state || closed) return;
     const {n,ship,target,move,height,preview}=state;
     const {points,center,own,ghost}=layoutEncounter(n,target,move,height,preview);
-    // A scene at ×2 (the Keeper's scene scale) spreads twice as far: the plan fits it the same way.
-    const k=sceneScale(n), w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=zoom*Math.min(w/21,h/16)/k;
+    const w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=zoom*Math.min(w/21,h/16);
     const dpr=Math.min(devicePixelRatio||1,1.6);
     canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const pos=p=>[w*.54+panX+(p[0]+3*k)*scale,h*.46+panY+(p[2]-k)*scale];
-    const [cx,cy]=pos(center);
-    ctx.lineWidth=1;ctx.strokeStyle='#a6a2c352';
-    for (const r of sceneBoundaries(n)) { ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke(); }
+    const pos=p=>[w*.54+panX+(p[0]+3)*scale,h*.46+panY+(p[2]-1)*scale];
+    // The range bands (at the scene's scale), named; while aiming, around the shooter with the weapon's reach in green.
+    const shooter=state.aimed && (state.aimed.from==='own'?own:points.get(state.aimed.from)), reach=shooter && state.aimed.bands;
+    const [cx,cy]=pos(shooter||center), limits=sceneBoundaries(n);
+    if (reach) {
+      ctx.save();ctx.fillStyle='#6ff0a412';ctx.beginPath();
+      ctx.arc(cx,cy,limits[reach[1]]*scale,0,Math.PI*2);ctx.arc(cx,cy,(reach[0]?limits[reach[0]-1]:0)*scale,0,Math.PI*2,true);ctx.fill();
+      // Closer than the minimum band: it fires with Disadvantage (amber).
+      if(reach[0]){ctx.fillStyle='#f2d27c10';ctx.beginPath();ctx.arc(cx,cy,limits[reach[0]-1]*scale,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+    ctx.lineWidth=1;ctx.font='600 9px ui-monospace,monospace';ctx.textAlign='center';
+    limits.forEach((r,i)=>{
+      const inReach=reach && i>=reach[0] && i<=reach[1], close=reach && i<reach[0];
+      ctx.strokeStyle=inReach?'#6ff0a48c':close?'#f2d27c70':'#a6a2c352';ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke();
+      if(state.labels!==false){ctx.fillStyle=inReach?'#6ff0a4':close?'#f2d27c':'#b9b2d6b8';ctx.fillText(BANDS[i].toUpperCase(),cx,cy+r*scale-3);}
+    });
+    ctx.textAlign='start';
 
     function marker(at,name,color,id,angle,kind,projected=false,size=1) {
       const [x,y]=pos(at), unit=Math.max(11,Math.min(34,scale))*size;

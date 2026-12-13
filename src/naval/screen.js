@@ -135,7 +135,7 @@ export function mountNavalScreen(viewport, store, network) {
   function aiming(ctx){
     if(!aim?.id)return null;
     const card=shots(ctx,aim.from,aim.id).find(x=>x.id===aim.cardId);
-    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock};
+    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock,bands:card?.bands||null};
   }
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id){
@@ -179,7 +179,8 @@ export function mountNavalScreen(viewport, store, network) {
       ? aim.reading===aim.id || ctx.n.pilotEffect.aim || ctx.n.pilotEffect.flankId===aim.id
       : atCrew && ctx.n.thread?.id!==aim.from && ctx.n.pilotEffect.exposed===arcFacing(ctx.n,'own',aim.from));
     const penalty=shot?.check?.modifier ? (shot.check.tierDisadvantage && !advantage?'Tier −2 · Desventaja':'Tier −2') : '';
-    return [message,penalty,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
+    const close=shot?.inRange && shot.check?.close ? (advantage?'Más cerca que su alcance':'Más cerca que su alcance · Desventaja') : '';
+    return [message,penalty,close,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
   }
   function lockStation(ctx){
     if(aim?.from!=='own')return ctx.keeper && ctx.n.contacts.find(c=>c.id===aim?.from)?.privateShip?.systems['Sensor Array']>0?'keeper':null;

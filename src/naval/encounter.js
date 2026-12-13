@@ -88,14 +88,17 @@ export function contactWeapon(ship, index) {
   return weapon && { ...weapon, arc: mountArc(weapon, index, ship.mountArcs?.[index]) };
 }
 
+// User decision (13 dic. 2026): closer than the weapon's minimum band it still fires, with
+// Disadvantage (see `tooClose`); beyond its maximum band it cannot fire.
 export function rangeIssue(weapon, band, locked = false) {
   const index = BANDS.indexOf(band);
-  if (index < (weapon.minBand ?? 1) || index > weapon.maxBand) return 'Fuera de alcance';
+  if (index < 0 || index > weapon.maxBand) return 'Fuera de alcance';
   if (band !== 'Extreme') return '';
   if (!weapon.guided) return 'Extreme requiere un arma guiada';
   return locked ? '' : 'Falta Sensor Lock';
 }
 export const inRange = (weapon, band, locked) => !rangeIssue(weapon, band, locked);
+export const tooClose = (weapon, band) => { const index = BANDS.indexOf(band); return index >= 0 && index < (weapon.minBand ?? 1); };
 export function rangeLabel(weapon) {
   const min = BANDS[weapon.minBand], max = BANDS[weapon.maxBand];
   return min === max ? max : `${min}–${max}`;

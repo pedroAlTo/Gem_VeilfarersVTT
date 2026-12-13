@@ -365,7 +365,7 @@
 ### Alcance de las armas
 
 - Se aplican el capítulo 17 del Corebook 12.7 y las propiedades navales del capítulo 13 de Rust & Steel 12.7. `encounter.js`, `formation.js` y `stationCards.js` comparten los límites con la validación en `actions.js`. Las fichas y los mapas 2D y 3D muestran la separación real cuando hay posiciones. Los límites superiores de cada banda son inclusivos, a 100 m, 5 km, 50 km, 500 km y 5.000 km.
-- Boarding Torpedo permite Adjacent. Se respetan los mínimos impresos y Engagement-Only. En Extreme hace falta un arma que alcance esa banda, guía y Sensor Lock de la propia nave. Long-Range da desventaja en Extreme y se cancela con la ventaja de la fijación. Para armas con texto contradictorio se aplican las propiedades explícitas. Se mantiene la regla del Corebook sin penalización automática en Standard.
+- Boarding Torpedo permite Adjacent. Se respeta Engagement-Only. **Sustituido el 13 de diciembre de 2026 (decisión del usuario):** más cerca que el mínimo impreso se dispara con Desventaja; más lejos que el máximo no se dispara (ver «Distancias y escala del escenario naval»). En Extreme hace falta un arma que alcance esa banda, guía y Sensor Lock de la propia nave. Long-Range da desventaja en Extreme y se cancela con la ventaja de la fijación. Para armas con texto contradictorio se aplican las propiedades explícitas. Se mantiene la regla del Corebook sin penalización automática en Standard.
 - El botón de Sensor Lock aparece al apuntar en Extreme si falta la fijación y se dispone de Sensores, Artillería o una nave del Keeper con sensores operativos. Las criaturas no admiten fijación. Se gasta con el disparo, incluso si falla. La maniobra evasiva y la avería del Sensor Array pueden romperla. Más allá de 5.000 km se bloquea el disparo.
 
 ### Estrellas
@@ -569,14 +569,22 @@ Petición del usuario: «las distancias no parecen funcionar» (el Missile Pod n
   - la nave de la tripulación, contra el objetivo o la nave más cercana.
   - Formato: «→ Nombre · 1,49 km · Engagement», con el mismo texto que las fichas y que da la nave al soltarla. ARES sigue midiendo el desplazamiento.
 - **Colocación:** antes, una nave añadida cuando no quedaba otra en escena (por ejemplo, tras pasar las demás a la reserva) aparecía en el centro de la mesa con una banda que no le correspondía. Ahora se coloca a su banda desde la nave de la tripulación. El centro solo se usa mientras la nave de la tripulación no se ha movido nunca (`layoutEncounter`).
-- **Escala del escenario (pestaña Escenas, solo Keeper, escenas navales):**
-  - Ajuste «Escala del escenario · combate espacial»: de ×0,5 a ×3 en pasos de 0,25, con −/+ y botones rápidos ×0,5 ×1 ×1,5 ×2 ×3.
-  - La escala se guarda en `n.scale`; ×1 no se guarda. La orden es `NAVAL_KEEPER · sceneScale`.
-  - Al cambiarla, todas las miniaturas se alejan o se acercan al centro de la mesa en la misma proporción, también las de la reserva. Ninguna cambia de banda, y la distancia en km no cambia. Las naves se ven más pequeñas frente a las distancias.
-  - Las bandas, la regla, los anillos 3D y 2D, el alcance de las armas y las maniobras usan la escala (`bandAt`, `rangeKm`, `sceneRadii`, `sceneBoundaries`, `sceneScale`). Las cámaras 3D (orbital y cenital) siguen el cambio sin perder el encuadre.
-  - El máximo es ×3 para que Extreme (18 u × 3) quepa en la mesa de ±80.
-- **Pruebas:** dos nuevas en `tests/naval-encounter.test.js`. En Chrome:
+- **Escala del escenario (pestaña Escenas, solo Keeper, escenas navales):** como los metros por casilla del 2D. Indica cuánta mesa ocupa cada banda.
+  - Va de ×0,5 a ×4 en pasos de 0,25, con −/+ y botones rápidos ×0,5 ×1 ×1,5 ×2 ×3 ×4.
+  - Se guarda en `n.scale`; ×1 no se guarda. La orden es `NAVAL_KEEPER · sceneScale` (`rescaleScene` en `formation.js`).
+  - **Las naves no se mueven:** al cambiar la escala se vuelven a medir las bandas. Con ×2, una nave a 26 u (fuera de Extreme a ×1) queda en Long. Así una mesa muy abierta vuelve a tener alcances jugables. Una primera versión alejaba las naves y conservaba las bandas, pero no resolvía el caso del usuario y se descartó.
+  - Bandas, regla, anillos 3D y 2D, alcances y maniobras usan la escala (`bandAt`, `rangeKm`, `sceneRadii`, `sceneBoundaries`, `sceneScale`).
+- **Anillos de alcance con nombre:**
+  - Cada anillo lleva el nombre de su banda (Adjacent… Extreme). Son términos del Corebook y no se traducen (`data-no-i18n`).
+  - Al apuntar, los anillos rodean a la nave que dispara. La franja del arma va en verde y lo que está más cerca que su mínimo, en ámbar. Se ve en 3D y en 2D.
+  - La carta del arma lleva `bands: [min, max]`, que `aiming()` pasa a la vista.
+- **Alcance mínimo (decisión del usuario, sustituye «se respetan los mínimos impresos»):**
+  - Más cerca que el mínimo del arma, se dispara con Desventaja: `tooClose` en `encounter.js` y `close` en `shotRange`, que suma a `disadvantage`. El aviso dice «Más cerca que su alcance · Desventaja».
+  - Más lejos que el máximo, no se dispara.
+  - Ejemplo: Missile Pod en Standard, con −d6 de Desventaja.
+- **Pruebas:** dos nuevas en `tests/naval-encounter.test.js`; se adaptaron las de alcances y catálogo al nuevo mínimo. En Chrome:
   - Al arrastrar la Skarrh, la regla marca «→ USC Vagrant Star · 1,49 km · Engagement» y la nave queda a 1,49 km · Engagement al soltarla.
-  - Con ×2 las distancias se duplican en la mesa y las bandas no cambian. Al volver a ×1 se recupera la posición de partida.
+  - Con la Skarrh a 26 u, a ×1 sale «Fuera de alcance (Long–Extreme)». A ×2 pasa a «260 km · Long» y el Missile Pod impacta.
+  - A 8 u (Standard) el Missile Pod dispara con Desventaja: el registro muestra «− d6 (Desventaja)».
   - El Missile Pod impacta a Long.
 - **Reverso de las cartas en los mazos navales (petición del usuario):** los mazos del combate espacial (Armas, puestos y el del Keeper) muestran el reverso de Veilfarers (`/assets/cards/card-back.webp`), el mismo de los mazos de la mano y del Vault. Cada mazo conserva su borde de color (`.nv-stack i` en `space.css`).

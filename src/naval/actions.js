@@ -341,7 +341,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     if(n.impact?.target===contact.id||n.impact?.source===contact.id)delete n.impact;
     return {message:'Contacto retirado a la reserva',privateNote:contact.name+' · en reserva'};
   }
-  // The scale of the scene (user request): the bands lie farther apart on the table, every ship keeps its band.
+  // The scale of the scene (user request): how much table each band takes; the ships stay put and are measured again.
   if(action.order==='sceneScale'){
     demand(validSceneScale(action.scale),'Escala de escena inválida.');
     demand(action.scale!==sceneScale(n),'La escena ya tiene esa escala.');

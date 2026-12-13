@@ -3,22 +3,21 @@ import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
 import { dragRange, flightPoses, distanceLabel } from './formation.js';
-import { sceneScale } from './pose.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { sceneBoundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
+import { ARCS, BANDS, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
 const sized = size => Number.isFinite(size) && size > 0 ? size : 1;
 // Where the name of each scene element floats, above a model of scale 1.
 const LIFT = { derelict: 1.65, beacon: .42, wreck: .7, asteroid: 1.25, field: 1.1, moon: 1.25, planet: 2.35, star: 2.4, nebula: 2.2 };
-function trace(points, color, opacity, dashed = false) {
-  const opt = { color, transparent: true, opacity, depthWrite:false };
+function trace(points, color, opacity, dashed = false, toneMapped = true) {
+  const opt = { color, transparent: true, opacity, depthWrite:false, toneMapped };
   const mat = dashed ? new T.LineDashedMaterial({ ...opt,dashSize:.18,gapSize:.13 }) : new T.LineBasicMaterial(opt);
   const line=new T.Line(new T.BufferGeometry().setFromPoints(points),mat);
   if (dashed) line.computeLineDistances();
@@ -214,21 +213,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     }
   }
   function invalidate() { if(!gone && !frame) frame=requestAnimationFrame(render); }
-  // The scene scale (×0.5–×3, set by the Keeper) spreads the table around its middle: both views
-  // follow it, at the same angle, so the scene keeps its framing.
-  let tableScale=1;
-  function fitScale(k){
-    if(k===tableScale) return;
-    const ratio=k/tableScale;
-    tableScale=k;
-    if(inspecting) return;
-    const offset=orbital.position.clone().sub(controls.target).multiplyScalar(ratio);
-    offset.setLength(Math.min(controls.maxDistance,Math.max(controls.minDistance,offset.length())));
-    controls.target.multiplyScalar(ratio);orbital.position.copy(controls.target).add(offset);controls.update();
-    overhead.target.multiplyScalar(ratio);top.position.set(overhead.target.x,top.position.y,overhead.target.z);
-    top.zoom=Math.min(overhead.maxZoom,Math.max(overhead.minZoom,top.zoom/ratio));top.updateProjectionMatrix();overhead.update();
-    invalidate();
-  }
   function resize(){
     const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);size={w,h};
     renderer.setSize(w,h,false);orbital.aspect=w/h;orbital.updateProjectionMatrix();
@@ -258,7 +242,6 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       explode(wreck, sized(next.n.contacts.find(c=>c.id===blast.id)?.size));
     seenExplosion = blast?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
-    fitScale(sceneScale(next.n));
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
     // Token size set by the Keeper (fighter ×0.5 … space giant ×2.5): model, shields and labels.
@@ -344,8 +327,27 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       reticle.scale.setScalar(aimRadius);
     }
     flight.sync(items,next.movable || []);
-    const [x,,z]=layout.center;
-    sceneBoundaries(next.n).forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
+    // The range bands, named. While aiming they surround the shooter, and the weapon's reach is
+    // shaded green, so the band of the target reads at a glance (user request).
+    const shooter=aimed && layout.points.get(aimed.from);
+    const [x,,z]=shooter || layout.center, limits=sceneBoundaries(next.n), reach=shooter && aimed.bands;
+    // Closer than the weapon's minimum band it still fires, with Disadvantage: that zone is amber.
+    const zone=(inner,outer,color,opacity)=>{
+      const band=new T.Mesh(new T.RingGeometry(inner,outer,128,1).rotateX(-Math.PI/2),
+        new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
+      band.position.set(x,-.26,z);band.renderOrder=-1;marks.add(band);
+    };
+    if(reach){
+      zone(reach[0]?limits[reach[0]-1]:0,limits[reach[1]],RANGE_TONE.in,.1);
+      if(reach[0]) zone(0,limits[reach[0]-1],RANGE_TONE.unknown,.06);
+    }
+    limits.forEach((r,i)=>{
+      const inReach=reach && i>=reach[0] && i<=reach[1], close=reach && i<reach[0];
+      marks.add(trace(ring(x,-.24,z,r),inReach?RANGE_TONE.in:close?RANGE_TONE.unknown:i===1?0x749da4:0x9186b7,inReach?.7:close?.5:i===1?.38:.22,false,!reach));
+      // Range bands are Corebook terms: they stay in English in both languages.
+      label(BANDS[i],v([x,-.24,z+r]),'band'+(inReach?' reach':close?' close':''));
+      labels.lastChild.dataset.noI18n='';
+    });
     if (inspecting) followTarget();
     invalidate();
   }

@@ -312,3 +312,7 @@ button.nav-marker { pointer-events: auto; font-size: 11px; }
 .nv-compass-port { grid-area:port; }
 .nv-compass-starboard { grid-area:starboard; }
 .nv-compass-port .nv-pips,.nv-compass-starboard .nv-pips { flex-direction:column; max-height:56px; }
+/* The name of each range band on its ring (the outer edge of the band). */
+.nav-marker.band { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #b9b2d6; opacity: .72; background: none; padding: 0 2px; transform: translate(-50%,-110%); pointer-events: none; }
+.nav-marker.band.reach { color: #6ff0a4; opacity: .95; }
+.nav-marker.band.close { color: #f2d27c; opacity: .9; }

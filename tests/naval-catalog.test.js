@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
 import { SHIP_CATALOG, SHIP_WEAPONS, MODEL_TYPES, mountRatingFor, familiesFor, shipById, validModel, MODEL_SHEETS, defaultSheetFor, validMountRating } from '../src/naval/shipCatalog.js';
-import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
+import { WEAPONS, createEncounter, createShipContact, createPropContact, publicEncounter, validEncounter, inRange, tooClose, shipWeapons, PROPS, PROP_LOOKS, withScenery } from '../src/naval/encounter.js';
 import { roundRoster, resetRoundState } from '../src/roundTracker.js';
 import { applyCatalog, shipSheet, validSheetFields } from '../src/starshipSheetData.js';
 import { movableShips, flightCommand } from '../src/naval/flight.js';
@@ -82,8 +82,9 @@ test('el catálogo trae las naves y armas de los libros con datos completos', ()
   assert.ok(Object.keys(WEAPONS).length >= SHIP_WEAPONS.length - 5);
   assert.deepEqual(['plasma','slug','pulse','missile'].map(id => [WEAPONS[id].qty, WEAPONS[id].sides, WEAPONS[id].flat, WEAPONS[id].maxBand]),
     [[2,10,0,1],[2,8,0,2],[2,8,1,1],[3,6,1,2]]);
-  // A weapon with a minimum band cannot fire closer than it.
-  assert.ok(inRange({ minBand: 2, maxBand: 4 }, 'Long') && !inRange({ minBand: 2, maxBand: 4 }, 'Engagement'));
+  // Closer than its minimum band a weapon still fires, with Disadvantage (user decision); never beyond its maximum.
+  assert.ok(inRange({ minBand: 2, maxBand: 4 }, 'Long') && inRange({ minBand: 2, maxBand: 4 }, 'Engagement') && !inRange({ minBand: 0, maxBand: 1 }, 'Standard'));
+  assert.ok(tooClose({ minBand: 2, maxBand: 4 }, 'Engagement') && !tooClose({ minBand: 2, maxBand: 4 }, 'Long'));
   // A sheet row picked from the book carries its id and reads its numbers.
   const [row] = shipWeapons({ weapons: [{ id: 'heavy-missile', name: 'Heavy Missile', arc: 'Fore' }] });
   assert.equal(row.damage, '4d8+2'); assert.equal(row.range, 'Long'); assert.ok(row.ready);

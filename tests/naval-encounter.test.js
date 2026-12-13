@@ -315,13 +315,16 @@ test('alcances navales en el mapa y la autoridad: 100 m, 5, 50, 500 y 5.000 km i
     contact.locked=true;
     return weaponCards({role:'gunner',ship:store.state.starship,contact,n}).filter(c=>c.ready).map(c=>ids[c.play.weapon]);
   };
-  assert.deepEqual(probe(2.6),['boarding-torpedo']);
-  assert.throws(()=>run('fire',{station:'gunner',weapon:1}),/alcance/);
+  // Closer than a weapon's minimum band it fires with Disadvantage (user decision); farther than its maximum, never.
+  assert.deepEqual(probe(2.6),ids);
+  const close=weaponCards({role:'gunner',ship:store.state.starship,contact:current().contacts[0],n:current()})[1].check;
+  assert.equal(close.close,true); assert.equal(close.disadvantage,true);
+  assert.equal(weaponCards({role:'gunner',ship:store.state.starship,contact:current().contacts[0],n:current()})[0].check.disadvantage,false);
   assert.ok(run('fire',{station:'gunner',weapon:0,faces:[5,5]}).navalHit);
-  assert.deepEqual(probe(2.60001),['plasma','slug','kurogane-m90']);
-  assert.deepEqual(probe(6.2),['plasma','slug','kurogane-m90']);
-  assert.deepEqual(probe(6.2,.1),['slug','light-railgun']);
-  assert.deepEqual(probe(10),['slug','light-railgun']);
+  assert.deepEqual(probe(2.60001),['plasma','slug','light-railgun','missile-pod','kurogane-m90']);
+  assert.deepEqual(probe(6.2),['plasma','slug','light-railgun','missile-pod','kurogane-m90']);
+  assert.deepEqual(probe(6.2,.1),['slug','light-railgun','missile-pod']);
+  assert.deepEqual(probe(10),['slug','light-railgun','missile-pod']);
   assert.deepEqual(probe(10.01),['light-railgun','missile-pod']);
   assert.deepEqual(probe(14.2),['light-railgun','missile-pod']);
   assert.deepEqual(probe(14.21),['missile-pod']);
@@ -1190,29 +1193,34 @@ test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y 
   assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });
 
-test('escala del escenario: el Keeper separa las bandas, nadie cambia de banda y la regla mide a la otra nave',async()=>{
+test('escala del escenario: las naves no se mueven, cada banda ocupa más mesa y la regla mide a la otra nave',async()=>{
   const {current,run}=await table();
-  const {bandBetween,distanceLabel,dragRange,flightPoses}=await import('../src/naval/formation.js');
+  const {bandBetween,distanceLabel,dragRange,flightPoses,shotRange}=await import('../src/naval/formation.js');
   const {distance,sceneScale}=await import('../src/naval/pose.js');
-  const {publicEncounter,validEncounter}=await import('../src/naval/encounter.js');
-  const before=flightPoses(current()), bands=current().contacts.map(c=>c.band);
-  const label=distanceLabel(current(),'own','skarrh'), pair=bandBetween(current(),'skarrh','beacon');
+  const {publicEncounter,validEncounter,shipWeapons}=await import('../src/naval/encounter.js');
+  // A spread-out table (the user's case): the Skarrh 26 u away is beyond Extreme at ×1.
+  run('sceneScale',{scale:1.5});run('sceneScale',{scale:1});
+  const n0=current(), own=n0.pose, far={...own,x:own.x+26};
+  const crew={tier:2,weapons:[{id:'missile-pod',arc:'Turret'}]}, [pod]=shipWeapons(crew);
+  n0.contacts.find(c=>c.id==='skarrh').pose=far;
+  assert.equal(bandBetween(n0,'own','skarrh'),null);
+  assert.match(shotRange(n0,'own','skarrh',pod,crew).why,/Fuera de alcance/);
   run('sceneScale',{scale:2});
-  const n=current(), after=flightPoses(n);
+  const n=current(), poses=flightPoses(n);
   assert.equal(sceneScale(n),2);
   assert.ok(validEncounter(n));
   assert.equal(publicEncounter(n).scale,2);
-  assert.deepEqual(n.contacts.map(c=>c.band),bands);
-  assert.ok(Math.abs(distance(after.get('own'),after.get('skarrh'))-2*distance(before.get('own'),before.get('skarrh')))<1e-9);
-  assert.equal(distanceLabel(n,'own','skarrh'),label);
-  assert.equal(bandBetween(n,'skarrh','beacon'),pair);
+  assert.deepEqual(poses.get('skarrh'),far);
+  assert.ok(Math.abs(distance(poses.get('own'),poses.get('skarrh'))-26)<1e-9);
+  assert.equal(n.contacts.find(c=>c.id==='skarrh').band,'Long');
+  assert.equal(bandBetween(n,'own','skarrh'),'Long');
+  assert.match(distanceLabel(n,'own','skarrh'),/km · Long$/);
+  assert.equal(shotRange(n,'own','skarrh',pod,crew).why,'');
   assert.throws(()=>run('sceneScale',{scale:2}),/ya tiene/);
   assert.throws(()=>run('sceneScale',{scale:5}),/inválida/);
   assert.throws(()=>run('sceneScale',{scale:1.1}),/inválida/);
   // The ruler of a drag measures the counterpart where the miniature would land, not the move.
-  const own=after.get('own');
-  const near={...own,x:own.x+2*5};
-  const r=dragRange(n,'skarrh',near);
+  const r=dragRange(n,'skarrh',{...own,x:own.x+2*5});
   assert.equal(r.id,'own');
   assert.equal(r.band,'Engagement');
   assert.match(r.label,/km · Engagement$/);
@@ -1220,7 +1228,7 @@ test('escala del escenario: el Keeper separa las bandas, nadie cambia de banda y
   assert.equal(dragRange(n,'skarrh',{...own,x:own.x+2*19}).band,null);
   run('sceneScale',{scale:1});
   assert.equal(current().scale,undefined);
-  assert.deepEqual(current().contacts.map(c=>c.band),bands);
+  assert.equal(current().contacts.find(c=>c.id==='skarrh').band,'Extreme');
 });
 
 test('una nave añadida cuando no queda otra en escena entra a su banda desde la nave de la tripulación',async()=>{

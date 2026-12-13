@@ -237,9 +237,9 @@ export class SceneManager {
         ${button(step(now - SCENE_SCALE.step), '−', 'aria-label="Escenario más pequeño"')}
         <b aria-live="polite" style="min-width: 3.2em; text-align: center; color: var(--cyan-pearl);">${fmt(now)}</b>
         ${button(step(now + SCENE_SCALE.step), '+', 'aria-label="Escenario más grande"')}
-        ${[0.5, 1, 1.5, 2, 3].map(v => button(v, fmt(v))).join('')}
+        ${[0.5, 1, 1.5, 2, 3, 4].map(v => button(v, fmt(v))).join('')}
       </div>
-      <small style="color: #94a3b8;">Separa las bandas de distancia en la mesa. Con ×2 cada banda queda al doble de distancia y las naves se ven más pequeñas frente a ella. Ninguna nave cambia de banda.</small>
+      <small style="color: #94a3b8;">Cuánta mesa ocupa cada banda de distancia, como los metros por casilla en 2D. Las naves no se mueven: con ×2 cada banda es el doble de ancha y las naves lejanas quedan a menos bandas.</small>
     </div>`;
   }
 
