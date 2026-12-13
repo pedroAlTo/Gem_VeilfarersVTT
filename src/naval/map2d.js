@@ -43,6 +43,34 @@ export function createMap2D(root, onPick) {
   root.prepend(canvas);
   const ctx=canvas.getContext('2d');
   let state=null, hits=[], closed=false;
+  let zoom=1, panX=0, panY=0, drag=null, moved=false;
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width*.54, y=e.clientY-r.top-r.height*.46;
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?r.height:1);
+    const next=Math.max(.04,Math.min(10,zoom*Math.exp(-pixels*.001)));
+    panX=x-(x-panX)*next/zoom;
+    panY=y-(y-panY)*next/zoom;
+    zoom=next;
+    draw();
+  },{passive:false});
+  canvas.onpointerdown=e=>{
+    if(drag || ![0,2].includes(e.button))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX,panY};
+    moved=false;
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!moved && Math.hypot(dx,dy)<5)return;
+    moved=true;
+    panX=drag.panX+dx;panY=drag.panY+dy;
+    draw();
+  };
+  canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null;};
+  canvas.oncontextmenu=e=>e.preventDefault();
   const images={};
   function plan(kind) {
     if (!plans[kind] || images[kind]) return images[kind];
@@ -57,11 +85,11 @@ export function createMap2D(root, onPick) {
     if (!ctx || !state || closed) return;
     const {n,ship,target,move,height,preview}=state;
     const {points,center,own,ghost}=layoutEncounter(n,target,move,height,preview);
-    const w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=Math.min(w/21,h/16);
+    const w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=zoom*Math.min(w/21,h/16);
     const dpr=Math.min(devicePixelRatio||1,1.6);
     canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const pos=p=>[w*.54+(p[0]+3)*scale,h*.46+(p[2]-1)*scale];
+    const pos=p=>[w*.54+panX+(p[0]+3)*scale,h*.46+panY+(p[2]-1)*scale];
     const [cx,cy]=pos(center);
     ctx.lineWidth=1;ctx.strokeStyle='#a6a2c352';
     for (const r of boundaries) { ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke(); }
@@ -128,6 +156,7 @@ export function createMap2D(root, onPick) {
   }
 
   canvas.onclick=e=>{
+    if(moved)return;
     const r=canvas.getBoundingClientRect();
     for (const {x,y,id,angle,kind,unit,ring} of hits) {
       const dx=e.clientX-r.left-x, dy=e.clientY-r.top-y;

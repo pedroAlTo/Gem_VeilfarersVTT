@@ -431,3 +431,37 @@ La tabla solo muestra enfrentamientos del mismo Tier. La simulación se detiene 
 - `npm test` con 783 pruebas superadas, `npm run build` con el aviso de tamaño de paquetes, `npm run test:i18n` sin textos cruzados y `npm run simulate:naval` con los 54 perfiles comprobados. Cobertura específica en `tests/naval-hull.test.js`, `tests/naval-encounter.test.js` y `tests/space-combat.test.js`.
 - Chrome local con dados 3D, tarjeta, overlay y ajuste del Keeper de 30 a 31. Proa absorbió 6, quedaron 25 contra 6/12, Overkill +1 y Hull 17 → 13 en la vista previa y el registro.
 - Pendiente de prueba en mesa con tripulaciones y varias monturas. Se mantiene la transición previa de contactos enemigos a pecio al llegar a 0 y la gestión por el Keeper de las consecuencias narrativas y los sistemas. La simulación no compara estos desenlaces.
+
+## Zoom, vista cenital y duelos entre tiers · 13 de diciembre de 2026
+
+### Cámara naval
+
+- En `src/naval/map3d.js` la distancia orbital máxima pasa de 40 a 480 (6 veces el límite de posición). El plano lejano abarca el espacio de vuelo. Cenital tiene controles propios de Three.js con rotación bloqueada. Para mover el mapa, arrastrar el fondo con el botón izquierdo o derecho. La rueda acerca o aleja hacia el puntero. En pantallas táctiles se configura un dedo para mover y dos para desplazar y ampliar. El arrastre de una nave o sus controles sigue teniendo prioridad. Cada cámara conserva su propio encuadre durante la sesión de la escena.
+- La rueda también funciona sobre los nombres. `src/naval/map2d.js` permite acercar, alejar y desplazar la vista de respaldo, sin interpretar el final de un arrastre como selección o cancelación de ataque.
+- Prueba en Chrome local, con un mapa de 1066 × 870 píxeles. La separación proyectada de las etiquetas pasó de 514 a 43 px en Orbital y de 434 a 68 px en Cenital. El desplazamiento de 98 × 61 px movió ambas etiquetas por igual. Se recuperó el zoom al volver a cada cámara. También pasaron la rueda sobre etiqueta y el desplazamiento y zoom en Canvas 2D. Falta comprobar los gestos en un dispositivo táctil físico.
+
+### Simulación ampliada
+
+[Informe interactivo para descargar y abrir en el navegador](System/Duelos_navales.html) · [Datos completos](System/Duelos_navales.csv) · [Simulador](scripts/naval-duels.mjs)
+
+- Reproducción con `node scripts/naval-duels.mjs` o `node scripts/naval-duels.mjs --json`. Semilla 1271213. Se comparan la tabla anterior con Hull anterior y los umbrales con Hull actual. Las ramas usan las mismas tiradas por combate, ronda, bando, montura e intento. Los controles reutilizan referencias, por lo que las ejecuciones no son muestras independientes. Se conservan las fichas y los dos manuales sin cambios.
+- 105 escenarios y dos reglas por escenario. Hay 59 parejas de simulaciones de 10.000 duelos por regla y 46 de 1.500 por regla, en total 1.318.000 ejecuciones. Incluye los doce cruces de Tier entre cuatro cascos comunes, los diez cascos MR ×3 contra la Corvette, cambios de iniciativa, tácticas y equipo. El barrido prueba individualmente las 46 monturas con dados que pueden disparar fuera de abordaje, en una batería completada con Mass Drivers. Quedan fuera Boarding Torpedo, EMP Burst, Tow Cable y Salvage Beam. Se aplican las familias por Tier y alcances del VTT. Las nueve medianas de Rust & Steel consumen los 2W que imprimen sus fichas. El VTT aún indica 1 para esas entradas. Las armas sin coste explícito usan el del catálogo.
+- Se alterna quién empieza entre duelos. Cada bando actúa en bloque, en el mismo orden durante ese duelo. Tripulación con Duality, +2 de atributo por puesto, piloto, sensores, ingeniería y hasta dos artilleros. Adversario con d20, +0 a los ataques y +1 para pilotar y reparar. La referencia supone Standard, batería orientada a proa, motor Combat, evasión bajo fuego, Sensor Lock de la tripulación y todos los puestos disponibles. El adversario puede usar todas sus monturas listas y una acción de sistema. Es un supuesto de concentración de fuego. No todas las configuraciones de arcos permiten esta salva.
+- Se modelan críticos, ventaja, alcance, Guided, Rapid Fire, Slow, estados de sistemas, penalización a 1–2 Hull, escudos, Plasma y propiedades de daño. Heat de 1 por disparo, 2 si es Energy, +1 por Overheat y coste de motor. Al sobrepasar el límite se aplica la pérdida de Integrity, la prueba del motor y la visibilidad. El ingeniero prioriza reparar a DC 15 un sistema a 0, después ventilar, enfriar o redirigir 2 Slots de popa. Las reparaciones no recuperan Hull. Los sistemas empiezan a 3. Se incluyen las bonificaciones de los Dreadnoughts y la absorción del Heavy Cruiser de Rust & Steel.
+- El simulador comparte `resolveHullHit`, `recoverArcs`, el catálogo y los alcances con la aplicación. Modela también reglas que la escena no automatiza por completo, como el Heat por disparo. No reproduce una partida de red. Omite capitán, especializaciones, rotación libre, escoltas, cazas embarcados, módulos, Stress acumulado y salida del combate. Se detiene en Hull 0 antes de los desenlaces narrativos o al completar 60 rondas. No hubo empates. Las tasas usan todos los duelos y los percentiles de derrota solo las derrotas.
+
+### Lectura de resultados
+
+La Corvette del Corebook equipa Plasma Cannon y Medium Slug Cannon. El Heavy Cruiser del Corebook lleva Mass Driver, Heavy Plasma Lance, Capital Missile y Singularity Cannon. Los demás cascos MR ×3 se equipan en ese orden, añadiendo un Mass Driver y otra Heavy Plasma Lance para completar cinco y seis monturas.
+
+| Rival del Corebook | Corvette a 0 en ronda 1 antes / ahora | Victoria de Corvette antes / ahora | Mediana de derrota antes / ahora |
+| --- | ---: | ---: | ---: |
+| Frigate | 0,30 / 3,17 % | 56,42 / 52,49 % | 3 / 3 |
+| Heavy Cruiser | 26,92 / 40,52 % | 8,67 / 7,87 % | 2 / 2 |
+| Dreadnought | 37,57 / 52,17 % | 1,18 / 1,00 % | 2 / 1 |
+
+- Frente al crucero, el 21,94 % de todas las Corvette cae sin llegar a disparar y el 87,37 % cae antes de terminar la tercera ronda. Solo el 0,06 % de los duelos registra desbordamiento de Heat y el 0,04 % un intento de reparación. En el control de desgaste con Light Autocannon esas tasas suben al 74,18 % y 55,02 %. La simulación anterior de una montura por bando infravaloraba el riesgo inicial.
+- La misma tirada con los umbrales actuales y ambos Hull antiguos produce un 27 % de caídas en la primera ronda. La reducción a 17 de Hull explica casi todo el incremento inicial. Con solo las dos primeras monturas del crucero en arco, el riesgo actual baja al 12,24 %. Si la Corvette usa Overdrive cuando tiene margen, baja al 28,49 % con las cuatro en arco.
+- El ensayo con 20 Hull solo en la Corvette deja el riesgo en 32,25 % contra el crucero, pero sube su victoria frente a la Frigate al 62,19 %. Sigue pendiente probar en mesa la distribución de arcos y el tiempo para responder antes de revisar Hull. Ninguna de estas variantes cambia los valores publicados.
+
+Verificación final de esta revisión. Se reprodujeron las 210 filas con la misma semilla. Pasaron los 783 casos de `npm test`, la compilación con el aviso de tamaño de los paquetes y la revisión de español e inglés. En Chrome se comprobaron todos los selectores del informe y el ancho móvil de 375 px.

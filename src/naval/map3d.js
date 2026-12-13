@@ -1,3 +1,4 @@
+import { LIMIT } from './pose.js';
 import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
@@ -45,12 +46,31 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   const lighting = lightFleet(scene, renderer);
   // The asteroid belt is a scene element since v2.73 (selectable, movable, scalable): see the contacts.
   const labels=document.createElement('div'); labels.className='nav-labels';root.append(labels);
-  const orbital=new T.PerspectiveCamera(39,1,.1,140), top=new T.OrthographicCamera(-15,15,10,-10,.1,140);
+  // Allow an overview of the entire flight volume, including ships at either altitude limit.
+  const orbital=new T.PerspectiveCamera(39,1,.1,12*LIMIT), top=new T.OrthographicCamera(-15,15,10,-10,.1,4*LIMIT);
   const focus=new T.Vector3(-3.5,0,1.5);
   orbital.position.set(-1.4,10.4,17.3);
   const controls=new OrbitControls(orbital,renderer.domElement);
-  controls.target.copy(focus);controls.minDistance=5; controls.maxDistance=40;controls.maxPolarAngle=Math.PI*.48;controls.update();
-  top.position.set(focus.x,35,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
+  controls.target.copy(focus);controls.minDistance=5; controls.maxDistance=6*LIMIT;controls.maxPolarAngle=Math.PI*.48;controls.update();
+  top.position.set(focus.x,2*LIMIT,focus.z);top.up.set(0,0,-1);top.lookAt(focus);
+  // Separate camera states so inspection never overwrites the overhead framing.
+  // Flight handles claim ship drags in capture phase before either camera sees them.
+  const overhead=new OrbitControls(top,renderer.domElement);
+  overhead.target.copy(focus);
+  overhead.enableRotate=false;
+  overhead.mouseButtons.LEFT=T.MOUSE.PAN;
+  overhead.touches.ONE=T.TOUCH.PAN;
+  overhead.touches.TWO=T.TOUCH.DOLLY_PAN;
+  overhead.minZoom=.04;
+  overhead.maxZoom=10;
+  overhead.zoomToCursor=true;
+  overhead.update();
+  overhead.enabled=false;
+  // Labels sit above the canvas. Scrolling over a name should still zoom the map.
+  labels.addEventListener('wheel',e=>{
+    e.preventDefault();
+    renderer.domElement.dispatchEvent(new WheelEvent('wheel',e));
+  },{passive:false});
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map();
   const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,idleFrame:driftFrame,onPick,onDrop});
@@ -91,6 +111,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     flight.setEnabled(mode!=='detail');
     camera = mode === 'top' ? top : orbital;
     controls.enabled = camera === orbital;
+    overhead.enabled = camera === top;
     if ((mode === 'detail') !== inspecting) {
       inspecting = mode === 'detail';
       controls.minDistance = inspecting ? 1.9 : 5;
@@ -308,8 +329,9 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   function lost(e){e.preventDefault();onLoss();}
 
   renderer.domElement.addEventListener('webglcontextlost',lost);
+  overhead.addEventListener('change',invalidate);
   controls.addEventListener('change',invalidate);const ro=new ResizeObserver(resize);ro.observe(root);resize();
   return {update, camera:setCamera,
-    dispose(){gone=true;clearTimeout(driftTimer);lighting.dispose();flight.dispose();cancelAnimationFrame(frame);ro.disconnect();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
+    dispose(){gone=true;clearTimeout(driftTimer);lighting.dispose();flight.dispose();cancelAnimationFrame(frame);ro.disconnect();overhead.dispose();controls.dispose();renderer.domElement.removeEventListener('webglcontextlost',lost);
       scene.remove(ships);reticle.traverse(o=>o.geometry?.dispose());reticleMat.dispose();fireLine.geometry.dispose();fireLine.material.dispose();cloak.dispose();shots.dispose();models.dispose();disposeObjects(scene);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labels.remove();}};
 }
