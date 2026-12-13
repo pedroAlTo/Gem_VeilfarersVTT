@@ -1,3 +1,4 @@
+import { validThresholds } from './naval/shipCatalog.js';
 import { validSheetFields } from './starshipSheetData.js';
 import { validFlight } from './naval/pose.js';
 import { frameById } from './tokenFrames.js';
@@ -185,7 +186,7 @@ export function validateCampaign(data) {
       assert(c.exposedArcs == null || (Array.isArray(c.exposedArcs) && c.exposedArcs.length <= 50 && c.exposedArcs.every((e) => e && typeof e.shipId === 'string' && ['fore', 'aft', 'port', 'starboard'].includes(e.arc))), 'Invalid exposed arcs.');
       assert(c.contacts == null || (Array.isArray(c.contacts) && c.contacts.length <= 20), 'Invalid contacts list.');
       for (const ct of c.contacts || []) {
-        assert(ct && validFlight(ct) && ct.id !== 'own' && typeof ct.id === 'string' && typeof ct.name === 'string' && ct.name.length <= 200 &&
+        assert(ct && validThresholds(ct) && validFlight(ct) && ct.id !== 'own' && typeof ct.id === 'string' && typeof ct.name === 'string' && ct.name.length <= 200 &&
           ['Adjacent', 'Engagement', 'Standard', 'Long', 'Extreme'].includes(ct.band) &&
           finite(ct.hull ?? 0, 0, 10000) && finite(ct.maxHull ?? 1, 1, 10000) &&
           (ct.armorSlots == null || ['fore', 'aft', 'port', 'starboard', 'maxPerArc'].every((k) => finite(ct.armorSlots[k] ?? 0, 0, 10000))) &&

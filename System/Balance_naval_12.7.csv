@@ -1,0 +1,55 @@
+﻿Manual,ID,Nave,Tier,MR,Escudos por arco,Hull anterior,Hull,Major,Severe,Rondas con MR1,Rondas con MR2,Rondas con MR3,Antes MR1,Antes MR2,Antes MR3
+Corebook,core-courier,Courier / Shuttle,1,1,3,10,8,4,8,11.63,8.18,6.87,17.99,10.85,8.61
+Corebook,core-hauler,Cargo Hauler / Light Freighter,2,2,4,14,11,5,10,10.01,6.68,5.4,15.23,9.17,6.88
+Corebook,core-transport,Armed Transport,2,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Corebook,core-corvette,Corvette,2,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Corebook,core-frigate,Frigate / Destroyer,3,2,9,30,23,8,16,30.4,16.43,12.19,34.94,19.26,14.13
+Corebook,core-heavy-cruiser,Heavy Cruiser,4,3,12,40,30,10,20,30.75,16.64,12.41,31.24,17.71,13.33
+Corebook,core-dreadnought,Dreadnought,4,3,13,52,39,11,22,42.11,23.17,16.21,39.67,22.79,16.58
+Rust & Steel,atmospheric-shuttle,Atmospheric Shuttle,1,1,0,10,8,3,6,9.65,7.17,6.53,15.33,10.22,8.16
+Rust & Steel,interceptor,Interceptor,1,1,3,10,8,4,8,11.63,8.18,6.87,17.99,10.85,8.61
+Rust & Steel,stealth-pod,Stealth Pod,1,1,0,6,5,3,6,6.98,5.43,4.22,9.8,7.13,5.7
+Rust & Steel,space-superiority-fighter,Space Superiority Fighter,1,1,4,10,8,4,8,11.32,8.29,6.99,18.6,11.26,8.78
+Rust & Steel,heavy-fighter-gunship,Heavy Fighter / Gunship,1,1,6,12,9,5,10,16.74,9.46,7.94,25.86,13.6,10.63
+Rust & Steel,personal-transport,Personal Transport,1,1,3,10,8,4,8,11.63,8.18,6.87,17.99,10.85,8.61
+Rust & Steel,courier,Courier,1,1,3,10,8,4,8,11.63,8.18,6.87,17.99,10.85,8.61
+Rust & Steel,mining-skiff,Mining Skiff,1,1,4,12,9,4,8,13.54,8.98,7.33,22.49,13.22,10.52
+Rust & Steel,patrol-boat,Patrol Boat,1,1,4,12,9,4,8,13.54,8.98,7.33,22.49,13.22,10.52
+Rust & Steel,light-freighter,Light Freighter,2,2,4,14,11,5,10,10.01,6.68,5.4,15.23,9.17,6.88
+Rust & Steel,patrol-corvette,Patrol Corvette,2,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Rust & Steel,surveyor,Surveyor,2,2,4,16,12,5,10,11.12,6.81,5.77,17.01,9.92,7.7
+Rust & Steel,armed-transport,Armed Transport,2,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Rust & Steel,raider,Raider,2,2,6,16,12,5,10,11.55,7.39,5.77,18.1,10.44,7.88
+Rust & Steel,yacht,Yacht,2,2,4,12,9,4,8,7.49,5.37,4.3,12.81,7.92,5.94
+Rust & Steel,salvage-hauler,Salvage Hauler,2,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Rust & Steel,medical-cutter,Medical Cutter,2,2,4,16,12,5,10,11.12,6.81,5.77,17.01,9.92,7.7
+Rust & Steel,line-frigate,Line Frigate,3,2,9,30,23,8,16,30.4,16.43,12.19,34.94,19.26,14.13
+Rust & Steel,destroyer,Destroyer,3,2,9,30,23,8,16,30.4,16.43,12.19,34.94,19.26,14.13
+Rust & Steel,blockade-runner,Blockade Runner,3,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Rust & Steel,heavy-freighter,Heavy Freighter,3,2,8,30,23,8,16,30.28,16.18,12.05,34.49,19.12,14.15
+Rust & Steel,escort-carrier,Escort Carrier,3,2,8,26,20,7,14,24.54,13.48,10.08,30.61,16.79,12.24
+Rust & Steel,assault-ship,Assault Ship,3,2,9,30,23,8,16,30.4,16.43,12.19,34.94,19.26,14.13
+Rust & Steel,heavy-cruiser,Heavy Cruiser,4,3,12,40,30,10,20,30.75,16.64,12.41,31.24,17.71,13.33
+Rust & Steel,fleet-carrier,Fleet Carrier,4,3,10,34,26,9,18,24.78,13.78,10.24,26.21,15.28,11.47
+Rust & Steel,dreadnought,Dreadnought,4,3,13,52,39,11,22,42.11,23.17,16.21,39.67,22.79,16.58
+Rust & Steel,bulk-carrier,Bulk Carrier,4,3,9,40,30,9,18,28.01,15.64,11.68,30.4,17.63,13.11
+Rust & Steel,research-vessel,Research Vessel,2,2,4,16,12,5,10,11.12,6.81,5.77,17.01,9.92,7.7
+Rust & Steel,hospital-ship,Hospital Ship,3,2,8,26,20,7,14,24.54,13.48,10.08,30.61,16.79,12.24
+Rust & Steel,prison-transport,Prison Transport,2,2,8,22,17,7,14,20.83,11.43,8.5,26,14.14,10.28
+Rust & Steel,mining-platform,Mining Platform,3,2,8,30,23,8,16,30.28,16.18,12.05,34.49,19.12,14.15
+Rust & Steel,joric-sentinel-corvette,"Joric ""Sentinel"" Corvette",2,2,8,26,20,7,14,24.54,13.48,10.08,30.61,16.79,12.24
+Rust & Steel,joric-praetorian-frigate,"Joric ""Praetorian"" Frigate",3,2,10,40,30,9,18,43.15,22.64,16.11,46.44,25.52,18.29
+Rust & Steel,joric-bastion-heavy-cruiser,"Joric ""Bastion"" Heavy Cruiser",4,3,14,52,39,12,24,45.02,24.49,17,40.24,23.03,16.58
+Rust & Steel,kurogane-ghost-scout,"Kurogane ""Ghost"" Scout",2,2,4,12,9,4,8,7.49,5.37,4.3,12.81,7.92,5.94
+Rust & Steel,kurogane-razor-destroyer,"Kurogane ""Razor"" Destroyer",3,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11
+Rust & Steel,kurogane-sovereign-heavy-cruiser,"Kurogane ""Sovereign"" Heavy Cruiser",4,3,10,40,30,9,18,28.27,15.85,11.74,30.64,17.76,13.18
+Rust & Steel,valerius-swift-courier,"Valerius ""Swift"" Courier",1,1,3,10,8,4,8,11.63,8.18,6.87,17.99,10.85,8.61
+Rust & Steel,valerius-goldwing-light-freighter,"Valerius ""Goldwing"" Light Freighter",2,2,4,16,12,5,10,11.12,6.81,5.77,17.01,9.92,7.7
+Rust & Steel,valerius-majesty-yacht,"Valerius ""Majesty"" Yacht",2,2,6,16,12,5,10,11.55,7.39,5.77,18.1,10.44,7.88
+Rust & Steel,volkov-fang-interceptor,"Volkov ""Fang"" Interceptor",1,1,4,10,8,4,8,11.32,8.29,6.99,18.6,11.26,8.78
+Rust & Steel,volkov-reaver-raider,"Volkov ""Reaver"" Raider",2,2,8,22,17,7,14,20.83,11.43,8.5,26,14.14,10.28
+Rust & Steel,volkov-devastator-dreadnought,"Volkov ""Devastator"" Dreadnought",4,3,10,46,35,10,20,35.08,19.5,13.91,35.04,20.4,14.81
+Rust & Steel,solari-sunlance-fighter,"Solari ""Sunlance"" Fighter",1,1,4,10,8,4,8,11.32,8.29,6.99,18.6,11.26,8.78
+Rust & Steel,solari-daybreak-frigate,"Solari ""Daybreak"" Frigate",3,2,9,30,23,8,16,30.4,16.43,12.19,34.94,19.26,14.13
+Rust & Steel,solari-eternal-cruiser,"Solari ""Eternal"" Cruiser",4,3,12,46,35,11,22,37.96,21.13,14.7,35.43,20.53,14.89
+Rust & Steel,amaranth-seeker-research-frigate,"Amaranth ""Seeker"" Research Frigate",3,2,6,22,17,6,12,18.01,10.65,8.03,24.24,14.21,10.11

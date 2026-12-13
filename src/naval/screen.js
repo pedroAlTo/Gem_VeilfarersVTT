@@ -7,7 +7,8 @@ import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '..
 import { cardFace } from '../cardHandUI.js';
 import { modelOptions } from './modelOptions.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck, hullLoss } from './encounter.js';
+import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
+import { resolveHullHit } from './hull.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
 import { arcFacing, bandBetween, distanceLabel, shotRange } from './formation.js';
@@ -244,7 +245,7 @@ export function mountNavalScreen(viewport, store, network) {
     const health=Math.max(0,Math.min(100,ship.hull*100/Math.max(1,ship.maxHull)));
     const main=`<div class="nv-dials">
       <div>${metric(ev)}<b>Evasion</b><span>${own?'Escena naval':'Evasión'}</span>${number('evasion','Base',base,1,40)}</div>
-      <div><div class="nv-hull-meter" style="--pct:${health}%">${metric(ship.hull,ship.maxHull)}</div><b>Hull</b>${adjust('hull',ship.hull,ship.maxHull)}</div>
+      <div><div class="nv-hull-meter" style="--pct:${health}%">${metric(ship.hull,ship.maxHull)}</div><b>Hull</b>${ctx.keeper?'':`<small>Major ${ship.major} · Severe ${ship.severe}</small>`}${adjust('hull',ship.hull,ship.maxHull)}</div>
       <div class="nv-heat">${metric(ship.heat,ship.heatCap)}<b>Heat</b>${adjust('heat',ship.heat,10000)}</div>
       <div class="nv-rating">${metric('×'+mr)}<b>Mount Rating</b>${ctx.keeper?mrPick(ship):''}</div>
     </div>`;
@@ -253,7 +254,8 @@ export function mountNavalScreen(viewport, store, network) {
       const pips=Array.from({length:Math.min(count,16)},(_,i)=>`<i class="${i<v?'filled':''}"></i>`).join('');
       return `<div><b>${ARCS[arc]}</b>${metric(v,arcs.maxPerArc)}<div class="nv-pips" aria-hidden="true">${count>16?'':pips}</div>${adjust('arcs',v,arcs.maxPerArc,arc)}</div>`;
     }).join('');
-    return section('metrics','Estado',main)+section('shields','Shield Arcs — Armor Slots',
+    const thresholds=number('major','Major',ship.major,1,ship.severe-1)+number('severe','Severe',ship.severe,ship.major+1,10000);
+    return section('metrics','Estado',main+thresholds)+section('shields','Shield Arcs — Armor Slots',
       `<div class="nv-dials nv-shield-grid">${shields}</div>${number('maxPerArc','Max Slots',arcs.maxPerArc,0,100)}`);
   }
   function sheet(ctx,c,movable){
@@ -401,13 +403,13 @@ export function mountNavalScreen(viewport, store, network) {
     if (draft.id!==entry.id) draft={id:entry.id,raw:entry.raw,arc:entry.arc};
     const own=entry.target==='own', contact=!own&&ctx.n.contacts.find(c=>c.id===entry.target), ship=own?ctx.ship:contact?.privateShip;
     const creature=livingFauna(contact);
-    const absorbed=ship?Math.min(draft.raw,ship.shieldArcs[draft.arc]):0, lost=Math.min(ship?.hull||0,hullLoss(draft.raw-absorbed));
+    const hit=ship && resolveHullHit(ship,draft.arc,draft.raw,entry.damageType,entry.tags);
     return `<aside class="nv-damage nv-card" role="dialog" aria-label="Aplicar daño"><small>DAÑO PENDIENTE${ctx.n.pending.length>1?' · '+ctx.n.pending.length:''}</small>
       <h3>${text(own?ctx.ship.name:contact?.name||'Nave')}</h3><span class="nv-meta">${text(entry.label)}</span>
       ${entry.breakdown?`<span class="nv-meta">${text(entry.breakdown)}</span>`:''}
       <div class="nv-row-btns"><small>Daño</small>${btn('raw',draft.raw-5,'−5',{disabled:draft.raw<5})}${btn('raw',draft.raw-1,'−1',{disabled:draft.raw<1})}<b class="nv-big">${draft.raw}</b>${btn('raw',draft.raw+1,'+1')}${btn('raw',draft.raw+5,'+5')}</div>
       ${creature?`<p class="nv-preview">HP −${faunaDamage(contact,draft.raw,entry.damageType)} · ${faunaHP(contact)} HP</p>`:`<div class="nv-row-btns"><small>Arco</small>${Object.entries(ARCS).map(([id,label])=>btn('dmgArc',id,label,{active:draft.arc===id})).join('')}</div>
-      <p class="nv-preview">${ship?`Escudos absorben <b>${absorbed}</b> · Casco <b>−${lost}</b> (${ship.hull} → ${Math.max(0,ship.hull-lost)})`:'La nave ya no está en la escena'}</p>`}
+      <p class="nv-preview">${ship?`Escudos absorben <b>${hit.absorbed}</b> · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere}<br>${hit.severity} · Casco <b>−${hit.lost}</b> (${ship.hull} → ${ship.hull-hit.lost})`:'La nave ya no está en la escena'}</p>`}
       <div class="nv-row-btns">${btn('apply','','Aplicar',{disabled:busy||(!ship&&!creature),cls:'primary'})}${btn('cancelDamage','','Cancelar',{disabled:busy})}</div></aside>`;
   }
   // --- Card options, asked only when the card needs them ---

@@ -5,6 +5,7 @@ import { activeCampaignId, readCampaign, writeCampaign, selectCampaign, newId, l
 import { actorPortrait } from './tokenAvatars.js';
 import { createActor, replaceActorSheet } from './actors.js';
 import { controlsToken, assignControls, movePartyToScene } from './tokenPermissions.js';
+import { upgradeFleet } from './naval/migrateHull.js';
 import { CAMPAIGN_KEYS, validateCampaign } from './validation.js';
 import { confirmAction, notify } from './ui.js';
 import { combatTransition, lifeStage, roundKey, keeperSpotlightPrice, KEEPER_SPOTLIGHT_WHY, runRoundHooks } from './combatState.js';
@@ -119,8 +120,9 @@ class StateStore {
         name: 'USC Vagrant Star',
         hullClass: 'Light Freighter (Tier 2)',
         tier: 2,
-        hull: 14,
-        maxHull: 14,
+        hull: 11,
+        maxHull: 11,
+        major: 5, severe: 10,
         evasion: 14,
         mountRating: 2,
         heat: 0,
@@ -1151,7 +1153,13 @@ class StateStore {
     // Old archives may omit optional fields, never borrow maps/actors/logs from the open session.
     const base = structuredClone(this.initialCampaign);
     const legacyArcs = [{ id: 'arc_main', name: 'Arco 1: Operaciones Activas', description: '', sceneIds: (input.maps || base.maps).map(m => m.id), tokenIds: [], images: [] }];
+    // Do not fill legacy thresholds before we can recognize the original frame.
+    if (input.starship) {
+      delete base.starship.major;
+      delete base.starship.severe;
+    }
     const data = validateCampaign({ ...base, ...input, arcs: input.arcs ?? legacyArcs, keeperPortrait: input.keeperPortrait ?? '', logs: input.logs ?? [], chatMessages: input.chatMessages ?? [], starship: { ...base.starship, ...input.starship } });
+    upgradeFleet(data);
     data.tokens = data.tokens.map(token => ({ ...token, avatarUrl: actorPortrait(token) }));
     if (!data.maps.some(m => m.id === data.activeMapId)) data.activeMapId = data.maps[0].id;
     if (data.fogExploredOpacity === undefined || data.fogExploredOpacity === 0.88) {

@@ -1,3 +1,4 @@
+import { hullDamage, recoverArcs, resolveHullHit } from './naval/hull.js';
 import { publicFlight } from './naval/pose.js';
 // src/spaceCombatRules.js
 // PROJECT ARES — Motor de reglas del combate espacial 3D (Veilfarers Corebook, cap. Starship Combat).
@@ -40,19 +41,7 @@ export const MANEUVERS = {
   'Disengage': { dc: 10, bandDelta: +1, breaksContactInLongOrExtreme: true, desc: 'Abre una banda; en Long o Extreme el contacto termina, salvo persecución.' },
 };
 
-/** Tabla de daño al casco: puntos más allá de los Armor Slots → cascos perdidos. */
-export const HULL_DAMAGE_TABLE = [
-  { maxDamage: 5, hullLoss: 1 },
-  { maxDamage: 12, hullLoss: 2 },
-  { maxDamage: 20, hullLoss: 3 },
-  { maxDamage: 30, hullLoss: 4 },
-];
-
-export function hullLossFor(leftoverDamage) {
-  if (leftoverDamage <= 0) return 0;
-  for (const row of HULL_DAMAGE_TABLE) if (leftoverDamage <= row.maxDamage) return row.hullLoss;
-  return 5 + Math.floor((leftoverDamage - 30) / 10);
-}
+export const hullLossFor = hullDamage;
 
 export function bandIndex(band) {
   const i = RANGE_BANDS.indexOf(band);
@@ -158,14 +147,13 @@ export function lockSurvivesManeuver(lockHolderBandBefore, lockHolderBandAfter, 
 }
 
 /** Daño naval final: primero Armor Slots del arco, resto al casco. Crítico declara sistema. */
-export function resolveNavalDamage({ rawDice, mountRating = 2, armorSlots = 0, isCritical = false, declaredSystem = null }) {
+export function resolveNavalDamage({ rawDice, mountRating = 2, armorSlots = 0, major, severe, damageType, tags, isCritical = false, declaredSystem = null }) {
   const total = Math.max(0, Math.round(rawDice * mountRating));
-  const absorbed = Math.min(armorSlots, total);
-  const leftover = total - absorbed;
-  const hullLoss = hullLossFor(leftover);
+  const { absorbed, toHull: leftover, loss: hullLoss, spent } = resolveHullHit(
+    { hull: Infinity, shieldArcs: { facing: armorSlots }, major, severe }, 'facing', total, damageType, tags);
   return {
     totalDamage: total,
-    absorbedByArc: absorbed,
+    absorbedByArc: absorbed, slotsSpent: spent,
     toHull: leftover,
     hullLoss,
     systemIntegrityLoss: isCritical && hullLoss > 0 && declaredSystem ? 1 : 0,
@@ -173,11 +161,10 @@ export function resolveNavalDamage({ rawDice, mountRating = 2, armorSlots = 0, i
 }
 
 /** Fin de ronda: +2 Armor Slots por arco (hasta máx), −1 Calor si no se disparó. */
-export function endOfRoundShip({ shieldArcs, firedThisRound, heat }) {
-  const max = shieldArcs.maxPerArc ?? 4;
-  const regen = (v) => Math.min(max, (v || 0) + 2);
+export function endOfRoundShip({ shieldArcs, firedThisRound, heat, plasmaArcs }) {
   return {
-    shieldArcs: { fore: regen(shieldArcs.fore), starboard: regen(shieldArcs.starboard), aft: regen(shieldArcs.aft), port: regen(shieldArcs.port), maxPerArc: max },
+    shieldArcs: recoverArcs(shieldArcs, plasmaArcs),
+    ...(plasmaArcs ? { plasmaArcs: undefined } : {}),
     heat: firedThisRound ? heat : Math.max(0, heat - 1),
   };
 }

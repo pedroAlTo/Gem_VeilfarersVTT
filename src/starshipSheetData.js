@@ -1,22 +1,14 @@
-import { shipById, mountRatingFor, validModel } from './naval/shipCatalog.js';
+import { SHIP_CATALOG, validThresholds, shipById, mountRatingFor, validModel } from './naval/shipCatalog.js';
 // The Veilfarers Starship Sheet (two pages) as data: every value and line here is printed on the
 // sheet the user supplied (VeilFarers_Starship_Sheet.pdf). The panel in starshipManager.js draws it.
 
 export const ARC_IDS = ['fore', 'aft', 'port', 'starboard'];
 export const ARC_LABELS = { fore: 'Fore', aft: 'Aft', port: 'Port', starboard: 'Stbd' };
 
-// Ship Classes table (page 2). null = printed as "—".
-// Corebook ch. 17 (user decision, 9 Dec 2026: the book wins over the printed sheet): common hulls
-// with their Hull, Armor Slots per arc, Heat Cap, base Evasion and Mount Rating by scale.
-export const SHIP_CLASSES = [
-  { id: 'courier', name: 'Courier / Shuttle', tier: '1', hull: 10, slots: 3, heat: 8, evasion: 16, mr: 1 },
-  { id: 'hauler', name: 'Cargo Hauler / Light Freighter', tier: '2', hull: 14, slots: 4, heat: 10, evasion: 12, mr: 2 },
-  { id: 'transport', name: 'Armed Transport', tier: '2', hull: 22, slots: null, heat: null, evasion: 12, mr: 2 },
-  { id: 'corvette', name: 'Corvette', tier: '2', hull: 22, slots: 6, heat: 12, evasion: 12, mr: 2 },
-  { id: 'frigate', name: 'Frigate / Destroyer', tier: '3', hull: 30, slots: 9, heat: 16, evasion: 12, mr: 2 },
-  { id: 'heavy-cruiser', name: 'Heavy Cruiser', tier: '4', hull: 40, slots: 12, heat: 18, evasion: 8, mr: 3 },
-  { id: 'dreadnought', name: 'Dreadnought', tier: '4', hull: 52, slots: 13, heat: 22, evasion: 8, mr: 3 },
-];
+// Keep the quick reference and the full catalog on the same book profiles.
+export const SHIP_CLASSES = SHIP_CATALOG.filter(s => s.id.startsWith('core-')).map(s => ({
+  ...s, id: s.id.slice(5), tier: String(s.tier), slots: s.armor,
+}));
 // Size of a ship token on the table, chosen by the Keeper like a 2D token's size (user decision,
 // 9 Dec 2026): it suggests the real scale without following it, so a fighter stays visible next to a
 // giant. A standard ship (a Corvette, 3–5 crew) is ×1.
@@ -27,13 +19,13 @@ export const SHIP_SIZES = [
 export const validShipSize = value => SHIP_SIZES.some(size => size.value === value);
 export const CLASS_NOTE = 'Pilot adds +1 Evasion per +1 Instinct modifier, up to the class maximum';
 
-// Damage & Hull: ship-scale thresholds.
-export const HULL_BANDS = [
-  { range: '1–5', label: 'Mark 1 Hull' }, { range: '6–12', label: 'Mark 2 Hull' },
-  { range: '13–20', label: 'Mark 3 Hull' }, { range: '21–30', label: 'Mark 4 Hull' },
-  { range: '31+', label: 'Mark 5 · +1 / 10' },
-];
-export const HULL_NOTE = 'Armor Slots absorb damage first; when damage reaches Hull, apply ship-scale thresholds.';
+export function hullBands({ major, severe }) {
+  return [
+    { range: '< ' + major, label: 'Minor · −1' }, { range: major + '+', label: 'Major · −2' },
+    { range: severe + '+', label: 'Severe · −3' }, { range: (severe + 10) + '+', label: 'Overkill · −1 / 10' },
+  ];
+}
+export const HULL_NOTE = 'Armor Slots absorb damage first. Energy lowers both thresholds by 2, Void and Neural by 4 (minimum 1). Overkill costs 1 extra Hull per full 10 above Severe.';
 export const HULL_STATES = 'Hull 1–2 Critically Damaged — all actions at Disadvantage · Hull 0 Dying — emergency reserves only; one more major hit ends it · 0 + major hit: Destruction — crew to escape pods / EVA';
 export const HEAT_NOTE = '~1 / shot · idle −1 / round';
 export const ARC_NOTE = 'Regenerate 2 per arc at end of round · a hit reduces the arc it comes from';
@@ -128,6 +120,8 @@ export function shipSheet(ship = {}) {
   const tier = Number(ship.tier) || 2;
   return {
     ...ship,
+    major: ship.major ?? shipById(ship.catalogId)?.major ?? 6,
+    severe: ship.severe ?? shipById(ship.catalogId)?.severe ?? 12,
     hullClass: str(ship.hullClass),
     registry: str(ship.registry),
     captain: str(ship.captain),
@@ -155,14 +149,20 @@ export function shipSheet(ship = {}) {
   };
 }
 
-// The class table fills the printed values; "—" leaves the current value.
+// A pristine ship takes the full new pools. Switching frames mid-combat never restores damage.
+function pristine(ship) {
+  return ship.hull === ship.maxHull && ARC_IDS.every(a => ship.shieldArcs?.[a] === ship.shieldArcs?.maxPerArc);
+}
 export function applyClass(ship, classId) {
   const entry = SHIP_CLASSES.find(c => c.id === classId);
   if (!entry) return ship;
   const next = { ...ship, hullClass: entry.name, tier: parseInt(entry.tier, 10) };
+  next.catalogId = 'core-' + entry.id;
+  next.major = entry.major;
+  next.severe = entry.severe;
   next.maxHull = entry.hull;
-  next.hull = Math.min(ship.hull ?? entry.hull, entry.hull);
-  if (entry.slots != null) next.shieldArcs = Object.fromEntries([...ARC_IDS.map(a => [a, Math.min(ship.shieldArcs?.[a] ?? entry.slots, entry.slots)]), ['maxPerArc', entry.slots]]);
+  next.hull = pristine(ship) ? entry.hull : Math.min(ship.hull ?? entry.hull, entry.hull);
+  if (entry.slots != null) next.shieldArcs = Object.fromEntries([...ARC_IDS.map(a => [a, pristine(ship) ? entry.slots : Math.min(ship.shieldArcs?.[a] ?? entry.slots, entry.slots)]), ['maxPerArc', entry.slots]]);
   if (entry.heat != null) next.heatCap = entry.heat;
   if (entry.evasion != null) next.evasionBase = entry.evasion;
   if (entry.mr != null) next.mountRating = entry.mr;
@@ -178,8 +178,8 @@ export function applyCatalog(ship, catalogId) {
   const slots = book.armor;
   return {
     ...ship, catalogId: book.id, hullClass: book.name, tier: book.tier,
-    maxHull: book.hull, hull: Math.min(ship.hull ?? book.hull, book.hull),
-    shieldArcs: Object.fromEntries([...ARC_IDS.map(a => [a, Math.min(ship.shieldArcs?.[a] ?? slots, slots)]), ['maxPerArc', slots]]),
+    major: book.major, severe: book.severe, maxHull: book.hull, hull: pristine(ship) ? book.hull : Math.min(ship.hull ?? book.hull, book.hull),
+    shieldArcs: Object.fromEntries([...ARC_IDS.map(a => [a, pristine(ship) ? slots : Math.min(ship.shieldArcs?.[a] ?? slots, slots)]), ['maxPerArc', slots]]),
     heatCap: book.heat, evasionBase: book.evasion, mountRating: book.mr || mountRatingFor(book.tier),
     hardpoints: book.hardpoints, systemSlots: book.systemSlots, feature: book.feature || '', featureText: book.featureText || '',
     ...(validModel(book.model) ? { model: book.model } : {}),
@@ -192,7 +192,7 @@ const row = (x, keys) => x && typeof x === 'object' && !Array.isArray(x) && keys
 // Validation of the sheet's own fields (validation.js already checks hull, heat, arcs and systems).
 export function validSheetFields(s) {
   const count = (x, max) => x === undefined || (Number.isInteger(x) && x >= 0 && x <= max);
-  return ['hullClass', 'registry', 'captain', 'homePort', 'lockedTarget', 'compensated', 'catalogId', 'feature'].every(k => s[k] === undefined || short(s[k])) &&
+  return validThresholds(s) && ['hullClass', 'registry', 'captain', 'homePort', 'lockedTarget', 'compensated', 'catalogId', 'feature'].every(k => s[k] === undefined || short(s[k])) &&
     ['cargo', 'crewNotes', 'notes', 'featureText'].every(k => s[k] === undefined || short(s[k], LONG)) &&
     count(s.hardpoints, 30) && count(s.systemSlots, 30) && (s.model === undefined || validModel(s.model)) &&
     (s.mountRating === undefined || (Number.isInteger(s.mountRating) && s.mountRating >= 1 && s.mountRating <= 3)) &&

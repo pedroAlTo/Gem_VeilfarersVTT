@@ -5,7 +5,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { BANDS, WEAPONS, createEncounter, crewEvasion, hullLoss, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
+import { BANDS, WEAPONS, createEncounter, crewEvasion, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
 import { nextSpotlightRound } from '../src/combatState.js';
@@ -19,6 +19,41 @@ const { validateCampaign } = await import('../src/validation.js');
 await singleton.ready;
 const fresh = structuredClone(singleton.state);
 after(() => dom.window.close());
+
+test('una campaña antigua migra una sola vez, respetando reservas, ceros y máximos personalizados', async () => {
+  const {store,current,run} = await table();
+  run('addShip',{ship:{catalogId:'core-frigate',name:'Reserva'}});
+  const n = current();
+  n.reserve = [n.contacts.pop()];
+  const legacy = (s,hull,maxHull) => {
+    delete s.major;
+    delete s.severe;
+    Object.assign(s,{hull,maxHull});
+  };
+  legacy(store.state.starship,7,14);
+  legacy(n.contacts[0].privateShip,0,22);
+  legacy(n.reserve[0].privateShip,9,38);
+  const old=store.serializeCampaign();
+  const next=store.normalizeCampaign(old);
+  const after=next.maps.find(m=>m.id===next.activeMapId).naval;
+  const stats=s=>[s.hull,s.maxHull,s.major,s.severe];
+  assert.deepEqual(stats(next.starship),[6,11,5,10]);
+  assert.deepEqual(stats(after.contacts[0].privateShip),[0,17,6,12]);
+  assert.deepEqual(stats(after.reserve[0].privateShip),[9,38,8,16]);
+  assert.equal(old.starship.maxHull,14);
+  assert.deepEqual(store.normalizeCampaign(next).starship,next.starship);
+  next.starship.severe=next.starship.major;
+  assert.throws(()=>store.normalizeCampaign(next));
+});
+
+test('el Keeper cambia umbrales de un contacto sin exponer los valores',async()=>{
+  const {current,run}=await table();
+  run('edit',{patch:{major:7,severe:13}});
+  const s=current().contacts[0].privateShip;
+  assert.deepEqual([s.major,s.severe],[7,13]);
+  assert.doesNotMatch(JSON.stringify(publicEncounter(current())),/"major"|"severe"/);
+  assert.throws(()=>run('edit',{patch:{major:13}}),/Umbrales/);
+});
 
 async function table() {
   const store = new singleton.constructor();
@@ -175,7 +210,7 @@ test('impacto remoto: el artillero entrega las caras una sola vez, sin cambiar e
   const guest=host.snapshotFor('Saber');
   assert.match(guest.logs.find(row=>row.type==='DAMAGE').details,/26 → 27/);
   assert.doesNotMatch(JSON.stringify(guest.logs),/Casco|absorbidos|Evasión|privateShip/);
-  assert.ok(store.state.logs.some(row=>row.visibility==='keeper' && /6 absorbidos · −4 Casco/.test(row.title)));
+  assert.ok(store.state.logs.some(row=>row.visibility==='keeper' && /6 absorbidos · −3 Casco · 21 vs 6\/12 · Severe/.test(row.title)));
   assert.equal(current().pending.length,0);
 });
 
@@ -200,7 +235,7 @@ test('un fallo no tira daño y un crítico de la tripulación duplica dados, sin
   assert.match(d.rule,/dados dobles/);
   assert.equal(current().pending[0].raw,26);
   run('cancelDamage',{pendingId});
-  assert.equal(current().contacts[0].privateShip.hull,22);
+  assert.equal(current().contacts[0].privateShip.hull,17);
   assert.match(store.state.logs[0].title,/Daño cancelado/);
   assert.match(store.state.logs[0].details,/26 descartados/);
 });
@@ -331,7 +366,6 @@ test('Leviathan protege el exterior y tragar la nave abre el núcleo y el reloj 
 test('las bandas fijan la distancia y la altura solo cambia la previsualización', async () => {
   const {current} = await table();
   assert.deepEqual(BANDS.map(sensorDC), [5,10,15,20,25]);
-  assert.deepEqual([0,5,6,12,13,20,21,30,31,40,41].map(hullLoss), [0,1,2,2,3,3,4,4,5,5,6]);
   const low = layoutEncounter(current(),'skarrh','aggressive',-3,true);
   const high = layoutEncounter(current(),'skarrh','aggressive',3,true);
   assert.deepEqual(low.own,high.own);
@@ -361,7 +395,7 @@ test('solo el Keeper despliega cazas y la campaña mantiene cada uno independien
   assert.deepEqual(current().contacts.filter(c=>!fighter(c)),original);
   const [a,b] = current().contacts.filter(fighter);
   assert.notEqual(a.bearing,b.bearing);
-  assert.equal(a.privateShip.maxHull,10);
+  assert.equal(a.privateShip.maxHull,8);
   assert.equal(a.privateShip.evasion,16);
   a.privateShip.shieldArcs.fore=1;
   assert.equal(b.privateShip.shieldArcs.fore,4);
@@ -396,11 +430,11 @@ test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco au
   // The arc comes from the table (the Skarrh shows its bow to the crew), not from the order.
   const [pending]=current().pending;
   assert.deepEqual([pending.arc,pending.raw,pending.target],['fore',28,'skarrh']);
-  assert.equal(current().contacts[0].privateShip.hull,22);
+  assert.equal(current().contacts[0].privateShip.hull,17);
   assert.match(current().note,/Proa/);
   run('applyDamage',{pendingId:pending.id});
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0);
-  assert.equal(current().contacts[0].privateShip.hull,18);
+  assert.equal(current().contacts[0].privateShip.hull,13);
   assert.equal(current().contacts[0].visibleDamage,true);
   assert.deepEqual(current().pending,[]);
   assert.throws(()=>run('applyDamage',{pendingId:pending.id}),/resolvió/);
@@ -414,7 +448,8 @@ test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco au
   assert.equal(lock.total,14); assert.equal(current().contacts[0].locked,true);
   assert.equal(store.state.tokens.find(t=>t.id===sensor.id).pendingCheckBonus,7);
   nextSpotlightRound(store);
-  assert.equal(current().contacts[0].privateShip.shieldArcs.fore,2);
+  assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0, 'Plasma impide la siguiente regeneración');
+  assert.equal(current().contacts[0].privateShip.plasmaArcs,undefined);
   // The drive stays engaged and charges its Heat as the round opens.
   assert.equal(current().drive,'Combat'); assert.equal(store.state.starship.heat,1); assert.deepEqual(current().spent,{});
   assert.equal(current().round,2); assert.equal(current().contacts[0].locked,true);

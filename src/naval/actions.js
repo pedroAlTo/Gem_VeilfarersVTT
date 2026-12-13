@@ -1,3 +1,4 @@
+import { navalType, recoverArcs } from './hull.js';
 import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
 import { faunaPower, hurtFauna, faunaRound } from './faunaCombat.js';
 import { CLASS_ACTIONS } from '../starshipSheetData.js';
@@ -23,7 +24,8 @@ const die = sides => Math.floor(Math.random() * sides) + 1;
 const keeper = store => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const heat = (ship, amount) => Object.assign(ship, shipWithChanges(ship, { heat: Math.max(0, ship.heat + amount) }));
 function recover(ship) {
-  for (const arc of Object.keys(ARCS)) ship.shieldArcs[arc] = Math.min(ship.shieldArcs.maxPerArc, ship.shieldArcs[arc] + 2);
+  ship.shieldArcs = recoverArcs(ship.shieldArcs, ship.plasmaArcs);
+  delete ship.plasmaArcs;
   if (!ship.firedThisRound) heat(ship, -1);
   ship.firedThisRound = false;
   ship.visible = false;
@@ -90,7 +92,6 @@ const activeShip = contact => !contact?.hidden && (livingFauna(contact) ||
   contact?.kind === 'ship' && !undetected(contact) && contact.privateShip?.hull > 0);
 const canDamage = c => c?.kind!=='leviathan' || exposedCore(c);
 const defenseOf = c => isFauna(c) ? FAUNA[c.kind] : c.privateShip;
-const hitType = fx => fx==='laser'||fx==='plasma'?'energy':'physical';
 const markStress = (actor, amount = 1) => {
   const stress = actor.stress || { current: 0, max: 6 };
   demand(stress.current + amount <= stress.max, actor.name + ' no tiene Stress libre.');
@@ -209,7 +210,7 @@ function fireTurn(ctx) {
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
     const label = weapon.name + (result.isCritical ? ' · crítico' : '');
-    return { result, message, hit: { weapon, rating: ship.mountRating, damageType: hitType(weaponFx(weapon)), label },
+    return { result, message, hit: { weapon, rating: ship.mountRating, damageType: navalType(weapon.tags), label },
       privateNote: contact.name + ' · ' + label + (isFauna(contact) ? '' : ' · ' + ARCS[arc]) + ' · pendiente del Keeper' };
   }
   return { result, message };
@@ -420,7 +421,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx };
   const label = contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '');
   const message = contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño';
-  return { result, message, hit: { weapon, rating: creature ? 1 : enemy.mountRating, damageType: creature ? species.type : hitType(fx), label } };
+  return { result, message, hit: { weapon, rating: creature ? 1 : enemy.mountRating, damageType: creature ? species.type : navalType(weapon.tags), label } };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
@@ -444,8 +445,8 @@ function settleDamage({ n, ship, action }) {
   demand(target, 'La nave ya no está en la escena.');
   const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
   const before = target.hull;
-  const hit = applyImpact(target, arc, raw);
-  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco`;
+  const hit = applyImpact(target, arc, raw, entry.damageType, entry.tags);
+  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}`;
   if (own) return { ...decision, message: `Daño aplicado · ${name} · ${detail}` };
   const privateNote = `${name} · ${raw} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
   if (target.hull === 0) return { ...decision, message: wreck(n, contact), privateNote };
@@ -574,6 +575,12 @@ function editShip({ n, ship, contact, action }) {
       target.shieldArcs.maxPerArc=p.maxPerArc;
       for(const arc of Object.keys(ARCS))target.shieldArcs[arc]=Math.min(target.shieldArcs[arc],p.maxPerArc);
       changes.push('Max Slots');
+    }
+    if (p.major !== undefined || p.severe !== undefined) {
+      const major = p.major ?? target.major, severe = p.severe ?? target.severe;
+      demand(int(major, 9999, 1) && int(severe, 10000, major + 1), 'Umbrales inválidos.');
+      Object.assign(target, { major, severe });
+      changes.push('umbrales');
     }
     if (p.maxHull !== undefined) { demand(int(p.maxHull, 10000, 1), 'Casco máximo inválido.'); target.maxHull = p.maxHull; target.hull = Math.min(target.hull, p.maxHull); changes.push('Casco máx.'); }
     if (p.hull !== undefined) { demand(int(p.hull, target.maxHull), 'Casco inválido.'); target.hull = p.hull; changes.push('Casco ' + p.hull); }

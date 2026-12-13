@@ -16,7 +16,7 @@ export function queueHit(n, ship, action, turn, secret, randomDie) {
   };
   const entry = {
     id: 'dmg-' + newId(),
-    source, target, arc, damageType, label, dice, ...(secret ? { secret: true } : {})
+    source, target, arc, damageType, tags: (weapon.tags || '').slice(0, 200), label, dice, ...(secret ? { secret: true } : {})
   };
   n.pending = [...(n.pending || []), entry].slice(-12);
   // A natural 20 deals maximum damage. No random throw can change it.

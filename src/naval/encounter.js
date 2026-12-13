@@ -1,3 +1,5 @@
+import { resolveHullHit } from './hull.js';
+import { validThresholds } from './shipCatalog.js';
 import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
 import { publicFlight, validFlight } from './pose.js';
 import { physicalDamageDice } from './damage.js';
@@ -45,7 +47,7 @@ function weaponLimits(range, min, tags) {
 }
 
 export const WEAPONS = Object.fromEntries(SHIP_WEAPONS.filter(w => dice(w.damage)).map(w =>
-  [w.id, { name: w.name, ...dice(w.damage), ...weaponLimits(w.range, w.min, w.tags), family: w.family }]));
+  [w.id, { name: w.name, ...dice(w.damage), ...weaponLimits(w.range, w.min, w.tags), family: w.family, tags: w.tags }]));
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
 const lower = value => String(value || '').trim().toLowerCase();
 // How a shot looks on the 3D table (user request): a laser is a steady beam that lingers and
@@ -110,19 +112,14 @@ export function evasionSources(ship, naval, tokens) {
 export function crewEvasion(ship, naval, tokens) {
   return Object.values(evasionSources(ship,naval,tokens)).reduce((total, value) => total + value, 0);
 }
-export function hullLoss(raw) {
-  if (raw <= 0) return 0;
-  if (raw <= 5) return 1;
-  if (raw <= 12) return 2;
-  if (raw <= 20) return 3;
-  return raw <= 30 ? 4 : 5 + Math.floor((raw - 31) / 10);
-}
-export function applyImpact(ship, arc, raw) {
-  const absorbed = Math.min(raw, ship.shieldArcs[arc]);
-  const lost = hullLoss(raw - absorbed);
-  ship.shieldArcs[arc] -= absorbed;
-  ship.hull = Math.max(0, ship.hull - lost);
-  return { absorbed, lost };
+export function applyImpact(ship, arc, raw, damageType, tags) {
+  const hit = resolveHullHit(ship, arc, raw, damageType, tags);
+  ship.shieldArcs[arc] -= hit.spent;
+  ship.hull -= hit.lost;
+  if ((hit.spent || hit.lost) && /\bPlasma\b/i.test(tags)) {
+    ship.plasmaArcs = { ...ship.plasmaArcs, [arc]: true };
+  }
+  return hit;
 }
 
 export function createFighterContact(contacts) {
@@ -154,7 +151,7 @@ export function createEncounter(tokens, mapId, selectedId) {
     version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '', maneuverDC: null, commandDice: 0,
     contacts: [
       { id: 'skarrh', name: 'Crimson Skarrh', kind: 'ship', band: 'Standard', locked: false, visibleDamage: false, bearing: 0.24,
-        privateShip: { hull: 22, maxHull: 22, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
+        privateShip: { hull: 17, maxHull: 17, major: 6, severe: 12, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
           shieldArcs: { fore: 6, aft: 6, port: 6, starboard: 6, maxPerArc: 6 },
           systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: ['pulse', 'missile'], acted: {}, firedThisRound: false } },
       { id: 'beacon', name: 'Baliza', kind: 'beacon', band: 'Long', bearing: 2.36, locked: false, visibleDamage: false },
@@ -239,6 +236,7 @@ const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
 // Old saves already have a raw total. A new hit can also be waiting for its physical dice.
 function validPendingDamage(p) {
+  if (p.tags !== undefined && !short(p.tags)) return false;
   if (p.secret !== undefined && typeof p.secret !== 'boolean') return false;
   const d = p.dice;
   if (d === undefined) return int(p.raw, 999) && (p.breakdown === undefined || short(p.breakdown));
@@ -278,7 +276,7 @@ export function validEncounter(n) {
     }
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
-    return obj(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
+    return obj(s) && validThresholds(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
       int(s.mountRating,3) && s.mountRating > 0 && obj(s.shieldArcs) && int(s.shieldArcs.maxPerArc,100) &&
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
       Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&
@@ -295,7 +293,7 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
   // Without a hull of the books, the ship takes the default sheet of its 3D model (a corvette's when
   // it names none). Only an explicit '' (« Nave personalizada ») enters with no book data.
   const book = catalogId === '' ? null : shipById(catalogId) || defaultSheetFor(validModel(model) ? model : 'corvette');
-  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 22));
+  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 17));
   const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
   const count = contacts.filter(c => c.kind === 'ship').length;
   return {
@@ -304,7 +302,7 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
     size: SIZES.includes(size) ? size : sizeForTier(tier),
     band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
     bearing: Number.isFinite(bearing) ? bearing : count ? freeBearing(contacts, band) : 0.24,
-    privateShip: { hull, maxHull: hull, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
+    privateShip: { hull, maxHull: hull, major: book?.major ?? 6, severe: book?.severe ?? 12, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
       mountRating: validMountRating(mountRating) ? mountRating : book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
       systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
       ...(book ? { catalogId: book.id } : {}) },

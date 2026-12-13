@@ -36,10 +36,10 @@ const mrOptions = value => MOUNT_RATINGS.map(m => option(String(m.value), m.labe
 const bandOptions = value => BANDS.slice(1).map(b => option(b, b, b === value)).join('');
 
 function statsHTML(book) {
-  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 22, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
+  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 17, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
   const scale = scaleOf(book.tier);
   const cell = (label, value) => `<div class="nv-add-stat"><small>${e(label)}</small><b>${e(String(value))}</b></div>`;
-  return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
+  return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Major / Severe', book.major + '/' + book.severe)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
     ${cell('Mount Rating', '×' + (book.mr || mountRatingFor(book.tier)))}${cell('Hardpoints', book.hardpoints)}${cell('Sistemas', book.systemSlots)}</div>
     <p class="nv-add-scale">${e(scale.label)} · daño de armas × MR ${book.mr || scale.mr}</p>
     ${book.feature ? `<p class="nv-add-feature"><b>${e(book.feature)}.</b> ${e(book.featureText || '')}</p>` : ''}

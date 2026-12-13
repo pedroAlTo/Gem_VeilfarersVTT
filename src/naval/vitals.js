@@ -18,5 +18,6 @@ export function silhouette(ship) {
 export function rosterVitals(ship,evasion) {
   return `<div class="nv-glance">${silhouette(ship)}
     <div><span>Hull <b>${ship.hull}/${ship.maxHull}</b></span><span>Heat <b>${ship.heat}/${ship.heatCap}</b></span>
-    <span>Evasion <b>${evasion}</b></span><span>MR <b>×${ship.mountRating||1}</b></span></div></div>`;
+    <span>Evasion <b>${evasion}</b></span><span>MR <b>×${ship.mountRating||1}</b></span>
+    <span title="Major / Severe">M/S <b>${ship.major}/${ship.severe}</b></span></div></div>`;
 }

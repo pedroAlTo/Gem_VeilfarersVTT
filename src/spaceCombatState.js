@@ -1,3 +1,4 @@
+import { recoverArcs } from './naval/hull.js';
 import { flyToBand } from './naval/formation.js';
 import { publicFlight } from './naval/pose.js';
 // src/spaceCombatState.js
@@ -19,8 +20,9 @@ export function newContact({ id, name = 'Contacto sin identificar', band = 'Stan
     name,
     band,
     heading,
-    hull: 22,
-    maxHull: 22,
+    hull: 17,
+    maxHull: 17,
+    major: 6, severe: 12,
     evasionBase: 12,
     heat: 0,
     heatCap: 12,
@@ -115,7 +117,7 @@ export function applySensorLock(combat, { contactId, band, total }) {
 
 /** Fin de ronda: regeneración de arcos, disipación de calor y avance de efectos. */
 export function advanceCombatRound(combat, starship) {
-  const shipEnd = endOfRoundShip({ shieldArcs: starship.shieldArcs, firedThisRound: starship.firedThisRound, heat: starship.heat });
+  const shipEnd = endOfRoundShip(starship);
   const next = structuredClone(combat);
   next.round += 1;
   next.stationsDone = [];
@@ -124,7 +126,8 @@ export function advanceCombatRound(combat, starship) {
   next.gunnerBonus = 0;
   next.advantageNextShot = false;
   for (const c of next.contacts) {
-    c.armorSlots = { ...c.armorSlots, ...Object.fromEntries(ARCS.map((a) => [a, Math.min(c.armorSlots.maxPerArc ?? 6, (c.armorSlots[a] || 0) + 2)])) };
+    c.armorSlots = recoverArcs({ maxPerArc: 6, ...c.armorSlots }, c.plasmaArcs);
+    delete c.plasmaArcs;
     if (!c.firedThisRound) c.heat = Math.max(0, c.heat - 1);
   }
   return { combat: next, shipPatch: { ...shipEnd, firedThisRound: false, visible: false } };
