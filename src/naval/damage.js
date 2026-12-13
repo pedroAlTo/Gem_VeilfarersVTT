@@ -15,7 +15,7 @@ export function queueHit(n, ship, action, turn, secret, randomDie) {
     ...(!npc ? { actorId: action.actorId } : {})
   };
   const entry = {
-    id: 'dmg-' + newId(), ...(turn.hit.pierceRegen?{pierceRegen:true}:{}),
+    id: 'dmg-' + newId(), ...turn.hit.effects, ...(turn.hit.pierceRegen?{pierceRegen:true}:{}),
     source, target, arc, damageType, tags: (weapon.tags || '').slice(0, 200), label, dice, ...(secret ? { secret: true } : {})
   };
   n.pending = [...(n.pending || []), entry].slice(-12);

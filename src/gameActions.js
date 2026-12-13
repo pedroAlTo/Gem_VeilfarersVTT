@@ -745,6 +745,7 @@ function resolveGameAction(action, store, navalCheck = {}) {
       useResolve: !!resolve,
       resolveDieType: actor.resolve?.dieType || 'd4',
       experienceMod: exp,
+      experienceLabel: navalCheck.experienceLabel || '',
       customMod: (o.customMod || 0) + (navalCheck.unmodified ? 0 : actor.pendingCheckBonus || 0) + powerMod,
       forcedHope,
       forcedFear: o.forcedFear,

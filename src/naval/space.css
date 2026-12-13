@@ -91,6 +91,10 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
 .nv-hud button.nv-side-hostile[aria-pressed="true"] { border-color: #db8699; color: #ffe0e6; background: #3a2030; }
 .nv-hud button.nv-side-ally[aria-pressed="true"] { border-color: #65d9df; color: #d8fdff; background: #173a3e; }
 .nv-hud button.nv-side-neutral[aria-pressed="true"] { border-color: #e6cf95; color: #fff3d0; background: #3a3220; }
+.nv-gunner { display:grid; gap:5px; min-width:0; padding:4px 0; color:var(--nv-cyan); }
+.nv-gunner .nv-size { grid-template-columns:minmax(0,1fr); }
+.nv-traits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+.nv-hud .nv-traits button { font-size:11px; padding:4px 2px; }
 .nv-edge { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
 .nv-hud .nv-edge button { font-size: 10.5px; padding: 3px 4px; }
 .nv-edge .nv-edge-advantage[aria-pressed="true"] { border-color: #7fe0a0; color: #c9f7d8; }

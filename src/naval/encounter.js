@@ -118,8 +118,8 @@ export function evasionSources(ship, naval, tokens) {
 export function crewEvasion(ship, naval, tokens) {
   return Object.values(evasionSources(ship,naval,tokens)).reduce((total, value) => total + value, 0);
 }
-export function applyImpact(ship, arc, raw, damageType, tags, combat = null, pierceRegen = false) {
-  const hit = resolveHullHit(ship, arc, raw, damageType, tags, combat, pierceRegen);
+export function applyImpact(ship, arc, raw, damageType, tags, combat = null, pierceRegen = false, effects = {}) {
+  const hit = resolveHullHit(ship, arc, raw, damageType, tags, combat, pierceRegen, effects);
   if (!pierceRegen && ship.regenerated) ship.regenerated[arc]=Math.max(0,(ship.regenerated[arc]||0)-hit.spent);
   if (hit.line) combat.lineHits = (combat.lineHits ?? 0) + 1;
   ship.shieldArcs[arc] -= hit.spent;
@@ -174,6 +174,12 @@ export function publicEncounter(scene) {
   const { version, revision, round, drive, heading, crew, spent, note } = n;
   const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   if (n.cover) extra.cover=true;
+  if (n.breach) extra.breach=true;
+  for (const key of ['reading','discipline']) {
+    const effect = n[key];
+    if (effect && n.contacts.some(c=>c.id===effect.id && !c.hidden && !undetected(c)))
+      extra[key] = {id:effect.id, actorId:effect.actorId, ...(key==='discipline'?{bonus:effect.bonus}:{})};
+  }
   if (n.repeatMount!=null)extra.repeatMount=n.repeatMount;
   if (n.thread && n.contacts.some(c=>c.id===n.thread.id && !c.hidden && !undetected(c))) {
     const {id,denied,to,next}=n.thread;
@@ -250,6 +256,9 @@ const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
 // Old saves already have a raw total. A new hit can also be waiting for its physical dice.
 function validPendingDamage(p) {
+  if (p.weaken !== undefined && typeof p.weaken !== 'boolean') return false;
+  if (p.breach !== undefined && typeof p.breach !== 'boolean') return false;
+  if (p.fireBonus !== undefined && (!p.weaken || !int(p.fireBonus,6) || !int(p.fireMR,3) || !int(p.fireRound,999999))) return false;
   if (p.tags !== undefined && !short(p.tags)) return false;
   if (p.secret !== undefined && typeof p.secret !== 'boolean') return false;
   if (p.pierceRegen !== undefined && typeof p.pierceRegen !== 'boolean') return false;
@@ -271,6 +280,12 @@ export function validEncounter(n) {
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   if (n.lockedBy !== undefined && !short(n.lockedBy)) return false;
+  if (n.breach !== undefined && typeof n.breach !== 'boolean') return false;
+  for (const effect of [n.discipline, n.reading]) {
+    if (effect !== undefined && (!obj(effect) || !short(effect.actorId) || !short(effect.id))) return false;
+  }
+  if (n.discipline && !int(n.discipline.bonus,6)) return false;
+  if (n.disciplineRound !== undefined && !int(n.disciplineRound,n.round)) return false;
   if(n.repeatMount!==undefined && (!int(n.repeatMount,11)||n.overclock!=='Weapons'))return false;
   if(n.cover!==undefined && typeof n.cover!=='boolean')return false;
   if(n.thread!==undefined && (!obj(n.thread) || !short(n.thread.id) || !Object.hasOwn(ARCS,n.thread.denied) ||

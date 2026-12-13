@@ -10,6 +10,7 @@ import { SHIP_SIZES } from '../starshipSheetData.js';
 import { fixedForward, contactTier } from './mountRules.js';
 import { MOUNT_ARCS } from './shipCatalog.js';
 import { contactWeapon, ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
+import { canUseReading, gunneryExperiences } from './crewPowers.js';
 import { resolveHullHit } from './hull.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
@@ -46,7 +47,7 @@ export function mountNavalScreen(viewport, store, network) {
   }
   let selected='own', target='skarrh', pop=null, aim=null, advanced=false, member='', openDeck=null, deckTimer=0, crewOpen=false;
   let camera='orbital', underFire=false, greater=false, useCommand=false;
-  const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons',vision:'foresee',explore:'cover',restore:'',mount:''};
+  const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons',vision:'foresee',explore:'cover',restore:'',mount:'',breach:'strike',bridge:'steady'};
   let recoveryTimer, waitingFor='', canRecover=false;
   let draft={id:'',raw:0,arc:'fore'}; // the Keeper's damage window
   let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',lastHud='',typing=false;
@@ -127,7 +128,8 @@ export function mountNavalScreen(viewport, store, network) {
     if(!card?.ready||!canAct(ctx,card.role))return;
     if(aim?.from===id&&aim.cardId===cardId){aim=null;refresh();return;}
     selected=id;advanced=false;pop=null;openDeck=null;
-    aim={from:id,role:card.role,cardId,name:card.name,edge:'normal',id:null};
+    aim={from:id,role:card.role,cardId,name:card.name,edge:'normal',id:null,
+      trait:'finesse',actorId:ctx.n.crew[card.role]};
     refresh();
   }
   function aiming(ctx){
@@ -164,7 +166,7 @@ export function mountNavalScreen(viewport, store, network) {
     const shot=aim;
     aim=null;
     if(card.id==='swallow'){send('faunaPower',{contactId:shot.from,power:'swallow'});return;}
-    play(card,shot.edge);
+    play(card,shot.edge,shot);
   }
   function hint(ctx){
     if(!aim)return '';
@@ -174,7 +176,7 @@ export function mountNavalScreen(viewport, store, network) {
     const message=shot?.inRange?'Vuelve a tocar para atacar':shot?.why||'Fuera de alcance';
     const atCrew=aim.id==='own';
     const advantage=aim.edge==='advantage' || shot?.check?.locked || (aim.from==='own'
-      ? ctx.n.pilotEffect.aim || ctx.n.pilotEffect.flankId===aim.id
+      ? aim.reading===aim.id || ctx.n.pilotEffect.aim || ctx.n.pilotEffect.flankId===aim.id
       : atCrew && ctx.n.thread?.id!==aim.from && ctx.n.pilotEffect.exposed===arcFacing(ctx.n,'own',aim.from));
     const penalty=shot?.check?.modifier ? (shot.check.tierDisadvantage && !advantage?'Tier −2 · Desventaja':'Tier −2') : '';
     return [message,penalty,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
@@ -182,6 +184,33 @@ export function mountNavalScreen(viewport, store, network) {
   function lockStation(ctx){
     if(aim?.from!=='own')return ctx.keeper && ctx.n.contacts.find(c=>c.id===aim?.from)?.privateShip?.systems['Sensor Array']>0?'keeper':null;
     return ctx.ship.systems?.['Sensor Array']>0 && ['sensors',...GUNNERS].find(role=>ctx.mine.includes(role));
+  }
+  function gunnerOptions(ctx) {
+    const actor=actorOf(ctx,aim.role);
+    if(!actor)return '';
+    const options=gunneryExperiences(actor);
+    const free=actor.path==='Sleeping', paid=free || actor.hope>0;
+    if(!paid || !options.some(x=>x.key===aim.experienceKey))delete aim.experienceKey;
+    const cost=free?'Gratis':paid?'1 Hope':'Sin Hope';
+    const traits=['finesse','knowledge'].map(trait=>{
+      const mod=actor.traits?.[trait]||0;
+      const name=trait==='knowledge'?'Knowledge':'Finesse';
+      return btn('gunTrait',trait,`${name} ${mod>=0?'+':''}${mod}`,{active:aim.trait===trait});
+    });
+    const reading=ctx.n.reading, foe=ctx.n.contacts.find(c=>c.id===reading?.id);
+    const assist=foe && canUseReading(ctx.n,actor.id,aim.id||foe.id);
+    const discipline=ctx.n.contacts.find(c=>c.id===ctx.n.discipline?.id);
+    return `<div class="nv-gunner">
+      <div class="nv-traits">${traits.join('')}</div>
+      ${options.length?`<label class="nv-size"><span>Experiencia · ${cost}</span>
+        <vf-select class="hud-select" data-gun-exp>
+          <option value="" ${!aim.experienceKey?'selected':''}>Sin experiencia</option>
+          ${options.map(x=>`<option value="${text(x.key)}" ${x.key===aim.experienceKey?'selected':''} ${paid?'':'disabled'}>${text(x.name)} (+${x.bonus})</option>`).join('')}
+        </vf-select></label>`:''}
+      ${assist?btn('useReading','','Read the Enemy · '+foe.name+' · +1d6',{active:!!aim.reading}):''}
+      ${discipline?`<small>Fire Discipline · ${text(discipline.name)}</small>`:''}
+      ${ctx.n.breach?'<small>Breach and Board · +1</small>':''}
+    </div>`;
   }
   function weaponPanel(ctx,id){
     const cards=shots(ctx,id);
@@ -191,7 +220,7 @@ export function mountNavalScreen(viewport, store, network) {
       const available=c.ready&&canAct(ctx,c.role);
       return `<button type="button" class="nv-weapon" data-nav="arm" data-value="${text(c.id)}" aria-pressed="${active}" ${available?'':'disabled'}>
         <b>${text(c.name)}</b><small>${text(c.ready?[c.rollText,c.range].filter(Boolean).join(' · '):c.why)}</small></button>
-        ${active?`<div class="nv-edge" role="group" aria-label="Ventaja">${EDGES.map(([v,label])=>btn('edge',v,label,{active:aim.edge===v,cls:'nv-edge-'+v})).join('')}</div>
+        ${active?`${id==='own'?gunnerOptions(ctx):''}<div class="nv-edge" role="group" aria-label="Ventaja">${EDGES.map(([v,label])=>btn('edge',v,label,{active:aim.edge===v,cls:'nv-edge-'+v})).join('')}</div>
           <div class="nv-action-note">${text(hint(ctx))} ${btn('aimCancel','','Cancelar')}</div>`:''}`;
     }).join('');
     return section('weapons','Armas',`<div class="nv-weapon-list">${list}</div>`);
@@ -415,13 +444,13 @@ export function mountNavalScreen(viewport, store, network) {
     if (draft.id!==entry.id) draft={id:entry.id,raw:entry.raw,arc:entry.arc};
     const own=entry.target==='own', contact=!own&&ctx.n.contacts.find(c=>c.id===entry.target), ship=own?ctx.ship:contact?.privateShip;
     const creature=livingFauna(contact);
-    const hit=ship && resolveHullHit(ship,draft.arc,draft.raw,entry.damageType,entry.tags,own?ctx.n:ship,entry.pierceRegen);
+    const hit=ship && resolveHullHit(ship,draft.arc,draft.raw,entry.damageType,entry.tags,own?ctx.n:ship,entry.pierceRegen,entry);
     return `<aside class="nv-damage nv-card" role="dialog" aria-label="Aplicar daño"><small>DAÑO PENDIENTE${ctx.n.pending.length>1?' · '+ctx.n.pending.length:''}</small>
       <h3>${text(own?ctx.ship.name:contact?.name||'Nave')}</h3><span class="nv-meta">${text(entry.label)}</span>
       ${entry.breakdown?`<span class="nv-meta">${text(entry.breakdown)}</span>`:''}
       <div class="nv-row-btns"><small>Daño</small>${btn('raw',draft.raw-5,'−5',{disabled:draft.raw<5})}${btn('raw',draft.raw-1,'−1',{disabled:draft.raw<1})}<b class="nv-big">${draft.raw}</b>${btn('raw',draft.raw+1,'+1')}${btn('raw',draft.raw+5,'+5')}</div>
       ${creature?`<p class="nv-preview">HP −${faunaDamage(contact,draft.raw,entry.damageType)} · ${faunaHP(contact)} HP</p>`:`<div class="nv-row-btns"><small>Arco</small>${Object.entries(ARCS).map(([id,label])=>btn('dmgArc',id,label,{active:draft.arc===id})).join('')}</div>
-      <p class="nv-preview">${ship?`Escudos absorben <b>${hit.absorbed}</b> · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere}<br>${hit.severity}${hit.armor?' · <span>Blindaje −1</span>':''}${hit.line?' · Ship of the Line −1':''} · Casco <b>−${hit.lost}</b> (${ship.hull} → ${ship.hull-hit.lost})`:'La nave ya no está en la escena'}</p>`}
+      <p class="nv-preview">${ship?`${entry.weaken?`Fire Discipline −2 Slots${hit.discipline?` · +${entry.fireBonus} ×${entry.fireMR} = +${hit.discipline}`:''}<br>`:''}${entry.breach?'Breach and Board +1<br>':''}Escudos absorben <b>${hit.absorbed}</b> · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere}<br>${hit.severity}${hit.armor?' · <span>Blindaje −1</span>':''}${hit.line?' · Ship of the Line −1':''} · Casco <b>−${hit.lost}</b> (${ship.hull} → ${ship.hull-hit.lost})`:'La nave ya no está en la escena'}</p>`}
       <div class="nv-row-btns">${btn('apply','','Aplicar',{disabled:busy||(!ship&&!creature),cls:'primary'})}${btn('cancelDamage','','Cancelar',{disabled:busy})}</div></aside>`;
   }
   // --- Card options, asked only when the card needs them ---
@@ -458,13 +487,16 @@ export function mountNavalScreen(viewport, store, network) {
           else html+=row('Sistema',choice('restore',damaged,opt.restore));
         }
       }
+      if(p==='breach')html+=row('Breach and Board',choice('breach',['strike','board'],opt.breach,{strike:'Potenciar impacto',board:'Abordaje'}));
+      if(p==='bridge')html+=row('Take the Bridge',choice('bridge',['steady','hail'],opt.bridge,{steady:'Tripulación −1 Stress',hail:'Reacción en mesa'}));
       if(p==='explore')html+=row('Find the Angle',choice('explore',['cover','scene'],opt.explore,{cover:'Cobertura +2',scene:'Resolver en mesa'}));
       if(p==='underFire')html+=row('Situación',btn('fire','',underFire?'Bajo fuego ✓':'Bajo fuego',{active:underFire}));
     }
     if(card.id==='op:reroute' && opt.from===opt.to)missing='Elige dos arcos distintos';
     return {html,missing};
   }
-  const needsPop=(card,n)=>(card.params||[]).length>0 || (card.role!=='keeper' && card.rolls && n.commandDice>0);
+  const pilotReading=(card,n)=>card.role==='pilot' && card.play?.move && canUseReading(n,n.crew.pilot,card.contactId);
+  const needsPop=(card,n)=>pilotReading(card,n) || (card.params||[]).length>0 || (card.role!=='keeper' && card.rolls && n.commandDice>0);
   const findCard=(ctx,ref)=>{
     if(!ref)return null;
     const contact=ctx.n.contacts.find(c=>c.id===ref.contactId);
@@ -474,14 +506,15 @@ export function mountNavalScreen(viewport, store, network) {
     const card=findCard(ctx,pop);
     if(!card){pop=null;return '';}
     const {html,missing}=params(card,ctx.ship);
-    const needsShip=card.params?.includes('greater') || (card.params?.includes('vision') && opt.vision!=='restore');
+    const needsShip=card.params?.includes('enemy') || card.params?.includes('greater') || (card.params?.includes('vision') && opt.vision!=='restore');
     const foe=ctx.n.contacts.find(c=>c.id===pop.contactId);
     const targetLine=needsShip?'<p class="nv-tip">'+(foe?.kind==='ship'?'→ '+text(foe.name):'Elige una nave activa como objetivo.')+'</p>':'';
+    const reading=pilotReading(card,ctx.n)?btn('pilotReading','','Read the Enemy · '+foe.name+' · +1d6',{active:!!pop.reading}):'';
     const command=card.role!=='keeper' && card.rolls && ctx.n.commandDice>0 ? `<div class="nv-param">${btn('command','',useCommand?`Dado de mando ✓ (${ctx.n.commandDice})`:`Usar dado de mando (${ctx.n.commandDice})`,{active:useCommand})}</div>`:'';
     const ok=card.ready && canAct(ctx,card.role) && !missing && (!needsShip || foe?.kind==='ship');
     const why=!card.ready?card.why:missing||(!canAct(ctx,card.role)?'No puedes actuar ahora':'');
     return `<div class="nv-pop nv-card" style="left:${pop.x}px;top:${pop.y}px" role="dialog" aria-label="${text(card.name)}"><header><small>${text(card.foot)}</small><h3>${text(card.name)}</h3>${card.rollText?`<span class="nv-roll">${text(card.rollText)}</span>`:''}</header>
-      <p class="nv-rule" data-no-i18n>${text(card.text)}</p>${targetLine}${html}${command}
+      <p class="nv-rule" data-no-i18n>${text(card.text)}</p>${targetLine}${html}${reading}${command}
       <div class="nv-row-btns">${btn('play','','Jugar',{disabled:!ok,cls:'primary'})}${btn('close','','Cerrar')}${why?`<span class="nv-why">${text(why)}</span>`:''}</div></div>`;
   }
   function deckHtml(ctx) {
@@ -520,6 +553,8 @@ export function mountNavalScreen(viewport, store, network) {
   function refresh(){
     if(disposed || !store.getActiveMap()?.naval)return;
     const ctx=read(), {s,n,ship,keeper,paused}=ctx;
+    if(aim?.from==='own' && aim.actorId!==n.crew[aim.role])aim=null;
+    if(aim?.reading && !canUseReading(n,aim.actorId,aim.reading))delete aim.reading;
     if(aim && (aim.from!==selected || aim.role==='keeper'&&!keeper || aim.id && aim.id!=='own'&&!n.contacts.some(c=>c.id===aim.id&&combatant(c))))aim=null;
     const movable=movableShips(store,n);
     const aimed=aiming(ctx);
@@ -563,6 +598,10 @@ export function mountNavalScreen(viewport, store, network) {
     const base=keeperRoll?`d20 [${result.d20}]`:`Hope [${result.hopeVal}] + Fear [${result.fearVal}]`;
     const mod=result.total-(keeperRoll?result.d20:result.hopeVal+result.fearVal)-(result.advVal||0)+(result.disadvVal||0);
     const outcome=result.isCritical?'CRÍTICO':attack||keeperRoll?(result.navalHit?'IMPACTO':'FALLO'):result.outcomeTitle;
+    if(attack && station && result.traitName) {
+      label+=' · '+(result.traitName==='knowledge'?'Knowledge':'Finesse');
+      if(result.experienceMod)label+=' · '+result.experienceLabel+' +'+result.experienceMod;
+    }
     dice.announceRoll({label,playerName:keeperRoll?'Keeper':store.state.userName||'Jugador',tokenName:who,actorName:who,skill:station?ROLES[station]:creature?'Criatura':'Nave enemiga',
       modifiers:`${base}${mod?sign(mod):''}${edge} = ${result.total}${result.dc!=null?' vs DC '+result.dc:''}`,value:result.total,total:result.total,outcome,
       ...(keeperRoll?{}:{hope:result.hopeVal,fear:result.fearVal}),crit:!!result.isCritical,
@@ -613,7 +652,7 @@ export function mountNavalScreen(viewport, store, network) {
         // The d6 of Advantage or Disadvantage (they cancel each other, as the rules do).
         const weapon=attack && shipWeapons(ship)[payload.weapon];
         const range=weapon && contact && shotRange(n,'own',contact.id,weapon,ship);
-        const adv=!!(attack && (range?.locked || n.pilotEffect.aim || n.pilotEffect.flankId===contact?.id)) || payload.edge==='advantage';
+        const adv=!!payload.useReading || !!(attack && (range?.locked || n.pilotEffect.aim || n.pilotEffect.flankId===contact?.id)) || payload.edge==='advantage';
         const dis=!!station && (ship.hull<=2 || !!range?.disadvantage || payload.edge==='disadvantage' ||
           ((station==='sensors'||order==='sensorLock')&&n.contacts.some(c=>c.escape!=null)));
         if(adv!==dis) groups.push({qty:1,sides:6,role:adv?'Advantage':'Disadvantage',theme:'vfNeutral'});
@@ -659,14 +698,16 @@ export function mountNavalScreen(viewport, store, network) {
       if(ctx.n.round===payload.round && ctx.n.crew[station]===payload.actorId &&
          ctx.n.contacts.some(c=>c.id===payload.contactId && combatant(c)) &&
          shipWeapons(ctx.ship)[payload.weapon]?.name===shipWeapons(ship)[payload.weapon]?.name){
-        await send('fire',{...extra,command:false,secondShot:true},{station,rolls:true,label:label+' · Overclock'});
+        await send('fire',{...extra,experienceKey:undefined,command:false,secondShot:true,
+          useReading:!!extra.useReading && canUseReading(ctx.n,payload.actorId,payload.contactId)},{station,rolls:true,label:label+' · Overclock'});
       }
     }
   }
-  function play(card,shotEdge='normal') {
+  function play(card,shotEdge='normal',shot=null) {
     aim=null;
     const ctx=read();
     if(!card || !card.ready || !canAct(ctx,card.role))return;
+    const applyReading=pilotReading(card,ctx.n) && pop?.reading;
     pop=null;
     const p=card.play, contactId=card.contactId||target, withEdge=card.weapon&&shotEdge!=='normal'?{edge:shotEdge}:{};
     const label=card.name;
@@ -684,6 +725,14 @@ export function mountNavalScreen(viewport, store, network) {
       if(opt.vision==='restore')extra.system=opt.restore;
     }
     if(card.params?.includes('explore'))extra.power=opt.explore;
+    if(card.params?.includes('breach'))extra.power=opt.breach;
+    if(card.params?.includes('bridge'))extra.power=opt.bridge;
+    if(applyReading)extra.useReading=true;
+    if(p.order==='fire' && shot) {
+      extra.trait=shot.trait;
+      if(shot.experienceKey)extra.experienceKey=shot.experienceKey;
+      if(shot.reading===contactId)extra.useReading=true;
+    }
     send(p.order,extra,{station:card.role,rolls:!!card.rolls || extra.command,label});
   }
   // Pressing a card: straight to the table, or a small window first when it asks for options.
@@ -721,6 +770,9 @@ export function mountNavalScreen(viewport, store, network) {
     }
     if(nav==='aimCancel')aim=null;
     if(nav==='arm'){arm(selected,value);return;}
+    if(nav==='pilotReading' && pop)pop.reading=!pop.reading;
+    if(nav==='gunTrait' && aim)aim.trait=value;
+    if(nav==='useReading' && aim)aim.reading=aim.reading?null:read().n.reading?.id;
     if(nav==='edge' && aim){
       aim.edge=value;aim.id=null;
       if(window.innerWidth<=1024)document.getElementById('sidebar_close_btn')?.click();
@@ -767,7 +819,7 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='recoverDamage'){send('rollDamage',{pendingId:value});return;}
     if(nav==='apply'){send('applyDamage',{pendingId:draft.id,raw:draft.raw,arc:draft.arc});return;}
     if(nav==='cancelDamage'){send('cancelDamage',{pendingId:draft.id});return;}
-    if(['arc','side','from','to','system','overclock','vision','restore','explore','mount'].includes(nav))opt[nav]=value;
+    if(['arc','side','from','to','system','overclock','vision','restore','explore','mount','breach','bridge'].includes(nav))opt[nav]=value;
     if(nav==='greater')greater=!greater;
     if(nav==='command')useCommand=!useCommand;
     if(nav==='fire')underFire=!underFire;
@@ -787,6 +839,11 @@ export function mountNavalScreen(viewport, store, network) {
   // The scale slider shows its value while it moves and applies it on release.
   for(const host of [hud,dock])host.addEventListener('input',e=>{if(e.target.matches('[data-scale]')){const out=host.querySelector('[data-scale-out]');if(out)out.textContent='×'+Number(e.target.value).toFixed(1);}});
   hud.onchange=e=>{
+    const experience=e.target.closest('[data-gun-exp]');
+    if(experience && aim?.from==='own'){
+      aim.experienceKey=experience.value||null;
+      refresh();return;
+    }
     lastHud=''; // the field now shows the new value: the next redraw must rewrite it (even if refused)
     if(e.target.matches('[data-scale]')){const size=Number(e.target.value);e.target.blur();send('edit',{contactId:selected,patch:{size}});return;}
     if(e.target.matches('[data-energy]')){send('edit',{contactId:selected,patch:{residualEnergy:e.target.checked}});return;}

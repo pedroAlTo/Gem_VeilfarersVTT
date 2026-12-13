@@ -1,3 +1,4 @@
+import { beginStation, canUseReading, crewSupport, gunneryCheck, spendDiscipline, weaponEffects } from './crewPowers.js';
 import { mountArc } from './mountRules.js';
 import { navalType, recoverArcs } from './hull.js';
 import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
@@ -66,9 +67,10 @@ function pilotTurn({ n, ship, contact, action, check, actor }) {
   if (action.move === 'flank') demand(activeShip(contact), 'Elige la nave que flanqueas.');
   if (action.move === 'broadside') demand(['port','starboard'].includes(action.arc), 'La andanada requiere Babor o Estribor.');
   const dc = maneuverDC(n, action.move, action.underFire);
-  const result = check('instinct', dc, driveBonus(n));
+  if (action.useReading) demand(activeShip(contact) && canUseReading(n, actor.id, contact.id), 'La lectura ya no se aplica a este objetivo.');
+  const result = check('instinct', dc, driveBonus(n), action.useReading === true);
   n.pilotEffect = n.pilotEffect.aim ? { aim: true } : {}; // critical aim lasts until the next shot
-  let message = move.name;
+  let message = move.name + (action.useReading ? ' · Read the Enemy' : '');
   if (result.isCritical || result.total >= dc) {
     // Free flight: anyone aboard moves the ship. The maneuver gives only its tactical effect.
     n.heading = action.arc;
@@ -186,7 +188,7 @@ function crewTurn(ctx) {
 // Who may fire the ship's weapons: the Gunners; with no Gunner seated, any crew member doubles
 // on the guns (user request: the basic attack must always be there, as with 2D tokens).
 export const canFire = (n, station) => GUNNERS.includes(station) || (Object.hasOwn(ROLES, station) && !GUNNERS.some(g => n.crew[g]));
-// The basic attack: pick a weapon, touch the enemy, roll Finesse against its Evasion; a hit
+// The basic attack: pick a weapon, touch the enemy, roll Finesse or Knowledge against its Evasion; a hit
 // rolls the damage and hands it to the Keeper's damage window.
 function fireTurn(ctx) {
   const { n, ship, contact, action, check } = ctx;
@@ -206,19 +208,22 @@ function fireTurn(ctx) {
   const pierceRegen = !!thread?.next;
   if (pierceRegen) delete thread.next;
   const edge = shotEdge(action.edge);
-  const result = check('finesse', target.evasion, (n.pilotEffect.attack || 0) + range.modifier, range.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, range.disadvantage || edge === 'disadvantage');
+  const shot = gunneryCheck(ctx.actor, action, n, contact);
+  const result = check(shot.trait, target.evasion, (n.pilotEffect.attack || 0) + range.modifier,
+    range.locked || n.pilotEffect.aim || flank || action.useReading === true || edge === 'advantage',
+    true, range.disadvantage || edge === 'disadvantage', shot.exp);
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
   const repeat = n.repeatMount === weapon.index && !/\bHeavy\b/i.test(weapon.tags);
   if(repeat)delete n.repeatMount;
-  const message = weapon.name + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
+  const message = weapon.name + ' · ' + shot.label + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
     const label = weapon.name + (result.isCritical ? ' · crítico' : '');
-    return { result, message, repeat, hit: { weapon, rating: ship.mountRating, damageType: navalType(weapon.tags), label, pierceRegen },
+    return { result, message, repeat, hit: { weapon, rating: ship.mountRating, damageType: navalType(weapon.tags), label, pierceRegen, effects: weaponEffects(n, contact, ship.mountRating) },
       privateNote: contact.name + ' · ' + label + (isFauna(contact) ? '' : ' · ' + ARCS[arc]) + ' · pendiente del Keeper' };
   }
   return { result, message, repeat };
@@ -240,6 +245,12 @@ function classTurn({ n, ship, action, actor, contact }) {
   const entry = classActionFor(actor);
   demand(entry, 'La clase de ' + actor.name + ' no tiene acción naval.');
   let tokenPatch = markStress(actor), message = entry.name;
+  if (entry.cls === 'Soldier' || entry.cls === 'Scholar')
+    demand(contact?.kind === 'ship' && activeShip(contact), 'Elige una nave activa como objetivo.');
+  if (['Soldier','Scholar','Vanguard','Diplomat'].includes(entry.cls)) {
+    message += crewSupport(entry.cls, n, actor, action, contact, tokenPatch);
+    return { message: actor.name + ' · ' + message, tokenPatch, steady: entry.cls === 'Diplomat' && action.power === 'steady' };
+  }
   if (entry.cls === 'Mystic') {
     tokenPatch = spendHope(actor,tokenPatch);
     const mode=action.power ?? 'foresee';
@@ -501,10 +512,14 @@ function settleDamage({ n, ship, action }) {
   demand(target, 'La nave ya no está en la escena.');
   const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
   const before = target.hull;
-  const hit = applyImpact(target, arc, raw, entry.damageType, entry.tags, own ? n : target, entry.pierceRegen);
+  const hit = applyImpact(target, arc, raw, entry.damageType, entry.tags, own ? n : target, entry.pierceRegen, entry);
+  if (hit.discipline) spendDiscipline(n, entry);
+  if (entry.weaken) decision.details += ' · Fire Discipline −2 Slots';
+  const bonusNote = hit.discipline ? ' · Fire Discipline +' + entry.fireBonus + ' ×' + entry.fireMR + ' = +' + hit.discipline : '';
+  if (entry.breach) decision.details += ' · Breach and Board';
   const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}${hit.armor?' · Blindaje −1':''}${hit.line?' · Ship of the Line −1':''}`;
   if (own) return { ...decision, message: `Daño aplicado · ${name} · ${detail}` };
-  const privateNote = `${name} · ${raw} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
+  const privateNote = `${name} · ${raw}${bonusNote} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
   if (target.hull === 0) return { ...decision, message: wreck(n, contact), privateNote };
   if (hit.lost > 0) contact.visibleDamage = true;
   return { ...decision, message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote };
@@ -708,19 +723,20 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
     // each action pays its own cost (Heat, Stress, Hope) as it is used.
     if (action.order === 'drive' && action.station === 'pilot') turn = { message: announceDrive(n, ship, action.drive) };
     else {
+      beginStation(n, actor.id);
       // A Command Die (d6) from the Captain's pool joins the station's next roll.
       let commandDie = 0;
       if (action.command === true) { demand(n.commandDice > 0, 'No quedan dados de mando.'); n.commandDice--; commandDie = randomDie(6); }
       let rolled = false;
       const scanning = action.order === 'sensorLock' || (action.order === 'act' && action.station === 'sensors');
-      const check = (traitId, dc, customMod = 0, advantage = false, concealDC = false, disadvantage = false) => {
+      const check = (traitId, dc, customMod = 0, advantage = false, concealDC = false, disadvantage = false, experience = null) => {
         rolled = true;
         const faces = action.faces;
         const valid = Array.isArray(faces) && (faces.length === 2 || faces.length === 3) &&
           faces.every((v,i) => Number.isInteger(v) && v >= 1 && v <= (i < 2 ? 12 : 6));
-        return resolveCheck({ type: 'CHECK', actorId: actor.id, ...(secret ? { visibility: 'keeper' } : {}), options: { traitId, dc, customMod: customMod + commandDie, hasAdvantage: !!advantage,
+        return resolveCheck({ type: 'CHECK', actorId: actor.id, ...(secret ? { visibility: 'keeper' } : {}), options: { traitId, dc, experienceMod: experience?.bonus || 0, customMod: customMod + commandDie, hasAdvantage: !!advantage,
           hasDisadvantage: ship.hull <= 2 || disadvantage || (scanning && n.contacts.some(c=>c.escape!=null)), criticalChoice: 'resolve',
-          ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: scanning });
+          ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: scanning, experienceLabel: experience?.name.slice(0,100) });
       };
       const ctx = { n, ship, contact, action, check, randomDie, actor };
       if (action.order === 'class') turn = classTurn(ctx);
@@ -750,11 +766,18 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   const comparison = roll && !attack ? ' / DC ' + roll.dc : '';
   const privateRoll = !!(secret || turn.secret);
   const rollNote = roll ? (attack ? ' · Ataque ' : ' · ') + roll.total + comparison : '';
-  n.note = privateRoll ? 'Acción del Keeper' : turn.message + rollNote;
+  n.note = privateRoll ? 'Acción del Keeper' : (turn.message + rollNote).slice(0,500);
   n.revision++;
   store._beforeTacticalMutation('Combate espacial');
   store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
   if (turn.tokenPatch) store.updateToken(action.actorId, turn.tokenPatch);
+  if (turn.steady) {
+    const crew = new Set(Object.values(n.crew));
+    for (const pc of store.state.tokens) {
+      if (pc.id !== action.actorId && crew.has(pc.id) && pc.isPlayer !== false && pc.stress?.current > 0)
+        store.updateToken(pc.id, { stress: { ...pc.stress, current: pc.stress.current - 1 } });
+    }
+  }
   const keeperCheck = roll && action.type === 'NAVAL_KEEPER';
   const shooter = keeperCheck ? contact?.name || ship.name : ship.name;
   store.addLog({ sender: turn.sender || shooter, type: turn.sender ? 'DAMAGE' : 'NAVAL',

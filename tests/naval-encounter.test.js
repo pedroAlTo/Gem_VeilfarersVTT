@@ -179,6 +179,108 @@ test('el Keeper cambia umbrales de un contacto sin exponer los valores',async()=
   assert.throws(()=>run('edit',{patch:{major:13}}),/Umbrales/);
 });
 
+test('Artillería usa el rasgo y la Experiencia del PJ activo y cobra Hope solo por la invocación',async()=>{
+  const {store,current,run}=await table();
+  const id=current().crew.gunner;
+  const pc=()=>store.state.tokens.find(x=>x.id===id);
+  store.updateToken(id,{traits:{...pc().traits,knowledge:4,finesse:1},path:'Awakened',hope:1,
+    sheetFields:{a_exp_0:'As orbital',a_exp_0_bonus:'+3',s_exp_1:'Veterano',s_exp_1_bonus:'+5'}});
+  const fire=opts=>run('fire',{station:'gunner',weapon:1,faces:[3,5],...opts});
+  assert.throws(()=>fire({trait:'strength'}),/Knowledge/);
+  assert.throws(()=>fire({experienceKey:'s_exp_1'}),/Experiencia/);
+  assert.equal(current().revision,0);
+  assert.equal(fire({experienceMod:10}).total,9);
+  const shot=fire({trait:'knowledge',experienceKey:'a_exp_0',experienceMod:10});
+  assert.equal(shot.total,15);
+  assert.equal(shot.experienceLabel,'As orbital');
+  assert.equal(shot.experienceMod,3);
+  assert.equal(shot.dc,undefined);
+  assert.equal(pc().hope,0);
+  assert.throws(()=>fire({experienceKey:'a_exp_0'}),/Hope/);
+  assert.equal(current().pending.length,1);
+  store.updateToken(id,{path:'Sleeping',effort:0});
+  assert.equal(fire({experienceKey:'s_exp_1'}).total,14);
+  assert.equal(pc().effort,0);
+});
+
+test('Read the Enemy se invoca por objetivo, conserva la lectura al gastar Lock y caduca en el siguiente Spotlight del Scholar',async()=>{
+  const {store,current,run}=await table();
+  store.updateToken(current().crew.sensors,{characterClass:'Scholar'});
+  run('class',{station:'sensors'});
+  assert.equal(publicEncounter(current()).reading.id,'skarrh');
+  const publicView=publicEncounter(current());
+  assert.equal(publicView.contacts.find(c=>c.id==='skarrh').privateShip,undefined);
+  assert.ok(validEncounter(publicView));
+  const hidden=structuredClone(current());
+  hidden.contacts[0].hidden=true;
+  assert.equal(publicEncounter(hidden).reading,undefined);
+  const move=run('act',{station:'pilot',move:'flank',useReading:true,faces:[1,3,4]});
+  assert.equal(move.advVal,4);
+  current().contacts[0].locked=true;
+  const shoot=useReading=>run('fire',{station:'gunner',weapon:1,useReading,faces:[4,6,3]});
+  assert.equal(shoot(true).advVal,3);
+  assert.equal(current().contacts[0].locked,false);
+  assert.equal(shoot(false).advVal,0);
+  assert.equal(shoot(true).advVal,3);
+  nextSpotlightRound(store);
+  run('sensorLock',{station:'sensors',faces:[2,3]});
+  assert.equal(current().reading,undefined);
+  assert.throws(()=>shoot(true),/lectura/);
+});
+
+test('Fire Discipline reduce los Slots efectivos y aplica Proficiency antes de MR solo al primer impacto que llega al casco',async()=>{
+  const {store,current,run}=await table();
+  store.updateToken(current().crew.engineer,{characterClass:'Soldier',proficiency:3});
+  store.state.starship.mountRating=2;
+  run('class',{station:'engineer'});
+  const shoot=()=>run('fire',{station:'gunner',weapon:1,faces:[9,10]}).navalDamage.id;
+  const ship=()=>current().contacts[0].privateShip;
+  const a=shoot(),b=shoot(),c=shoot();
+  assert.ok(validEncounter(current()));
+  run('applyDamage',{pendingId:a,raw:4});
+  assert.deepEqual([ship().shieldArcs.fore,ship().hull],[2,20]);
+  assert.equal(current().disciplineRound,undefined);
+  run('applyDamage',{pendingId:b,raw:6});
+  assert.deepEqual([ship().shieldArcs.fore,ship().hull],[2,17]);
+  assert.equal(current().pending[0].fireBonus,undefined);
+  run('applyDamage',{pendingId:c,raw:6});
+  assert.equal(ship().hull,15);
+  nextSpotlightRound(store);
+  assert.ok(current().discipline);
+  run('cool',{station:'engineer'});
+  assert.equal(current().discipline,undefined);
+});
+
+test('Breach and Board se reserva tras un fallo y sube una banda antes del blindaje al acertar',async()=>{
+  const {store,current,run}=await table();
+  store.updateToken(current().crew.pilot,{characterClass:'Vanguard'});
+  current().contacts[0].privateShip.tier=4;
+  run('class',{station:'pilot',power:'strike'});
+  assert.throws(()=>run('class',{station:'pilot',power:'strike'}),/pendiente/);
+  const shoot=faces=>run('fire',{station:'gunner',weapon:1,faces});
+  assert.equal(shoot([1,2]).navalHit,false);
+  assert.ok(current().breach);
+  const a=shoot([9,10]).navalDamage.id;
+  assert.equal(current().breach,undefined);
+  const b=shoot([9,10]).navalDamage.id;
+  run('applyDamage',{pendingId:a,raw:7});
+  assert.equal(current().contacts[0].privateShip.hull,19);
+  run('applyDamage',{pendingId:b,raw:1});
+  assert.equal(current().contacts[0].privateShip.hull,19);
+});
+
+test('Take the Bridge solo desde Capitán, marca el coste y alivia una vez a los PJ de los puestos',async()=>{
+  const {store,current,run}=await table();
+  const captain=current().crew.pilot;
+  store.updateToken(captain,{characterClass:'Diplomat'});
+  assert.throws(()=>run('class',{station:'pilot',power:'steady'}),/Capitán/);
+  current().crew.pilot='';
+  current().crew.captain=captain;
+  for (const pc of store.state.tokens)store.updateToken(pc.id,{stress:{current:2,max:6}});
+  run('class',{station:'captain',power:'steady'});
+  assert.deepEqual(store.state.tokens.map(t=>t.stress.current),[2,1,1,1]);
+});
+
 async function table() {
   const store = new singleton.constructor();
   await store.ready;
