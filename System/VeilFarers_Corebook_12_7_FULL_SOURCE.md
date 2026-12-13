@@ -7497,7 +7497,7 @@ Assign one arc to each mount at installation. Unless specified, assign mounts in
 
 **Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
 
-A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. A hit still deals full damage, including MR and Overkill. Against personnel, use the separate personal-scale procedure.
+A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
 
 The Gunner chooses a weapon (each has a damage expression, range band, and tags), rolls **Finesse or a Knowledge Duality Roll** plus any Aim, Sensor Lock, or Captain bonus, and compares to the target's Ship Evasion. Roll the weapon's complete printed damage expression, including its flat modifier, then multiply that total by the firing ship's **Mount Rating (MR)**. Mount Rating is determined by hull scale and is not character Proficiency. Never apply personal weapon Proficiency to a naval weapon unless a specific character Feature explicitly says otherwise. Damage then hits the **targeted arc's Armor Slots first, then Hull**.
 
@@ -7512,6 +7512,8 @@ Apply any remaining damage reductions, then lower both printed Armor Thresholds 
 | Severe or higher | Severe | 3 |
 
 **Overkill.** Add 1 Hull loss for each full 10 points above the effective Severe threshold. There is no cap on Overkill. Hull stops at 0. A rule that deals direct Hull loss skips this procedure.
+
+**Capital armor (Tier 4).** After shields, thresholds and Overkill, reduce Hull loss by 1 per hit, to a minimum of 0. Minor, Major and Severe cost 0, 1 and 2 Hull respectively. A hit for 4 costs 3. Spent Slots stay spent. Direct Hull loss bypasses this reduction.
 
 **Example.** A Blockade Runner fires a Light Missile at a Corvette (Major 6, Severe 12). The dice show 2, 2 and 6. Add 1 and multiply by the firing ship's MR of 2 for 22 Physical damage. An empty Port arc lets all 22 through. That is Severe plus 10, so the Corvette loses 4 Hull. With 6 Slots in Port, only 16 reaches Hull and the ship loses 3.
 

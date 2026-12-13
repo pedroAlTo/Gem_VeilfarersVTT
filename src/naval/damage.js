@@ -8,14 +8,14 @@ export const physicalDamageDice = d => Number.isInteger(d.qty) && d.qty > 0 && d
 export function queueHit(n, ship, action, turn, secret, randomDie) {
   const { source, target, arc } = n.impact;
   const { weapon, rating, damageType, label } = turn.hit;
-  const npc = source !== 'own', critical = !!turn.result.isCritical;
+  const npc = source !== 'own', critical = !!turn.result?.isCritical;
   const dice = {
     weapon: weapon.name, qty: weapon.qty * (critical && !npc ? 2 : 1),
     sides: weapon.sides, flat: weapon.flat, rating, critical,
     ...(!npc ? { actorId: action.actorId } : {})
   };
   const entry = {
-    id: 'dmg-' + newId(),
+    id: 'dmg-' + newId(), ...(turn.hit.pierceRegen?{pierceRegen:true}:{}),
     source, target, arc, damageType, tags: (weapon.tags || '').slice(0, 200), label, dice, ...(secret ? { secret: true } : {})
   };
   n.pending = [...(n.pending || []), entry].slice(-12);
@@ -32,9 +32,9 @@ export function finishHit(n, ship, entry, faces, randomDie) {
   const values = !maximized && validFaces(faces, qty, sides) ? faces :
     Array.from({ length: qty }, () => maximized ? sides : randomDie(sides));
   const sum = values.reduce((a, b) => a + b, 0);
-  const raw = (sum + flat) * rating;
+  const raw = Math.max(0,(sum + flat) * rating);
   const formula = `${qty}d${sides}`;
-  const bonus = flat ? ` + ${flat}` : '';
+  const bonus = flat < 0 ? ` − ${-flat}` : flat ? ` + ${flat}` : '';
   const dice = `${formula} [${values.join(', ')}]${bonus}`;
   const math = rating > 1 ? `(${dice}) ×${rating}` : dice;
   const rule = maximized ? 'Crítico · daño máximo' : critical ? 'Crítico · dados dobles' : '';

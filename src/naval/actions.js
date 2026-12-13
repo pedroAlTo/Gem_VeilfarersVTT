@@ -25,7 +25,9 @@ const die = sides => Math.floor(Math.random() * sides) + 1;
 const keeper = store => store.sessionRole !== 'player' && store.state.userRole === 'keeper';
 const heat = (ship, amount) => Object.assign(ship, shipWithChanges(ship, { heat: Math.max(0, ship.heat + amount) }));
 function recover(ship) {
-  ship.shieldArcs = recoverArcs(ship.shieldArcs, ship.plasmaArcs);
+  const before=ship.shieldArcs;
+  ship.shieldArcs = recoverArcs(before, ship.plasmaArcs);
+  ship.regenerated=Object.fromEntries(Object.keys(ARCS).map(a=>[a,Math.max(0,ship.shieldArcs[a]-before[a])]));
   delete ship.plasmaArcs;
   if (!ship.firedThisRound) heat(ship, -1);
   ship.firedThisRound = false;
@@ -199,22 +201,27 @@ function fireTurn(ctx) {
   demand(!range.why, range.why);
   // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
   const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
-  const arc = flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own');
+  const thread = n.thread?.id === contact.id ? n.thread : null;
+  const arc = thread?.to || (flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own'));
+  const pierceRegen = !!thread?.next;
+  if (pierceRegen) delete thread.next;
   const edge = shotEdge(action.edge);
   const result = check('finesse', target.evasion, (n.pilotEffect.attack || 0) + range.modifier, range.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, range.disadvantage || edge === 'disadvantage');
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
+  const repeat = n.repeatMount === weapon.index && !/\bHeavy\b/i.test(weapon.tags);
+  if(repeat)delete n.repeatMount;
   const message = weapon.name + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
     const label = weapon.name + (result.isCritical ? ' · crítico' : '');
-    return { result, message, hit: { weapon, rating: ship.mountRating, damageType: navalType(weapon.tags), label },
+    return { result, message, repeat, hit: { weapon, rating: ship.mountRating, damageType: navalType(weapon.tags), label, pierceRegen },
       privateNote: contact.name + ' · ' + label + (isFauna(contact) ? '' : ' · ' + ARCS[arc]) + ' · pendiente del Keeper' };
   }
-  return { result, message };
+  return { result, message, repeat };
 }
 // Advantage or Disadvantage chosen with the weapon (as with a 2D token's attack). Each cancels the other.
 export const SHOT_EDGES = ['normal', 'advantage', 'disadvantage'];
@@ -233,17 +240,61 @@ function classTurn({ n, ship, action, actor, contact }) {
   const entry = classActionFor(actor);
   demand(entry, 'La clase de ' + actor.name + ' no tiene acción naval.');
   let tokenPatch = markStress(actor), message = entry.name;
+  if (entry.cls === 'Mystic') {
+    tokenPatch = spendHope(actor,tokenPatch);
+    const mode=action.power ?? 'foresee';
+    demand(['foresee','neural','restore'].includes(mode),'Poder inválido.');
+    if(mode==='restore'){
+      const id=action.system;
+      demand(has(ship.systems,id) && ship.systems[id]<3,'Elige un sistema dañado.');
+      ship.systems[id]++;
+      return {message:message+' · '+id+' +1 Integrity',tokenPatch};
+    }
+    demand(contact?.kind==='ship' && activeShip(contact),'Elige una nave activa como objetivo.');
+    if(mode==='neural'){
+      const arc=arcFacing(n,contact.id,'own');
+      const flat=actor.traits?.[actor.path==='Sleeping'?'knowledge':'instinct'] ?? 0;
+      const weapon={name:entry.name,qty:2,sides:8,flat,tags:'Neural, Shield-Bypass'};
+      n.impact={revision:n.revision+1,source:'own',target:contact.id,arc};
+      return {message:message+' · Neural → '+contact.name,tokenPatch,
+        hit:{weapon,rating:1,damageType:'neural',label:entry.name+' · Neural'}};
+    }
+    message+=' · '+contact.name+' · Previsión';
+  }
+  if (entry.cls === 'Explorer' && action.power==='cover') {
+    demand(!n.cover,'Cobertura activa.');
+    n.cover=true;
+    message+=' · +2 Evasion';
+  }
+  if (entry.cls === 'Pilot') {
+    demand(contact?.kind==='ship' && activeShip(contact),'Elige una nave activa como objetivo.');
+    demand(!n.thread,'Maniobra activa.');
+    if(action.greater)demand(has(ARCS,action.arc),'Elige una maniobra y su arco.');
+    n.pilotEffect={};
+    n.thread={id:contact.id,denied:arcFacing(n,contact.id,'own'),
+      ...(action.greater===true?{to:action.arc,next:true}:{})};
+    message+=' · '+contact.name+' · '+ARCS[n.thread.to||n.thread.denied];
+  }
   if (entry.cls === 'Engineer') {
     demand(has(OVERCLOCK, action.system), 'Elige el sistema que sobrecargas.');
+    demand(!n.overclock,'Sobrecarga activa.');
+    if(action.system==='Weapons'){
+      const rows=shipWeapons(ship);
+      const eligible=w=>w?.ready && !/\bHeavy\b/i.test(w.tags);
+      const mount=action.mount ?? rows.find(eligible)?.index;
+      demand(Number.isInteger(mount) && eligible(rows[mount]) && ship.systems.Weapons>0,'Elige una montura sin Heavy.');
+      n.repeatMount=mount;
+      message+=' · '+rows[mount].name+' ×2';
+    }
     heat(ship, 2);
     if (OVERCLOCK[action.system] && has(ship.systems, OVERCLOCK[action.system])) n.overclock = OVERCLOCK[action.system];
     message += ' · ' + action.system + ' · +2 Calor';
   }
-  if (entry.cls === 'Mystic' || (entry.cls === 'Pilot' && action.greater === true)) {
+  if (entry.cls === 'Pilot' && action.greater === true) {
     tokenPatch = spendHope(actor, tokenPatch);
-    if (entry.cls === 'Pilot') message += ' · versión mayor';
+    message += ' · versión mayor';
   }
-  if (contact?.kind === 'ship' && !contact.hidden) message += ' → ' + contact.name;
+  if (!['Mystic','Pilot'].includes(entry.cls) && contact?.kind === 'ship' && !contact.hidden) message += ' → ' + contact.name;
   return { message: actor.name + ' · ' + message, tokenPatch };
 }
 // The Keeper's 3D dice for an enemy roll: the d20 and, with an edge, the d6.
@@ -413,7 +464,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   const arc = arcFacing(n, targetId, contact.id);
   const defense = other ? defenseOf(other).evasion : crewEvasion(ship,n,store.state.tokens);
   const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:range.modifier)+(!other && ship.visible ? 2 : 0),
-    hasAdvantage: range?.locked || (!other && n.pilotEffect.exposed === arc) || edge === 'advantage',
+    hasAdvantage: range?.locked || (!other && n.thread?.id !== contact.id && n.pilotEffect.exposed === arc) || edge === 'advantage',
     hasDisadvantage: range?.disadvantage || edge === 'disadvantage', ...keeperDice(action.faces) });
   if (range?.locked) delete (other || n).lockedBy;
   if(!creature)enemy.firedThisRound = true;
@@ -450,8 +501,8 @@ function settleDamage({ n, ship, action }) {
   demand(target, 'La nave ya no está en la escena.');
   const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
   const before = target.hull;
-  const hit = applyImpact(target, arc, raw, entry.damageType, entry.tags);
-  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}`;
+  const hit = applyImpact(target, arc, raw, entry.damageType, entry.tags, own ? n : target, entry.pierceRegen);
+  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}${hit.armor?' · Blindaje −1':''}${hit.line?' · Ship of the Line −1':''}`;
   if (own) return { ...decision, message: `Daño aplicado · ${name} · ${detail}` };
   const privateNote = `${name} · ${raw} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
   if (target.hull === 0) return { ...decision, message: wreck(n, contact), privateNote };
@@ -714,6 +765,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (damage?.navalDamage) logNavalDamage(store, damage.navalDamage);
   const result = { ...turn.result, ...damage, navalOutcome: turn.message, ...(privateRoll ? { visibility: 'keeper' } : {}) };
   if (turn.contactId) result.contactId = turn.contactId;
+  if (turn.repeat) result.repeatMount = action.weapon;
   // The table's roll banner says whether it came off without giving away an attack's Evasion.
   if (roll && Number.isFinite(roll.dc)) result.navalHit = !!roll.isCritical || roll.total >= roll.dc;
   if (attack) delete result.dc;
@@ -736,7 +788,7 @@ export function closeNavalRound(store) {
   // The drive stays engaged and charges its Heat for the new round.
   const driveHeat = DRIVES[n.drive]?.heat || 0;
   if (driveHeat) heat(ship, driveHeat);
-  n.round++; n.revision++; n.spent = {}; n.commandDice = 0; delete n.overclock;
+  n.round++; n.revision++; n.spent = {}; n.commandDice = 0; delete n.overclock; delete n.thread; delete n.cover; delete n.repeatMount;
   const faunaNote=faunaRound(store,n,ship);
   n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '')+(faunaNote?' · '+faunaNote:'');
   n.note=n.note.slice(0,500);

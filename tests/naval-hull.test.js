@@ -9,6 +9,27 @@ import { resolveNavalDamage } from '../src/spaceCombatRules.js';
 
 const corvette = fore => ({ major: 6, severe: 12, hull: 20, shieldArcs: { fore } });
 
+test('el blindaje se aplica una vez tras Overkill y Ship of the Line solo se gasta al aplicar daño',()=>{
+  const ship=applyCatalog({},'heavy-cruiser'),n={};
+  delete ship.tier; // Legacy contacts only stored the catalog ID.
+  assert.equal(resolveHullHit(ship,'fore',21,'physical','',n).loss,0);
+  assert.equal(applyImpact(ship,'fore',21,'physical','',n).lost,0);
+  assert.equal(n.lineHits,undefined);
+  assert.equal(ship.shieldArcs.fore,0);
+  assert.equal(resolveHullHit(ship,'fore',30,'physical','',n).loss,2);
+  assert.equal(n.lineHits,undefined);
+  assert.deepEqual([1,2,3].map(()=>applyImpact(ship,'fore',30,'physical','',n).lost),[2,2,3]);
+  assert.equal(n.lineHits,2);
+  assert.equal(ship.hull,29);
+  const crit=resolveNavalDamage({rawDice:9,mountRating:1,tier:4,major:10,severe:20,isCritical:true,declaredSystem:'Weapons'});
+  assert.deepEqual([crit.hullLoss,crit.systemIntegrityLoss],[0,0]);
+  const s=corvette(4);
+  s.regenerated={fore:2};
+  assert.equal(resolveHullHit(s,'fore',12,'physical','',null,true).spent,2);
+  assert.equal(s.shieldArcs.fore,4);
+});
+
+
 test('todos los perfiles comparten los límites inclusivos y Overkill sin tope', () => {
   assert.equal(SHIP_CATALOG.length,54);
   for (const book of SHIP_CATALOG) {
@@ -17,7 +38,7 @@ test('todos los perfiles comparten los límites inclusivos y Overkill sin tope',
     assert.deepEqual([ship.hull,ship.major,ship.severe],[book.hull,m,s]);
     assert.ok(m>1 && s>m);
     const cases = [0,1,m-1,m,s-1,s,s+9,s+10,s+19,s+20,s+100];
-    assert.deepEqual(cases.map(n=>resolveHullHit(ship,'fore',n+book.armor).loss),[0,1,1,2,2,3,3,4,4,5,13],book.id);
+    assert.deepEqual(cases.map(n=>resolveHullHit(ship,'fore',n+book.armor).loss),book.tier===4?[0,0,0,1,1,2,2,3,3,4,12]:[0,1,1,2,2,3,3,4,4,5,13],book.id);
     const legacy={catalogId:book.id,hull:book.legacyHull,maxHull:book.legacyHull};
     upgradeHull(legacy);
     assert.deepEqual([legacy.hull,legacy.maxHull,legacy.major,legacy.severe],[book.hull,book.hull,m,s]);

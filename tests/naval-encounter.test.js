@@ -20,6 +20,77 @@ await singleton.ready;
 const fresh = structuredClone(singleton.state);
 after(() => dom.window.close());
 
+test('Veil-Sight tira 2d8 con Instinct y sin MR, atraviesa escudos y cobra los recursos una vez',async()=>{
+  const {store,current,run}=await table();
+  const id=current().crew.sensors;
+  const actor=()=>store.state.tokens.find(x=>x.id===id);
+  store.updateToken(id,{characterClass:'Mystic',path:'Awakened',hope:2,traits:{...actor().traits,instinct:2}});
+  const shot=run('class',{station:'sensors',power:'neural',damage3D:true});
+  assert.equal(shot.damageThrow.qty,2);
+  assert.equal(shot.damageThrow.sides,8);
+  assert.ok(validEncounter(current()));
+  const {navalDamage}=run('rollDamage',{station:'sensors',pendingId:shot.damageThrow.id,faces:[4,4]});
+  assert.equal(navalDamage.raw,10);
+  run('applyDamage',{pendingId:navalDamage.id});
+  const target=current().contacts[0].privateShip;
+  assert.equal(target.hull,17);
+  assert.equal(target.shieldArcs.fore,6);
+  assert.deepEqual([actor().stress.current,actor().hope],[1,1]);
+  assert.throws(()=>run('class',{station:'sensors',power:'restore',system:'Weapons'}),/dañado/);
+  assert.equal(actor().hope,1);
+  nextSpotlightRound(store);
+  store.state.starship.systems.Weapons=1;
+  run('class',{station:'sensors',power:'restore',system:'Weapons'});
+  assert.equal(store.state.starship.systems.Weapons,2);
+  assert.deepEqual([actor().stress.current,actor().hope],[2,0]);
+  assert.throws(()=>run('class',{station:'sensors',power:'neural'}),/Hope/);
+});
+
+test('Thread the Needle niega el arco al enemigo y respeta torretas, la cobertura caduca',async()=>{
+  const {store,current,run}=await table();
+  store.updateToken(current().crew.pilot,{characterClass:'Pilot',hope:2});
+  store.updateToken(current().crew.sensors,{characterClass:'Explorer'});
+  current().pose={x:0,y:0,z:0,yaw:0};
+  current().contacts[0].pose={x:5,y:0,z:0,yaw:Math.PI};
+  const ev=()=>crewEvasion(store.state.starship,current(),store.state.tokens);
+  const base=ev();
+  run('class',{station:'sensors',power:'cover'});
+  run('class',{station:'pilot'});
+  assert.equal(ev(),base+2);
+  assert.equal(publicEncounter(current()).thread.denied,'fore');
+  assert.equal(publicEncounter(current()).cover,true);
+  assert.throws(()=>run('enemyFire',{weapon:'missile',faces:[10]}),/arco/);
+  run('enemyFire',{weapon:'pulse',faces:[10]});
+  nextSpotlightRound(store);
+  assert.equal(ev(),base);
+  assert.equal(current().thread,undefined);
+  run('enemyFire',{weapon:'missile',faces:[10]});
+  run('class',{station:'pilot',greater:true,arc:'port'});
+  const attack=()=>run('fire',{station:'gunner',weapon:0,faces:[12,12]});
+  attack();
+  assert.equal(current().pending.at(-1).arc,'port');
+  assert.equal(current().pending.at(-1).pierceRegen,true);
+  attack();
+  assert.equal(current().pending.at(-1).pierceRegen,undefined);
+  assert.ok(validEncounter(current()));
+});
+
+test('Overclock reserva una sola repetición para la montura seleccionada',async()=>{
+  const {store,current,run}=await table();
+  store.updateToken(current().crew.engineer,{characterClass:'Engineer'});
+  store.state.starship.weapons=[{id:'mass-driver',arc:'Turret'},{id:'slug',arc:'Turret'}];
+  assert.throws(()=>run('class',{station:'engineer',system:'Weapons',mount:0}),/Heavy/);
+  run('class',{station:'engineer',system:'Weapons',mount:1});
+  assert.equal(publicEncounter(current()).repeatMount,1);
+  assert.ok(validEncounter(current()));
+  const attack=()=>run('fire',{station:'gunner',weapon:1,faces:[2,3]});
+  assert.equal(attack().repeatMount,1);
+  assert.equal(attack().repeatMount,undefined);
+  nextSpotlightRound(store);
+  assert.equal(store.state.starship.systems.Weapons,2);
+});
+
+
 test('Tier de la nave, cancelación de ventaja y arcos por instalación',async()=>{
   const {store,current,run,command}=await table();
   const enemy=()=>current().contacts[0];

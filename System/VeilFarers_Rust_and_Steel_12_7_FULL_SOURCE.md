@@ -15035,6 +15035,8 @@ If the arc absorbs everything, lose 0 Hull. Otherwise apply any further reductio
 
 **Overkill.** Mark 1 more Hull per full 10 above effective Severe. A Blockade Runner's Light Missile rolls 2, 2 and 6. Add 1, then multiply by MR ×2 for 22 Physical damage. Against a Patrol Corvette with Severe 12, an empty arc means 4 Hull lost. Six remaining Slots reduce the hit to 16, costing 3 Hull. Direct Hull loss bypasses shields and thresholds.
 
+**Capital armor (Tier 4).** After shields, thresholds and Overkill, reduce Hull loss by 1 per hit, to a minimum of 0. Minor, Major and Severe cost 0, 1 and 2 Hull respectively. A hit for 4 costs 3. Spent Slots stay spent. Direct Hull loss bypasses this reduction.
+
 On a player attack Critical Success, double the printed weapon dice, add the flat modifier once, then multiply by the firing hull's **MR**. On a Keeper attack Critical Success, maximize the printed dice, add the flat modifier once, then multiply by the firing hull's **MR**. Before every attack Roll, name its targeted arc and at most one target System; the target crew confirms that System is reachable through that arc or names one reachable alternative before dice are rolled. If that Critical Success causes Hull loss, the declared System loses 1 Integrity once. If no System was declared before the Roll, no System Integrity is lost. A noncritical hit causes no System loss unless a printed property says so.
 
 **Step 3, The Dying Ship:** At 0 Hull, the ship is **Dying**: critically damaged, dead in space, breaking apart. Choose one option before the next enemy Spotlight. If the ship suffers another hit that would remove Hull, resolve the chosen option's immediate trigger. Abandon Ship advances Breakup as specified below:
@@ -16244,7 +16246,7 @@ Capital ship operations demand institutional support. Crew in the hundreds, main
 **Core Power:** 4
 
 
-**Feature: Ship of the Line**, The first two hits that reach Hull each combat deal 1 less Hull loss. Built to absorb punishment.
+**Feature: Ship of the Line**, On the first two hits each combat that would still cost Hull after capital armor, lose 1 less Hull, to a minimum of 0.
 
 **Crew:** 80-150
 
@@ -17194,7 +17196,7 @@ Assign one arc to each mount at installation. Unless specified, assign mounts in
 
 **Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
 
-A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. A hit still deals full damage, including MR and Overkill. Against personnel, use the separate personal-scale procedure.
+A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
 
 Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists the band or span of bands at which it can engage.
 

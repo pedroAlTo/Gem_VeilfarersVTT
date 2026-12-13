@@ -113,13 +113,15 @@ export function crewMember(actor) {
 export function evasionSources(ship, naval, tokens) {
   const pilot = tokens.find(t => t.id === naval.crew.pilot);
   const base = Number.isInteger(ship.evasionBase) ? ship.evasionBase : ship.tier === 1 ? 16 : ship.tier >= 4 ? 8 : 12;
-  return { base, instinct: pilot?.traits?.instinct || 0, drive: DRIVES[naval.drive]?.bonus || 0, maneuver: naval.pilotEffect.evasion || 0 };
+  return { base, instinct: pilot?.traits?.instinct || 0, drive: DRIVES[naval.drive]?.bonus || 0, maneuver: (naval.pilotEffect.evasion || 0) + (naval.cover ? 2 : 0) };
 }
 export function crewEvasion(ship, naval, tokens) {
   return Object.values(evasionSources(ship,naval,tokens)).reduce((total, value) => total + value, 0);
 }
-export function applyImpact(ship, arc, raw, damageType, tags) {
-  const hit = resolveHullHit(ship, arc, raw, damageType, tags);
+export function applyImpact(ship, arc, raw, damageType, tags, combat = null, pierceRegen = false) {
+  const hit = resolveHullHit(ship, arc, raw, damageType, tags, combat, pierceRegen);
+  if (!pierceRegen && ship.regenerated) ship.regenerated[arc]=Math.max(0,(ship.regenerated[arc]||0)-hit.spent);
+  if (hit.line) combat.lineHits = (combat.lineHits ?? 0) + 1;
   ship.shieldArcs[arc] -= hit.spent;
   ship.hull -= hit.lost;
   if ((hit.spent || hit.lost) && /\bPlasma\b/i.test(tags)) {
@@ -171,6 +173,12 @@ export function publicEncounter(scene) {
   const n = withScenery(scene);
   const { version, revision, round, drive, heading, crew, spent, note } = n;
   const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
+  if (n.cover) extra.cover=true;
+  if (n.repeatMount!=null)extra.repeatMount=n.repeatMount;
+  if (n.thread && n.contacts.some(c=>c.id===n.thread.id && !c.hidden && !undetected(c))) {
+    const {id,denied,to,next}=n.thread;
+    extra.thread={id,denied,...(to?{to}:{}),...(next?{next:true}:{})};
+  }
   const pilotEffect = Object.fromEntries(['evasion', 'attack', 'exposed', 'flankId', 'flankArc', 'aim']
     .filter(key => n.pilotEffect[key] !== undefined).map(key => [key, n.pilotEffect[key]]));
   const impact = n.impact && { revision: n.impact.revision, target: n.impact.target, source: n.impact.source, arc: n.impact.arc,
@@ -244,16 +252,18 @@ const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) =
 function validPendingDamage(p) {
   if (p.tags !== undefined && !short(p.tags)) return false;
   if (p.secret !== undefined && typeof p.secret !== 'boolean') return false;
+  if (p.pierceRegen !== undefined && typeof p.pierceRegen !== 'boolean') return false;
   const d = p.dice;
   if (d === undefined) return int(p.raw, 999) && (p.breakdown === undefined || short(p.breakdown));
   return p.raw === undefined && obj(d) && short(d.weapon) && physicalDamageDice(d) &&
-    int(d.flat, 999) && int(d.rating, 3) && d.rating > 0 &&
+    (int(d.flat, 999) || (p.damageType==='neural' && int(-d.flat,100))) && int(d.rating, 3) && d.rating > 0 &&
     typeof d.critical === 'boolean' && (p.source !== 'own' || short(d.actorId));
 }
 export function validEncounter(n) {
   if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
       (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
       !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
+      (n.lineHits !== undefined && !int(n.lineHits,2)) ||
       !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
         Object.hasOwn(ARCS, p.arc) && validPendingDamage(p) && short(p.label) && (p.damageType===undefined || ['physical','void','energy','neural'].includes(p.damageType)))) ||
@@ -261,6 +271,10 @@ export function validEncounter(n) {
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   if (n.lockedBy !== undefined && !short(n.lockedBy)) return false;
+  if(n.repeatMount!==undefined && (!int(n.repeatMount,11)||n.overclock!=='Weapons'))return false;
+  if(n.cover!==undefined && typeof n.cover!=='boolean')return false;
+  if(n.thread!==undefined && (!obj(n.thread) || !short(n.thread.id) || !Object.hasOwn(ARCS,n.thread.denied) ||
+    (n.thread.to!==undefined && !Object.hasOwn(ARCS,n.thread.to)) || (n.thread.next!==undefined && typeof n.thread.next!=='boolean')))return false;
   if(n.reserve!==undefined && (!Array.isArray(n.reserve)||n.reserve.length>64))return false;
   const all=[...n.contacts,...(n.reserve||[])];
   if(new Set(all.map(c=>c?.id)).size!==all.length)return false;
@@ -283,7 +297,7 @@ export function validEncounter(n) {
     }
     const s = c.privateShip;
     if (s === undefined) return true; // players receive only the contact
-    return obj(s) && validThresholds(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
+    return obj(s) && (s.lineHits === undefined || int(s.lineHits,2)) && validThresholds(s) && int(s.maxHull,10000) && int(s.hull,s.maxHull) && int(s.evasion,100) && int(s.heat,10000) && int(s.heatCap,10000) &&
       int(s.mountRating,3) && s.mountRating > 0 && obj(s.shieldArcs) && int(s.shieldArcs.maxPerArc,100) &&
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
       Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&

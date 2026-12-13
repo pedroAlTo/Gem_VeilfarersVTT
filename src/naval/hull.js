@@ -1,4 +1,5 @@
 import { penetrationFor, thresholdLoss } from '../rulesEngine.js';
+import { shipById } from './shipCatalog.js';
 
 // Damage type is a sheet property, independent of the beam or projectile used by the renderer.
 export function navalType(tags = '') {
@@ -24,8 +25,8 @@ export function recoverArcs(arcs, plasmaArcs = {}) {
 
 // The preview and the applied hit use the same calculation. Shield slots absorb
 // raw points. They cannot also reduce the severity after the thresholds.
-export function resolveHullHit(ship, arc, raw, damageType = 'physical', tags = '') {
-  const slots = ship.shieldArcs[arc];
+export function resolveHullHit(ship, arc, raw, damageType = 'physical', tags = '', combat = null, pierceRegen = false) {
+  const slots = Math.max(0,ship.shieldArcs[arc] - (pierceRegen ? ship.regenerated?.[arc] ?? 0 : 0));
   const { major = 6, severe = 12 } = ship;
   const bypass = /\bShield-Bypass\b/i.test(tags);
   const pierce = /\bShield-Piercing\b/i.test(tags);
@@ -38,8 +39,12 @@ export function resolveHullHit(ship, arc, raw, damageType = 'physical', tags = '
   const penetration = penetrationFor(damageType);
   const effectiveMajor = Math.max(1, major - penetration);
   const effectiveSevere = Math.max(1, severe - penetration);
-  const loss = thresholdLoss(toHull, effectiveMajor, effectiveSevere);
-  const severity = ['Blocked','Minor','Major','Severe'][loss] ?? 'Overkill +' + (loss - 3);
-  return { absorbed, spent: strip + absorbed, toHull, effectiveMajor, effectiveSevere,
+  const baseLoss = thresholdLoss(toHull, effectiveMajor, effectiveSevere);
+  const severity = ['Blocked','Minor','Major','Severe'][baseLoss] ?? 'Overkill +' + (baseLoss - 3);
+  // One reduction per impact, after all Overkill. A preview never spends a charge.
+  const armor = Number((ship.tier ?? shipById(ship.catalogId)?.tier) === 4 && baseLoss > 0);
+  const line = Number(!!combat && armor && baseLoss > armor && ship.catalogId === 'heavy-cruiser' && (combat.lineHits ?? 0) < 2);
+  const loss = baseLoss - armor - line;
+  return { absorbed, spent: strip + absorbed, toHull, effectiveMajor, effectiveSevere, armor, line,
     severity, loss, lost: Math.min(ship.hull, loss) };
 }

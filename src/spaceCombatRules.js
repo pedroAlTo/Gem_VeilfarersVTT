@@ -147,10 +147,10 @@ export function lockSurvivesManeuver(lockHolderBandBefore, lockHolderBandAfter, 
 }
 
 /** Daño naval final: primero Armor Slots del arco, resto al casco. Crítico declara sistema. */
-export function resolveNavalDamage({ rawDice, mountRating = 2, armorSlots = 0, major, severe, damageType, tags, isCritical = false, declaredSystem = null }) {
+export function resolveNavalDamage({ rawDice, mountRating = 2, tier, armorSlots = 0, major, severe, damageType, tags, isCritical = false, declaredSystem = null }) {
   const total = Math.max(0, Math.round(rawDice * mountRating));
   const { absorbed, toHull: leftover, loss: hullLoss, spent } = resolveHullHit(
-    { hull: Infinity, shieldArcs: { facing: armorSlots }, major, severe }, 'facing', total, damageType, tags);
+    { hull: Infinity, tier, shieldArcs: { facing: armorSlots }, major, severe }, 'facing', total, damageType, tags);
   return {
     totalDamage: total,
     absorbedByArc: absorbed, slotsSpent: spent,

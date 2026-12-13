@@ -46,7 +46,7 @@ function profile(id, ids, simple) {
 }
 function launch({h,guns},pc,old) {
   const a=h.armor;
-  return {h,pc, hull:old?(h.previousHull??h.hull):h.hull,major:h.major,severe:h.severe,
+  return {h,pc, tier:old || process.argv.includes('--pre-armor')?undefined:h.tier, hull:old?(h.previousHull??h.hull):h.hull,major:h.major,severe:h.severe,
     shieldArcs:{fore:a,port:a,starboard:a,aft:a,maxPerArc:a},plasma:{},
     mounts:guns.map((w,index)=>({w,arc:mountArc(w,index),hp:3,ready:1,guided:w.guided,jammed:false})),
     drive:3,sensors:3,heat:0,mode:0,evade:0,exposed:false,aim:false,visible:0,

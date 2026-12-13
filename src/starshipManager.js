@@ -441,11 +441,12 @@ export class StarshipManager {
     const arc = this.container.querySelector('#naval_arc').value, system = this.container.querySelector('#naval_system').value;
     const critical = this.container.querySelector('#naval_critical').checked;
     const type = this.container.querySelector('#naval_type').value;
-    const { lost: loss, spent, severity } = resolveHullHit(ship, arc, raw, type);
+    const naval = store.getActiveMap()?.naval;
+    const { lost: loss, spent, severity, armor, line } = resolveHullHit(ship, arc, raw, type, '', naval);
     const systems = { ...ship.systems };
     if (critical && loss > 0 && system in systems) systems[system] = Math.max(0, systems[system] - 1);
-    this.updateShip({ shieldArcs: { ...ship.shieldArcs, [arc]: ship.shieldArcs[arc] - spent }, hull: Math.max(0, ship.hull - loss), systems });
-    notify(`Impacto naval · ${severity} · −${loss} Hull.`);
+    this.updateShip({ shieldArcs: { ...ship.shieldArcs, [arc]: ship.shieldArcs[arc] - spent }, hull: Math.max(0, ship.hull - loss), systems }, !!line);
+    notify(`Impacto naval · ${severity}${armor?' · Blindaje −1':''}${line?' · Ship of the Line −1':''} · −${loss} Hull.`);
   }
 
   async overheat() {
@@ -483,10 +484,13 @@ export class StarshipManager {
     } catch (e) { notify(e.message, 'error'); } finally { if (button.isConnected) button.disabled = false; }
   }
 
-  updateShip(partial) {
+  updateShip(partial, spendLine = false) {
     if (store.sessionRole === 'player') { notify('La nave la gestiona el Keeper.'); return; }
     const cur = store.state.starship, updated = shipWithChanges(cur, partial);
     if (!cur.heatCheckPending && updated.heatCheckPending) notify('Heat por encima del Cap: cada sistema pierde 1 Integrity. Selecciona al piloto y resuelve Instinct DC 15.', 'error');
-    store._beforeTacticalMutation('Update starship'); store.update({ starship: updated }); network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
+    store._beforeTacticalMutation('Update starship'); const map=store.getActiveMap();
+    const maps=spendLine && map?.naval ? store.state.maps.map(m=>m.id===map.id
+      ? {...m,naval:{...m.naval,lineHits:(m.naval.lineHits??0)+1,revision:m.naval.revision+1}} : m) : null;
+    store.update({ starship: updated, ...(maps?{maps}:{}) }); network.broadcast({ type: 'STARSHIP_UPDATE', starship: updated });
   }
 }

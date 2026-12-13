@@ -25,7 +25,7 @@ const ENGINEER = {
 };
 const weaponArt = tags => /guided/i.test(tags) ? 'Seize the Moment' : /plasma|energy/i.test(tags) ? 'Shockwave' : /kinetic/i.test(tags) ? 'Disciplined Strike' : 'Physical Attack';
 // What each class action asks for besides its cost.
-export const CLASS_PARAMS = { Engineer: ['overclock'], Pilot: ['greater'] };
+export const CLASS_PARAMS = { Engineer: ['overclock'], Pilot: ['greater'], Mystic: ['vision'], Explorer: ['explore'] };
 
 // Movement is free (anyone aboard drags the ship), so the Pilot's hand keeps the maneuvers that
 // give an effect; closing or opening range is just moving the miniature.
@@ -44,7 +44,7 @@ export function weaponCards({ role, ship, contact, n }) {
   return shipWeapons(ship).map(w => {
     const check = w.ready && target ? shotRange(n || {contacts:[contact]}, 'own', contact.id, w, ship) : null;
     const legal = w.ready && (!contact || (target && !check.why));
-    return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name, art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
+    return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name+(n?.repeatMount===w.index?' · Overclock ×2':''), art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
       text: `${w.range || '—'}${w.tags ? ' · ' + w.tags : ''}${w.arc ? ' · montura ' + w.arc : ''}. Elige el arma y toca la nave enemiga: Finesse contra su Evasión; si aciertas, el daño golpea primero los Armor Slots del arco que mira hacia ti y luego el Casco.`,
       play: { order: 'fire', weapon: w.index }, rolls: true, target: true, weapon: true, check, range: w.ready ? w.arc + ' · ' + rangeLabel(w) : '', needsLock: check?.needsLock,
       ready: legal && online, why: !w.ready ? 'Completa daño y alcance en la ficha' : contact && !target ? 'Toca una nave' : !legal ? check.why + ' (' + rangeLabel(w) + ')' : online ? '' : 'Weapons fuera de servicio' });
