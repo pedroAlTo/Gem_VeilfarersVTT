@@ -1,5 +1,6 @@
 import { boundaries, headingYaw, layoutEncounter } from './layout.js';
-import { bandLabel, MODEL_TYPES, isProp, sideOf } from './encounter.js';
+import { distanceLabel } from './formation.js';
+import { MODEL_TYPES, isProp, sideOf } from './encounter.js';
 import { translate } from '../i18n.js';
 // Drawn on the canvas, out of reach of the page's translation layer.
 const say = text => translate(text) ?? text;
@@ -104,7 +105,7 @@ export function createMap2D(root, onPick) {
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       ctx.globalAlpha=c.stealth?.4:1;
-      marker(points.get(c.id),c.name+' · '+bandLabel(c.band)+(c.locked?' · SENSOR LOCK':''),
+      marker(points.get(c.id),c.name+' · '+distanceLabel(n,'own',c.id)+(c.locked?' · SENSOR LOCK':''),
         shipContact?SIDE_TONES[sideOf(c)]:TONES[c.kind]||'#b9aeb4',c.pinned?null:c.id,-(c.pose?.yaw ?? Math.PI+.22),shipContact?MODEL_TYPES[c.model]?.fallback || 'corvette':c.kind,false,isProp(c)&&Number.isFinite(c.size)?c.size:1);
     }
     ctx.globalAlpha=1;

@@ -42,6 +42,197 @@ async function table() {
   return {store, tokens, id, current, command, run};
 }
 
+test('alcances navales en el mapa y la autoridad: 100 m, 5, 50, 500 y 5.000 km incluida la altura',async()=>{
+  const {store,current,run}=await table();
+  const {weaponCards}=await import('../src/naval/stationCards.js');
+  const ids=['boarding-torpedo','plasma','slug','light-railgun','missile-pod','kurogane-m90'];
+  store.state.starship.weapons=ids.map(id=>({id}));
+  const probe=(x,z=0)=>{
+    const n=current(), contact=n.contacts[0];
+    n.pose={x:0,y:0,z:0,yaw:0};
+    contact.pose={x,y:0,z,yaw:0};
+    contact.locked=true;
+    return weaponCards({role:'gunner',ship:store.state.starship,contact,n}).filter(c=>c.ready).map(c=>ids[c.play.weapon]);
+  };
+  assert.deepEqual(probe(2.6),['boarding-torpedo']);
+  assert.throws(()=>run('fire',{station:'gunner',weapon:1}),/alcance/);
+  assert.ok(run('fire',{station:'gunner',weapon:0,faces:[5,5]}).navalHit);
+  assert.deepEqual(probe(2.60001),['plasma','slug','kurogane-m90']);
+  assert.deepEqual(probe(6.2),['plasma','slug','kurogane-m90']);
+  assert.deepEqual(probe(6.2,.1),['slug','light-railgun']);
+  assert.deepEqual(probe(10),['slug','light-railgun']);
+  assert.deepEqual(probe(10.01),['light-railgun','missile-pod']);
+  assert.deepEqual(probe(14.2),['light-railgun','missile-pod']);
+  assert.deepEqual(probe(14.21),['missile-pod']);
+  assert.deepEqual(probe(18),['missile-pod']);
+  assert.deepEqual(probe(18,.01),[]);
+  assert.throws(()=>run('fire',{station:'gunner',weapon:4,faces:[4,4]}),/alcance/);
+  assert.throws(()=>run('act',{station:'sensors',faces:[4,4]}),/alcance/);
+  assert.equal(current().pending.length,1);
+});
+
+test('Extreme requiere guía y Sensor Lock de la propia nave, con desventaja para Long-Range',async()=>{
+  const {store,current,run}=await table();
+  const {weaponCards}=await import('../src/naval/stationCards.js');
+  store.state.starship.weapons=[{id:'capital-missile'},{id:'light-railgun'},{id:'light-railgun',tags:'Guided'}];
+  const target=()=>current().contacts[0];
+  target().band='Extreme';
+  const cards=()=>weaponCards({role:'gunner',n:current(),ship:store.state.starship,contact:target()});
+  assert.equal(cards()[0].needsLock,true);
+  assert.throws(()=>run('fire',{station:'gunner',weapon:0,faces:[9,9]}),/Sensor Lock/);
+  const lock=run('sensorLock',{station:'gunner',faces:[4,4]});
+  assert.equal(lock.dc,25);
+  assert.ok(target().locked);
+  assert.deepEqual(cards().map(c=>c.ready),[true,false,true]);
+  assert.throws(()=>run('fire',{station:'gunner',weapon:1}),/guiada/);
+  const shot=run('fire',{station:'gunner',weapon:2,faces:[9,10,5]});
+  assert.equal(shot.advVal,0);
+  assert.equal(shot.disadvVal,0);
+  assert.equal(target().locked,false);
+  assert.equal(cards()[0].ready,false);
+  run('act',{station:'sensors',faces:[8,8]});
+  const guided=run('fire',{station:'gunner',weapon:0,faces:[9,10,5]});
+  assert.equal(guided.advVal,5);
+  assert.equal(target().locked,false);
+  const contactId=run('addProp',{prop:'voidKraken'}).contactId;
+  assert.throws(()=>run('act',{station:'sensors',contactId,faces:[8,8]}),/nave activa/);
+});
+
+test('el Keeper mide entre sus dos naves y no usa la fijación de la tripulación',async()=>{
+  const {current,run}=await table();
+  const {keeperCards}=await import('../src/naval/stationCards.js');
+  const targetId=run('addFighter',{}).contactId;
+  const source=()=>current().contacts.find(c=>c.id==='skarrh');
+  const target=()=>current().contacts.find(c=>c.id===targetId);
+  source().privateShip.weapons=['missile-pod'];
+  source().pose={x:0,y:0,z:0,yaw:0};
+  target().pose={x:15,y:0,z:1,yaw:0};
+  target().locked=true;
+  const card=()=>keeperCards({n:current(),contact:source(),targetId}).find(c=>c.weapon);
+  const shoot=()=>run('enemyFire',{targetId,weapon:'missile-pod',faces:[19,2]});
+  assert.ok(card().needsLock);
+  assert.throws(shoot,/Sensor Lock/);
+  const lock=run('sensorLock',{targetId,faces:[5,5]});
+  assert.equal(lock.dc,25);
+  assert.equal(target().locked,false);
+  assert.equal(target().lockedBy,'skarrh');
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===targetId).lockedBy,undefined);
+  assert.ok(card().ready && validEncounter(current()));
+  assert.equal(shoot().advVal,2);
+  assert.throws(shoot,/Sensor Lock/);
+  run('sensorLock',{targetId,faces:[5,5]});
+  run('enemyMove',{contactId:targetId,move:'evade',faces:[20]});
+  assert.equal(target().lockedBy,undefined);
+  assert.throws(shoot,/Sensor Lock/);
+  target().pose.z=12;
+  assert.ok(!card().ready);
+  assert.throws(shoot,/alcance/);
+});
+
+test('impacto remoto: el artillero entrega las caras una sola vez, sin cambiar el arma ni el multiplicador', async t => {
+  const {store, current, command, run, tokens} = await table();
+  store.sessionRole='host'; store.state.isHosting=true;
+  const host=new NetworkManager({stateStore:store});
+  t.after(()=>clearTimeout(host.syncTimer));
+  host.room='NAVAL';
+  const messages=[];
+  for(const token of tokens.slice(0,2)){
+    const peer=token.name;
+    host.members.set(peer,{id:token.ownerId});
+    host.connections.set(peer,{peer,open:true,send:m=>messages.push(m)});
+  }
+  const submit=async (action,peer='Saber')=>{
+    const requestId='order-'+messages.length;
+    await host.handleIncomingMessage(host.envelope({type:'ACTION',action,requestId}),peer);
+    return messages.find(m=>m.type==='ACTION_RESULT' && m.requestId===requestId);
+  };
+  store.state.starship.mountRating=2;
+  const shot=await submit(command('fire',{station:'gunner',weapon:1,faces:[11,10],damage3D:true}));
+  assert.equal(shot.result.navalHit,true);
+  assert.equal(shot.result.navalDamage,undefined);
+  const {id,qty,sides}=shot.result.damageThrow;
+  assert.deepEqual([qty,sides],[2,8]);
+  assert.ok(validEncounter(current()));
+  assert.equal(current().pending[0].raw,undefined);
+  assert.throws(()=>run('applyDamage',{pendingId:id,raw:55}),/faltan los dados/);
+  assert.equal(host.snapshotFor('Saber').maps[0].naval.pending,undefined);
+  const reply={type:'NAVAL_STATION',order:'rollDamage',actorId:tokens[1].id,mapId:store.state.activeMapId,pendingId:id,
+    faces:[7,6],raw:777,rating:3,targetId:'own'};
+  assert.ok((await submit({...reply,actorId:tokens[0].id},'Maren')).error);
+  run('edit',{contactId:'own',patch:{mountRating:1}});
+  const {navalDamage:d}=(await submit(reply)).result;
+  assert.deepEqual(d.values,[7,6]);
+  assert.equal(d.raw,26);
+  assert.equal(d.target,'Crimson Skarrh');
+  assert.equal(current().pending[0].raw,d.raw);
+  assert.ok((await submit(reply)).error);
+  const logs=store.state.logs.filter(row=>row.type==='DAMAGE');
+  assert.equal(logs.length,1);
+  assert.equal(logs[0].sender,store.state.starship.name);
+  assert.ok(logs[0].details.includes(d.breakdown));
+  assert.match(logs[0].calc.join(' '),/2d8 \[7, 6\] = 13.*Mount Rating ×2.*26/);
+  run('applyDamage',{pendingId:id,raw:27,arc:'fore'});
+  const guest=host.snapshotFor('Saber');
+  assert.match(guest.logs.find(row=>row.type==='DAMAGE').details,/26 → 27/);
+  assert.doesNotMatch(JSON.stringify(guest.logs),/Casco|absorbidos|Evasión|privateShip/);
+  assert.ok(store.state.logs.some(row=>row.visibility==='keeper' && /6 absorbidos · −4 Casco/.test(row.title)));
+  assert.equal(current().pending.length,0);
+});
+
+test('un fallo no tira daño y un crítico de la tripulación duplica dados, sin duplicar la parte fija', async () => {
+  const {store,command,current,run}=await table();
+  store.state.starship.weapons=[{name:'Rail',damage:'2d6+3',range:'Standard'}];
+  store.state.starship.mountRating=2;
+  const fire=faces=>run('fire',{station:'gunner',weapon:0,faces,damage3D:true});
+  const miss=fire([1,2]);
+  assert.equal(miss.navalHit,false);
+  assert.equal(miss.damageThrow,undefined);
+  assert.equal(miss.navalDamage,undefined);
+  assert.equal(store.state.logs.filter(l=>l.type==='DAMAGE').length,0);
+  const shot=fire([6,6]);
+  assert.equal(shot.damageThrow.qty,4);
+  const pendingId=shot.damageThrow.id;
+  const action=command('rollDamage',{station:'gunner',pendingId,faces:[2,6,4,7]});
+  let rolled=0;
+  const {navalDamage:d}=resolveNavalAction(store,action,null,sides=>{assert.equal(sides,6);return ++rolled;});
+  assert.deepEqual(d.values,[1,2,3,4]);
+  assert.equal(d.raw,26);
+  assert.match(d.rule,/dados dobles/);
+  assert.equal(current().pending[0].raw,26);
+  run('cancelDamage',{pendingId});
+  assert.equal(current().contacts[0].privateShip.hull,22);
+  assert.match(store.state.logs[0].title,/Daño cancelado/);
+  assert.match(store.state.logs[0].details,/26 descartados/);
+});
+
+test('crítico enemigo, tiro secreto y recuperación del daño de una criatura sin 3D',async()=>{
+  const {store,current,run,command}=await table();
+  const shot=run('enemyFire',{weapon:'missile',faces:[20],damage3D:true,visibility:'keeper'});
+  assert.equal(shot.damageThrow,undefined);
+  const d=shot.navalDamage;
+  assert.equal(d.secret,true);
+  assert.deepEqual(d.values,[6,6,6]);
+  assert.equal(d.raw,38);
+  assert.match(d.rule,/daño máximo/);
+  assert.equal(d.attacker,'Crimson Skarrh');
+  assert.equal(d.target,store.state.starship.name);
+  run('applyDamage',{pendingId:d.id,raw:2,arc:'port'});
+  const visible=store.state.logs.filter(l=>l.visibility!=='keeper');
+  assert.ok(!visible.some(l=>l.type==='DAMAGE'));
+  assert.doesNotMatch(publicEncounter(current()).note,/38|20|absorbid/);
+  assert.ok(store.state.logs.some(l=>l.type==='DAMAGE' && l.sender==='Crimson Skarrh' && /2 absorbidos · −0 Casco/.test(l.title)));
+  const contactId=run('addProp',{prop:'voidKraken'}).contactId;
+  current().contacts.find(c=>c.id===contactId).band='Standard';
+  const {damageThrow}=run('faunaFire',{contactId,weapon:'tentacle',faces:[19],damage3D:true});
+  assert.deepEqual([damageThrow.qty,damageThrow.sides],[2,10]);
+  assert.doesNotThrow(()=>validateCampaign(store.serializeCampaign()));
+  const recovered=resolveNavalAction(store,command('rollDamage',{pendingId:damageThrow.id}),null,()=>4);
+  assert.equal(recovered.navalDamage.raw,14);
+  assert.equal(recovered.navalDamage.secret,false);
+  assert.ok(store.state.logs[0].details.includes('2d10 [4, 4] + 6 = 14'));
+  assert.equal(current().pending[0].raw,14);
+});
+
 test('la tripulación dispara al Kraken y el Keeper aplica sus umbrales sin publicar sus HP',async()=>{
   const {store,command,current,run}=await table();
   const contactId=run('addProp',{prop:'voidKraken'}).contactId;

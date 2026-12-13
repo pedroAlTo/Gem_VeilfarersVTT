@@ -1,14 +1,14 @@
 import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
-import { flightPoses } from './formation.js';
+import { flightPoses, distanceLabel } from './formation.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, bandLabel, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
+import { ARCS, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
@@ -159,8 +159,14 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     if (gone || driftTimer !== undefined) return;
     driftTimer=setTimeout(()=>{ driftTimer=undefined; invalidate(); }, 40);
   }
-  function render() {
+  // A shared frame clock keeps the disc and the arcs in step, even with
+  // a stationary camera. Cap the step after tab suspension or shader setup.
+  let starTime=0,previousFrame;
+  function render(now) {
     frame=0;if(gone || !data) return;
+    const elapsed=Math.min(250,now-(previousFrame??now));
+    previousFrame=now;
+    starTime+=elapsed*.001*(reducedMotion?.matches ? .25 : 1);
     if (boomStarted !== null) animateBoom();
     if (shots.active && shots.tick()) invalidate();
     const moving = flight.tick();
@@ -250,10 +256,13 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
           energy.onAfterRender=()=>{if(!reducedMotion?.matches)driftFrame();};
         }
         if(c.kind==='star'){
-          const surface=m.getObjectByName('photosphere');
-          const time=surface.material.uniforms.time;
-          surface.onBeforeRender=()=>{if(!reducedMotion?.matches)time.value=performance.now()*.001;};
-          surface.onAfterRender=()=>{if(!reducedMotion?.matches)driftFrame();};
+          // Either part can be in view at the edge of the frame.
+          for(const name of ['photosphere','prominences']){
+            const part=m.getObjectByName(name);
+            const time=part.material.uniforms.time;
+            part.onBeforeRender=()=>{time.value=starTime;};
+            part.onAfterRender=driftFrame;
+          }
         }
       }
       if(isWreck(c.kind))setWreckEnergy(m,c.residualEnergy!==false);
@@ -270,7 +279,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       // Scene elements (beacons, debris, destroyed ships, asteroids) have no shields or arcs; only the Keeper moves them.
       const beacon = c.kind !== 'ship';
       const lift = c.kind==='beacon'?LIFT.beacon:LIFT[c.kind]?LIFT[c.kind]*k:shell?shell[1]*k+.32:radius+.32;
-      const copy=c.name+(c.id===next.target?' · '+bandLabel(c.band):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
+      const copy=c.name+(c.id===next.target?' · '+distanceLabel(next.n,'own',c.id):'')+(c.locked?' · SENSOR LOCK':'')+(c.stealth?(c.detected?' · SIGILO':' · SIGILO · NO DETECTADA'):''), tone=beacon?(c.kind==='beacon'?'neutral':'wreck'):{ally:'friendly',neutral:'neutral',hostile:'hostile'}[sideOf(c)];
       // The belt's name rides on its ring, not on its centre (where a ship usually sits).
       // A pinned element's name is plain text: no click on it either.
       const pick=c.pinned?null:c.id;

@@ -59,6 +59,52 @@ test('naval roster keeps the prepared weapon and edge when picking a target', as
   assert.equal(find('.nv-sidebar'),null);
 });
 
+test('el segundo toque encadena ataque y daño 3D, y deja los dos resultados en el overlay',async t=>{
+  const naval=createEncounter([], 'scene');
+  naval.contacts[0].band='Engagement';
+  const starship={...naval.contacts[0].privateShip,name:'Test ship'};
+  const store={state:{starship,tokens:[],userRole:'keeper'},getActiveMap:()=>({id:'scene',naval}),subscribe:()=>()=>{}};
+  const calls=[], rolls=[], cards=[];
+  window.veilDiceRoller={
+    attackToDamagePause:0, rollVisibility:()=> 'keeper',
+    roll3D:async groups=>{rolls.push(groups);return groups[0].role==='Damage'?[6,3]:[18];},
+    announceRoll:(card,opts)=>cards.push({card,opts})
+  };
+  const screen=mountNavalScreen(document.querySelector('main'),store,{async requestAction(action){
+    calls.push(action);
+    if(action.order==='enemyFire')return {
+      keeperD20:true,d20:18,hopeVal:18,total:18,navalHit:true,navalOutcome:'Impacto',
+      damageThrow:{id:'dmg',weapon:'Pulse',qty:2,sides:6}
+    };
+    return {navalDamage:{id:'dmg',attacker:'Crimson Skarrh',target:'Test ship',weapon:'Pulse',
+      formula:'2d6',sides:6,values:action.faces,breakdown:'(2d6 [6, 3]) ×2 = 18',raw:18,secret:true}};
+  }});
+  t.after(()=>{screen.dispose();delete window.veilDiceRoller;});
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  await tick();
+  const find=s=>document.querySelector(s);
+  window.dispatchEvent(new CustomEvent('veil:naval-select',{detail:{id:'skarrh'}}));
+  find('.nv-sel [data-nav="arm"]').click();
+  find('[data-nav="edge"][data-value="normal"]').click();
+  find('.nv-map').pick('own');
+  assert.equal(calls.length,0);
+  find('.nv-map').pick('own');
+  await tick();
+  assert.deepEqual(rolls.map(r=>r[0].role),['Attack','Damage']);
+  assert.deepEqual(rolls[1],[{qty:2,sides:6,role:'Damage',theme:'vfDamage'}]);
+  assert.equal(calls[0].damage3D,true);
+  assert.equal(calls[0].visibility,'keeper');
+  assert.equal(calls[1].order,'rollDamage');
+  assert.equal(calls[1].pendingId,'dmg');
+  assert.deepEqual(calls[1].faces,[6,3]);
+  assert.equal(cards.length,2);
+  assert.equal(cards[0].card.outcome,'IMPACTO');
+  assert.deepEqual(cards[1].opts,{rolled3D:true,secret:true});
+  assert.match(cards[1].card.skill,/Daño → Test ship/);
+  assert.equal(cards[1].card.total,18);
+  assert.deepEqual(cards[1].card.rolls.map(r=>r.value),[6,3]);
+});
+
 test('solo el Keeper edita la nave de la tripulación y el mapa refleja un cambio aislado de modelo',async t=>{
   const naval=createEncounter([], 'scene');
   let refresh;

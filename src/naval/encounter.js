@@ -1,5 +1,6 @@
 import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
 import { publicFlight, validFlight } from './pose.js';
+import { physicalDamageDice } from './damage.js';
 import { fighterProfile } from './fighterProfile.js';
 import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES, defaultSheetFor, validMountRating } from './shipCatalog.js';
 
@@ -27,8 +28,24 @@ export const maneuverDC = (n, move, underFire = false) =>
 // Ship weapons for enemy mounts: every weapon of the books with dice damage (Corebook ch. 17,
 // Rust & Steel ch. 13), keyed by catalog id. The first four ids are those the encounter used before.
 const dice = text => { const m = /^\s*(\d{1,2})\s*d\s*(\d{1,2})\s*(?:\+\s*(\d{1,3}))?\s*$/i.exec(String(text || '')); return m && { qty: +m[1], sides: +m[2], flat: +(m[3] || 0) }; };
+// Corebook 17 and Rust & Steel 13. Printed spans include both ends. Adjacent
+// is a real band (index zero), but ordinary guns start at Engagement.
+function weaponLimits(range, min, tags) {
+  const printed = BANDS.indexOf(range);
+  let minBand = printed === 0 ? 0 : BANDS.indexOf(min || 'Engagement');
+  let maxBand = printed;
+  const longRange = /\bLong-Range\b/i.test(tags);
+  const guided = /\bGuided\b/i.test(tags);
+  if (longRange) {
+    minBand = Math.min(minBand, BANDS.indexOf('Long'));
+    maxBand = BANDS.indexOf('Extreme');
+  }
+  if (/\bEngagement-Only\b/i.test(tags)) maxBand = Math.min(maxBand, BANDS.indexOf('Engagement'));
+  return { minBand, maxBand, longRange, guided };
+}
+
 export const WEAPONS = Object.fromEntries(SHIP_WEAPONS.filter(w => dice(w.damage)).map(w =>
-  [w.id, { name: w.name, ...dice(w.damage), maxBand: BANDS.indexOf(w.range), minBand: Math.max(1, BANDS.indexOf(w.min)), family: w.family }]));
+  [w.id, { name: w.name, ...dice(w.damage), ...weaponLimits(w.range, w.min, w.tags), family: w.family }]));
 export const FRIENDLY_WEAPONS = ['plasma', 'slug'];
 const lower = value => String(value || '').trim().toLowerCase();
 // How a shot looks on the 3D table (user request): a laser is a steady beam that lingers and
@@ -56,14 +73,25 @@ export function shipWeapons(ship) {
     const dice = parseDamage(row.damage) || parseDamage(book?.damage);
     const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.range;
     const name = String(row.name || '').trim() || 'Arma ' + (index + 1);
-    return { index, name, arc: row.arc || '', tags: row.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
-      ...(dice && band ? { ...dice, maxBand: BANDS.indexOf(band), minBand: Math.max(1, BANDS.indexOf(book?.min)) } : {}), ready: !!(dice && band) };
+    return { index, name, arc: row.arc || '', tags: row.tags || book?.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
+      ...(dice && band ? { ...dice, ...weaponLimits(band, book?.min, [book?.tags, row.tags].join(' ')) } : {}), ready: !!(dice && band) };
   });
 }
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
 export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
-export const inRange = (weapon, band) => BANDS.indexOf(band) >= (weapon.minBand || 1) && BANDS.indexOf(band) <= weapon.maxBand;
+export function rangeIssue(weapon, band, locked = false) {
+  const index = BANDS.indexOf(band);
+  if (index < (weapon.minBand ?? 1) || index > weapon.maxBand) return 'Fuera de alcance';
+  if (band !== 'Extreme') return '';
+  if (!weapon.guided) return 'Extreme requiere un arma guiada';
+  return locked ? '' : 'Falta Sensor Lock';
+}
+export const inRange = (weapon, band, locked) => !rangeIssue(weapon, band, locked);
+export function rangeLabel(weapon) {
+  const min = BANDS[weapon.minBand], max = BANDS[weapon.maxBand];
+  return min === max ? max : `${min}–${max}`;
+}
 export const bandLabel = band => `${BAND_KM[BANDS.indexOf(band)]?.toLocaleString('es-ES')} km · ${band}`;
 // A cloaked ship (stealth) that nobody has detected yet: the Keeper sees it with its cloak, the
 // players do not see it at all. Once detected (a sensor sweep beats its concealment, a Lux power
@@ -209,16 +237,26 @@ export function materializeScenery(n) {
 const short = x => typeof x === 'string' && x.length <= 200;
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 const record = (x, accept) => obj(x) && Object.entries(x).every(([key, value]) => accept(key, value));
+// Old saves already have a raw total. A new hit can also be waiting for its physical dice.
+function validPendingDamage(p) {
+  if (p.secret !== undefined && typeof p.secret !== 'boolean') return false;
+  const d = p.dice;
+  if (d === undefined) return int(p.raw, 999) && (p.breakdown === undefined || short(p.breakdown));
+  return p.raw === undefined && obj(d) && short(d.weapon) && physicalDamageDice(d) &&
+    int(d.flat, 999) && int(d.rating, 3) && d.rating > 0 &&
+    typeof d.critical === 'boolean' && (p.source !== 'own' || short(d.actorId));
+}
 export function validEncounter(n) {
   if (!obj(n) || !validFlight(n) || n.version !== 1 || !int(n.revision, Number.MAX_SAFE_INTEGER) || !int(n.round, Number.MAX_SAFE_INTEGER) || n.round < 1 ||
       (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
       !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
       !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
-        Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label) && (p.damageType===undefined || ['physical','void','energy','neural'].includes(p.damageType)))) ||
+        Object.hasOwn(ARCS, p.arc) && validPendingDamage(p) && short(p.label) && (p.damageType===undefined || ['physical','void','energy','neural'].includes(p.damageType)))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
+  if (n.lockedBy !== undefined && !short(n.lockedBy)) return false;
   if(n.reserve!==undefined && (!Array.isArray(n.reserve)||n.reserve.length>64))return false;
   const all=[...n.contacts,...(n.reserve||[])];
   if(new Set(all.map(c=>c?.id)).size!==all.length)return false;
@@ -228,6 +266,7 @@ export function validEncounter(n) {
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return all.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
+        (c.lockedBy !== undefined && (c.kind !== 'ship' || !short(c.lockedBy))) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
         !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||

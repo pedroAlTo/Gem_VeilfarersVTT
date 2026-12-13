@@ -201,7 +201,7 @@
     - El cálculo está en `aiming()` de `screen.js` y se pasa a la vista como `aimed: { from, id, weapon, inRange }`. El dibujo está en `map3d.js` (retícula y línea, que siguen a la nave en cada fotograma) y en `map2d.js`. El servidor recibe `edge` ('normal'|'advantage'|'disadvantage', validado en `shotEdge` de `actions.js`). Se suma a las ventajas de reglas (Sensor Lock, Flanqueo, arco expuesto) y a la Desventaja por Casco ≤ 2, y Ventaja y Desventaja se anulan. El d6 se tira en 3D con su papel (Advantage/Disadvantage).
   - **Quién dispara:** el Artillero. **Si no hay Artillero sentado, dispara cualquier tripulante** (decisión tomada para que la mesa nunca se quede sin ataque; el usuario puede cambiarla). El DC (Evasión enemiga) no se muestra; el banner dice IMPACTO o FALLO.
   - **Naves del Keeper.** La misma secuencia permite disparar sobre la tripulación, otras naves y criaturas. El d20 y el d6 cuando corresponde siguen en el mapa y el impacto va a la ventana de daño.
-  - **Las tiradas usan el overlay de la mesa 2D:** dados 3D y después el banner de resultado (`announceRoll`), que también se emite al resto de la mesa. Antes la escena naval tiraba los dados sin cerrar con el banner.
+  - **Overlay de la mesa 2D.** Se anuncia el ataque y, si impacta, el daño en otra tarjeta. El Keeper decide después si lo aplica, ajusta o cancela.
   - **A Casco 0 la nave enemiga explota** (bola de fuego, onda y chispas) y **deja «Chatarra de …»**: un marcador fijo que los jugadores no mueven (el Keeper sí), no se pilota y no es objetivo. Se descartan sus daños pendientes. Pasa igual si el Keeper baja su Casco a 0 desde la ficha. El Keeper puede ocultarla o retirarla. La nave de la tripulación a 0 no explota: queda Dying, como hasta ahora.
   - **Mazos pequeños en lugar del panel de cartas:** una pila por puesto (las cartas que no apuntan a nadie: motor, maniobras, Ingeniería, Dados de mando, clase). Al pasar el ratón se abre el abanico; un clic juega la carta. Solo las cartas con opciones (arco a reforzar, sistema, costado…) abren una ventanita.
 - **Actuar cuando se quiera (decisión del usuario):** no hay bloqueo de «Spotlight usado» ni de «Anuncia el motor». El Keeper reparte el Spotlight como en la mesa 2D y puede actuar en medio. Cada acción paga su propio coste al usarse (Calor, Stress, Hope); no hay Calor extra por repetir.
@@ -279,7 +279,7 @@
     - La cabecera dice «NAVE HOSTIL / ALIADA / NEUTRAL». El color sigue al bando en la ficha, en las etiquetas 3D y en el mapa 2D (rojo, cian, arena).
     - Al quedar en chatarra, la nave pierde el bando.
   - **Naves del Keeper:** `enemyFire` acepta `targetId`. Sin él dispara a la nave de la tripulación, como antes. Con él, a cualquier otra nave activa y no oculta, nunca a sí misma.
-    - El alcance se mide entre las dos naves con `bandBetween` (`formation.js`): la tripulación usa la banda de cada contacto; dos contactos miden la mesa entre ellos.
+    - El alcance se mide entre tirador y objetivo con `bandBetween` (`formation.js`), incluida la altura. Solo se usa la banda guardada para miniaturas que aún no tienen posición en la mesa.
     - Contra otro contacto se tira contra su Evasión, en el arco que mira hacia el tirador. No se aplica el +2 de «Visible» ni el arco expuesto de la tripulación.
     - El daño pasa por la ventana del Keeper como siempre (`queueDamage` con `target` = id del contacto).
   - **Objetivo de la nave del Keeper.** Se marca en el mapa o en la flota y se mide desde el atacante.
@@ -356,9 +356,23 @@
 - Void Leviathan sigue el encuentro 25. El exterior es inmune. El núcleo usa el Core Organism de Rust & Steel 12.7. El Keeper puede exponerlo o resolver Swallow Whole contra la tripulación. El reloj de escape se muestra en el mapa. El ácido y Psychic Song se procesan al cambiar de ronda. El Keeper puede resolver Veil Wake, Silence the Song y Navigate the Wake desde Poderes.
 - Adaptaciones de mesa. Far se trata como alcance hasta Standard. El Keeper interpreta el terreno difícil, la oscuridad de Ink Cloud y los objetivos narrativos. Veil Wake se resuelve en la ficha y conserva el movimiento libre.
 
+### Daño naval y registro
+
+- `src/naval/screen.js` espera el resultado del ataque antes de tirar daño con `roll3D`. Un fallo termina ahí. Un impacto muestra dos tarjetas con `announceRoll`, separadas con la pausa de 2D. La tarjeta de daño identifica la nave, el objetivo, el arma, las caras, el modificador, el MR y el total bruto. Los críticos de tripulación duplican dados y los del Keeper los maximizan. El fijo se suma una vez antes de multiplicar.
+- `src/naval/actions.js` y `damage.js` guardan la montura y el objetivo al impactar. `rollDamage` acepta una sola respuesta del atacante para el identificador de ese impacto aunque otra nave se mueva mientras caen los dados. La mesa valida las caras y genera los valores si el 3D está apagado o falla. Las partidas anteriores conservan sus pendientes. Tras 12 segundos sin respuesta del jugador, el Keeper puede usar **Resolver sin 3D**.
+- `networkManager.js` deja el anuncio del ataque a la pantalla naval. `public/assets/3d-dice/vf-dice3d.js` distingue el impacto del daño incluso con dos totales iguales. El registro `DAMAGE` conserva la tirada en **Ver cálculo** y otra entrada al aplicar, ajustar o cancelar. Los escudos, Hull y HP de los contactos siguen siendo privados, y una tirada secreta queda con el Keeper.
+
+### Alcance de las armas
+
+- Se aplican el capítulo 17 del Corebook 12.7 y las propiedades navales del capítulo 13 de Rust & Steel 12.7. `encounter.js`, `formation.js` y `stationCards.js` comparten los límites con la validación en `actions.js`. Las fichas y los mapas 2D y 3D muestran la separación real cuando hay posiciones. Los límites superiores de cada banda son inclusivos, a 100 m, 5 km, 50 km, 500 km y 5.000 km.
+- Boarding Torpedo permite Adjacent. Se respetan los mínimos impresos y Engagement-Only. En Extreme hace falta un arma que alcance esa banda, guía y Sensor Lock de la propia nave. Long-Range da desventaja en Extreme y se cancela con la ventaja de la fijación. Para armas con texto contradictorio se aplican las propiedades explícitas. Se mantiene la regla del Corebook sin penalización automática en Standard.
+- El botón de Sensor Lock aparece al apuntar en Extreme si falta la fijación y se dispone de Sensores, Artillería o una nave del Keeper con sensores operativos. Las criaturas no admiten fijación. Se gasta con el disparo, incluso si falla. La maniobra evasiva y la avería del Sensor Array pueden romperla. Más allá de 5.000 km se bloquea el disparo.
+
 ### Estrellas
 
-- `src/naval/ships/stellar.js` sustituye los rayos largos por un halo corto. Los arcos de plasma crecen y se disipan en el borde y las células de la fotosfera cambian lentamente de forma y brillo. Se mantiene la luz puntual. `map3d.js` reutiliza el temporizador de la escena cuando la estrella está visible y respeta el movimiento reducido.
+- `src/naval/ships/stellar.js` sustituye los rayos largos por un halo corto. La superficie gira, las células se desplazan y el brillo local varía. Los arcos del borde crecen, se curvan y se repliegan en ciclos independientes, con plasma recorriendo cada filamento. Se mantiene la luz puntual.
+- **Corrección del 13 de diciembre.** Antes los arcos tardaban unos 16 segundos y con movimiento reducido la estrella se congelaba. Ahora `map3d.js` mantiene un reloj común para superficie y arcos mientras cualquiera de ellos se vea, incluso con la cámara quieta. Con movimiento reducido avanza al 25 %. El cambio de preferencia no reinicia la animación.
+- **Regresión.** `npm run test:stars` usa Playwright y el mapa 3D real. Compara los píxeles de la superficie y de la zona de arcos por separado en las cuatro estrellas, con movimiento normal y reducido. Se comprobó también la reproducción de un vídeo capturado en Chrome desde el mapa.
 
 ### Energía residual de las naves destruidas
 
@@ -369,5 +383,7 @@
 
 ### Verificación
 
-- `npm test` con 769 pruebas correctas y `npm run build` completado. Comprobaciones de navegador con `npm run test:visual` y `npm run test:i18n`.
-- En Chrome local se probaron el cambio de modelo y los propulsores de la corbeta, el roster, el bloqueo de disparos fuera de alcance, el segundo toque para tripulación y Kraken, las cuatro estrellas y el cambio de energía en los tres tipos de pecio. La vista de jugador se comprobó cambiando de rol en local. Queda sin probar una partida en dos dispositivos conectados.
+- `npm test` con 776 pruebas correctas. `npm run build` completado con el aviso de tamaño de los paquetes. Pasan `npm run test:visual`, `npm run test:i18n` y `npm run test:stars`.
+- En Chrome local se probaron el cambio de modelo y los propulsores de la corbeta, el roster, el bloqueo de disparos fuera de alcance, el segundo toque para tripulación y Kraken, las cuatro estrellas y el cambio de energía en los tres tipos de pecio. La vista de jugador se comprobó cambiando de rol en local.
+- `tests/naval-encounter.test.js` y `tests/naval-sidebar.test.js` cubren las distancias límite, objetivos de distintas naves, Sensor Lock, disparos fallidos, críticos, caras inválidas, recuperación, respuestas repetidas, datos privados y ajustes del Keeper. En Chrome se comprobó el daño físico con dos d8 y la lectura del mismo total en la ventana del Keeper, la tarjeta y el registro. Con 3D apagado, un Missile Pod quedó bloqueado a 5.258,46 km y a 5.000 km necesitó fijación. Se forzó el éxito de la fijación para comprobar su consumo.
+- Dos contextos de Chrome con los roles reales y los mensajes de `NetworkManager` enlazados en memoria. El jugador lanzó 2d8 con 8 y 3. Ambos vieron una tarjeta de ataque y una de 22 de daño, y el mismo registro. Solo el Keeper recibió el pendiente y el desglose de escudos y Hull. Queda sin probar la conexión entre dispositivos a través del servicio de salas.

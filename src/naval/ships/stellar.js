@@ -41,17 +41,23 @@ const common=`
 const surfaceShader=common+`
   uniform float time;
   void main(){
-    // A small continuous flow per cell, attenuated at the poles. The atlas stays shared.
-    vec4 cell=texture2D(field,coord);
-    vec2 flow=vec2(sin(time*.32+cell.a*14.),cos(time*.28+cell.r*9.));
-    vec4 f=texture2D(field,coord+.0024*flow*sin(coord.y*3.141593));
-    vec2 uv=coord+vec2(f.a,f.r)*.008;
-    float granules=texture2D(field,vec2(uv.x*3.,uv.y)).b;
+    // A slow rotation carries the large regions. The low-frequency field
+    // advects the granules locally, with no displacement across the poles.
+    vec2 base=coord-vec2(time*.004,0.);
+    float latitude=sin(coord.y*3.141593);
+    vec4 cell=texture2D(field,base);
+    vec2 flow=vec2(sin(time*.82+cell.a*12.+base.y*19.),
+                   cos(time*.69+cell.a*9.+base.x*25.132741));
+    vec2 uv=base+vec2(.004,.008)*flow*latitude;
+    vec4 f=texture2D(field,uv);
+    vec2 fine=uv+vec2(f.a,f.r)*.006;
+    float granules=texture2D(field,vec2(fine.x*3.,fine.y)).b;
     float mu=clamp(dot(normalize(local),normalize(eye)),0.,1.);
     float activeRegion=smoothstep(.57,.84,f.a+.18*(f.r-.5));
     float lanes=f.g*(.08+activeRegion*.37);
     float temperature=.19+.53*f.r+.21*(f.b-.5)+.2*(granules-.5)+lanes+.18*activeRegion;
-    temperature+=.037*sin(time*.78+cell.r*12.+f.a*9.);
+    // Heat travels through the lanes instead of pulsing the entire disc.
+    temperature+=.059*sin(time*1.36+cell.r*9.+f.a*15.)*(.6+.8*f.g);
     float spots=smoothstep(.72,.81,f.a*.84+f.r*.16);
     vec3 surface=mix(cold,warm,smoothstep(.13,.5,temperature));
     surface=mix(surface,hot,smoothstep(.50,.83,temperature));
@@ -78,7 +84,7 @@ const coronaShader=`
 // Each ribbon follows a magnetic arch attached at two points on the sphere.
 // Limit emission to the limb and keep the disc free of bright marks.
 function prominences(tone,seed,time){
-  const positions=[],tangents=[],coords=[],indices=[],steps=36,count=20;
+  const positions=[],tangents=[],coords=[],indices=[],steps=48,count=23;
   for(let i=0;i<count;i++){
     const a=i*2.39996+seed,y=(i+.5)*2/count-1,r=Math.sqrt(1-y*y);
     const n=new T.Vector3(r*Math.cos(a),y,r*Math.sin(a));
@@ -98,7 +104,7 @@ function prominences(tone,seed,time){
   geometry.setAttribute('axis',new T.Float32BufferAttribute(tangents,3));
   geometry.setAttribute('path',new T.Float32BufferAttribute(coords,3));
   geometry.setIndex(indices);
-  geometry.boundingSphere=new T.Sphere(new T.Vector3(),2);
+  geometry.boundingSphere=new T.Sphere(new T.Vector3(),2.1);
   const material=new T.ShaderMaterial({
     uniforms:{time,ember:{value:new T.Color(tone.glow).lerp(new T.Color(0xff6319),.48)}},
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
@@ -109,16 +115,19 @@ function prominences(tone,seed,time){
       varying vec3 local,eye;
       void main(){
         float t=path.x, seed=path.z;
-        float cycle=time*(.39+.074*sin(seed))+seed*4.87;
+        // Different eruption periods keep the two feet anchored as each
+        // loop rises, bends outward and drains back into the surface.
+        float cycle=time*(1.09+.23*sin(seed))+seed*4.87;
         float bloom=.5-.5*cos(cycle);
         float angle=3.141593*t;
         float arch=sin(angle);
-        float ripple=sin(angle*5.+seed-time*1.5)*.006+sin(angle*11.+time)*.003;
-        float width=path.y*.058;
-        float h=(.065+.16*bloom+.048*sin(seed*3.)+width+ripple)*arch;
-        float foot=(.16+.047*cos(seed)+width)*cos(angle);
-        float lean=arch*(.047*sin(cycle)+.046*cos(seed*1.6));
-        local=position*(1.576+h)+axis*(foot+lean)+cross(position,axis)*(.042*sin(2.*angle)*arch);
+        float ripple=.012*sin(5.*angle+seed-time*3.1)+.004*sin(11.*angle+time*2.7);
+        float width=path.y*(.057+.02*arch);
+        float h=(.052+(.23+.047*sin(seed*3.))*bloom+width+ripple)*arch;
+        float foot=(.17+.048*cos(seed)+width)*cos(angle);
+        float lean=arch*(.072*sin(cycle)+.046*cos(seed*1.6));
+        float twist=.054*arch*sin(2.*angle+cycle);
+        local=position*(1.576+h)+axis*(foot+lean)+cross(position,axis)*twist;
         vec4 view=modelViewMatrix*vec4(local,1.);
         eye=(isOrthographic?vec3(0.,0.,1.):-view.xyz)*mat3(modelViewMatrix);
         float opening=abs(dot(normalize(eye),cross(position,axis)));
@@ -133,11 +142,16 @@ function prominences(tone,seed,time){
       void main(){
         vec3 ray=normalize(eye);
         float limb=smoothstep(1.598,1.607,length(local-ray*dot(local,ray)));
-        float strand=arc.y+.09*sin(arc.x*26.-time*2.);
-        float flame=exp(-strand*strand*10.)+.42*exp(-strand*strand*3.);
-        float flow=.8+.2*sin(arc.x*15.-time*2.6);
-        vec3 tint=mix(ember,vec3(1.,.73,.34),flame*.36);
-        gl_FragColor=vec4(tint,limb*arc.z*flame*flow*.77);
+        // Hot knots run along the magnetic loop. A fainter second filament
+        // peels away from the core at the crest and rejoins it at the base.
+        float wave=arc.x*12.-time*5.2;
+        float knot=pow(.5+.5*cos(wave),3.);
+        float strand=arc.y+.13*sin(wave*1.75);
+        float fork=strand-.45*sin(arc.x*3.141593)*sin(wave*.55);
+        float flame=(.48+.5*knot)*exp(-strand*strand*13.)
+                   +.32*exp(-fork*fork*24.)+.25*exp(-strand*strand*3.);
+        vec3 tint=mix(ember,vec3(1.,.79,.45),.18+.58*knot);
+        gl_FragColor=vec4(tint,limb*arc.z*min(flame,.96));
         #include <colorspace_fragment>
       }`
   });

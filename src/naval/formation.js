@@ -1,4 +1,4 @@
-import { BANDS, BAND_KM } from './encounter.js';
+import { BANDS, BAND_KM, rangeIssue } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
 import { distance, poseAt, validPose, worldPoint } from './pose.js';
 import { scenePositionForBand } from '../spaceCombatRules.js';
@@ -89,12 +89,40 @@ export function arcFacing(n, targetId, sourceId) {
   return ['fore','starboard','aft','port'][index];
 }
 
-// The range band between any two ships of the scene (v2.74: every ship fires at every other). The
-// crew's ship keeps each contact's own band; two contacts measure the table between them.
-export function bandBetween(n, aId, bId) {
-  if (aId === bId) return BANDS[0];
+// Until a miniature has a pose, its saved band is authoritative. Once placed,
+// use the actual 3D separation, including height, just like the ruler.
+function separation(n, aId, bId) {
+  if (aId === bId) return 0;
   const other = aId === 'own' ? bId : bId === 'own' ? aId : null;
-  if (other) return n.contacts.find(c => c.id === other)?.band ?? null;
+  if (other) {
+    const c = n.contacts.find(c => c.id === other);
+    return c?.pose && n.pose ? distance(c.pose, n.pose) : radii[BANDS.indexOf(c?.band)];
+  }
   const poses = flightPoses(n), a = poses.get(aId), b = poses.get(bId);
-  return a && b ? bandAt(distance(a, b)) : null;
+  return a && b ? distance(a, b) : null;
+}
+
+export function bandBetween(n, aId, bId) {
+  const length = separation(n, aId, bId);
+  return length == null || length > boundaries.at(-1) ? null : bandAt(length);
+}
+
+export function distanceLabel(n, aId, bId, showLimit = true) {
+  const length = separation(n, aId, bId);
+  if (length == null) return '';
+  const km = rangeKm(length);
+  const value = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString('es-ES', { maximumFractionDigits: 2 })} km`;
+  if (length > boundaries.at(-1)) return showLimit ? value + ' · Fuera de alcance' : value;
+  return value + ' · ' + bandAt(length);
+}
+
+// A lock belongs to the firing ship. Another ship never gets its bonus.
+export function shotRange(n, source, target, weapon) {
+  const band = bandBetween(n, source, target);
+  const victim = target === 'own' ? n : n.contacts.find(c => c.id === target);
+  const ship = target === 'own' || victim?.kind === 'ship';
+  const locked = ship && (source === 'own' ? !!victim?.locked : victim?.lockedBy === source);
+  const needsLock = band === 'Extreme' && weapon.guided && weapon.maxBand === 4 && !locked;
+  const why = needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked);
+  return { band, locked, why, needsLock: needsLock && ship, disadvantage: band === 'Extreme' && weapon.longRange };
 }

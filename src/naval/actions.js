@@ -4,8 +4,12 @@ import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
-import { arcFacing, bandBetween, freezePositions } from './formation.js';
+import { rollCalc } from '../logCalc.js';
+import { rollVeilfarersCheck } from '../rulesEngine.js';
+import { validFaces } from '../tableDice.js';
+import { queueHit, finishHit, logNavalDamage } from './damage.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
+import { arcFacing, bandBetween, freezePositions, shotRange } from './formation.js';
 import { weaponById, shipById, SHIP_MODELS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -34,18 +38,24 @@ function announceDrive(n, ship, mode) {
   return 'Motor ' + mode + (DRIVES[mode].heat ? ' · +' + DRIVES[mode].heat + ' Calor' : '');
 }
 const driveBonus = n => DRIVES[n.drive]?.bonus || 0;
-// A hit waits for the Keeper (as with tokens on the 2D table): the damage window shows what the
-// shields absorb and the Hull lost, and the Keeper adjusts, applies or cancels it.
-function queueDamage(n, entry) {
-  n.pending = [...(n.pending || []), { id: 'dmg-' + (n.revision + 1) + '-' + (n.pending?.length || 0), ...entry }].slice(-12);
+// Locks belong to one target and one source. Evasion uses their separation,
+// even when both miniatures belong to the Keeper.
+function evadeLock(n, target, move, instinct = 0) {
+  if ((!target.locked && !target.lockedBy) || !['open','evade','disengage'].includes(move)) return '';
+  const band = bandBetween(n, target.lockedBy || 'own', target === n ? 'own' : target.id);
+  if (['Adjacent','Engagement'].includes(band)) return '';
+  let note = '';
+  if (band === 'Standard') {
+    const escape = rollVeilfarersCheck({traitName: 'Instinct', traitMod: instinct, dc: 15});
+    note = ` · Instinct ${escape.total} / DC 15`;
+    if (!escape.isCritical && escape.total < 15) return note + ' · mantiene Sensor Lock';
+  }
+  if (target !== n) target.locked = false;
+  delete target.lockedBy;
+  return note + ' · rompe Sensor Lock';
 }
-function rollDamage(weapon, rating, critical, npc, randomDie) {
-  const qty = weapon.qty * (critical && !npc ? 2 : 1);
-  let sum = weapon.flat;
-  for (let i = 0; i < qty; i++) sum += critical && npc ? weapon.sides : randomDie(weapon.sides);
-  return sum * rating;
-}
-function pilotTurn({ n, ship, contact, action, check }) {
+
+function pilotTurn({ n, ship, contact, action, check, actor }) {
   demand(has(MOVES, action.move) && has(ARCS, action.arc), 'Elige una maniobra y su arco.');
   const move = MOVES[action.move];
   if (action.move === 'flank') demand(activeShip(contact), 'Elige la nave que flanqueas.');
@@ -62,7 +72,7 @@ function pilotTurn({ n, ship, contact, action, check }) {
     if (action.move === 'broadside') n.pilotEffect.exposed = action.arc;
     if (action.move === 'flank') { n.pilotEffect.flankId = contact.id; n.pilotEffect.flankArc = action.arc; }
     if (result.isCritical) n.pilotEffect.aim = true;
-    message += ' · éxito';
+    message += ' · éxito' + evadeLock(n, n, action.move, actor.traits?.instinct);
   } else if (result.dominance === 'Fear') {
     heat(ship, 1);
     if (n.drive === 'Overdrive') {
@@ -134,18 +144,39 @@ function engineerTurn({ n, ship, action, check, actor }) {
   else message += ' · sigue fuera de servicio';
   return { result, message };
 }
+function sensorLock({ n, ship, contact, action, check }) {
+  const keeperShot = action.type === 'NAVAL_KEEPER';
+  const source = keeperShot ? contact : n;
+  const target = keeperShot ? (action.targetId === 'own' ? n : n.contacts.find(c => c.id === action.targetId)) : contact;
+  if (keeperShot) demand(contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave activa.');
+  else demand(action.station === 'sensors' || GUNNERS.includes(action.station), 'Requiere Sensores o Artillería.');
+  demand(target !== source && (target === n ? ship.hull > 0 : target?.kind === 'ship' && activeShip(target)), 'Elige una nave activa como objetivo.');
+  demand((keeperShot ? source.privateShip : ship).systems['Sensor Array'] > 0, 'El Sensor Array está fuera de servicio.');
+  const band = bandBetween(n, keeperShot ? contact.id : 'own', target === n ? 'own' : target.id);
+  demand(band, 'Fuera de alcance de los sensores.');
+  const dc = sensorDC(band);
+  // Knowledge without modifiers. A ship has no personal path payout.
+  const result = keeperShot ? rollVeilfarersCheck({
+    actorName: contact.name, traitName: 'Knowledge', dc,
+    ...(validFaces(action.faces, 2, 12) ? { forcedHope: action.faces[0], forcedFear: action.faces[1] } : {})
+  }) : check('knowledge', dc, 0);
+  if (keeperShot) result.pathPayout = '';
+  const success = result.isCritical || result.total >= dc;
+  if (success) {
+    if (target !== n) target.locked = !keeperShot;
+    if (keeperShot) target.lockedBy = source.id;
+    else delete target.lockedBy;
+  }
+  const name = target === n ? ship.name : target.name;
+  return { result, message: name + (success ? ' · Sensor Lock' : ' · sin fijación') };
+}
+
 function crewTurn(ctx) {
-  const { n, ship, contact, action, check, randomDie } = ctx;
+  const { contact, action } = ctx;
   if (action.station === 'engineer') return engineerTurn(ctx);
   if (action.station === 'pilot') return pilotTurn(ctx);
   demand(activeShip(contact), 'Elige una nave activa como objetivo.');
-  if (action.station === 'sensors') {
-    demand(ship.systems['Sensor Array'] > 0, 'El Sensor Array está fuera de servicio.');
-    const dc = sensorDC(contact.band);
-    const result = check('knowledge', dc, 0);
-    if (result.isCritical || result.total >= dc) contact.locked = true;
-    return { result, message: contact.name + (contact.locked ? ' · Sensor Lock' : ' · sin fijación') };
-  }
+  if (action.station === 'sensors') return sensorLock(ctx);
   return fireTurn(ctx);
 }
 // Who may fire the ship's weapons: the Gunners; with no Gunner seated, any crew member doubles
@@ -154,7 +185,7 @@ export const canFire = (n, station) => GUNNERS.includes(station) || (Object.hasO
 // The basic attack: pick a weapon, touch the enemy, roll Finesse against its Evasion; a hit
 // rolls the damage and hands it to the Keeper's damage window.
 function fireTurn(ctx) {
-  const { n, ship, contact, action, check, randomDie } = ctx;
+  const { n, ship, contact, action, check } = ctx;
   demand(activeShip(contact), 'Elige una nave activa como objetivo.');
   demand(canFire(n, action.station), 'Dispara el Artillero de la nave.');
   const weapon = shipWeapons(ship)[action.weapon];
@@ -162,12 +193,13 @@ function fireTurn(ctx) {
   demand(ship.systems.Weapons > 0, 'El sistema de armas está fuera de servicio.');
   demand(canDamage(contact),'El exterior absorbe los impactos. Accede al núcleo.');
   const target = defenseOf(contact);
-  demand(inRange(weapon, contact.band), 'Arma fuera de alcance.');
+  const range = shotRange(n, 'own', contact.id, weapon);
+  demand(!range.why, range.why);
   // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
   const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
   const arc = flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own');
   const edge = shotEdge(action.edge);
-  const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, contact.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, edge === 'disadvantage');
+  const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, range.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, range.disadvantage || edge === 'disadvantage');
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
@@ -176,9 +208,9 @@ function fireTurn(ctx) {
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
-    const raw = rollDamage(weapon, ship.mountRating, result.isCritical, false, randomDie);
-    queueDamage(n, { source: 'own', target: contact.id, arc, raw, damageType:hitType(weaponFx(weapon)), label: weapon.name + (result.isCritical ? ' · crítico' : '') });
-    return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño en ' + ARCS[arc] + ' · pendiente del Keeper' };
+    const label = weapon.name + (result.isCritical ? ' · crítico' : '');
+    return { result, message, hit: { weapon, rating: ship.mountRating, damageType: hitType(weaponFx(weapon)), label },
+      privateNote: contact.name + ' · ' + label + (isFauna(contact) ? '' : ' · ' + ARCS[arc]) + ' · pendiente del Keeper' };
   }
   return { result, message };
 }
@@ -236,7 +268,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand((n.reserve?.length||0)<64,'La reserva de esta escena está llena.');
     demand(!n.pending?.some(e=>e.source===contact.id||e.target===contact.id),'Resuelve primero el daño pendiente.');
     freezePositions(n,false);
-    contact.locked=false;
+    contact.locked=false; delete contact.lockedBy;
     (n.reserve ||= []).push(contact);
     n.contacts=n.contacts.filter(c=>c!==contact);
     if(n.pilotEffect.flankId===contact.id){delete n.pilotEffect.flankId;delete n.pilotEffect.flankArc;}
@@ -326,6 +358,12 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     contact.size = isProp(contact) ? roundScale(action.size) : action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
+  if (action.order === 'sensorLock') {
+    const turn = sensorLock({ n, ship, contact, action });
+    contact.roundSpotlight = roundKeyOf(store.getActiveMap());
+    delete contact.roundOut;
+    return turn;
+  }
   if (action.order === 'faunaPower') return faunaPower({store,n,ship,contact,action,randomDie});
   if (action.order === 'edit') return editShip({ n, ship, contact, action });
   if (action.order === 'applyDamage' || action.order === 'cancelDamage') return settleDamage({ n, ship, action });
@@ -346,15 +384,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     const dc = maneuverDC(n, action.move);
     const result = rollAdversaryCheck({ actorName: contact.name, traitName: MOVES[action.move].name, dc, modifier: 1, ...keeperDice(action.faces) });
     const success = result.isCritical || result.total >= dc;
-    // An evasive maneuver sheds the crew's pending Sensor Lock on that ship.
-    if (success && contact.locked && ['open', 'evade', 'disengage'].includes(action.move)) {
-      if (['Long','Extreme'].includes(contact.band)) contact.locked = false;
-      else if (contact.band === 'Standard') {
-        const escape = rollAdversaryCheck({ actorName: contact.name, dc: 15 });
-        if (escape.isCritical || escape.total >= 15) contact.locked = false;
-      }
-    }
-    return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
+    const escape = success ? evadeLock(n, contact, action.move) : '';
+    return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + escape };
   }
   const species=FAUNA[contact.kind];
   if(creature){
@@ -370,12 +401,15 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   const other = targetId === 'own' ? null : n.contacts.find(c => c.id === targetId);
   demand(targetId==='own' ? ship.hull>0 : activeShip(other), 'Elige una nave activa como objetivo.');
   demand(canDamage(other),'El exterior absorbe los impactos. Accede al núcleo.');
-  const distance=bandBetween(n,contact.id,targetId);
-  demand(creature?tentacleRange(distance):inRange(weapon,distance),'Montura fuera de alcance.');
+  const range = creature ? null : shotRange(n, contact.id, targetId, weapon);
+  if (creature) demand(tentacleRange(bandBetween(n, contact.id, targetId)), 'Montura fuera de alcance.');
+  else demand(!range.why, range.why === 'Fuera de alcance' ? 'Montura fuera de alcance.' : range.why);
   const arc = arcFacing(n, targetId, contact.id);
   const defense = other ? defenseOf(other).evasion : crewEvasion(ship,n,store.state.tokens);
   const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:0)+(!other && ship.visible ? 2 : 0),
-    hasAdvantage: (!other && n.pilotEffect.exposed === arc) || edge === 'advantage', hasDisadvantage: edge === 'disadvantage', ...keeperDice(action.faces) });
+    hasAdvantage: range?.locked || (!other && n.pilotEffect.exposed === arc) || edge === 'advantage',
+    hasDisadvantage: range?.disadvantage || edge === 'disadvantage', ...keeperDice(action.faces) });
+  if (range?.locked) delete (other || n).lockedBy;
   if(!creature)enemy.firedThisRound = true;
   const fx = creature ? (species.type==='void'?'plasma':'kinetic') : weaponFx(weaponById(action.weapon) || weapon);
   const against = other ? ' → ' + other.name : '';
@@ -384,31 +418,39 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     return { result, message: contact.name + against + ' · disparo fallido' };
   }
   n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx };
-  const raw = rollDamage(weapon,creature?1:enemy.mountRating,result.isCritical,true,randomDie);
-  queueDamage(n, { source: contact.id, target: targetId, arc, raw, damageType:creature?species.type:hitType(fx), label: contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
-  return { result, message: contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño' };
+  const label = contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '');
+  const message = contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño';
+  return { result, message, hit: { weapon, rating: creature ? 1 : enemy.mountRating, damageType: creature ? species.type : hitType(fx), label } };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
 function settleDamage({ n, ship, action }) {
   const entry = (n.pending || []).find(p => p.id === action.pendingId);
-  demand(entry, 'Ese daño ya se resolvió.');
+  demand(entry && !entry.dice, 'Ese daño ya se resolvió o faltan los dados.');
   n.pending = n.pending.filter(p => p !== entry);
   const own = entry.target === 'own', contact = !own && n.contacts.find(c => c.id === entry.target);
   const name = own ? ship.name : contact?.name || 'Nave';
-  if (action.order === 'cancelDamage') return { message: 'Daño cancelado · ' + name, privateNote: entry.label + ' · cancelado' };
-  const target = own ? ship : contact?.privateShip;
+  const sender = entry.source === 'own' ? ship.name : n.contacts.find(c => c.id === entry.source)?.name || 'Keeper';
+  const decision = { sender, secret: !!entry.secret || !!contact?.hidden || undetected(contact) };
+  if (action.order === 'cancelDamage') {
+    return { ...decision, message: 'Daño cancelado · ' + name, details: `${entry.label} · ${entry.raw} descartados` };
+  }
   const raw = action.raw === undefined ? entry.raw : action.raw;
   demand(int(raw, 999), 'Daño inválido.');
-  if(livingFauna(contact))return hurtFauna(n,contact,raw,entry.damageType);
+  const amount = raw === entry.raw ? `${raw} de daño bruto` : `Ajuste del Keeper ${entry.raw} → ${raw}`;
+  decision.details = `${entry.label} · ${amount}`;
+  if (livingFauna(contact)) return { ...decision, ...hurtFauna(n, contact, raw, entry.damageType) };
+  const target = own ? ship : contact?.privateShip;
   demand(target, 'La nave ya no está en la escena.');
   const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
+  const before = target.hull;
   const hit = applyImpact(target, arc, raw);
-  const detail = ARCS[arc] + ' · ' + hit.absorbed + ' absorbidos · −' + hit.lost + ' Casco';
-  if (own) return { message: 'Impacto en ' + detail };
-  if (target.hull === 0) return { message: wreck(n, contact), privateNote: entry.label + ' · ' + raw + ' en ' + detail };
+  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco`;
+  if (own) return { ...decision, message: `Daño aplicado · ${name} · ${detail}` };
+  const privateNote = `${name} · ${raw} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
+  if (target.hull === 0) return { ...decision, message: wreck(n, contact), privateNote };
   if (hit.lost > 0) contact.visibleDamage = true;
-  return { message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote: entry.label + ' · ' + raw + ' en ' + detail + ' · Casco ' + target.hull + '/' + target.maxHull };
+  return { ...decision, message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote };
 }
 
 // At 0 Hull an enemy explodes and leaves space debris where it was: a fixed marker that can't be
@@ -416,6 +458,7 @@ function settleDamage({ n, ship, action }) {
 export function wreck(n, contact) {
   const name = contact.name;
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
+  delete contact.lockedBy;
   Object.assign(contact, { kind: 'wreck', look: validLook('wreck',contact.model) ? contact.model : 'corvette', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
   for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected', 'side']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
@@ -556,11 +599,30 @@ function editShip({ n, ship, contact, action }) {
 // Commands carry the scene and its last seen revision. An old click or a retry cannot spend a second Spotlight.
 export function resolveNavalAction(store, action, resolveCheck, randomDie = die) {
   const map = store.getActiveMap(), current = map?.naval;
-  demand(current && map.id === action.mapId && current.revision === action.revision && current.round === action.round, 'La escena o la ronda ha cambiado. Revisa la orden.');
+  demand(current && map.id === action.mapId && (action.order === 'rollDamage' || current.revision === action.revision && current.round === action.round), 'La escena o la ronda ha cambiado. Revisa la orden.');
   demand(store.sessionRole !== 'player' && !store.state.roomPaused, 'La sala está en pausa.');
   const n = materializeScenery(structuredClone(current)), ship = structuredClone(store.state.starship);
   ship.systems ||= { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 };
   const contact = n.contacts.find(c => c.id === action.contactId);
+  // Other ships can act while the physical dice settle. Only the matching outstanding
+  // hit can finish, exactly once, even if the scene revision has advanced.
+  if (action.order === 'rollDamage') {
+    const entry = n.pending?.find(p => p.id === action.pendingId);
+    demand(entry?.dice, 'Ese daño ya se resolvió.');
+    if (action.type === 'NAVAL_KEEPER') demand(keeper(store), 'Solo el Keeper puede recuperar la tirada.');
+    else {
+      demand(entry.source === 'own' && entry.dice.actorId === action.actorId, 'Ese disparo pertenece a otro tripulante.');
+      if (store.sessionRole === 'local' && !keeper(store)) demand(store.canEditToken(action.actorId), 'Elige tu personaje asignado.');
+    }
+    const navalDamage = finishHit(n, ship, entry, action.faces, randomDie);
+    n.revision++;
+    store._beforeTacticalMutation('Daño naval');
+    store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m) });
+    logNavalDamage(store, navalDamage);
+    return { navalDamage, navalOutcome: `Daño · ${navalDamage.target} · ${navalDamage.raw}` };
+  }
+  const secret = action.visibility === 'keeper' && keeper(store) ||
+    action.type === 'NAVAL_KEEPER' && (contact?.hidden || undetected(contact)) && ['enemyFire','faunaFire','sensorLock'].includes(action.order);
   let turn;
   if (action.type === 'NAVAL_KEEPER') {
     demand(keeper(store), 'Solo el Keeper puede dar esa orden.');
@@ -579,19 +641,21 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
       let commandDie = 0;
       if (action.command === true) { demand(n.commandDice > 0, 'No quedan dados de mando.'); n.commandDice--; commandDie = randomDie(6); }
       let rolled = false;
+      const scanning = action.order === 'sensorLock' || (action.order === 'act' && action.station === 'sensors');
       const check = (traitId, dc, customMod = 0, advantage = false, concealDC = false, disadvantage = false) => {
         rolled = true;
         const faces = action.faces;
         const valid = Array.isArray(faces) && (faces.length === 2 || faces.length === 3) &&
           faces.every((v,i) => Number.isInteger(v) && v >= 1 && v <= (i < 2 ? 12 : 6));
-        return resolveCheck({ type: 'CHECK', actorId: actor.id, options: { traitId, dc, customMod: customMod + commandDie, hasAdvantage: !!advantage,
-          hasDisadvantage: ship.hull <= 2 || disadvantage || (action.station==='sensors' && n.contacts.some(c=>c.escape!=null)), criticalChoice: 'resolve',
-          ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: action.station === 'sensors' });
+        return resolveCheck({ type: 'CHECK', actorId: actor.id, ...(secret ? { visibility: 'keeper' } : {}), options: { traitId, dc, customMod: customMod + commandDie, hasAdvantage: !!advantage,
+          hasDisadvantage: ship.hull <= 2 || disadvantage || (scanning && n.contacts.some(c=>c.escape!=null)), criticalChoice: 'resolve',
+          ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: scanning });
       };
       const ctx = { n, ship, contact, action, check, randomDie, actor };
       if (action.order === 'class') turn = classTurn(ctx);
       else if (action.order === 'command') { demand(action.station === 'captain', 'Solo el Capitán reparte dados de mando.'); turn = captainTurn(ctx); }
       else if (action.order === 'fire') turn = fireTurn(ctx);
+      else if (action.order === 'sensorLock') turn = sensorLock(ctx);
       else {
         demand(action.station !== 'captain' && (action.station === 'engineer' || action.order === 'act'), 'Orden de puesto desconocida.');
         turn = crewTurn(ctx);
@@ -603,18 +667,32 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
     }
   }
   if (ship.systems['Sensor Array'] === 0) n.contacts.forEach(c => { c.locked = false; });
+  for (const target of [n, ...n.contacts]) {
+    if (!target.lockedBy) continue;
+    const source = n.contacts.find(c => c.id === target.lockedBy);
+    if (!source?.privateShip?.systems['Sensor Array'] || target.hidden || undetected(target) || (target !== n && target.kind !== 'ship')) delete target.lockedBy;
+  }
   const roll = turn.result;
+  const damage = turn.hit ? queueHit(n, ship, action, turn, secret, randomDie) : null;
   // An attack keeps the enemy's Evasion hidden.
-  const attack = action.type === 'NAVAL_STATION' ? GUNNERS.includes(action.station) || action.order === 'fire' : ['enemyFire','faunaFire'].includes(action.order);
+  const attack = ['fire','enemyFire','faunaFire'].includes(action.order) || (action.order === 'act' && GUNNERS.includes(action.station));
   const comparison = roll && !attack ? ' / DC ' + roll.dc : '';
-  n.note = turn.message + (roll ? ' · ' + roll.total + comparison : '');
+  const privateRoll = !!(secret || turn.secret);
+  const rollNote = roll ? (attack ? ' · Ataque ' : ' · ') + roll.total + comparison : '';
+  n.note = privateRoll ? 'Acción del Keeper' : turn.message + rollNote;
   n.revision++;
   store._beforeTacticalMutation('Combate espacial');
   store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
   if (turn.tokenPatch) store.updateToken(action.actorId, turn.tokenPatch);
-  store.addLog({ sender: ship.name, type: 'NAVAL', title: turn.message, details: '' });
+  const keeperCheck = roll && action.type === 'NAVAL_KEEPER';
+  const shooter = keeperCheck ? contact?.name || ship.name : ship.name;
+  store.addLog({ sender: turn.sender || shooter, type: turn.sender ? 'DAMAGE' : 'NAVAL',
+    ...(privateRoll ? { visibility: 'keeper' } : {}), title: turn.message,
+    details: turn.details || (keeperCheck ? roll.traitName + ' · ' + roll.total : ''),
+    ...(keeperCheck ? { calc: rollCalc({ ...roll, concealDC: attack }) } : {}) });
   if (turn.privateNote) store.addLog({ sender: 'Keeper', type: 'NAVAL', visibility: 'keeper', title: turn.privateNote, details: '' });
-  const result = { ...turn.result, navalOutcome: turn.message };
+  if (damage?.navalDamage) logNavalDamage(store, damage.navalDamage);
+  const result = { ...turn.result, ...damage, navalOutcome: turn.message, ...(privateRoll ? { visibility: 'keeper' } : {}) };
   if (turn.contactId) result.contactId = turn.contactId;
   // The table's roll banner says whether it came off without giving away an attack's Evasion.
   if (roll && Number.isFinite(roll.dc)) result.navalHit = !!roll.isCritical || roll.total >= roll.dc;
