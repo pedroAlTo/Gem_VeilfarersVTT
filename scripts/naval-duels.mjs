@@ -1,5 +1,6 @@
 // Run from the repository root with node scripts/naval-duels.mjs [--json].
 // Scenario analysis, not a change to the live VTT. Assumptions in HANDOVER.md.
+import { pathToFileURL } from 'node:url';
 import { covers, mountArc, tierPenalty } from '../src/naval/mountRules.js';
 import assert from 'node:assert/strict';
 import { shipById, SHIP_CATALOG, SHIP_WEAPONS, familiesFor, BANDS } from '../src/naval/shipCatalog.js';
@@ -264,77 +265,82 @@ function simulate(id,a,b,cfg={},n=trials) {
   }
   return rows;
 }
-// Stratify the hull sweep by opponent. Unarmed ships participate as targets.
-if(process.argv.includes('--scan')){
-  const rows=[];
-  for(const keep of [75,80,85,90,95,100]){
-    for(const h of SHIP_CATALOG) for(const b of standard){
-      const [r]=simulate('scan',h.id,b,{keep,scan:true},500);
-      rows.push({...r,keep,tier:h.tier,hull:Math.round(h.legacyHull*keep/100),major:h.major,severe:h.severe});
+// The cinema study uses the same checks, heat, damage and mount state as the duels.
+export { profile, launch, check, warm, pilot, engineer, volley };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Stratify the hull sweep by opponent. Unarmed ships participate as targets.
+  if(process.argv.includes('--scan')){
+    const rows=[];
+    for(const keep of [75,80,85,90,95,100]){
+      for(const h of SHIP_CATALOG) for(const b of standard){
+        const [r]=simulate('scan',h.id,b,{keep,scan:true},500);
+        rows.push({...r,keep,tier:h.tier,hull:Math.round(h.legacyHull*keep/100),major:h.major,severe:h.severe});
+      }
+    }
+    console.log(JSON.stringify(rows));
+    process.exitCode=0;
+  } else {
+  const results=[];
+  function add(...args){results.push(...simulate(...args));}
+  for(const a of standard)for(const b of standard){
+    if(a!==b)add('tiers',a,b);
+  }
+  for(const b of SHIP_CATALOG.filter(h=>h.mr===3 && h.id!==cruiser))add('capital',corvette,b.id);
+  for(const [id,cfg] of Object.entries({
+    original:{simple:true,a:['slug'],b:['mass-driver'],initiative:'pc'},
+    preserved:{keep:75},concentrated:{concentrated:true},port:{facing:'port'},aft:{facing:'aft'},
+    single:{npcLimit:1},two:{npcLimit:2},oneGunner:{crew:1},
+    playerFirst:{initiative:'pc'},enemyFirst:{initiative:'npc'},
+    noPilot:{noPilot:true},overdrive:{overdrive:true},flank:{flank:true},enemyFlank:{npcFlank:true},
+    npcThree:{npcLimit:3,concentrated:true},
+    noHeat:{noHeat:true},noRepair:{noRepair:true},
+    long:{start:3,prefer:2},light:{a:['plasma','slug'],prefer:1},
+    mixed:{b:['mass-driver','plasma-cannon','medium-slug','missile']},
+    equalGuns:{b:['plasma-cannon','medium-slug','plasma-cannon','medium-slug']},
+    rail:{b:Array(4).fill('mass-driver')},spinal:{b:['disintegration-beam','mass-driver']},
+    missiles:{b:Array(4).fill('capital-missile')},duellist:{a:['heavy-missile','heavy-missile']},
+    attrition:{a:['light-autocannon','light-autocannon'],b:Array(4).fill('light-autocannon')},
+  }))add(id,corvette,cruiser,cfg);
+  for(const id of ['core-frigate','core-dreadnought','volkov-devastator-dreadnought']){
+    add('preserved',corvette,id,{keep:75});
+    add('two',corvette,id,{npcLimit:2});
+  }
+  // Sensitivity only. Leave both catalog files and the opponent untouched.
+  for(const hp of [19,20,22]){
+    for(const id of ['core-frigate',cruiser,'core-dreadnought']){
+      add('trial-'+hp,corvette,id,{testHull:hp});
     }
   }
-  console.log(JSON.stringify(rows));
-  process.exitCode=0;
-} else {
-const results=[];
-function add(...args){results.push(...simulate(...args));}
-for(const a of standard)for(const b of standard){
-  if(a!==b)add('tiers',a,b);
-}
-for(const b of SHIP_CATALOG.filter(h=>h.mr===3 && h.id!==cruiser))add('capital',corvette,b.id);
-for(const [id,cfg] of Object.entries({
-  original:{simple:true,a:['slug'],b:['mass-driver'],initiative:'pc'},
-  preserved:{keep:75},concentrated:{concentrated:true},port:{facing:'port'},aft:{facing:'aft'},
-  single:{npcLimit:1},two:{npcLimit:2},oneGunner:{crew:1},
-  playerFirst:{initiative:'pc'},enemyFirst:{initiative:'npc'},
-  noPilot:{noPilot:true},overdrive:{overdrive:true},flank:{flank:true},enemyFlank:{npcFlank:true},
-  npcThree:{npcLimit:3,concentrated:true},
-  noHeat:{noHeat:true},noRepair:{noRepair:true},
-  long:{start:3,prefer:2},light:{a:['plasma','slug'],prefer:1},
-  mixed:{b:['mass-driver','plasma-cannon','medium-slug','missile']},
-  equalGuns:{b:['plasma-cannon','medium-slug','plasma-cannon','medium-slug']},
-  rail:{b:Array(4).fill('mass-driver')},spinal:{b:['disintegration-beam','mass-driver']},
-  missiles:{b:Array(4).fill('capital-missile')},duellist:{a:['heavy-missile','heavy-missile']},
-  attrition:{a:['light-autocannon','light-autocannon'],b:Array(4).fill('light-autocannon')},
-}))add(id,corvette,cruiser,cfg);
-for(const id of ['core-frigate','core-dreadnought','volkov-devastator-dreadnought']){
-  add('preserved',corvette,id,{keep:75});
-  add('two',corvette,id,{npcLimit:2});
-}
-// Sensitivity only. Leave both catalog files and the opponent untouched.
-for(const hp of [19,20,22]){
-  for(const id of ['core-frigate',cruiser,'core-dreadnought']){
-    add('trial-'+hp,corvette,id,{testHull:hp});
+  for(const b of [cruiser,'core-dreadnought','core-frigate','interceptor']){
+    for(const a of [corvette,'core-courier']){
+      add('noGap',a,b,{noGap:true});
+      add('flankControl',a,b,{npcFlank:true});
+      if(b==='interceptor')add('intercept',a,b);
+    }
   }
-}
-for(const b of [cruiser,'core-dreadnought','core-frigate','interceptor']){
   for(const a of [corvette,'core-courier']){
-    add('noGap',a,b,{noGap:true});
-    add('flankControl',a,b,{npcFlank:true});
-    if(b==='interceptor')add('intercept',a,b);
+    for(const b of [cruiser,'core-frigate','core-dreadnought'])add('byWeapon',a,b,{byWeapon:true});
+    for(const escorts of [1,2,4])add('escorts-'+escorts,a,cruiser,{escorts});
   }
-}
-for(const a of [corvette,'core-courier']){
-  for(const b of [cruiser,'core-frigate','core-dreadnought'])add('byWeapon',a,b,{byWeapon:true});
-  for(const escorts of [1,2,4])add('escorts-'+escorts,a,cruiser,{escorts});
-}
-const skipped=[];
-for(const w of SHIP_WEAPONS) {
-  const weapon=weapons.get(w.id);
-  if(!weapon){skipped.push([w.id,'sin dados de daño']);continue;}
-  const start=[2,1,3,0].find(i=>inRange(weapon,BANDS[i],false));
-  if(start==null){skipped.push([w.id,'Extreme sin Guided']);continue;}
-  if(start===0){skipped.push([w.id,'abordaje']);continue;}
-  const b=[w.id,...Array(4-weapon.cost).fill('mass-driver')];
-  add('test-'+w.id,corvette,cruiser,{b,start,prefer:2},1500);
-}
-// Every weapon must be accounted for. The early knockout metric is unconditional.
-assert.equal(skipped.length+results.filter(r=>r.id.startsWith('test-') && r.rules==='ahora').length,SHIP_WEAPONS.length);
-for(const row of results){
-  assert.ok(row.zero1<=row.zero3 && row.zero3+row.win<=100.001);
-  assert.ok(row.fix<=row.repair && row.overflow<=row.cap);
-}
-if(process.argv.includes('--json'))console.log(JSON.stringify({seed,results,skipped}));
-else console.table(results.filter(r=>!r.id.startsWith('test-')).map(({id,player,keeper,rules,win,zero1,zero3,p50,overflow,repair})=>
-  ({id,player,keeper,rules,win,zero1,zero3,p50,overflow,repair})));
+  const skipped=[];
+  for(const w of SHIP_WEAPONS) {
+    const weapon=weapons.get(w.id);
+    if(!weapon){skipped.push([w.id,'sin dados de daño']);continue;}
+    const start=[2,1,3,0].find(i=>inRange(weapon,BANDS[i],false));
+    if(start==null){skipped.push([w.id,'Extreme sin Guided']);continue;}
+    if(start===0){skipped.push([w.id,'abordaje']);continue;}
+    const b=[w.id,...Array(4-weapon.cost).fill('mass-driver')];
+    add('test-'+w.id,corvette,cruiser,{b,start,prefer:2},1500);
+  }
+  // Every weapon must be accounted for. The early knockout metric is unconditional.
+  assert.equal(skipped.length+results.filter(r=>r.id.startsWith('test-') && r.rules==='ahora').length,SHIP_WEAPONS.length);
+  for(const row of results){
+    assert.ok(row.zero1<=row.zero3 && row.zero3+row.win<=100.001);
+    assert.ok(row.fix<=row.repair && row.overflow<=row.cap);
+  }
+  if(process.argv.includes('--json'))console.log(JSON.stringify({seed,results,skipped}));
+  else console.table(results.filter(r=>!r.id.startsWith('test-')).map(({id,player,keeper,rules,win,zero1,zero3,p50,overflow,repair})=>
+    ({id,player,keeper,rules,win,zero1,zero3,p50,overflow,repair})));
+  }
 }
