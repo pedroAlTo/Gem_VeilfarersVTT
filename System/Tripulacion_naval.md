@@ -30,3 +30,22 @@ De 50.000 duelos, la Corvette gana 27.944 con acciones ordinarias (55,89 %). En 
 - P representa Thread the Needle básico, que en este cruce niega proa fija pero permite torretas. M sustituye la fijación por Veil-Sight neural de 2d8 + 2 sin escudos ni multiplicador. R reserva Chrono-Gift para el segundo artillero. E sobrecarga la primera montura disponible, suma 2 Heat y sacrifica la acción de mantenimiento y 1 de integridad. S es una variante exploratoria de ventaja en los datos.
 - Se asume que los PJ adecuados tienen recursos para una intervención en esa ronda. No se simulan sesiones enteras, la gestión entre encuentros ni puntos débiles improvisados. El modelo simplifica el movimiento y el gasto de acciones. Las frecuencias miden decisiones de esta tripulación y este cruce. La diversión y el ritmo aún requieren una partida de mesa.
 - Reproducción con el paquete editorial de blindaje 12.7 y el repositorio de esta revisión. Copiar editorial/ensayo/ensayo_tripulacion.mjs a scripts/ y ejecutar `node scripts/ensayo_tripulacion.mjs`. Las dos líneas JSON corresponden a poderes.json y timing.json en esa carpeta del paquete. Los índices empiezan en cero.
+
+## Progresión de la tripulación · 13 de diciembre de 2026
+
+El ensayo anterior usa +2 fijo. Su 63,83 % corresponde solo a las crisis de ese perfil. El Corebook, capítulos 12 y 17, permite subir un mismo rasgo una vez por Tier de personaje. Un especialista puede pasar de +2 a +3 en nivel 2, +4 en nivel 5 y +5 en nivel 8. Son elecciones de avance. La Proficiency personal no incrementa el MR ni se suma al ataque naval ordinario.
+
+50.000 duelos por variante con las mismas semillas, iniciativa y naves. En cada fila se compara mejorar solo los dos artilleros y dejar el resto en +2 con especializar a toda la dotación. La última columna mantiene el disparador de poderes de la prueba anterior (Thread the Needle, Veil-Sight y Chrono-Gift en la primera oportunidad con 1–7 Hull). Las victorias se calculan sobre los 50.000 duelos completos de cada variante.
+
+| Rasgo | Aciertos de la Corvette al mejorar solo artilleros | Victorias al mejorar solo artilleros | Victorias con toda la dotación al valor indicado | Victorias con toda la dotación y poderes en crisis |
+| --- | ---: | ---: | ---: | ---: |
+| +2 | 91,60 % | 55,89 % | 55,89 % | 64,67 % |
+| +3 | 94,14 % | 57,29 % | 69,77 % | 77,93 % |
+| +4 | 96,60 % | 58,56 % | 78,19 % | 85,58 % |
+| +5 | 97,98 % | 59,24 % | 82,44 % | 89,14 % |
+
+**El piloto tiene más peso en este cruce.** Al subir solo el Instinto del piloto de +2 a +5, la Corvette gana el 75,54 %. La Evasión pasiva antes de modos y maniobras pasa de 14 a 17. El piloto también supera más maniobras. El crucero, que ya dispara con −2 y Desventaja por la diferencia de dos Tiers, pasa de acertar el 8,75 % de sus disparos al 5,43 %, cerca del mínimo del 5 % por crítico natural. Entretanto, la Evasión base 8 del crucero deja poco margen de mejora a los artilleros. Contra un objetivo más ágil la precisión tendría otro peso.
+
+**Límites.** Se usa el mismo atributo de especialidad para cada puesto mejorado, incluidas las pruebas de sensores, ingeniería y daño neural en las variantes de toda la dotación. No se asigna un nivel automático al enemigo. No se incluyen Experiencias, otras mejoras o recursos de campaña en la tabla. Como control extremo, con +10 constante de ataque (+5 de atributo y +5 de Experiencia aplicable en cada disparo) y el resto a +2, se acierta el 99,99 % y se gana el 60,22 %. Esa disponibilidad permanente es hipotética. El VTT lee la Finesse actual al disparar y el Instinto del piloto al defender. Queda ofrecer Knowledge cuando proceda y la invocación de Experiencias desde el disparo naval.
+
+**Reproducción.** En el simulador editorial ensayo_tripulacion.mjs, sustituir el +2 de ataque de los PJ por el rasgo de artilleros, el +2 de Evasión y maniobra por Instinto, y los +2 de sensores, reparación, sobrecalentamiento y daño neural por los del resto de la tripulación. Usar las variantes sin poderes y PMR de la prueba anterior, índices 0–49.999. Contar impactos sobre disparos y victorias sobre partidas. El suplemento local progresion_naval.mjs ejecuta la matriz y comprueba las 27.944 y 32.334 victorias de control originales.
