@@ -531,3 +531,7 @@ Se adopta la variante −1 del ensayo anterior. Se mantienen los valores publica
 ## Progresión naval · 13 de diciembre de 2026
 
 [Comparación de atributos](System/Tripulacion_naval.md#progresión-de-la-tripulación--13-de-diciembre-de-2026). El ensayo previo de poderes usaba +2 fijo. Se repitieron 50.000 duelos por configuración y se reprodujeron ambos controles. Sin poderes y con el Heavy Cruiser común, pasar de +2 a +5 solo en artilleros lleva las victorias del 55,89 % al 59,24 %, solo en piloto al 75,54 % y en toda la tripulación al 82,44 %. Atributos elegidos, sin sumar Proficiency personal. Pendiente en la interfaz de disparo naval la elección de Knowledge cuando proceda y la aplicación de Experiencias. Estudio documental, sin cambios de reglas, código del juego ni libros.
+
+## Frecuencia del combate espacial · 13 de diciembre de 2026
+
+Se mantiene el equilibrio naval actual. En una campaña típica de VeilFarers se esperan de **3 a 5 combates espaciales**. Es una referencia de diseño y el Keeper puede adaptar la frecuencia a la historia. Al ser encuentros ocasionales, importa que la tripulación pueda retomar las reglas con facilidad y que las decisiones y poderes de los personajes cambien el desenlace. La ventaja de una tripulación veterana frente a una capital aislada se considera aceptable. Esta decisión cierra la revisión de equilibrio sin cambios en el VTT ni en los libros.
