@@ -2,10 +2,11 @@ import { LIMIT } from './pose.js';
 import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
-import { flightPoses, distanceLabel } from './formation.js';
+import { dragRange, flightPoses, distanceLabel } from './formation.js';
+import { sceneScale } from './pose.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { boundaries, layoutEncounter } from './layout.js';
+import { sceneBoundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
@@ -73,7 +74,13 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   },{passive:false});
   let camera=orbital, frame=0, gone=false, data, layout, bindings=[], size={w:1,h:1};
   const contacts=new Map();
-  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,idleFrame:driftFrame,onPick,onDrop});
+  // The ruler of a drag measures the miniature against its counterpart, where it would land.
+  const measure=(id,pose)=>{
+    if(!data) return null;
+    const r=dragRange(data.n,id,pose,data.target);
+    return r && {...r,name:r.id==='own'?data.ship.name:data.n.contacts.find(c=>c.id===r.id)?.name||''};
+  };
+  const flight=createFlightView({root,canvas:renderer.domElement,scene,camera:()=>camera,invalidate,idleFrame:driftFrame,onPick,onDrop,measure});
   let inspecting = false;
   // The target of the attack being prepared (user request): a reticle under it and a line of fire
   // from the shooter, green when the picked weapon reaches it and red when it does not.
@@ -207,6 +214,21 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     }
   }
   function invalidate() { if(!gone && !frame) frame=requestAnimationFrame(render); }
+  // The scene scale (×0.5–×3, set by the Keeper) spreads the table around its middle: both views
+  // follow it, at the same angle, so the scene keeps its framing.
+  let tableScale=1;
+  function fitScale(k){
+    if(k===tableScale) return;
+    const ratio=k/tableScale;
+    tableScale=k;
+    if(inspecting) return;
+    const offset=orbital.position.clone().sub(controls.target).multiplyScalar(ratio);
+    offset.setLength(Math.min(controls.maxDistance,Math.max(controls.minDistance,offset.length())));
+    controls.target.multiplyScalar(ratio);orbital.position.copy(controls.target).add(offset);controls.update();
+    overhead.target.multiplyScalar(ratio);top.position.set(overhead.target.x,top.position.y,overhead.target.z);
+    top.zoom=Math.min(overhead.maxZoom,Math.max(overhead.minZoom,top.zoom/ratio));top.updateProjectionMatrix();overhead.update();
+    invalidate();
+  }
   function resize(){
     const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);size={w,h};
     renderer.setSize(w,h,false);orbital.aspect=w/h;orbital.updateProjectionMatrix();
@@ -236,6 +258,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       explode(wreck, sized(next.n.contacts.find(c=>c.id===blast.id)?.size));
     seenExplosion = blast?.revision ?? null;
     disposeObjects(marks);marks.clear();labels.replaceChildren();bindings=[];
+    fitScale(sceneScale(next.n));
     const poses=flightPoses(next.n);
     const highlight=next.role==='pilot'?next.arc:next.n.pilotEffect.exposed;
     // Token size set by the Keeper (fighter ×0.5 … space giant ×2.5): model, shields and labels.
@@ -322,7 +345,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     }
     flight.sync(items,next.movable || []);
     const [x,,z]=layout.center;
-    boundaries.forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
+    sceneBoundaries(next.n).forEach((r,i)=>marks.add(trace(ring(x,-.24,z,r),i===1?0x749da4:0x9186b7,i===1?.38:.22)));
     if (inspecting) followTarget();
     invalidate();
   }

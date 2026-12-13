@@ -12,7 +12,8 @@ import { rollVeilfarersCheck } from '../rulesEngine.js';
 import { validFaces } from '../tableDice.js';
 import { queueHit, finishHit, logNavalDamage } from './damage.js';
 import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
-import { arcFacing, bandBetween, freezePositions, shotRange } from './formation.js';
+import { arcFacing, bandBetween, freezePositions, rescaleScene, shotRange } from './formation.js';
+import { sceneScale, validSceneScale } from './pose.js';
 import { weaponById, shipById, SHIP_MODELS, MOUNT_ARCS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
@@ -339,6 +340,13 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     if(n.targetContactId===contact.id)delete n.targetContactId;
     if(n.impact?.target===contact.id||n.impact?.source===contact.id)delete n.impact;
     return {message:'Contacto retirado a la reserva',privateNote:contact.name+' · en reserva'};
+  }
+  // The scale of the scene (user request): the bands lie farther apart on the table, every ship keeps its band.
+  if(action.order==='sceneScale'){
+    demand(validSceneScale(action.scale),'Escala de escena inválida.');
+    demand(action.scale!==sceneScale(n),'La escena ya tiene esa escala.');
+    rescaleScene(n,action.scale);
+    return {message:'Escala de la escena ×'+String(action.scale).replace('.',',')};
   }
   if(action.order==='deploy'){
     const stored=n.reserve?.find(c=>c.id===action.contactId);

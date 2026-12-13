@@ -4,9 +4,9 @@ import { faunaMotion } from './faunaMotion.js';
 import { flightHandles } from './flightHandles.js';
 import { createShields } from './shields.js';
 
-export function createFlightView({root,canvas,scene,camera,invalidate,idleFrame,onPick,onDrop,ares=false}) {
+export function createFlightView({root,canvas,scene,camera,invalidate,idleFrame,onPick,onDrop,ares=false,measure}) {
   const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const handles=flightHandles(root,canvas,camera,ares);
+  const handles=flightHandles(root,canvas,camera,ares,measure);
   const ships=new Map(), shields=createShields();
   const originMaterial=new T.MeshBasicMaterial({color:0x9feafa,transparent:true,opacity:.26,depthWrite:false});
   const listeners=new AbortController();

@@ -2,7 +2,7 @@ import { resolveHullHit } from './hull.js';
 import { contactTier, mountArc } from './mountRules.js';
 import { MOUNT_ARCS, validThresholds } from './shipCatalog.js';
 import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
-import { publicFlight, validFlight } from './pose.js';
+import { publicFlight, validFlight, validSceneScale } from './pose.js';
 import { physicalDamageDice } from './damage.js';
 import { fighterProfile } from './fighterProfile.js';
 import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES, defaultSheetFor, validMountRating } from './shipCatalog.js';
@@ -193,7 +193,7 @@ export function publicEncounter(scene) {
   const stations = Object.keys(ROLES);
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
-    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
+    spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(validSceneScale(n.scale) && n.scale !== 1 ? { scale: n.scale } : {}), ...(n.stealth === true ? { stealth: true } : {}),
     contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
       ({ ...publicFlight(rest), ...(kind === 'ship' ? { tier: contactTier({id,kind,...rest}) } : {}), ...(isFauna({kind}) ? publicFauna(rest) : {}),
         ...(isWreck(kind) && rest.residualEnergy===false ? {residualEnergy:false}:{}), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
@@ -273,7 +273,7 @@ export function validEncounter(n) {
       (n.heading != null && !Object.hasOwn(ARCS,n.heading)) || !(n.drive === null || Object.hasOwn(DRIVES, n.drive)) || !obj(n.crew) || !Object.keys(ROLES).every(k => n.crew[k] === undefined || short(n.crew[k])) ||
       !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
       (n.lineHits !== undefined && !int(n.lineHits,2)) ||
-      !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
+      !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.scale === undefined || validSceneScale(n.scale)) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
         Object.hasOwn(ARCS, p.arc) && validPendingDamage(p) && short(p.label) && (p.damageType===undefined || ['physical','void','energy','neural'].includes(p.damageType)))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||

@@ -558,3 +558,25 @@ Segunda entrega de automatizaciones para el [PR #50](https://github.com/pedroAlT
 
 - Interfaz en src/naval/screen.js, stationCards.js, space.css e i18nDictionary.js. Resolución en src/naval/actions.js, crewPowers.js y src/gameActions.js. damage.js conserva los efectos con el impacto. hull.js comparte cálculo entre vista previa y aplicación. encounter.js valida y filtra la escena pública.
 - 795 pruebas superadas, incluidas cinco nuevas en tests/naval-encounter.test.js. npm run build correcto con el aviso de tamaño de paquetes. npm run test:i18n sin cruces de idioma (1076 textos ES y 1014 EN). En Chrome se verificó Knowledge con Experiencia +4 en el primero de dos disparos de Overclock. En otro combate se combinaron las cartas de Scholar, Soldier y Vanguard, el d6, el daño 3D y la revisión del Keeper con +4 ×2, una banda extra y blindaje −1. Queda probar en una mesa multijugador real.
+
+## Distancias y escala del escenario naval · 13 de diciembre de 2026
+
+Petición del usuario: «las distancias no parecen funcionar» (el Missile Pod no se podía lanzar desde ninguna distancia) y «una opción en escenas para definir la escala del escenario».
+
+- **Causa del Missile Pod:** las reglas de alcance eran correctas (Long–Extreme; en Extreme pide Sensor Lock). Lo que fallaba era la regla al arrastrar una nave. El texto medía la longitud del movimiento y no la distancia a la otra nave. Si la regla marcaba «Long» y se soltaba ahí, la nave podía quedar en Standard o más cerca, fuera del alcance del Pod.
+- **Regla de arrastre (`dragRange` en `formation.js`):** mide desde el punto donde caería la miniatura:
+  - un contacto, contra la nave de la tripulación;
+  - la nave de la tripulación, contra el objetivo o la nave más cercana.
+  - Formato: «→ Nombre · 1,49 km · Engagement», con el mismo texto que las fichas y que da la nave al soltarla. ARES sigue midiendo el desplazamiento.
+- **Colocación:** antes, una nave añadida cuando no quedaba otra en escena (por ejemplo, tras pasar las demás a la reserva) aparecía en el centro de la mesa con una banda que no le correspondía. Ahora se coloca a su banda desde la nave de la tripulación. El centro solo se usa mientras la nave de la tripulación no se ha movido nunca (`layoutEncounter`).
+- **Escala del escenario (pestaña Escenas, solo Keeper, escenas navales):**
+  - Ajuste «Escala del escenario · combate espacial»: de ×0,5 a ×3 en pasos de 0,25, con −/+ y botones rápidos ×0,5 ×1 ×1,5 ×2 ×3.
+  - La escala se guarda en `n.scale`; ×1 no se guarda. La orden es `NAVAL_KEEPER · sceneScale`.
+  - Al cambiarla, todas las miniaturas se alejan o se acercan al centro de la mesa en la misma proporción, también las de la reserva. Ninguna cambia de banda, y la distancia en km no cambia. Las naves se ven más pequeñas frente a las distancias.
+  - Las bandas, la regla, los anillos 3D y 2D, el alcance de las armas y las maniobras usan la escala (`bandAt`, `rangeKm`, `sceneRadii`, `sceneBoundaries`, `sceneScale`). Las cámaras 3D (orbital y cenital) siguen el cambio sin perder el encuadre.
+  - El máximo es ×3 para que Extreme (18 u × 3) quepa en la mesa de ±80.
+- **Pruebas:** dos nuevas en `tests/naval-encounter.test.js`. En Chrome:
+  - Al arrastrar la Skarrh, la regla marca «→ USC Vagrant Star · 1,49 km · Engagement» y la nave queda a 1,49 km · Engagement al soltarla.
+  - Con ×2 las distancias se duplican en la mesa y las bandas no cambian. Al volver a ×1 se recupera la posición de partida.
+  - El Missile Pod impacta a Long.
+- **Reverso de las cartas en los mazos navales (petición del usuario):** los mazos del combate espacial (Armas, puestos y el del Keeper) muestran el reverso de Veilfarers (`/assets/cards/card-back.webp`), el mismo de los mazos de la mano y del Vault. Cada mazo conserva su borde de color (`.nv-stack i` en `space.css`).

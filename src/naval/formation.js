@@ -1,12 +1,14 @@
 import { contactTier, covers, tierPenalty } from './mountRules.js';
-import { BANDS, BAND_KM, rangeIssue } from './encounter.js';
+import { BANDS, BAND_KM, rangeIssue, isProp } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
-import { distance, poseAt, validPose, worldPoint } from './pose.js';
+import { distance, poseAt, validPose, worldPoint, sceneScale, LIMIT } from './pose.js';
 import { scenePositionForBand } from '../spaceCombatRules.js';
 
 const aresRadii = BANDS.map(b => scenePositionForBand(b).radius);
 const aresLimits = aresRadii.slice(1).map((r,i) => (r+aresRadii[i])/2);
-export function bandAt(length, ares = false) {
+// `scale` is the naval scene's scale (×1 by default): its bands lie that much farther apart.
+export function bandAt(length, ares = false, scale = 1) {
+  if (!ares) length /= scale;
   const index = (ares ? aresLimits : boundaries).findIndex(limit => length <= limit);
   return BANDS[index < 0 ? BANDS.length-1 : index];
 }
@@ -17,7 +19,8 @@ const scaleFor = (r,limits) => [[0,0], ...r.flatMap((v,i)=>[
   [v,BAND_KM[i]], [limits[i],[.1,5,50,500,5000][i]]
 ])];
 const scales = [scaleFor(radii,boundaries),scaleFor(aresRadii,[...aresLimits,20])];
-export function rangeKm(length,ares=false) {
+export function rangeKm(length,ares=false,sceneK=1) {
+  if (!ares) length /= sceneK;
   const scale=scales[Number(ares)];
   const i=scale.findIndex(([r])=>r>=length);
   if(i===0) return 0;
@@ -59,7 +62,7 @@ export function place(n, item, pose, ares) {
   item.pose = poseAt(worldPoint(pose), pose.yaw);
   item.flightSeq = (item.flightSeq || 0) + 1;
   for (const c of n.contacts) {
-    if (item === n || c === item) c.band = bandAt(distance(n.pose,c.pose), ares);
+    if (item === n || c === item) c.band = bandAt(distance(n.pose,c.pose), ares, sceneScale(n));
   }
 }
 
@@ -70,7 +73,7 @@ export function flyToBand(n, contact, band, ownMoves, arc, ares = false) {
   const anchor = ownMoves ? contact.pose : n.pose;
   const p = item.pose;
   const length = distance(p,anchor);
-  const r = (ares ? aresRadii : radii)[BANDS.indexOf(band)];
+  const r = (ares ? aresRadii : radii)[BANDS.indexOf(band)] * (ares ? 1 : sceneScale(n));
   const pose = {...p};
   for (const k of ['x','y','z']) {
     pose[k] = anchor[k] + r * (length ? (p[k]-anchor[k])/length : k === 'x' ? -1 : 0);
@@ -97,24 +100,30 @@ function separation(n, aId, bId) {
   const other = aId === 'own' ? bId : bId === 'own' ? aId : null;
   if (other) {
     const c = n.contacts.find(c => c.id === other);
-    return c?.pose && n.pose ? distance(c.pose, n.pose) : radii[BANDS.indexOf(c?.band)];
+    return c?.pose && n.pose ? distance(c.pose, n.pose) : radii[BANDS.indexOf(c?.band)] * sceneScale(n);
   }
   const poses = flightPoses(n), a = poses.get(aId), b = poses.get(bId);
   return a && b ? distance(a, b) : null;
 }
 
+// The scene scale (×0.5–×3, set by the Keeper) spreads the bands over the table: lengths are
+// measured in table units and read at the scene's scale.
+const bandOf = (length, k) => length > boundaries.at(-1) * k ? null : bandAt(length, false, k);
+function distanceText(length, k, showLimit = true) {
+  const km = rangeKm(length, false, k), band = bandOf(length, k);
+  const value = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString('es-ES', { maximumFractionDigits: 2 })} km`;
+  if (!band) return showLimit ? value + ' · Fuera de alcance' : value;
+  return value + ' · ' + band;
+}
+
 export function bandBetween(n, aId, bId) {
   const length = separation(n, aId, bId);
-  return length == null || length > boundaries.at(-1) ? null : bandAt(length);
+  return length == null ? null : bandOf(length, sceneScale(n));
 }
 
 export function distanceLabel(n, aId, bId, showLimit = true) {
   const length = separation(n, aId, bId);
-  if (length == null) return '';
-  const km = rangeKm(length);
-  const value = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString('es-ES', { maximumFractionDigits: 2 })} km`;
-  if (length > boundaries.at(-1)) return showLimit ? value + ' · Fuera de alcance' : value;
-  return value + ' · ' + bandAt(length);
+  return length == null ? '' : distanceText(length, sceneScale(n), showLimit);
 }
 
 // A lock belongs to the firing ship. Another ship never gets its bonus.
@@ -135,4 +144,32 @@ export function shotRange(n, source, target, weapon, crewShip) {
   return { band, locked, why, facing, needsLock: needsLock && ship && !blocked,
     modifier: size.modifier, tierDisadvantage: size.disadvantage,
     disadvantage: size.disadvantage || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
+}
+
+// While a miniature is dragged, the ruler measures it against its counterpart, at the spot it would
+// land: a contact against the crew's ship; the crew's ship against the target (or the nearest ship).
+export function dragRange(n, id, pose, targetId) {
+  const poses = flightPoses(n);
+  const ships = n.contacts.filter(c => !c.hidden && !isProp(c));
+  let other = 'own';
+  if (id === 'own') {
+    const target = ships.find(c => c.id === targetId);
+    const near = (a, b) => distance(pose, poses.get(a.id)) - distance(pose, poses.get(b.id));
+    other = target?.id ?? [...ships].sort(near)[0]?.id;
+  }
+  const at = poses.get(other);
+  if (!at || other === id) return null;
+  const length = distance(pose, at), k = sceneScale(n);
+  return { id: other, band: bandOf(length, k), label: distanceText(length, k) };
+}
+
+// The Keeper changes the scale of the scene: every miniature moves away from (or toward) the
+// middle of the table by the same factor, so each keeps its band to every other one.
+export function rescaleScene(n, scale) {
+  freezePositions(n, false);
+  const k = scale / sceneScale(n), fit = v => Math.max(-LIMIT, Math.min(LIMIT, v * k));
+  // Ships waiting in the scene's reserve come back at the new scale too.
+  for (const item of [n, ...n.contacts, ...(n.reserve || []).filter(c => c.pose)]) item.pose = { ...item.pose, x: fit(item.pose.x), y: fit(item.pose.y), z: fit(item.pose.z) };
+  if (scale === 1) delete n.scale; else n.scale = scale;
+  for (const c of n.contacts) c.band = bandAt(distance(n.pose, c.pose), false, scale);
 }

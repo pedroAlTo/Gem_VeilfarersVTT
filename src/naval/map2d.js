@@ -1,4 +1,5 @@
-import { boundaries, headingYaw, layoutEncounter } from './layout.js';
+import { sceneBoundaries, headingYaw, layoutEncounter } from './layout.js';
+import { sceneScale } from './pose.js';
 import { distanceLabel } from './formation.js';
 import { MODEL_TYPES, isProp, sideOf } from './encounter.js';
 import { translate } from '../i18n.js';
@@ -85,14 +86,15 @@ export function createMap2D(root, onPick) {
     if (!ctx || !state || closed) return;
     const {n,ship,target,move,height,preview}=state;
     const {points,center,own,ghost}=layoutEncounter(n,target,move,height,preview);
-    const w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=zoom*Math.min(w/21,h/16);
+    // A scene at ×2 (the Keeper's scene scale) spreads twice as far: the plan fits it the same way.
+    const k=sceneScale(n), w=Math.max(root.clientWidth,1), h=Math.max(root.clientHeight,1), scale=zoom*Math.min(w/21,h/16)/k;
     const dpr=Math.min(devicePixelRatio||1,1.6);
     canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const pos=p=>[w*.54+panX+(p[0]+3)*scale,h*.46+panY+(p[2]-1)*scale];
+    const pos=p=>[w*.54+panX+(p[0]+3*k)*scale,h*.46+panY+(p[2]-k)*scale];
     const [cx,cy]=pos(center);
     ctx.lineWidth=1;ctx.strokeStyle='#a6a2c352';
-    for (const r of boundaries) { ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke(); }
+    for (const r of sceneBoundaries(n)) { ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke(); }
 
     function marker(at,name,color,id,angle,kind,projected=false,size=1) {
       const [x,y]=pos(at), unit=Math.max(11,Math.min(34,scale))*size;

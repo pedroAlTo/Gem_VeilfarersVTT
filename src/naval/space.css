@@ -145,7 +145,9 @@ html body:has(.naval-screen) :is(#main_left_toolbar,#token_quickbar_root,#card_h
   border: 0; background: none; border-radius: 8px; }
 .nv-hud .nv-pile:hover:enabled { background: none; }
 .nv-stack { position: absolute; inset: 0 10px 30px; }
-.nv-stack i { position: absolute; inset: 0; border-radius: 7px; border: 2px solid var(--ink); background: linear-gradient(160deg,#272a46,#141628); box-shadow: 0 4px 10px #0008; }
+/* The back of the cards (user request): the Veilfarers back of the hand and Vault decks, framed in each deck's colour. */
+.nv-stack i { position: absolute; inset: 0; border-radius: 7px; border: 2px solid var(--ink); box-shadow: 0 4px 10px #0008;
+  background: url('/assets/cards/card-back.webp') center top / cover no-repeat, linear-gradient(160deg,#272a46,#141628); }
 .nv-stack i:nth-child(1) { transform: translate(-6px,5px) rotate(-7deg); }
 .nv-stack i:nth-child(2) { transform: translate(-3px,2px) rotate(-3deg); }
 .nv-deck.open .nv-stack i:last-child,.nv-pile:focus-visible .nv-stack i:last-child { box-shadow: 0 0 0 2px #fff4, 0 0 16px var(--ink); }

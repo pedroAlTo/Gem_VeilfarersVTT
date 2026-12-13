@@ -16,7 +16,9 @@ const fmt = n => Number(n.toFixed(2)).toLocaleString('es-ES');
 
 // Axis shafts use the projected world basis. Keep the end caps in screen pixels
 // so a miniature remains easy to manipulate at any zoom.
-export function flightHandles(root,canvas,camera,ares) {
+// `measure(id,pose)` (naval scene) gives the distance from where the miniature would land to its
+// counterpart ({name,label}); without it the ruler reads the length of the move (ARES).
+export function flightHandles(root,canvas,camera,ares,measure) {
   const overlay = document.createElement('div');
   overlay.className='flight-controls';
   overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;user-select:none';
@@ -168,8 +170,9 @@ export function flightHandles(root,canvas,camera,ares) {
     }
     const pose=drag?.changed||entry.pending||entry.pose;
     const length=travel ? distance(drag.pose,pose) : 0;
-    const km=rangeKm(length,ares);
-    const label=travel ? '≈ '+(km<1?fmt(km*1000)+' m':fmt(km)+' km')+' · '+bandAt(length,ares) :
+    const km=rangeKm(length,ares), to=travel && measure ? measure(entry.id,pose) : null;
+    const label=to ? '→ '+to.name+' · '+to.label :
+      travel ? '≈ '+(km<1?fmt(km*1000)+' m':fmt(km)+' km')+' · '+bandAt(length,ares) :
       'Z '+fmt(pose.z)+' u · '+Math.round((pose.yaw*180/Math.PI+360)%360)%360+'°';
     info.textContent=label+(travel && drag.mode==='z' ? ' · Z '+fmt(pose.z) : '');
     const mid=c.clone().lerp(end,.5);

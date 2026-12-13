@@ -1189,3 +1189,49 @@ test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y 
   assert.throws(()=>run('edit',{contactId:'beacon',patch:{side:'ally'}}),/Bando inválido/);
   assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });
+
+test('escala del escenario: el Keeper separa las bandas, nadie cambia de banda y la regla mide a la otra nave',async()=>{
+  const {current,run}=await table();
+  const {bandBetween,distanceLabel,dragRange,flightPoses}=await import('../src/naval/formation.js');
+  const {distance,sceneScale}=await import('../src/naval/pose.js');
+  const {publicEncounter,validEncounter}=await import('../src/naval/encounter.js');
+  const before=flightPoses(current()), bands=current().contacts.map(c=>c.band);
+  const label=distanceLabel(current(),'own','skarrh'), pair=bandBetween(current(),'skarrh','beacon');
+  run('sceneScale',{scale:2});
+  const n=current(), after=flightPoses(n);
+  assert.equal(sceneScale(n),2);
+  assert.ok(validEncounter(n));
+  assert.equal(publicEncounter(n).scale,2);
+  assert.deepEqual(n.contacts.map(c=>c.band),bands);
+  assert.ok(Math.abs(distance(after.get('own'),after.get('skarrh'))-2*distance(before.get('own'),before.get('skarrh')))<1e-9);
+  assert.equal(distanceLabel(n,'own','skarrh'),label);
+  assert.equal(bandBetween(n,'skarrh','beacon'),pair);
+  assert.throws(()=>run('sceneScale',{scale:2}),/ya tiene/);
+  assert.throws(()=>run('sceneScale',{scale:5}),/inválida/);
+  assert.throws(()=>run('sceneScale',{scale:1.1}),/inválida/);
+  // The ruler of a drag measures the counterpart where the miniature would land, not the move.
+  const own=after.get('own');
+  const near={...own,x:own.x+2*5};
+  const r=dragRange(n,'skarrh',near);
+  assert.equal(r.id,'own');
+  assert.equal(r.band,'Engagement');
+  assert.match(r.label,/km · Engagement$/);
+  assert.equal(dragRange(n,'own',{...own},'skarrh').id,'skarrh');
+  assert.equal(dragRange(n,'skarrh',{...own,x:own.x+2*19}).band,null);
+  run('sceneScale',{scale:1});
+  assert.equal(current().scale,undefined);
+  assert.deepEqual(current().contacts.map(c=>c.band),bands);
+});
+
+test('una nave añadida cuando no queda otra en escena entra a su banda desde la nave de la tripulación',async()=>{
+  const {current,run}=await table();
+  const {distanceLabel,flightPoses}=await import('../src/naval/formation.js');
+  const {distance}=await import('../src/naval/pose.js');
+  const {radii}=await import('../src/naval/layout.js');
+  run('reserve',{contactId:'skarrh'});
+  const {contactId}=run('addShip',{contactId:undefined,ship:{name:'Nueva',band:'Engagement'}});
+  const n=current(), poses=flightPoses(n);
+  assert.equal(n.contacts.find(c=>c.id===contactId).band,'Engagement');
+  assert.ok(Math.abs(distance(poses.get('own'),poses.get(contactId))-radii[1])<1e-9);
+  assert.match(distanceLabel(n,'own',contactId),/Engagement$/);
+});
