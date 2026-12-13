@@ -90,24 +90,26 @@ export function createMap2D(root, onPick) {
     canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const pos=p=>[w*.54+panX+(p[0]+3)*scale,h*.46+panY+(p[2]-1)*scale];
-    // The range bands (at the scene's scale), named; while aiming, around the shooter with the weapon's reach in green.
-    const shooter=state.aimed && (state.aimed.from==='own'?own:points.get(state.aimed.from)), reach=shooter && state.aimed.bands;
-    const [cx,cy]=pos(shooter||center), limits=sceneBoundaries(n);
-    if (reach) {
-      // Only the sector the weapon's mount covers (a Turret: all around).
-      const [a0,a1]=arcSector(state.aimed.mount, flightPoses(n).get(state.aimed.from)?.yaw ?? 0) || [0,Math.PI*2];
-      const outer=limits[reach[1]]*scale, inner=(reach[0]?limits[reach[0]-1]:0)*scale;
-      ctx.save();ctx.fillStyle='#6ff0a412';ctx.beginPath();
+    // The range bands (at the scene's scale), named, around the ship whose weapons are shown: with a
+    // weapon picked, its reach in green (amber too close); otherwise all its weapons, fainter. Each
+    // zone covers only its mount's arc (a Turret: all around).
+    const reach=state.reach, shooter=reach?.zones?.length ? (reach.from==='own'?own:points.get(reach.from)) : null;
+    const zones=shooter?reach.zones:[], armed=!!reach?.armed, [cx,cy]=pos(shooter||center), limits=sceneBoundaries(n);
+    const yaw=shooter ? flightPoses(n).get(reach.from)?.yaw ?? 0 : 0;
+    for (const {bands:[low,high],mount} of zones) {
+      const [a0,a1]=arcSector(mount,yaw) || [0,Math.PI*2];
+      const outer=limits[high]*scale, inner=(low?limits[low-1]:0)*scale;
+      ctx.save();ctx.fillStyle=armed?'#6ff0a412':'#6ff0a40d';ctx.beginPath();
       ctx.arc(cx,cy,outer,a0,a1);ctx.arc(cx,cy,inner,a1,a0,true);ctx.closePath();ctx.fill();
       // Closer than the minimum band: it fires with Disadvantage (amber).
-      if(reach[0]){ctx.fillStyle='#f2d27c10';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,inner,a0,a1);ctx.closePath();ctx.fill();}
-      if(a1-a0<Math.PI*2){ctx.strokeStyle='#6ff0a48c';ctx.setLineDash([5,4]);for(const a of [a0,a1]){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*outer,cy+Math.sin(a)*outer);ctx.stroke();}}
+      if(armed && low){ctx.fillStyle='#f2d27c10';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,inner,a0,a1);ctx.closePath();ctx.fill();}
+      if(a1-a0<Math.PI*2){ctx.strokeStyle=armed?'#6ff0a48c':'#6ff0a450';ctx.setLineDash([5,4]);for(const a of [a0,a1]){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*outer,cy+Math.sin(a)*outer);ctx.stroke();}}
       ctx.restore();
     }
     ctx.lineWidth=1;ctx.font='600 9px ui-monospace,monospace';ctx.textAlign='center';
     limits.forEach((r,i)=>{
-      const inReach=reach && i>=reach[0] && i<=reach[1], close=reach && i<reach[0];
-      ctx.strokeStyle=inReach?'#6ff0a48c':close?'#f2d27c70':'#a6a2c352';ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke();
+      const inReach=zones.some(({bands})=>i>=bands[0] && i<=bands[1]), close=armed && !inReach && zones.some(({bands})=>i<bands[0]);
+      ctx.strokeStyle=inReach?(armed?'#6ff0a48c':'#6ff0a460'):close?'#f2d27c70':'#a6a2c352';ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke();
       if(state.labels!==false){ctx.fillStyle=inReach?'#6ff0a4':close?'#f2d27c':'#b9b2d6b8';ctx.fillText(BANDS[i].toUpperCase(),cx,cy+r*scale-3);}
     });
     ctx.textAlign='start';

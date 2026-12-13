@@ -112,14 +112,14 @@ export function mountNavalScreen(viewport, store, network) {
     if(c.kind==='ship')return seatCards(ctx,'keeper',c,to).filter(card=>card.weapon);
     const f=FAUNA[c.kind];
     if(c.kind==='leviathan')return [{role:'keeper',id:'swallow',contactId:id,weapon:true,name:'Swallow Whole',
-      ready:(!to||to==='own')&&c.band==='Engagement'&&c.escape==null,why:'Requiere Piloto y Engagement.',
+      ready:(!to||to==='own')&&c.band==='Engagement'&&c.escape==null,why:'Requiere Piloto y Engagement.',bands:[1,1],
       play:{order:'faunaPower',power:'swallow'}}];
     if(!f?.attack)return [];
     return ['tentacle','multi'].map(key=>({
       role:'keeper',id:key,contactId:id,weapon:true,
       name:key==='multi'?'Multi-Limb · '+(c.multiLeft||3):'Tentacle',
       rollText:`+${f.attack} · ${f.qty}d${f.sides}+${f.flat} ${f.type==='void'?'Void':'Impact'}`,
-      range:'Standard',ready:!to||tentacleRange(bandBetween(ctx.n,id,to)),why:'Fuera de alcance',
+      range:'Standard',bands:[0,2],ready:!to||tentacleRange(bandBetween(ctx.n,id,to)),why:'Fuera de alcance',
       play:{order:'faunaFire',weapon:key,targetId:to}
     }));
   }
@@ -138,6 +138,21 @@ export function mountNavalScreen(viewport, store, network) {
     if(!aim.id){const card=shots(ctx,aim.from).find(x=>x.id===aim.cardId);return {from:aim.from,id:null,bands:card?.bands||null,mount:card?.mount||null};}
     const card=shots(ctx,aim.from,aim.id).find(x=>x.id===aim.cardId);
     return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock,bands:card?.bands||null,mount:card?.mount||null,outOfArc:!!card?.check?.outOfArc};
+  }
+  // The reach drawn on the map, always (user request): with a weapon picked, that weapon's zone;
+  // otherwise every weapon of the selected ship together (the Keeper's enemy ship or creature,
+  // else the crew's ship), fainter. Each zone is the weapon's bands within its mount's arc.
+  function reachOf(ctx){
+    const zone=c=>c?.weapon&&c.bands?{bands:c.bands,mount:c.mount||null}:null;
+    if(aim){
+      const card=(aim.id?shots(ctx,aim.from,aim.id):shots(ctx,aim.from)).find(x=>x.id===aim.cardId);
+      return {from:aim.from,armed:true,zones:[zone(card)].filter(Boolean)};
+    }
+    const c=ctx.n.contacts.find(x=>x.id===selected);
+    const from=ctx.keeper && combatant(c) && shots(ctx,selected).length ? selected : 'own';
+    const cards=from==='own' ? weaponCards({role:'gunner',ship:ctx.ship,n:ctx.n}) : shots(ctx,from);
+    const zones=[...new Map(cards.map(zone).filter(Boolean).map(z=>[JSON.stringify(z),z])).values()];
+    return {from,armed:false,zones};
   }
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id){
@@ -565,9 +580,9 @@ export function mountNavalScreen(viewport, store, network) {
     if(aim?.reading && !canUseReading(n,aim.actorId,aim.reading))delete aim.reading;
     if(aim && (aim.from!==selected || aim.role==='keeper'&&!keeper || aim.id && aim.id!=='own'&&!n.contacts.some(c=>c.id===aim.id&&combatant(c))))aim=null;
     const movable=movableShips(store,n);
-    const aimed=aiming(ctx);
-    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.model,ship.shieldArcs,ship.size,ship.weapons,selected,target,keeper,labelsOff,aimed]);
-    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,selected,role:'',target,arc:null,keeper,labels:!labelsOff,aimed });}
+    const aimed=aiming(ctx), reach=reachOf(ctx);
+    const mapKey=JSON.stringify([movable,n,s.userRole,ship.name,ship.model,ship.shieldArcs,ship.size,ship.weapons,selected,target,keeper,labelsOff,aimed,reach]);
+    if(view && lastMapKey!==mapKey){lastMapKey=mapKey;view.update({ n,ship,movable,selected,role:'',target,arc:null,keeper,labels:!labelsOff,aimed,reach });}
     root.classList.toggle('aiming',!!aim);
     if(aim?.id && window.innerWidth<=1024 && document.querySelector('#main_right_sidebar.open'))document.getElementById('sidebar_close_btn')?.click();
     if(deferWhileSelecting(dock,refresh)||deferWhileSelecting(hud,refresh))return; // the 3D view is up to date; the HUD waits for the open list

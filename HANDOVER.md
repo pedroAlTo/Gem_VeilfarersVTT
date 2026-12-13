@@ -588,6 +588,7 @@ Petición del usuario: «las distancias no parecen funcionar» (el Missile Pod n
   - `shotRange` pone el arco primero: «Fuera del arco de disparo (Proa) · objetivo a Babor». Ni Sensor Lock ni alcance lo arreglan; solo girar la nave o cambiar la montura. Devuelve `outOfArc`, y entonces no pide fijación (`needsLock` falso).
   - En el mapa, el objetivo fuera de arco dice «✕ FUERA DE ARCO».
   - La zona verde (y la ámbar) solo cubre el sector de la montura del arma: `arcSector(mount, yaw)` en `formation.js`, con bordes discontinuos en 3D y 2D. Una Turret cubre todo el anillo. Las cartas llevan `mount`.
+  - **Alcance siempre visible (petición del usuario, «marca el rango siempre con todas las armas»):** sin arma elegida, los anillos rodean a la nave seleccionada y marcan, más tenues, las zonas de todas sus armas, cada una en el sector de su montura. Para el Keeper, la nave enemiga o criatura seleccionada; si no, la nave de la tripulación. Al elegir un arma se resalta solo la suya, con el ámbar de demasiado cerca. `reachOf()` en `screen.js` pasa `reach {from, armed, zones:[{bands, mount}]}` a `map3d.js` y `map2d.js`. Los ataques de criaturas llevan `bands` (Tentacle y Multi-Limb hasta Standard, Swallow Whole en Engagement).
   - La altura sigue contando para la distancia (decisión vigente), pero los anillos están en el plano. Si la banda en plano (`flatBand`) es otra, el aviso añade «Cuenta la altura (en plano: …)».
 - **Alcance mínimo (decisión del usuario, sustituye «se respetan los mínimos impresos»):**
   - Más cerca que el mínimo del arma, se dispara con Desventaja: `tooClose` en `encounter.js` y `close` en `shotRange`, que suma a `disadvantage`. El aviso dice «Más cerca que su alcance · Desventaja».
@@ -598,6 +599,7 @@ Petición del usuario: «las distancias no parecen funcionar» (el Missile Pod n
   - Con la Skarrh a 26 u, a ×1 sale «Fuera de alcance (Long–Extreme)». A ×2 pasa a «260 km · Long» y el Missile Pod impacta.
   - A 8 u (Standard) el Missile Pod dispara con Desventaja: el registro muestra «− d6 (Desventaja)».
   - El Missile Pod impacta a Long.
+  - Sin arma elegida: la USC Vagrant Star muestra la Turret alrededor y las de Proa en su sector; al seleccionar la Skarrh como Keeper, los anillos pasan a rodearla con sus armas.
   - Missile Pod de Proa con la Skarrh a Babor: zona verde solo hacia proa, la Skarrh marca «✕ FUERA DE ARCO» y el aviso «Fuera del arco de disparo (Proa) · objetivo a Babor».
   - Sin Artillero sentado: al elegir el Missile Pod salen los anillos (ámbar hasta Standard, verde Long–Extreme). Con la Skarrh en Extreme, aparece «Sensor Lock · DC 25» y la tirada se resuelve.
 - **Reverso de las cartas en los mazos navales (petición del usuario):** los mazos del combate espacial (Armas, puestos y el del Keeper) muestran el reverso de Veilfarers (`/assets/cards/card-back.webp`), el mismo de los mazos de la mano y del Vault. Cada mazo conserva su borde de color (`.nv-stack i` en `space.css`).

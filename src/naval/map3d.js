@@ -327,28 +327,28 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       reticle.scale.setScalar(aimRadius);
     }
     flight.sync(items,next.movable || []);
-    // The range bands, named. While aiming they surround the shooter, and the weapon's reach is
-    // shaded green, so the band of the target reads at a glance (user request).
-    const shooter=aimed && layout.points.get(aimed.from);
-    const [x,,z]=shooter || layout.center, limits=sceneBoundaries(next.n), reach=shooter && aimed.bands;
-    // Closer than the weapon's minimum band it still fires, with Disadvantage: that zone is amber.
-    // Only the sector the weapon's mount covers (a Turret: all around), so what is green can be shot.
-    const sector=shooter && arcSector(aimed.mount, poses.get(aimed.from)?.yaw ?? 0);
+    // The range bands, named, always around the ship whose weapons are shown (user request): with a
+    // weapon picked, its reach in green (amber where it is too close, with Disadvantage); otherwise
+    // every weapon of the selected ship, fainter. Each zone covers only its mount's arc.
+    const reach=next.reach, shooter=reach?.zones?.length ? layout.points.get(reach.from) : null;
+    const [x,,z]=shooter || layout.center, limits=sceneBoundaries(next.n), zones=shooter ? reach.zones : [], armed=!!reach?.armed;
+    const yaw=shooter ? poses.get(reach.from)?.yaw ?? 0 : 0;
     // RingGeometry turns the other way once laid flat: world angle φ is θ = −φ.
-    const zone=(inner,outer,color,opacity)=>{
+    const zone=(inner,outer,color,opacity,sector)=>{
       const sweep=sector?[-sector[1],Math.PI/2]:[0,Math.PI*2];
       const band=new T.Mesh(new T.RingGeometry(inner,outer,128,1,...sweep).rotateX(-Math.PI/2),
         new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide,toneMapped:false}));
       band.position.set(x,-.26,z);band.renderOrder=-1;marks.add(band);
     };
-    if(reach){
-      zone(reach[0]?limits[reach[0]-1]:0,limits[reach[1]],RANGE_TONE.in,.1);
-      if(reach[0]) zone(0,limits[reach[0]-1],RANGE_TONE.unknown,.06);
-      if(sector) for(const a of sector) marks.add(trace([v([x,-.24,z]),v([x+Math.cos(a)*limits[reach[1]],-.24,z+Math.sin(a)*limits[reach[1]]])],RANGE_TONE.in,.55,true,false));
+    for(const {bands:[low,high],mount} of zones){
+      const sector=arcSector(mount,yaw);
+      zone(low?limits[low-1]:0,limits[high],RANGE_TONE.in,armed?.1:.07,sector);
+      if(armed && low) zone(0,limits[low-1],RANGE_TONE.unknown,.06,sector);
+      if(sector) for(const a of sector) marks.add(trace([v([x,-.24,z]),v([x+Math.cos(a)*limits[high],-.24,z+Math.sin(a)*limits[high]])],RANGE_TONE.in,armed?.55:.3,true,false));
     }
     limits.forEach((r,i)=>{
-      const inReach=reach && i>=reach[0] && i<=reach[1], close=reach && i<reach[0];
-      marks.add(trace(ring(x,-.24,z,r),inReach?RANGE_TONE.in:close?RANGE_TONE.unknown:i===1?0x749da4:0x9186b7,inReach?.7:close?.5:i===1?.38:.22,false,!reach));
+      const inReach=zones.some(({bands})=>i>=bands[0] && i<=bands[1]), close=armed && !inReach && zones.some(({bands})=>i<bands[0]);
+      marks.add(trace(ring(x,-.24,z,r),inReach?RANGE_TONE.in:close?RANGE_TONE.unknown:i===1?0x749da4:0x9186b7,inReach?(armed?.7:.45):close?.5:i===1?.38:.22,false,!zones.length));
       // Range bands are Corebook terms: they stay in English in both languages.
       label(BANDS[i],v([x,-.24,z+r]),'band'+(inReach?' reach':close?' close':''));
       labels.lastChild.dataset.noI18n='';
