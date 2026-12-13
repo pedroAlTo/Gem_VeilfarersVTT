@@ -20,6 +20,59 @@ await singleton.ready;
 const fresh = structuredClone(singleton.state);
 after(() => dom.window.close());
 
+test('Tier de la nave, cancelación de ventaja y arcos por instalación',async()=>{
+  const {store,current,run,command}=await table();
+  const enemy=()=>current().contacts[0];
+  current().pose={x:0,y:0,z:0,yaw:0};
+  enemy().pose={x:5,y:0,z:0,yaw:Math.PI};
+  enemy().privateShip.tier=4;
+  store.state.starship.tier=2;
+  const fire=opts=>run('enemyFire',{weapon:'pulse',...opts});
+  const down=fire({faces:[16,4]});
+  assert.equal(down.total,10);
+  enemy().privateShip.mountRating=3;
+  fire({faces:[20,5]});
+  assert.equal(current().pending.at(-1).raw,51);
+  assert.equal(down.disadvVal,4);
+  assert.equal(fire({edge:'advantage',faces:[16]}).total,14);
+  enemy().privateShip.tier=3;
+  assert.equal(fire({faces:[16]}).total,14);
+  enemy().privateShip.tier=2;
+  assert.equal(fire({faces:[16]}).total,16);
+  enemy().privateShip.weapons=['pulse','pulse','spinal-weapon'];
+  run('edit',{patch:{mount:{index:0,arc:'Port'}}});
+  assert.throws(()=>fire({mount:0,faces:[16]}),/arco/);
+  assert.equal(fire({mount:1,faces:[16]}).total,16);
+  assert.throws(()=>run('edit',{patch:{mount:{index:2,arc:'Turret'}}}),/proa/);
+  store.state.starship.tier=4;
+  const view=publicEncounter(current()).contacts[0];
+  assert.equal(view.tier,2);
+  assert.equal(view.privateShip,undefined);
+  let seen;
+  resolveNavalAction(store,command('fire',{station:'gunner',weapon:0}),act=>{seen=act.options;return {total:5}},()=>4);
+  assert.equal(seen.customMod,-2);
+  assert.equal(seen.hasDisadvantage,true);
+});
+
+test('la Corvette admite una montura de 2W de Rust & Steel, sin otra adicional',async()=>{
+  const {run,current}=await table();
+  const add=weapons=>run('addShip',{ship:{catalogId:'core-corvette',weapons}});
+  assert.throws(()=>add(['twin-autocannon','pulse']),/hardpoints/);
+  add(['twin-autocannon']);
+  assert.deepEqual(current().contacts.at(-1).privateShip.weapons,['twin-autocannon']);
+});
+
+test('la versión intermedia de Hull se actualiza una vez conservando umbrales personalizados',async()=>{
+  const {upgradeHull}=await import('../src/naval/migrateHull.js');
+  const ship={catalogId:'core-corvette',hull:9,maxHull:17,major:7,severe:15};
+  upgradeHull(ship);
+  assert.deepEqual([ship.hull,ship.maxHull,ship.major,ship.severe],[11,20,7,15]);
+  ship.maxHull=17;
+  upgradeHull(ship);
+  assert.equal(ship.maxHull,17);
+});
+
+
 test('una campaña antigua migra una sola vez, respetando reservas, ceros y máximos personalizados', async () => {
   const {store,current,run} = await table();
   run('addShip',{ship:{catalogId:'core-frigate',name:'Reserva'}});
@@ -37,8 +90,8 @@ test('una campaña antigua migra una sola vez, respetando reservas, ceros y máx
   const next=store.normalizeCampaign(old);
   const after=next.maps.find(m=>m.id===next.activeMapId).naval;
   const stats=s=>[s.hull,s.maxHull,s.major,s.severe];
-  assert.deepEqual(stats(next.starship),[6,11,5,10]);
-  assert.deepEqual(stats(after.contacts[0].privateShip),[0,17,6,12]);
+  assert.deepEqual(stats(next.starship),[7,13,5,10]);
+  assert.deepEqual(stats(after.contacts[0].privateShip),[0,20,6,12]);
   assert.deepEqual(stats(after.reserve[0].privateShip),[9,38,8,16]);
   assert.equal(old.starship.maxHull,14);
   assert.deepEqual(store.normalizeCampaign(next).starship,next.starship);
@@ -81,7 +134,7 @@ test('alcances navales en el mapa y la autoridad: 100 m, 5, 50, 500 y 5.000 km i
   const {store,current,run}=await table();
   const {weaponCards}=await import('../src/naval/stationCards.js');
   const ids=['boarding-torpedo','plasma','slug','light-railgun','missile-pod','kurogane-m90'];
-  store.state.starship.weapons=ids.map(id=>({id}));
+  store.state.starship.weapons=ids.map(id=>({id,arc:'Turret'}));
   const probe=(x,z=0)=>{
     const n=current(), contact=n.contacts[0];
     n.pose={x:0,y:0,z:0,yaw:0};
@@ -235,7 +288,7 @@ test('un fallo no tira daño y un crítico de la tripulación duplica dados, sin
   assert.match(d.rule,/dados dobles/);
   assert.equal(current().pending[0].raw,26);
   run('cancelDamage',{pendingId});
-  assert.equal(current().contacts[0].privateShip.hull,17);
+  assert.equal(current().contacts[0].privateShip.hull,20);
   assert.match(store.state.logs[0].title,/Daño cancelado/);
   assert.match(store.state.logs[0].details,/26 descartados/);
 });
@@ -395,7 +448,7 @@ test('solo el Keeper despliega cazas y la campaña mantiene cada uno independien
   assert.deepEqual(current().contacts.filter(c=>!fighter(c)),original);
   const [a,b] = current().contacts.filter(fighter);
   assert.notEqual(a.bearing,b.bearing);
-  assert.equal(a.privateShip.maxHull,8);
+  assert.equal(a.privateShip.maxHull,9);
   assert.equal(a.privateShip.evasion,16);
   a.privateShip.shieldArcs.fore=1;
   assert.equal(b.privateShip.shieldArcs.fore,4);
@@ -430,11 +483,11 @@ test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco au
   // The arc comes from the table (the Skarrh shows its bow to the crew), not from the order.
   const [pending]=current().pending;
   assert.deepEqual([pending.arc,pending.raw,pending.target],['fore',28,'skarrh']);
-  assert.equal(current().contacts[0].privateShip.hull,17);
+  assert.equal(current().contacts[0].privateShip.hull,20);
   assert.match(current().note,/Proa/);
   run('applyDamage',{pendingId:pending.id});
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0);
-  assert.equal(current().contacts[0].privateShip.hull,13);
+  assert.equal(current().contacts[0].privateShip.hull,16);
   assert.equal(current().contacts[0].visibleDamage,true);
   assert.deepEqual(current().pending,[]);
   assert.throws(()=>run('applyDamage',{pendingId:pending.id}),/resolvió/);
@@ -790,6 +843,7 @@ test('acción de clase, armas de la ficha y tamaño de la miniatura', async () =
   const weapons=shipWeapons({weapons:[{name:'Light Missile'},{name:'Rail',damage:'3d6 + 2',range:'long'},{name:'Broken',damage:'lots'}]});
   assert.deepEqual(weapons.map(w=>[w.damage,w.range,w.ready]),[['3d6+1','Standard',true],['3d6+2','Long',true],['','',false]]);
   assert.equal(shipWeapons({}).length,2);
+  assert.deepEqual(shipWeapons({weapons:[]}),[]);
   run('size',{size:2.5});
   assert.equal(current().contacts[0].size,2.5);
   assert.equal(publicEncounter(current()).contacts[0].size,2.5);

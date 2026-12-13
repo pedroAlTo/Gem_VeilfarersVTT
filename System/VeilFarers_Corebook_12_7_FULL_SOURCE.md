@@ -7380,13 +7380,13 @@ A ship in combat needs roles filled. One character per station per round; on a s
 
 | COMMON HULL | TIER | HULL | MAJOR | SEVERE |
 | --- | --- | --- | --- | --- |
-| **Courier / Shuttle** | 1 | 8 | 4 | 8 |
-| **Cargo Hauler / Light Freighter** | 2 | 11 | 5 | 10 |
-| **Armed Transport** | 2 | 17 | 6 | 12 |
-| **Corvette** | 2 | 17 | 6 | 12 |
-| **Frigate / Destroyer** | 3 | 23 | 8 | 16 |
-| **Heavy Cruiser** | 4 | 30 | 10 | 20 |
-| **Dreadnought** | 4 | 39 | 11 | 22 |
+| **Courier / Shuttle** | 1 | 9 | 4 | 8 |
+| **Cargo Hauler / Light Freighter** | 2 | 13 | 5 | 10 |
+| **Armed Transport** | 2 | 20 | 6 | 12 |
+| **Corvette** | 2 | 20 | 6 | 12 |
+| **Frigate / Destroyer** | 3 | 27 | 8 | 16 |
+| **Heavy Cruiser** | 4 | 36 | 10 | 20 |
+| **Dreadnought** | 4 | 47 | 11 | 22 |
 | **Legendary Set-Piece** | 5 | Special | - | - |
 
 **Armor Thresholds.** Major and Severe measure the strength of the hull under its shields. Use the values printed for the frame. They already include its scale. Changing weapons, Tier, Mount Rating or the charge of a shield arc leaves these thresholds unchanged. Tier 5 encounters use their own objectives.
@@ -7491,6 +7491,14 @@ The Pilot declares intent, fixes the targeted movement-facing arc, and fixes a m
 
 ## ATTACKS
 
+**Firing arcs.** Check the target's bearing from the firing ship before rolling. Fore, Starboard, Aft and Port each cover 90 degrees, centred on the bow, right beam, stern and left beam. At an exact boundary use the next sector clockwise from Fore. A Turret covers all four. Height affects range. Use the horizontal bearing for the arc. Check the defender's facing separately to determine which shield takes the hit.
+
+Assign one arc to each mount at installation. Unless specified, assign mounts in order: Turret, Fore, Fore, Port, Starboard, Aft, then repeat. Count mounts, not the Hardpoints they cost. Spinal and Fixed-Forward always use Fore. Only ready mounts covering the target may fire. Guided, Sensor Lock and Flanking do not bypass the firing arc. A Heavy Cruiser with four default mounts can bring three to bear ahead, two to port and only its turret to starboard or astern.
+
+**Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
+
+A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. A hit still deals full damage, including MR and Overkill. Against personnel, use the separate personal-scale procedure.
+
 The Gunner chooses a weapon (each has a damage expression, range band, and tags), rolls **Finesse or a Knowledge Duality Roll** plus any Aim, Sensor Lock, or Captain bonus, and compares to the target's Ship Evasion. Roll the weapon's complete printed damage expression, including its flat modifier, then multiply that total by the firing ship's **Mount Rating (MR)**. Mount Rating is determined by hull scale and is not character Proficiency. Never apply personal weapon Proficiency to a naval weapon unless a specific character Feature explicitly says otherwise. Damage then hits the **targeted arc's Armor Slots first, then Hull**.
 
 **From impact to Hull loss.** Use the Chapter 10 severity rules. For a ship, the arc's Slots are a pool of raw absorption. Each Slot spent stops one point. If the shields absorb the entire hit, stop here. Never spend the same Slots again to reduce severity.
@@ -7567,7 +7575,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 
 ## SHIP WEAPONS
 
-**Light (Tier 2 to 3 ships)**
+**Light (Tier 1 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7578,7 +7586,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 | **Point Defense** | 1d8 | Engagement | Anti-Fighter |
 | **Light Slug Cannon** | 2d8 | Standard | Kinetic |
 
-**Medium (Tier 3 to 4 ships)**
+**Medium (Tier 2 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7589,7 +7597,7 @@ When a side reaches 3 Wake, it chooses one exact ending: **Break Contact**, endi
 | **Particle Lance** | 3d10 | Standard | Energy, Shield-Piercing |
 | **Medium Slug Cannon** | 3d10 | Standard | Kinetic |
 
-**Heavy (Tier 4 to 5 ships)**
+**Heavy (Tier 3 to 5 ships)**
 
 
 | NAME | DAMAGE | RANGE | TAGS |
@@ -7765,15 +7773,15 @@ Sometimes, usually at a Set-Piece climax, the crew runs out of options: the ship
 
 ## A WORKED EXAMPLE: THE VAGRANT STAR VS THE CRIMSON SKARRH
 
-The *Vagrant Star* is a Tier 2 Cargo Hauler with 11 Hull, Major 5, Severe 10, 4 Slots per arc and MR ×2. Maren pilots, Vell handles Engineering, Tovel takes Sensors and Saber operates the guns. The pirate *Crimson Skarrh* is a Corvette with 17 Hull, Major 6, Severe 12, 6 Slots per arc and MR ×2. Both ships start with full shields.
+The *Vagrant Star* is a Tier 2 Cargo Hauler with 13 Hull, Major 5, Severe 10, 4 Slots per arc and MR ×2. Maren pilots, Vell handles Engineering, Tovel takes Sensors and Saber operates the guns. The pirate *Crimson Skarrh* is a Corvette with 20 Hull, Major 6, Severe 12, 6 Slots per arc and MR ×2. Both ships start with full shields.
 
-**Round 1.** Maren closes to Engagement. Saber hits the Corvette with Light Plasma. The 2d10 roll 14 for 28 Energy damage after MR. Fore absorbs 6. The remaining 22 exceeds the effective Severe threshold of 10 by 12, costing 4 Hull. The Corvette has 13 left. Plasma prevents Fore from regenerating this round.
+**Round 1.** Maren closes to Engagement. Saber hits the Corvette with Light Plasma. The 2d10 roll 14 for 28 Energy damage after MR. Fore absorbs 6. The remaining 22 exceeds the effective Severe threshold of 10 by 12, costing 4 Hull. The Corvette has 16 left. Plasma prevents Fore from regenerating this round.
 
-Tovel gains a Sensor Lock. The pirate opens to Standard and fails the DC 15 Instinct Roll to shake it. A Light Missile rolls 9 on 3d6. Adding 1 and doubling gives 20 Physical. The freighter's Fore arc absorbs 4. The remaining 16 costs 3 Hull, leaving 8. Fore recovers 2 Slots at round end.
+Tovel gains a Sensor Lock. The pirate opens to Standard and fails the DC 15 Instinct Roll to shake it. A Light Missile rolls 9 on 3d6. Adding 1 and doubling gives 20 Physical. The freighter's Fore arc absorbs 4. The remaining 16 costs 3 Hull, leaving 10. Fore recovers 2 Slots at round end.
 
-**Round 2.** Maren returns to Engagement. Saber spends the Lock for Advantage and scores a critical hit with matched 9s. The declared Sensor Array is reachable through Fore. The doubled plasma pool rolls 24 on 4d10, for 48 Energy after MR. Fore is empty. Against effective Severe 10, the excess of 38 adds 3 to the base loss of 3. The Corvette falls from 13 Hull to 7, and its Sensor Array loses 1 Integrity.
+**Round 2.** Maren returns to Engagement. Saber spends the Lock for Advantage and scores a critical hit with matched 9s. The declared Sensor Array is reachable through Fore. The doubled plasma pool rolls 24 on 4d10, for 48 Energy after MR. Fore is empty. Against effective Severe 10, the excess of 38 adds 3 to the base loss of 3. The Corvette falls from 16 Hull to 10, and its Sensor Array loses 1 Integrity.
 
-The pirate's Light Missile deals 28 Physical after MR. The freighter's 2 Fore Slots absorb 2. The remaining 26 is 16 above Severe 10, so the freighter loses 4 Hull and has 4 left.
+The pirate's Light Missile deals 28 Physical after MR. The freighter's 2 Fore Slots absorb 2. The remaining 26 is 16 above Severe 10, so the freighter loses 4 Hull and has 6 left.
 
 From here the depleted Fore arc invites another pass, the Skarrh's disengage-and-jump misfires under fire, and the pirate captain eventually hails a surrender, which Maren accepts. The fight took about thirty minutes at the table and gave every crew member something to do that fed the others. The math is simple; the **roles** are what make it dramatic, and the campaign now has a captured corvette to deal with.
 

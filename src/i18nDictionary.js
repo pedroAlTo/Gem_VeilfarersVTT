@@ -381,6 +381,12 @@ export const PAIRS = [
   ['FUERA DE ALCANCE', 'OUT OF RANGE'],
   ['⚙️ Opciones avanzadas y dados manuales', '⚙️ Advanced options and manual dice'],
   ['Expresión completa', 'Full expression'],
+  ['Se superan los hardpoints disponibles.', 'Not enough available hardpoints.'],
+  ['Arcos de disparo', 'Firing arcs'],
+  ['Fuera del arco de disparo', 'Outside the firing arc'],
+  ['Esta montura solo dispara a proa.', 'This mount fires forward only.'],
+  ['Montura inválida.', 'Invalid mount.'],
+  ['Tier −2 · Desventaja', 'Tier −2 · Disadvantage'],
   ['Tipo de daño', 'Damage type'],
   ['Umbrales inválidos.', 'Invalid thresholds.'],
   ['Severe debe superar a Major.', 'Severe must exceed Major.'],
@@ -2329,7 +2335,7 @@ export const PAIRS = [
   ["Estación Aguja-Celeste (humana)", "Aguja-Celeste Station (human)"],
   ["Nave personalizada (sin datos del libro)", "Custom ship (no book data)"],
   ["El daño de cada arma de la nave se multiplica por este valor. Por defecto, el del libro (o la escala del casco).", "Each of the ship's weapons multiplies its damage by this value. By default, the book's (or the hull scale's)."],
-  ["Sin datos del libro: la nave entra con Casco 17, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.", "No book data: the ship enters with Hull 17, Major 6, Severe 12, Armor 6 per arc and Evasion 12 (a standard corvette), with the chosen Mount Rating. The Keeper adjusts it later from its sheet in the scene."],
+  ["Sin datos del libro: la nave entra con Casco 20, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.", "No book data: the ship enters with Hull 20, Major 6, Severe 12, Armor 6 per arc and Evasion 12 (a standard corvette), with the chosen Mount Rating. The Keeper adjusts it later from its sheet in the scene."],
   // Barra de rondas y reparto
   ["RONDA", "ROUND"], ["+ RONDA", "+ ROUND"], ["− RONDA", "− ROUND"], ["Nueva ronda ▸", "New round ▸"],
   ["Añadir a la ronda", "Add to the round"], ["Control de rondas", "Round control"], ["Reglas de entrada en la ronda", "Round entry rules"],
@@ -2361,6 +2367,8 @@ export const PAIRS = [
 // Strings with numbers or names inside. {name} is a value kept as it is, but translated too if
 // it is itself in the dictionary (a Trait name, a label).
 export const PATTERNS = [
+  ['Hostil · Tier {_a}', 'Hostile · Tier {_a}'], ['Aliada · Tier {_a}', 'Allied · Tier {_a}'],
+  ['Tripulación · Tier {_a}', 'Crew · Tier {_a}'],
   ['Escudos que gastas (disponibles: {_x})', 'Shields to spend ({_x} available)'],
   ['Escudos · {_x}', 'Shields · {_x}'],
   ['Daño a {_x}', 'Damage to {_x}'],

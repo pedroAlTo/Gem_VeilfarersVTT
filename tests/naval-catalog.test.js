@@ -108,7 +108,7 @@ test('«Añadir nave» crea una nave del libro con su modelo, tamaño y armas, y
   // A custom ship takes a standard corvette's numbers and the book's default model.
   const custom = run('addShip', { ship: { name: 'Sin nombre' } });
   const plain = current().contacts.find(c => c.id === custom.contactId);
-  assert.equal(plain.model, 'corvette'); assert.equal(plain.privateShip.maxHull, 17);
+  assert.equal(plain.model, 'corvette'); assert.equal(plain.privateShip.maxHull, 20);
   // The new ship fires its catalog weapon.
   store.state.tokens.forEach(t => { t.mapId = store.state.activeMapId; });
   const fired = run('enemyFire', { contactId: added.id, weapon: 'heavy-missile', faces: [20] });
@@ -121,7 +121,7 @@ test('«Añadir nave» crea una nave del libro con su modelo, tamaño y armas, y
   assert.equal(kryx.model, 'kryx'); assert.equal(kryx.privateShip.catalogId, heavy.id);
   assert.equal(kryx.privateShip.maxHull, heavy.hull); assert.equal(kryx.privateShip.mountRating, 3);
   const bare = added2({ ship: { catalogId: '', name: 'Casco suelto', model: 'kryx' } });
-  assert.equal(bare.privateShip.catalogId, undefined); assert.equal(bare.privateShip.maxHull, 17);
+  assert.equal(bare.privateShip.catalogId, undefined); assert.equal(bare.privateShip.maxHull, 20);
   // The Keeper chooses the Mount Rating, over the book's.
   const light = added2({ ship: { catalogId: book.id, name: 'Ligera', mountRating: 1 } });
   assert.equal(light.privateShip.mountRating, 1);

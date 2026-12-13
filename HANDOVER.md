@@ -388,7 +388,9 @@
 - `tests/naval-encounter.test.js` y `tests/naval-sidebar.test.js` cubren las distancias límite, objetivos de distintas naves, Sensor Lock, disparos fallidos, críticos, caras inválidas, recuperación, respuestas repetidas, datos privados y ajustes del Keeper. En Chrome se comprobó el daño físico con dos d8 y la lectura del mismo total en la ventana del Keeper, la tarjeta y el registro. Con 3D apagado, un Missile Pod quedó bloqueado a 5.258,46 km y a 5.000 km necesitó fijación. Se forzó el éxito de la fijación para comprobar su consumo.
 - Dos contextos de Chrome con los roles reales y los mensajes de `NetworkManager` enlazados en memoria. El jugador lanzó 2d8 con 8 y 3. Ambos vieron una tarjeta de ataque y una de 22 de daño, y el mismo registro. Solo el Keeper recibió el pendiente y el desglose de escudos y Hull. Queda sin probar la conexión entre dispositivos a través del servicio de salas.
 
-## Revisión naval del 13 de diciembre de 2026
+## Primera revisión naval del 13 de diciembre de 2026 · histórica
+
+El procedimiento de daño sigue vigente. La sección final «Hull, arcos y diferencia de Tier» sustituye el ajuste de Hull, las cifras del ejemplo y la simulación de esta primera revisión.
 
 El Corebook, capítulo 17, y Rust & Steel, capítulos 12 y 13, usan la escala de daño del capítulo 10. Los 7 cascos comunes y las 47 fichas del catálogo tienen Hull y umbrales propios. Los encuentros especiales de Tier 5 siguen sus reglas narrativas.
 
@@ -440,7 +442,9 @@ La tabla solo muestra enfrentamientos del mismo Tier. La simulación se detiene 
 - La rueda también funciona sobre los nombres. `src/naval/map2d.js` permite acercar, alejar y desplazar la vista de respaldo, sin interpretar el final de un arrastre como selección o cancelación de ataque.
 - Prueba en Chrome local, con un mapa de 1066 × 870 píxeles. La separación proyectada de las etiquetas pasó de 514 a 43 px en Orbital y de 434 a 68 px en Cenital. El desplazamiento de 98 × 61 px movió ambas etiquetas por igual. Se recuperó el zoom al volver a cada cámara. También pasaron la rueda sobre etiqueta y el desplazamiento y zoom en Canvas 2D. Falta comprobar los gestos en un dispositivo táctil físico.
 
-### Simulación ampliada
+### Simulación ampliada · histórico del commit 11a56db
+
+Las cifras de esta sección describen esa versión. Los enlaces siguientes llevan a los archivos actualizados al final de este documento.
 
 [Informe interactivo para descargar y abrir en el navegador](System/Duelos_navales.html) · [Datos completos](System/Duelos_navales.csv) · [Simulador](scripts/naval-duels.mjs)
 
@@ -465,3 +469,26 @@ La Corvette del Corebook equipa Plasma Cannon y Medium Slug Cannon. El Heavy Cru
 - El ensayo con 20 Hull solo en la Corvette deja el riesgo en 32,25 % contra el crucero, pero sube su victoria frente a la Frigate al 62,19 %. Sigue pendiente probar en mesa la distribución de arcos y el tiempo para responder antes de revisar Hull. Ninguna de estas variantes cambia los valores publicados.
 
 Verificación final de esta revisión. Se reprodujeron las 210 filas con la misma semilla. Pasaron los 783 casos de `npm test`, la compilación con el aviso de tamaño de los paquetes y la revisión de español e inglés. En Chrome se comprobaron todos los selectores del informe y el ancho móvil de 375 px.
+
+## Hull, arcos y diferencia de Tier · 13 de diciembre de 2026
+
+Esta revisión sustituye los valores de Hull al 75 %, el supuesto de todas las monturas a proa y la penalización de [Capital] contra Tier 1. Se conservan Major, Severe, Overkill, MR, dados y escudos. Las reglas figuran en Corebook capítulo 17 (pp. 162–163) y Rust & Steel capítulos 12 y 13 (p. 210).
+
+- Comparar el Tier del casco atacante con el del casco objetivo en cada ataque entre naves. Un Tier hacia abajo aplica −2 a la tirada. Dos o más aplican −2 y Desventaja. Ventaja cancela la Desventaja y deja el −2. A igual Tier o hacia arriba no hay ajuste. Se aplica una sola vez, también en [Capital]. Las criaturas y la escala personal conservan sus procedimientos. Un impacto de MR ×3 mantiene todo su multiplicador.
+- El arco de tiro se mide desde el atacante en el plano horizontal. Cada sector ocupa 90° y en la frontera se usa el siguiente en sentido horario desde proa. La altura sí cuenta para la distancia. El arco de escudos se calcula desde el defensor. La secuencia de instalación por defecto es torreta, proa, proa, babor, estribor, popa y se repite por montura, independientemente de los puntos que cueste. Spinal y Fixed-Forward solo disparan a proa. Las demás admiten asignación explícita. Ni Sensor Lock ni flanquear permiten disparar fuera de arco.
+- El Hull de los 54 perfiles es el 90 % del original redondeado al entero más cercano con medios hacia arriba. La Corvette pasa de 17 a 20 y el Heavy Cruiser común de 30 a 36. Un Light Missile de 22 tras MR contra la Corvette a 20 Hull con umbrales 6/12 deja 16 si el arco está vacío o 17 si absorbe 6. El ajuste es común a toda la flota.
+
+### Pruebas y resultados
+
+- [Balance de 54 perfiles](System/Balance_naval_12.7.csv). Se simularon 648.000 partidas con seis niveles de Hull del 75 al 100 % en pasos de 5, contra Courier, Corvette, Frigate y Heavy Cruiser, 500 por combinación. Las filas publicadas corresponden al 90 %. Con los arcos y la regla de Tier nuevos, al pasar del 75 al 90 % la proporción media de caídas en la primera ronda baja del 5,12 al 3,56 % y la media de las medianas de duración sube de 4,23 a 4,83 rondas. Se eligió el 90 % para dar tiempo de respuesta sin superar cinco rondas en esa medida. Es una decisión de diseño para probar en mesa.
+- [Comparador sin conexión](System/Duelos_navales.html) y [datos completos](System/Duelos_navales.csv). Se simularon 1.978.000 duelos, con 92 escenarios de 10.000 y 46 de 1.500 por versión. Se reutilizan las tiradas entre variantes con semilla 1271213. Se evalúan 46 monturas con daño. Boarding Torpedo requiere abordaje y EMP Burst, Tow Cable y Salvage Beam carecen de dados de daño.
+- Contra el Heavy Cruiser común, la Corvette gana el 7,87 % con la revisión previa y el 67,10 % con la nueva. Con los nuevos Hull y arcos sin la diferencia de Tier gana el 12,94 %. El crucero acierta el 8,79 % con la regla nueva. La Corvette cae sin disparar en el 1,12 % de los duelos, en la primera ronda en el 2,86 % y hasta la tercera en el 18,15 %. Mediana de duración de cinco rondas y de tres entre derrotas.
+- Si el crucero lleva uno, dos o cuatro interceptores, la Corvette gana el 44,28 %, 31,36 % y 11,19 % respectivamente. Contra el Volkov Devastator aislado gana el 38,59 %. La diferencia de Tier favorece mucho a los pequeños. Un MR ×3 aislado puede perder la mayoría de sus duelos. Falta contrastar este efecto en mesa.
+- El modelo usa iniciativa alterna entre partidas, hasta dos artilleros de jugador con +2, adversario con d20 y +0, maniobras, Sensor Lock, disparos en arco, Heat, refrigeración y reparación de sistemas. Las escoltas empiezan desplegadas y actúan tras el crucero. La Corvette concentra su fuego en el crucero. No hay coste de lanzamiento, retirada, módulos opcionales ni rotaciones libres. Termina a 0 Hull o 60 rondas. El informe detalla los supuestos y las propiedades de los libros simuladas que aún requieren intervención del Keeper.
+
+### Implementación y verificación
+
+- `src/naval/mountRules.js` y `formation.js` comparten las reglas de arco y Tier. `actions.js` valida el índice de montura incluso con armas duplicadas. `screen.js` muestra el ajuste al apuntar y solo añade el d6 y el rótulo de ventaja o desventaja cuando corresponden. El contacto público expone Tier y mantiene privados los datos de su ficha. El Keeper asigna arcos desde Avanzado y en la ficha de la nave de jugadores. La creación de contactos y el simulador cuentan los 2W de las nueve monturas medianas de Rust & Steel. Una lista de armas vacía se respeta.
+- `src/naval/migrateHull.js` reconoce los máximos originales de fichas sin umbrales y los de la revisión intermedia con umbrales. Conserva la proporción de Hull, los ceros y los umbrales personalizados. Mantiene máximos desconocidos y marca la revisión 2 para evitar reaplicarla. Copia de seguridad antes de migrar una campaña real.
+- Reproducir con `node scripts/naval-duels.mjs --scan` y `node scripts/naval-duels.mjs --json`. El comando `npm run simulate:naval` documenta el ajuste histórico de umbrales. Se reprodujeron las 276 filas del informe. Se comprobaron los 138 selectores de escenario y 375 px de ancho en Chrome. En el VTT se verificaron los dos clics, la cancelación del d6 conservando −2, el lanzamiento 3D de daño, la tarjeta y el ajuste del Keeper de 26 a 27 con escudos 6 y Hull 20 → 17.
+- Pasaron 786 pruebas de `npm test`, `npm run build` con aviso de tamaño de paquetes y `npm run test:i18n` en español e inglés. El paquete `VeilFarers_12.7_Handover_Arcos.zip` incluye originales, controles, informe y PDF de 208 y 304 páginas. Se verificaron los 54 perfiles en los originales, fuentes de maquetación y VTT y las 124 sumas SHA-256. Pendiente la prueba en mesa. No se ha desplegado el portal.

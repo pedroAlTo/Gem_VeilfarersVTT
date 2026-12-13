@@ -11,6 +11,7 @@ import { dossierDialog } from '../dossierDialog.js';
 import { escapeHTML as e, notify } from '../ui.js';
 import { modelOptions } from './modelOptions.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
+import { mountArc } from './mountRules.js';
 import { SHIP_CATALOG, CATALOG_GROUPS, visibleModel, shipById, sizeForTier, familiesFor, scaleOf, mountRatingFor, weaponById, defaultSheetFor, MOUNT_RATINGS } from './shipCatalog.js';
 import { WEAPONS, PROPS, isWreck, PROP_LOOKS, PROP_SCALE, BANDS } from './encounter.js';
 
@@ -28,7 +29,7 @@ export function weaponOptions(tier, selectedId = '') {
   return option('', '— sin arma —', !selectedId) + families.map(family => {
     const list = Object.entries(WEAPONS).filter(([, w]) => w.family === family);
     return list.length ? option('fam:' + family, '── ' + family + ' ──', false, true) +
-      list.map(([id, w]) => { const book = weaponById(id); return option(id, `${w.name} · ${book?.damage || ''} · ${book?.range || ''}`, id === selectedId); }).join('') : '';
+      list.map(([id, w]) => { const book = weaponById(id); return option(id, `${w.name} · ${book?.damage || ''} · ${book?.range || ''} · ${book?.hardpoints || 1}W`, id === selectedId); }).join('') : '';
   }).join('');
 }
 const sizeOptions = value => SHIP_SIZES.map(s => option(String(s.value), `${s.label} ×${s.value}`, s.value === value)).join('');
@@ -36,7 +37,7 @@ const mrOptions = value => MOUNT_RATINGS.map(m => option(String(m.value), m.labe
 const bandOptions = value => BANDS.slice(1).map(b => option(b, b, b === value)).join('');
 
 function statsHTML(book) {
-  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 17, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
+  if (!book) return '<p class="dossier-muted">Sin datos del libro: la nave entra con Casco 20, Major 6, Severe 12, Armor 6 por arco y Evasion 12 (corbeta estándar), con el Mount Rating elegido. El Keeper la ajusta luego desde su ficha en la escena.</p>';
   const scale = scaleOf(book.tier);
   const cell = (label, value) => `<div class="nv-add-stat"><small>${e(label)}</small><b>${e(String(value))}</b></div>`;
   return `<div class="nv-add-stats">${cell('Tier', book.tier)}${cell('Casco', book.hull)}${cell('Major / Severe', book.major + '/' + book.severe)}${cell('Armor / arco', book.armor)}${cell('Heat Cap', book.heat)}${cell('Evasion', book.evasion)}
@@ -97,7 +98,7 @@ export function openAddShip({ tab = 'ship' } = {}) {
   // A 3D model picked by hand is kept (the model's default sheet brought that ship).
   function applyBook(keepModel = '') {
     const book = shipById(field('catalog').value);
-    const tier = book?.tier || 2, slots = book?.hardpoints || 2, model = visibleModel(keepModel || book?.model || 'corvette');
+    const tier = book?.tier || 2, slots = book?.hardpoints ?? 2, model = visibleModel(keepModel || book?.model || 'corvette');
     if (!nameTouched) field('name').value = book?.name || 'Nave';
     // A vf-select keeps the last value picked by hand: set it as well as the options.
     field('model').innerHTML = modelOptions(model); field('model').value = model;
@@ -107,12 +108,13 @@ export function openAddShip({ tab = 'ship' } = {}) {
     $('.nv-add-book').innerHTML = statsHTML(book);
     const allowed = familiesFor(tier);
     const usable = Object.keys(WEAPONS).filter(id => allowed.includes(WEAPONS[id].family));
-    weapons = Array.from({ length: Math.max(1, Math.min(6, slots)) }, (_, i) => i === 0 ? (usable.includes('pulse') ? 'pulse' : usable[0] || '') : i === 1 && usable.includes('missile') ? 'missile' : '');
+    weapons = Array.from({ length: Math.max(0, Math.min(6, slots)) }, (_, i) => i === 0 ? (usable.includes('pulse') ? 'pulse' : usable[0] || '') : i === 1 && usable.includes('missile') ? 'missile' : '');
     renderWeapons(tier);
   }
+  const usedSlots = () => weapons.reduce((n,id)=>n+(weaponById(id)?.hardpoints || 0),0);
   function renderWeapons(tier) {
-    $('.nv-add-weapons legend small').textContent = `· ${weapons.filter(Boolean).length}/${weapons.length} hardpoints · familias ${familiesFor(tier).join(', ')}`;
-    $('.nv-add-weapons > div').innerHTML = weapons.map((id, i) => `<label class="dossier-field"><span>Montura ${i + 1}</span><vf-select class="hud-select" data-weapon="${i}">${weaponOptions(tier, id)}</vf-select></label>`).join('');
+    $('.nv-add-weapons legend small').textContent = `· ${usedSlots()}/${weapons.length} hardpoints · familias ${familiesFor(tier).join(', ')}`;
+    $('.nv-add-weapons > div').innerHTML = weapons.map((id, i) => `<label class="dossier-field"><span>Montura ${i + 1}${id ? ' · '+mountArc(WEAPONS[id],weapons.slice(0,i).filter(Boolean).length) : ''}</span><vf-select class="hud-select" data-weapon="${i}">${weaponOptions(tier, id)}</vf-select></label>`).join('');
   }
   // The look of a star, a planet or a nebula; other elements have none.
   function applyProp() {
@@ -153,6 +155,10 @@ export function openAddShip({ tab = 'ship' } = {}) {
     event.preventDefault();
     const name = field('name').value.trim();
     if (!name) { $('[data-pane="ship"] .dossier-error').textContent = 'Ponle un nombre.'; return; }
+    if (usedSlots()>weapons.length) {
+      $('[data-pane="ship"] .dossier-error').textContent = 'Se superan los hardpoints disponibles.';
+      return;
+    }
     const catalogId = field('catalog').value;
     send(event.target, { order: 'addShip', ship: { catalogId, name, model: field('model').value, size: Number(field('size').value),
       band: field('band').value, weapons: weapons.filter(Boolean), mountRating: Number(field('mr').value) } });

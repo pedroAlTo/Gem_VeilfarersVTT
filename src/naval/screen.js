@@ -7,7 +7,9 @@ import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '..
 import { cardFace } from '../cardHandUI.js';
 import { modelOptions } from './modelOptions.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
+import { fixedForward, contactTier } from './mountRules.js';
+import { MOUNT_ARCS } from './shipCatalog.js';
+import { contactWeapon, ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
 import { resolveHullHit } from './hull.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
@@ -78,7 +80,7 @@ export function mountNavalScreen(viewport, store, network) {
     return ctx.ship.hull>0 && !!actor && crewEligible(actor,ctx.map.id) && (ctx.keeper || store.canEditToken(actor.id));
   }
   function seatCards(ctx,role,contact=ctx.contact,targetId='own') {
-    const cards=role==='keeper'?keeperCards({n:ctx.n,contact,targetId}):stationCards({role,n:ctx.n,ship:ctx.ship,actor:actorOf(ctx,role),contact,keeper:ctx.keeper,underFire});
+    const cards=role==='keeper'?keeperCards({n:ctx.n,ship:ctx.ship,contact,targetId}):stationCards({role,n:ctx.n,ship:ctx.ship,actor:actorOf(ctx,role),contact,keeper:ctx.keeper,underFire});
     return cards.map(card=>({...card,role,contactId:contact?.id||''}));
   }
   // Who fires for me: my Gunner seat; with no Gunner seated, any seat of mine (doubling on the guns).
@@ -131,7 +133,7 @@ export function mountNavalScreen(viewport, store, network) {
   function aiming(ctx){
     if(!aim?.id)return null;
     const card=shots(ctx,aim.from,aim.id).find(x=>x.id===aim.cardId);
-    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,needsLock:card?.needsLock};
+    return {from:aim.from,id:aim.id,weapon:aim.name,inRange:!!card?.ready,why:card?.why,check:card?.check,needsLock:card?.needsLock};
   }
   const pointIn=e=>{const r=root.getBoundingClientRect();return e&&Number.isFinite(e.clientX)?{x:e.clientX-r.left,y:e.clientY-r.top}:{x:r.width/2,y:r.height/2};};
   function pick(id){
@@ -170,7 +172,12 @@ export function mountNavalScreen(viewport, store, network) {
     const name=aim.id==='own'?ctx.ship.name:ctx.n.contacts.find(c=>c.id===aim.id)?.name;
     const shot=aiming(ctx);
     const message=shot?.inRange?'Vuelve a tocar para atacar':shot?.why||'Fuera de alcance';
-    return [message,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].join(' · ');
+    const atCrew=aim.id==='own';
+    const advantage=aim.edge==='advantage' || shot?.check?.locked || (aim.from==='own'
+      ? ctx.n.pilotEffect.aim || ctx.n.pilotEffect.flankId===aim.id
+      : atCrew && ctx.n.pilotEffect.exposed===arcFacing(ctx.n,'own',aim.from));
+    const penalty=shot?.check?.modifier ? (shot.check.tierDisadvantage && !advantage?'Tier −2 · Desventaja':'Tier −2') : '';
+    return [message,penalty,name,distanceLabel(ctx.n,aim.from,aim.id,!!shot?.inRange)].filter(Boolean).join(' · ');
   }
   function lockStation(ctx){
     if(aim?.from!=='own')return ctx.keeper && ctx.n.contacts.find(c=>c.id===aim?.from)?.privateShip?.systems['Sensor Array']>0?'keeper':null;
@@ -263,7 +270,7 @@ export function mountNavalScreen(viewport, store, network) {
     const ship=own?ctx.ship:ctx.keeper&&c.privateShip;
     const name=own?ctx.ship.name:c.name;
 
-    const title=own?'Nave de la tripulación':npc?SHIP_SIDES[sideOf(c)]:f?.tier||PROPS[c.kind];
+    const title=own?'Nave de la tripulación':npc?SHIP_SIDES[sideOf(c)]+' · Tier '+contactTier(c):f?.tier||PROPS[c.kind];
     const header=`<nav class="nv-tabs">${btn('principal','','Principal',{active:!advanced})}${btn('editing','','Avanzado',{active:advanced})}</nav>
       <header><small>${text(title)}</small>${!own?btn('select','own','Nuestra nave'):''}<h3 data-no-i18n>${text(name)}</h3></header>`;
     if(advanced){
@@ -383,7 +390,12 @@ export function mountNavalScreen(viewport, store, network) {
       <label class="nv-size">Piloto<vf-select class="hud-select" data-seat="contact">${tokenOptions(ctx,c.pilotId,'Solo Keeper')}</vf-select></label>
       <div class="nv-row-btns"><small>Bando</small>${Object.entries(SHIP_SIDES).map(([id,label])=>btn('side',id,label,{active:sideOf(c)===id,disabled:busy,cls:'nv-side-'+id})).join('')}</div>`;
     const controls=`<div class="nv-row-btns">${stealthBtn(c.stealth)}${detectBtn(c)}${btn('hide','',c.hidden?'Mostrar':'Ocultar',{disabled:busy})}${btn('remove','','Retirar',{disabled:busy,cls:'danger'})}</div>`;
-    return section('identity','Identidad',identity)+section('systems','Sistemas',(c.privateShip?systemsView(c.privateShip.systems,true):'')+controls);
+    const mounts=c.privateShip?.weapons.map((id,index)=>{
+      const w=contactWeapon(c.privateShip,index);
+      const opts=MOUNT_ARCS.map(a=>`<option value="${a}" ${w.arc===a?'selected':''}>${a}</option>`).join('');
+      return `<label class="nv-size">${text(w.name)}<vf-select data-mount="${index}" class="hud-select" ${fixedForward(w)||busy||ctx.paused?'disabled':''}>${opts}</vf-select></label>`;
+    }).join('');
+    return section('identity','Identidad',identity)+(mounts?section('mounts','Arcos de disparo',mounts):'')+section('systems','Sistemas',(c.privateShip?systemsView(c.privateShip.systems,true):'')+controls);
   }
   // --- The Keeper's damage window (as on the 2D table) ---
   function damageWindow(ctx) {
@@ -577,7 +589,7 @@ export function mountNavalScreen(viewport, store, network) {
         const groups=[{qty:1,sides:12,role:'Hope',theme:'vfHope'},{qty:1,sides:12,role:'Fear',theme:'vfFear'}];
         // The d6 of Advantage or Disadvantage (they cancel each other, as the rules do).
         const weapon=attack && shipWeapons(ship)[payload.weapon];
-        const range=weapon && contact && shotRange(n,'own',contact.id,weapon);
+        const range=weapon && contact && shotRange(n,'own',contact.id,weapon,ship);
         const adv=!!(attack && (range?.locked || n.pilotEffect.aim || n.pilotEffect.flankId===contact?.id)) || payload.edge==='advantage';
         const dis=!!station && (ship.hull<=2 || !!range?.disadvantage || payload.edge==='disadvantage' ||
           ((station==='sensors'||order==='sensorLock')&&n.contacts.some(c=>c.escape!=null)));
@@ -589,7 +601,7 @@ export function mountNavalScreen(viewport, store, network) {
         const contact=n.contacts.find(c=>c.id===payload.contactId);
         const groups=[{qty:1,sides:20,role:'Attack',theme:'vfNeutral'}];
         const atCrew=!payload.targetId || payload.targetId==='own';
-        const range=order==='enemyFire' && shotRange(n,contact.id,payload.targetId||'own',WEAPONS[payload.weapon]);
+        const range=order==='enemyFire' && shotRange(n,contact.id,payload.targetId||'own',contactWeapon(contact.privateShip,payload.mount??contact.privateShip.weapons.indexOf(payload.weapon)),ship);
         const adv=order!=='enemyMove' && (!!range?.locked || (atCrew && contact && n.pilotEffect.exposed && n.pilotEffect.exposed===arcFacing(n,'own',contact.id)) || payload.edge==='advantage');
         const dis=order!=='enemyMove' && (!!range?.disadvantage || payload.edge==='disadvantage');
         if(adv!==dis) groups.push({qty:1,sides:6,role:adv?'Advantage':'Disadvantage',theme:'vfNeutral'});
@@ -609,7 +621,8 @@ export function mountNavalScreen(viewport, store, network) {
       if(result.hopeVal!=null && result.dc!=null)window.veilDiceRoller?.showResult?.(result);
       if(result.hopeVal!=null){
         const keeperRoll=!station, who=keeperRoll?n.contacts.find(c=>c.id===payload.contactId)?.name||'':store.state.tokens.find(t=>t.id===payload.actorId)?.name||'';
-        announce(result,{label:label||result.navalOutcome,who,station,faces:payload.faces,creature:order==='faunaFire',secret:result.visibility==='keeper' || payload.visibility==='keeper'});
+        const edgeLabel=attack && (result.advVal ? EDGE_LABEL.advantage : result.disadvVal ? EDGE_LABEL.disadvantage : '');
+        announce(result,{label:(label||result.navalOutcome)+(edgeLabel?' · '+edgeLabel:''),who,station,faces:payload.faces,creature:order==='faunaFire',secret:result.visibility==='keeper' || payload.visibility==='keeper'});
       }
       if(result.damageThrow)await throwDamage(payload,result.damageThrow);
       else if(result.navalDamage)announceDamage(result.navalDamage,false);
@@ -623,8 +636,8 @@ export function mountNavalScreen(viewport, store, network) {
     if(!card || !card.ready || !canAct(ctx,card.role))return;
     pop=null;
     const p=card.play, contactId=card.contactId||target, withEdge=card.weapon&&shotEdge!=='normal'?{edge:shotEdge}:{};
-    const label=card.name+(withEdge.edge?' · '+EDGE_LABEL[shotEdge]:'');
-    if(card.role==='keeper'){send(p.order,{contactId,move:p.move,weapon:p.weapon,...(p.targetId?{targetId:p.targetId}:{}),...withEdge},{label});return;}
+    const label=card.name;
+    if(card.role==='keeper'){send(p.order,{contactId,move:p.move,weapon:p.weapon,...(p.mount!=null?{mount:p.mount}:{}),...(p.targetId?{targetId:p.targetId}:{}),...withEdge},{label});return;}
     if(p.order==='drive'){send('drive',{drive:p.drive},{station:card.role});return;}
     const extra={...p,...withEdge,contactId,arc:card.params?.includes('side')?opt.side:opt.arc,from:opt.from,to:opt.to,underFire,command:useCommand&&!!card.rolls};
     if(card.params?.includes('system')||card.params?.includes('repair'))extra.system=opt.system;
@@ -748,6 +761,8 @@ export function mountNavalScreen(viewport, store, network) {
       if(value!==(ctx.ship[key]??''))send('edit',{contactId:'own',patch:{[key]:value}});
       return;
     }
+    const mount=e.target.closest('[data-mount]');
+    if(mount){send('edit',{contactId:selected,patch:{mount:{index:Number(mount.dataset.mount),arc:mount.value}}});return;}
     const npcModel=e.target.closest('[data-model]');
     if(npcModel){send('edit',{contactId:selected,patch:{model:npcModel.value}});return;}
     if(e.target.closest('[data-power-member]')){member=e.target.closest('[data-power-member]').value;return;}

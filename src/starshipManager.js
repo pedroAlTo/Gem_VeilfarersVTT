@@ -10,6 +10,7 @@ import { shipWithChanges } from './starshipJump.js';
 import { audio } from './audioEngine.js';
 import { shipIcon } from './naval/vitals.js';
 import { modelOptions } from './naval/modelOptions.js';
+import { mountArc, fixedForward } from './naval/mountRules.js';
 import { recoverArcs, resolveHullHit } from './naval/hull.js';
 import { crewEvasion } from './naval/encounter.js';
 import {
@@ -113,11 +114,12 @@ export class StarshipManager {
       const list = SHIP_WEAPONS.filter(x => x.family === family);
       return list.length ? groupLine(family + (allowed.includes(family) ? '' : ' · no cabe en este Tier')) + list.map(x => opt(x.id, `${x.name} · ${x.damage || 'especial'} · ${x.range}`, x.id === book?.id, !allowed.includes(family) && x.id !== book?.id)).join('') : '';
     }).join('');
-    const arcs = MOUNT_ARCS.map(a => opt(a, a, a === w.arc)).join('');
+    const currentArc = mountArc(book || w, i, w.arc);
+    const arcs = MOUNT_ARCS.map(a => opt(a, a, a === currentArc)).join('');
     const stats = book ? `<span class="ss-weapon-book"><b>${esc(book.damage || '—')}</b> · ${esc(book.range)}${book.min && book.min !== 'Engagement' ? ' (mín. ' + esc(book.min) + ')' : ''} · ${esc(book.tags || '')} · <small>${esc(book.family)} · ${esc(book.source)}${book.hardpoints > 1 ? ' · ' + book.hardpoints + ' hardpoints' : ''}</small></span>`
       : `<div class="ss-weapon-stats">${[['range', 'Range'], ['damage', 'Damage'], ['tags', 'Tags']].map(([k, label]) => this.cell(`weapons.${i}.${k}`, w[k], label)).join('')}</div>`;
     return `<div class="ss-weapon"><div class="ss-weapon-name"><vf-select class="hud-select" data-ship-weapon="${i}" aria-label="Arma ${i + 1}">${options}</vf-select>
-        <vf-select class="hud-select ss-arc-select" data-ship-text="weapons.${i}.arc" aria-label="Arco">${opt('', 'Arco', !w.arc)}${arcs}</vf-select>
+        <vf-select class="hud-select ss-arc-select" data-ship-text="weapons.${i}.arc" aria-label="Arco" ${fixedForward(book || w)?'disabled':''}>${arcs}</vf-select>
         <button type="button" class="ss-x" data-act="remove" data-list="weapons" data-index="${i}" aria-label="Quitar arma">×</button></div>
       ${book ? '' : this.cell(`weapons.${i}.name`, w.name, 'Name')}${stats}</div>`;
   }
@@ -328,7 +330,7 @@ export class StarshipManager {
       const i = Number(weapon ? el.dataset.shipWeapon : el.dataset.shipModule), rows = [...current[list]], old = rows[i] || {};
       const book = weapon ? weaponById(el.value) : moduleById(el.value);
       rows[i] = !book ? { ...old, id: '' } : weapon
-        ? { id: book.id, name: book.name, arc: old.arc || '', range: book.range, damage: book.damage, tags: book.tags }
+        ? { id: book.id, name: book.name, arc: mountArc(book, i, old.arc), range: book.range, damage: book.damage, tags: book.tags }
         : { id: book.id, name: book.name, slots: String(book.slots), type: book.type, status: old.status || 'Online' };
       return this.updateShip({ [list]: rows });
     }

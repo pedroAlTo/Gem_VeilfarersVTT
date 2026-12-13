@@ -1,3 +1,4 @@
+import { mountArc } from './mountRules.js';
 import { navalType, recoverArcs } from './hull.js';
 import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
 import { faunaPower, hurtFauna, faunaRound } from './faunaCombat.js';
@@ -9,9 +10,9 @@ import { rollCalc } from '../logCalc.js';
 import { rollVeilfarersCheck } from '../rulesEngine.js';
 import { validFaces } from '../tableDice.js';
 import { queueHit, finishHit, logNavalDamage } from './damage.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
 import { arcFacing, bandBetween, freezePositions, shotRange } from './formation.js';
-import { weaponById, shipById, SHIP_MODELS } from './shipCatalog.js';
+import { weaponById, shipById, SHIP_MODELS, MOUNT_ARCS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
 
@@ -194,13 +195,13 @@ function fireTurn(ctx) {
   demand(ship.systems.Weapons > 0, 'El sistema de armas está fuera de servicio.');
   demand(canDamage(contact),'El exterior absorbe los impactos. Accede al núcleo.');
   const target = defenseOf(contact);
-  const range = shotRange(n, 'own', contact.id, weapon);
+  const range = shotRange(n, 'own', contact.id, weapon, ship);
   demand(!range.why, range.why);
   // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
   const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
   const arc = flank ? n.pilotEffect.flankArc : arcFacing(n, contact.id, 'own');
   const edge = shotEdge(action.edge);
-  const result = check('finesse', target.evasion, n.pilotEffect.attack || 0, range.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, range.disadvantage || edge === 'disadvantage');
+  const result = check('finesse', target.evasion, (n.pilotEffect.attack || 0) + range.modifier, range.locked || n.pilotEffect.aim || flank || edge === 'advantage', true, range.disadvantage || edge === 'disadvantage');
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
@@ -302,6 +303,8 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(spec.mountRating === undefined || (Number.isInteger(spec.mountRating) && spec.mountRating >= 1 && spec.mountRating <= 3), 'MR inválido.');
     demand(spec.catalogId === undefined || typeof spec.catalogId === 'string' && spec.catalogId.length <= 80, 'Nave del libro inválida.');
     const added = createShipContact(allocated, { ...spec, bearing: openBearing(n) });
+    const capacity=shipById(added.privateShip.catalogId)?.hardpoints;
+    if (capacity!=null) demand(added.privateShip.weapons.reduce((sum,id)=>sum+weaponById(id).hardpoints,0)<=capacity,'Se superan los hardpoints disponibles.');
     n.contacts.push(added);
     return { message: added.name + ' entra en escena · ' + added.band, contactId: added.id };
   }
@@ -395,19 +398,21 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     delete contact.phase;
     if(!contact.multiLeft)delete contact.ink;
   }else demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
-  const weapon = creature ? {...species,name:'Tentacle'} : WEAPONS[action.weapon], edge = shotEdge(action.edge);
+  const slot = creature ? null : action.mount ?? enemy.weapons.indexOf(action.weapon);
+  if (!creature) demand(int(slot,11) && enemy.weapons[slot] === action.weapon, 'Montura inválida.');
+  const weapon = creature ? {...species,name:'Tentacle'} : contactWeapon(enemy,slot), edge = shotEdge(action.edge);
   // Any ship fires at any other (v2.74): the crew's ship (by default) or another ship of the scene.
   const targetId = action.targetId === undefined ? 'own' : action.targetId;
   demand(typeof targetId === 'string' && targetId !== contact.id, 'Elige otra nave como objetivo.');
   const other = targetId === 'own' ? null : n.contacts.find(c => c.id === targetId);
   demand(targetId==='own' ? ship.hull>0 : activeShip(other), 'Elige una nave activa como objetivo.');
   demand(canDamage(other),'El exterior absorbe los impactos. Accede al núcleo.');
-  const range = creature ? null : shotRange(n, contact.id, targetId, weapon);
+  const range = creature ? null : shotRange(n, contact.id, targetId, weapon, ship);
   if (creature) demand(tentacleRange(bandBetween(n, contact.id, targetId)), 'Montura fuera de alcance.');
   else demand(!range.why, range.why === 'Fuera de alcance' ? 'Montura fuera de alcance.' : range.why);
   const arc = arcFacing(n, targetId, contact.id);
   const defense = other ? defenseOf(other).evasion : crewEvasion(ship,n,store.state.tokens);
-  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:0)+(!other && ship.visible ? 2 : 0),
+  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:range.modifier)+(!other && ship.visible ? 2 : 0),
     hasAdvantage: range?.locked || (!other && n.pilotEffect.exposed === arc) || edge === 'advantage',
     hasDisadvantage: range?.disadvantage || edge === 'disadvantage', ...keeperDice(action.faces) });
   if (range?.locked) delete (other || n).lockedBy;
@@ -575,6 +580,14 @@ function editShip({ n, ship, contact, action }) {
       target.shieldArcs.maxPerArc=p.maxPerArc;
       for(const arc of Object.keys(ARCS))target.shieldArcs[arc]=Math.min(target.shieldArcs[arc],p.maxPerArc);
       changes.push('Max Slots');
+    }
+    if (p.mount !== undefined) {
+      const { index, arc } = p.mount || {};
+      demand(!own && int(index,11) && target.weapons?.[index] && MOUNT_ARCS.includes(arc), 'Montura inválida.');
+      const weapon = WEAPONS[target.weapons[index]];
+      demand(mountArc(weapon,index,arc) === arc, 'Esta montura solo dispara a proa.');
+      target.mountArcs = target.weapons.map((id,i)=>i===index ? arc : contactWeapon(target,i).arc);
+      changes.push('arco de disparo');
     }
     if (p.major !== undefined || p.severe !== undefined) {
       const major = p.major ?? target.major, severe = p.severe ?? target.severe;

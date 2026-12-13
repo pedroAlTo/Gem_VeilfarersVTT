@@ -1,5 +1,6 @@
 import { resolveHullHit } from './hull.js';
-import { validThresholds } from './shipCatalog.js';
+import { contactTier, mountArc } from './mountRules.js';
+import { MOUNT_ARCS, validThresholds } from './shipCatalog.js';
 import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
 import { publicFlight, validFlight } from './pose.js';
 import { physicalDamageDice } from './damage.js';
@@ -68,20 +69,25 @@ export function parseDamage(text) {
 // The gunners' weapons are the rows of the Starship Sheet. A row without readable damage or
 // range takes the book's values for a weapon of that name; one with neither cannot fire.
 export function shipWeapons(ship) {
-  const rows = Array.isArray(ship?.weapons) && ship.weapons.length ? ship.weapons : FRIENDLY_WEAPONS.map(id => ({ name: WEAPONS[id].name }));
+  const rows = Array.isArray(ship?.weapons) ? ship.weapons : FRIENDLY_WEAPONS.map(id => ({ name: WEAPONS[id].name }));
   return rows.slice(0, 12).map((row, index) => {
     // A row picked from the book carries its id; an older row is matched by name.
     const book = (row.id && weaponById(row.id)) || weaponByName(row.name);
     const dice = parseDamage(row.damage) || parseDamage(book?.damage);
     const band = BANDS.find(b => lower(b) === lower(row.range)) || book?.range;
     const name = String(row.name || '').trim() || 'Arma ' + (index + 1);
-    return { index, name, arc: row.arc || '', tags: row.tags || book?.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
+    return { index, name, family: book?.family, arc: mountArc(book || row, index, row.arc), tags: row.tags || book?.tags || '', damage: dice ? `${dice.qty}d${dice.sides}${dice.flat ? '+' + dice.flat : ''}` : '', range: band || '',
       ...(dice && band ? { ...dice, ...weaponLimits(band, book?.min, [book?.tags, row.tags].join(' ')) } : {}), ready: !!(dice && band) };
   });
 }
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
 export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
+export function contactWeapon(ship, index) {
+  const weapon = WEAPONS[ship?.weapons?.[index]];
+  return weapon && { ...weapon, arc: mountArc(weapon, index, ship.mountArcs?.[index]) };
+}
+
 export function rangeIssue(weapon, band, locked = false) {
   const index = BANDS.indexOf(band);
   if (index < (weapon.minBand ?? 1) || index > weapon.maxBand) return 'Fuera de alcance';
@@ -151,7 +157,7 @@ export function createEncounter(tokens, mapId, selectedId) {
     version: 1, revision: 0, round: 1, drive: null, heading: 'fore', crew, spent: {}, pilotEffect: {}, note: '', maneuverDC: null, commandDice: 0,
     contacts: [
       { id: 'skarrh', name: 'Crimson Skarrh', kind: 'ship', band: 'Standard', locked: false, visibleDamage: false, bearing: 0.24,
-        privateShip: { hull: 17, maxHull: 17, major: 6, severe: 12, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
+        privateShip: { hull: 20, maxHull: 20, hullRevision: 2, major: 6, severe: 12, evasion: 12, heat: 1, heatCap: 12, mountRating: 2,
           shieldArcs: { fore: 6, aft: 6, port: 6, starboard: 6, maxPerArc: 6 },
           systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: ['pulse', 'missile'], acted: {}, firedThisRound: false } },
       { id: 'beacon', name: 'Baliza', kind: 'beacon', band: 'Long', bearing: 2.36, locked: false, visibleDamage: false },
@@ -175,7 +181,7 @@ export function publicEncounter(scene) {
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
     contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
-      ({ ...publicFlight(rest), ...(isFauna({kind}) ? publicFauna(rest) : {}),
+      ({ ...publicFlight(rest), ...(kind === 'ship' ? { tier: contactTier({id,kind,...rest}) } : {}), ...(isFauna({kind}) ? publicFauna(rest) : {}),
         ...(isWreck(kind) && rest.residualEnergy===false ? {residualEnergy:false}:{}), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
         ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}),
         ...(kind === 'ship' && typeof side === 'string' && Object.hasOwn(SHIP_SIDES, side) ? { side } : {}), band, locked, visibleDamage, bearing,
@@ -264,6 +270,7 @@ export function validEncounter(n) {
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return all.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
+        (c.tier !== undefined && (!int(c.tier,5) || c.tier<1)) ||
         (c.lockedBy !== undefined && (c.kind !== 'ship' || !short(c.lockedBy))) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
@@ -280,6 +287,7 @@ export function validEncounter(n) {
       int(s.mountRating,3) && s.mountRating > 0 && obj(s.shieldArcs) && int(s.shieldArcs.maxPerArc,100) &&
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
       Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&
+      (s.mountArcs === undefined || (Array.isArray(s.mountArcs) && s.mountArcs.length === s.weapons.length && s.mountArcs.every(a => MOUNT_ARCS.includes(a)))) &&
       (s.catalogId === undefined || short(s.catalogId));
   });
 }
@@ -293,7 +301,7 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
   // Without a hull of the books, the ship takes the default sheet of its 3D model (a corvette's when
   // it names none). Only an explicit '' (« Nave personalizada ») enters with no book data.
   const book = catalogId === '' ? null : shipById(catalogId) || defaultSheetFor(validModel(model) ? model : 'corvette');
-  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 17));
+  const tier = book?.tier || 2, armor = Math.max(0, Math.min(100, book?.armor ?? 6)), hull = Math.max(1, Math.min(10000, book?.hull ?? 20));
   const picked = (Array.isArray(weapons) ? weapons : []).filter(w => Object.hasOwn(WEAPONS, w)).slice(0, 12);
   const count = contacts.filter(c => c.kind === 'ship').length;
   return {
@@ -302,9 +310,9 @@ export function createShipContact(contacts, { catalogId, name, model, size, weap
     size: SIZES.includes(size) ? size : sizeForTier(tier),
     band: BANDS.includes(band) ? band : 'Standard', locked: false, visibleDamage: false,
     bearing: Number.isFinite(bearing) ? bearing : count ? freeBearing(contacts, band) : 0.24,
-    privateShip: { hull, maxHull: hull, major: book?.major ?? 6, severe: book?.severe ?? 12, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
+    privateShip: { hull, maxHull: hull, tier, hullRevision: 2, major: book?.major ?? 6, severe: book?.severe ?? 12, evasion: Math.max(0, Math.min(100, book?.evasion ?? 12)), heat: 0, heatCap: Math.max(1, Math.min(10000, book?.heat ?? 12)),
       mountRating: validMountRating(mountRating) ? mountRating : book?.mr || mountRatingFor(tier), shieldArcs: { fore: armor, aft: armor, port: armor, starboard: armor, maxPerArc: armor },
-      systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: picked.length ? picked : ['pulse'], acted: {}, firedThisRound: false,
+      systems: { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 }, weapons: book?.hardpoints===0 ? [] : Array.isArray(weapons) ? picked : ['pulse'], acted: {}, firedThisRound: false,
       ...(book ? { catalogId: book.id } : {}) },
   };
 }

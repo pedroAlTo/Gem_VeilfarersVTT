@@ -19,13 +19,13 @@ test('la ficha rellena los campos que faltan sin cambiar los que ya existen', ()
 test('aplicar una clase usa los perfiles del catálogo', () => {
   const corvette = applyClass(vagrant, 'corvette');
   assert.equal(corvette.hullClass, 'Corvette');
-  assert.equal(corvette.maxHull, 17);
+  assert.equal(corvette.maxHull, 20);
   assert.equal(corvette.heatCap, 12);
   assert.equal(corvette.evasionBase, 12, 'Corebook: Standard Vessel, Evasion 12');
   assert.equal(corvette.mountRating, 2);
   assert.deepEqual(corvette.shieldArcs, { fore: 4, aft: 3, port: 4, starboard: 4, maxPerArc: 6 });
   const courier = applyClass(vagrant, 'courier');
-  assert.equal(courier.hull, 8, 'el Hull actual no supera el nuevo máximo');
+  assert.equal(courier.hull, 9, 'el Hull actual no supera el nuevo máximo');
   assert.equal(courier.shieldArcs.fore, 3);
   assert.deepEqual([courier.tier, courier.evasionBase, courier.mountRating], [1, 16, 1]);
   const transport = applyClass(vagrant, 'transport');

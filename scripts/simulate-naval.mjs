@@ -1,3 +1,4 @@
+// Historical single-mount fit. Use naval-duels.mjs --scan for the current multi-mount comparison.
 // npm run simulate:naval. No writes. Same attack stream for every candidate.
 import { SHIP_CATALOG as ships } from '../src/naval/shipCatalog.js';
 import { WEAPONS } from '../src/naval/encounter.js';
@@ -90,7 +91,7 @@ console.log('Hull, Major/Severe and average rounds under MR ×1 / ×2 / ×3');
 for(const row of best.rows) {
   console.log(row.id,row.old,'→',row.hull,`${row.major}/${row.severe}`,row.turns.join(' / '));
   const s = ships.find(s=>s.id===row.id);
-  if (s.legacyHull) assert.deepEqual([s.hull,s.major,s.severe],[row.hull,row.major,row.severe]);
+  if (s.legacyHull) assert.deepEqual([s.previousHull ?? s.hull,s.major,s.severe],[row.hull,row.major,row.severe]);
 }
 // Independent cross-check. Play each armed pairing in both roles at Standard.
 // A single legal kinetic mount fires per side. Unarmed hulls remain targets only.

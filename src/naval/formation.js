@@ -1,3 +1,4 @@
+import { contactTier, covers, tierPenalty } from './mountRules.js';
 import { BANDS, BAND_KM, rangeIssue } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
 import { distance, poseAt, validPose, worldPoint } from './pose.js';
@@ -117,12 +118,19 @@ export function distanceLabel(n, aId, bId, showLimit = true) {
 }
 
 // A lock belongs to the firing ship. Another ship never gets its bonus.
-export function shotRange(n, source, target, weapon) {
+export function shotRange(n, source, target, weapon, crewShip) {
   const band = bandBetween(n, source, target);
   const victim = target === 'own' ? n : n.contacts.find(c => c.id === target);
   const ship = target === 'own' || victim?.kind === 'ship';
   const locked = ship && (source === 'own' ? !!victim?.locked : victim?.lockedBy === source);
   const needsLock = band === 'Extreme' && weapon.guided && weapon.maxBand === 4 && !locked;
-  const why = needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked);
-  return { band, locked, why, needsLock: needsLock && ship, disadvantage: band === 'Extreme' && weapon.longRange };
+  const tier = id => id === 'own' ? crewShip?.tier ?? 2 : contactTier(n.contacts.find(c => c.id === id));
+  const size = tierPenalty(tier(source), tier(target));
+  const facing = arcFacing(n, source, target);
+  const blocked = weapon.arc && !covers(weapon.arc, facing);
+  const why = (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked))
+    || (blocked ? 'Fuera del arco de disparo' : '');
+  return { band, locked, why, facing, needsLock: needsLock && ship && !blocked,
+    modifier: size.modifier, tierDisadvantage: size.disadvantage,
+    disadvantage: size.disadvantage || (band === 'Extreme' && weapon.longRange) };
 }

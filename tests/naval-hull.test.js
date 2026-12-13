@@ -7,7 +7,7 @@ import { applyCatalog } from '../src/starshipSheetData.js';
 import { upgradeHull } from '../src/naval/migrateHull.js';
 import { resolveNavalDamage } from '../src/spaceCombatRules.js';
 
-const corvette = fore => ({ major: 6, severe: 12, hull: 17, shieldArcs: { fore } });
+const corvette = fore => ({ major: 6, severe: 12, hull: 20, shieldArcs: { fore } });
 
 test('todos los perfiles comparten los límites inclusivos y Overkill sin tope', () => {
   assert.equal(SHIP_CATALOG.length,54);
@@ -27,7 +27,7 @@ test('todos los perfiles comparten los límites inclusivos y Overkill sin tope',
 test('el cambio de ficha parte a plena capacidad solo si no había daño', () => {
   const original=applyCatalog({},'core-hauler');
   const next=applyCatalog(original,'core-corvette');
-  assert.deepEqual([next.hull,next.shieldArcs.aft],[17,6]);
+  assert.deepEqual([next.hull,next.shieldArcs.aft],[20,6]);
   original.hull=7;
   assert.equal(applyCatalog(original,'core-corvette').hull,7);
 });
@@ -39,7 +39,7 @@ test('Light Missile 22 bruto, escudos, previsualización, ARES y Hull actual', (
     assert.deepEqual(ship,corvette(slots));
     assert.deepEqual(applyImpact(ship,'fore',22),view);
     assert.equal(view.lost,expected);
-    assert.equal(ship.hull,17-expected);
+    assert.equal(ship.hull,20-expected);
     assert.equal(ship.shieldArcs.fore,0);
     assert.equal(resolveNavalDamage({rawDice:11,armorSlots:slots}).hullLoss,expected);
   }

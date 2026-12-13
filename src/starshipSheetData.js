@@ -160,6 +160,7 @@ export function applyClass(ship, classId) {
   next.catalogId = 'core-' + entry.id;
   next.major = entry.major;
   next.severe = entry.severe;
+  next.hullRevision = 2;
   next.maxHull = entry.hull;
   next.hull = pristine(ship) ? entry.hull : Math.min(ship.hull ?? entry.hull, entry.hull);
   if (entry.slots != null) next.shieldArcs = Object.fromEntries([...ARC_IDS.map(a => [a, pristine(ship) ? entry.slots : Math.min(ship.shieldArcs?.[a] ?? entry.slots, entry.slots)]), ['maxPerArc', entry.slots]]);
@@ -178,7 +179,7 @@ export function applyCatalog(ship, catalogId) {
   const slots = book.armor;
   return {
     ...ship, catalogId: book.id, hullClass: book.name, tier: book.tier,
-    major: book.major, severe: book.severe, maxHull: book.hull, hull: pristine(ship) ? book.hull : Math.min(ship.hull ?? book.hull, book.hull),
+    hullRevision: 2, major: book.major, severe: book.severe, maxHull: book.hull, hull: pristine(ship) ? book.hull : Math.min(ship.hull ?? book.hull, book.hull),
     shieldArcs: Object.fromEntries([...ARC_IDS.map(a => [a, pristine(ship) ? slots : Math.min(ship.shieldArcs?.[a] ?? slots, slots)]), ['maxPerArc', slots]]),
     heatCap: book.heat, evasionBase: book.evasion, mountRating: book.mr || mountRatingFor(book.tier),
     hardpoints: book.hardpoints, systemSlots: book.systemSlots, feature: book.feature || '', featureText: book.featureText || '',
