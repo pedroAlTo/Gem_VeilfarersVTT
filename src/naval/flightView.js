@@ -33,6 +33,8 @@ export function createFlightView({root,canvas,scene,camera,invalidate,idleFrame,
         ships.set(id,e);at(object,pose);
         if(e.plume) e.plume.visible=false;
       }
+      // The crew retains the same parent group when the Keeper swaps its hull.
+      if(id==='own') e.plume=object.getObjectByName('plume');
       e.canMove=movable.includes(id);
       e.beacon=item.beacon;
       e.wide=!!item.wide;

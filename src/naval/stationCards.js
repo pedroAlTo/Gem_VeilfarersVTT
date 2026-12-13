@@ -1,5 +1,6 @@
 // The hand of each naval station: every action a crew member can take from their console,
 // as a card. Pure data: screen.js draws them with the table's card face and sends the order.
+import { combatant } from './fauna.js';
 import { actionArt } from '../actionCardArt.js';
 import { classArt } from '../loadoutCards.js';
 import { BANDS, DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
@@ -39,7 +40,7 @@ const MOVE_TEXT = {
 // The ship's weapons as cards (the basic attack). Without a contact the card is ready to aim:
 // pick it, then touch the enemy; the range is checked against the ship touched.
 export function weaponCards({ role, ship, contact }) {
-  const target = contact?.kind === 'ship', online = ship.systems?.Weapons > 0;
+  const target = combatant(contact), online = ship.systems?.Weapons > 0;
   return shipWeapons(ship).map(w => {
     const legal = w.ready && (!contact || (target && inRange(w, contact.band)));
     return card(GUNNERS.includes(role) ? role : 'gunner', { id: 'weapon:' + w.index, name: w.name, art: art(weaponArt(w.tags)), rollText: w.ready ? `${w.damage} × MR ${ship.mountRating}` : 'Sin datos',
@@ -126,10 +127,10 @@ export function keeperCards({ n, contact, targetId = 'own' }) {
     rollText: '+1 · DC ' + maneuverDC(n, id), text: 'Si sale bien rompe un Sensor Lock pendiente (Long/Extreme siempre, Standard con DC 15). Mueve tú la miniatura.',
     play: { order: 'enemyMove', move: id }, ready: alive, why: alive ? '' : 'Nave destruida' }));
   for (const w of enemy.weapons) {
-    const legal = inRange(WEAPONS[w], bandBetween(n, contact.id, targetId));
+    const legal = targetId===null || inRange(WEAPONS[w], bandBetween(n, contact.id, targetId));
     cards.push(card('keeper', { id: 'enemy-fire:' + w, name: WEAPONS[w].name, art: art('Gun Run'), rollText: `${WEAPONS[w].qty}d${WEAPONS[w].sides}${WEAPONS[w].flat ? '+' + WEAPONS[w].flat : ''} × MR ${enemy.mountRating}`,
       text: targetId === 'own' ? 'Dispara contra la Evasión de la tripulación, al arco de la nave que mira hacia este enemigo.' : 'Dispara contra la Evasión de la nave elegida, al arco que mira hacia el tirador.',
-      play: { order: 'enemyFire', weapon: w, ...(targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, range: BANDS[WEAPONS[w].maxBand] || '',
+      play: { order: 'enemyFire', weapon: w, ...(targetId == null || targetId === 'own' ? {} : { targetId }) }, target: true, weapon: true, range: BANDS[WEAPONS[w].maxBand] || '',
       ready: alive && legal, why: !alive ? 'Nave destruida' : legal ? '' : 'Fuera de alcance' }));
   }
   cards.push(card('keeper', { id: 'enemy-cool', name: ENGINEER_OPS.cool, art: art('Stillness'), rollText: '−3 Calor', text: 'La nave enemiga disipa 3 de Calor.',

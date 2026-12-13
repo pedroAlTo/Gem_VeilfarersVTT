@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addWreckEnergy } from './wreckEnergy.js';
 import { fragments } from './derelict.js';
 import { HullBuilder } from './geometry.js';
 import { alloy, lamp } from './materials.js';
@@ -22,14 +23,20 @@ export function buildHulk(hull) {
     if (part.name === 'plume' || part.material?.isShaderMaterial) { part.visible = false; return; }
     // Its lights are dead: the lamps glow faintly like embers, the hull is burnt dark.
     part.material = part.material?.isMeshBasicMaterial ? ember : scorched;
+    if(part.material===ember)part.userData.ember=true;
   });
   body.rotation.set(.32, 0, .42); body.position.y = -.05;
   model.add(body);
+  const links=[];
+  const hullPoints=[[-.36,.3,.1],[.12,.2,-.12],[-.39,.23,.22],[-.72,.23,-.09]];
   PLATES.slice(0, 4).forEach(([x,y,z,w,h,d,rx,ry,rz], i) => {
     const plate = new T.Mesh(new T.BoxGeometry(w*.7,h,d*.7), metal);
     plate.position.set(x*1.5 + (i % 2 ? .4 : -.3), y + .25, z*1.8); plate.rotation.set(rx,ry,rz); model.add(plate);
+    const origin=new T.Vector3(...hullPoints[i]).applyEuler(body.rotation).add(body.position);
+    links.push([origin.toArray(),plate.position.toArray()]);
   });
-  const dispose = () => { scorched.dispose(); ember.dispose(); metal.dispose(); };
+  const energy=addWreckEnergy(model,links);
+  const dispose = () => { energy.dispose(); scorched.dispose(); ember.dispose(); metal.dispose(); };
   return { model, dispose };
 }
 
@@ -66,6 +73,7 @@ function fracture(source,side,rotation,shift,batch) {
 
 export function buildWreck(hull,materials) {
   const b=new HullBuilder(materials);
+  const links=[[],[],[],[]];
   const kelvin=lamp(0xff6a22),iron=alloy(0x342c30),rim=alloy(0x92725a);
   for(const side of [-1,1]){
     const turn=side<0 ? new T.Euler(.38,-.29,.15) : new T.Euler(-.27,.14,-.24);
@@ -79,6 +87,7 @@ export function buildWreck(hull,materials) {
       const a=i*2.4, y=Math.sin(a)*.135,z=Math.cos(a)*.219;
       const end=.035+.116*Math.sin(i*12.7+side);
       b.strut(i%3?iron:rim,at(.32,y,z),at(end,y*1.14,z*1.15),i%4?.012:.024,6);
+      if(i%6===3)links[(i-3)/6].push(at(end-.043,y*1.15,z*1.18));
       if(i%3===0) b.strut(kelvin,at(end,y*1.14,z*1.15),at(end-.043,y*1.15,z*1.18),.011,5);
     }
     hull.traverse(mesh=>{
@@ -91,5 +100,6 @@ export function buildWreck(hull,materials) {
   const drift=fragments(materials.alloy.envMap);
   drift.scale.set(.77,.71,.83);
   model.add(drift);
-  return {model,dispose:()=>drift.material.dispose()};
+  const energy=addWreckEnergy(model,links);
+  return {model,dispose(){energy.dispose();drift.material.dispose();}};
 }

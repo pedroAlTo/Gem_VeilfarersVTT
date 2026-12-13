@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addWreckEnergy } from './wreckEnergy.js';
 import { HullBuilder } from './geometry.js';
 import { alloy, lamp, paint } from './materials.js';
 import { sweep, vein, bead } from './sculpt.js';
@@ -34,7 +35,7 @@ function gallery(b,x,r,start,arc,finish,tilt=0) {
 
 // Plates peel away from a hollow spine. Stagger the broken ends individually
 // so neither fracture reads as a clean cut, even from the tactical camera.
-function fracture(b,side){
+function fracture(b,side,links){
   const n=14;
   for(let i=0;i<n;i++){
     const a=tau*i/n, y=Math.cos(a), z=Math.sin(a);
@@ -50,6 +51,7 @@ function fracture(b,side){
     }
     const root=point(1.27,.23,a);
     const end=point(torn+.02,.34,a+.09);
+    if(i%4===0)links[i/4].push(end);
     b.strut(obsidian,root,end,.062,8);
     b.strut(ribs,point(.94,.38,a),point(torn-.09,.4,a+.18),.022);
     if(i%3===1)b.strut(remnant,point(.78,.385,a),point(.91,.36,a),.014);
@@ -57,9 +59,9 @@ function fracture(b,side){
   }
 }
 
-function relic(b) {
+function relic(b,links) {
   // Forked prow and smaller, displaced tail. A broken astrolabe straddles the breach.
-  for(const side of [-1,1]) fracture(b,side);
+  for(const side of [-1,1]) fracture(b,side,links);
   gallery(b,-.95,.83,.33,tau-.85,dark,.24);
   gallery(b,-.91,1.04,1.61,4.52,face,.27);
   gallery(b,.87,.68,-1.34,4.73,porcelain,-.16);
@@ -143,17 +145,19 @@ export function fragments(sky){
 
 export function buildDerelict(materials){
   const b=new HullBuilder(materials);
-  relic(b);
+  const links=[[],[],[],[]];
+  relic(b,links);
   // Bake the list into the hull before the occlusion volume is sampled.
   // Leave the token pivot in the gap so both halves always move together.
+  const aft=new T.Euler(.33,-.21,.16), bow=new T.Euler(-.15,.06,-.07);
+  const left=new T.Vector3(-.44,-.17,0), right=new T.Vector3(.44,.17,0);
+  const list=(v,x)=>v.applyEuler(x<0?aft:bow).add(x<0?left:right);
+  for(const p of links.flat())list(new T.Vector3(...p),p[0]).toArray(p);
   for(const [name,{position,normal,color}] of b.layers){
-    const aft=new T.Euler(.33,-.21,.16), bow=new T.Euler(-.15,.06,-.07);
     const v=new T.Vector3();
     for(let i=0;i<position.length;i+=3){
       const x=position[i], turn=x<0?aft:bow;
-      v.fromArray(position,i).applyEuler(turn);
-      v.x+=x<0?-.44:.44;
-      v.y+=x<0?-.17:.17;
+      list(v.fromArray(position,i),x);
       v.toArray(position,i);
       v.fromArray(normal,i).applyEuler(turn).toArray(normal,i);
       if(name!=='lamp'){
@@ -165,5 +169,6 @@ export function buildDerelict(materials){
   const model=b.finish('Pecio precursor');
   const cloud=fragments(materials.alloy.envMap);
   model.add(cloud);
-  return {model,dispose:()=>cloud.material.dispose()};
+  const energy=addWreckEnergy(model,links);
+  return {model,dispose(){energy.dispose();cloud.material.dispose();}};
 }

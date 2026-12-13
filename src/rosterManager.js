@@ -29,9 +29,15 @@ export class RosterManager {
     const reserveTokens = store.getReserveTokens ? store.getReserveTokens() : state.tokens.filter(t => t.inReserve || t.mapId === 'reserve');
     const isKeeper = state.userRole === 'keeper';
 
+    const navalMap=store.getActiveMap();
+    const naval=!!navalMap?.naval;
+    const opened=key=>naval && this.container.querySelector('[data-list="'+key+'"][open]')?.dataset.mapId===navalMap.id?'open':'';
     const expanded = this.container.querySelector("[data-fleet-map] details[open]")?.closest("section").dataset.fleetMap;
     this.container.innerHTML = sanitizeHTML(`
       <div class="roster-sidebar-content">
+        ${naval?`<details class="nv-group" data-list="fleet" data-map-id="${escapeHTML(navalMap.id)}" ${opened('fleet')}><summary>Flota</summary>
+          ${navalRoster(navalMap,state.starship,isKeeper && store.sessionRole!=='player',state.tokens)}
+        </details><details class="nv-group" data-list="tokens" data-map-id="${escapeHTML(navalMap.id)}" ${opened('tokens')}><summary>Tokens (${tokens.length})</summary>`:''}
         <div class="sidebar-header-row">
           <span class="sidebar-title">TACTICAL ROSTER (${tokens.length})</span>
           <div style="display: flex; gap: 4px;">
@@ -45,7 +51,6 @@ export class RosterManager {
         </div>
 
         ${isKeeper ? '<div class="roster-import-actions"><button class="hud-btn" id="bestiary_open">Biblioteca de adversarios</button><button class="hud-btn hud-btn-primary" id="import_actors_btn">IMPORTAR PERSONAJES JSON</button></div>' : ''}
-        ${navalRoster(store.getActiveMap(),state.starship,isKeeper && store.sessionRole!=='player')}
         <div class="roster-tokens-list">
           ${tokens.map(tok => {
             const isSelected = tok.id === state.selectedTokenId;
@@ -121,6 +126,7 @@ export class RosterManager {
             }).join('')}
           </div>
         `}
+        ${naval?'</details>':''}
       </div>
     `);
 

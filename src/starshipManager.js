@@ -8,6 +8,8 @@ import { network } from './networkManager.js';
 import { nextSpotlightRound, roundKey } from './combatState.js';
 import { shipWithChanges } from './starshipJump.js';
 import { audio } from './audioEngine.js';
+import { shipIcon } from './naval/vitals.js';
+import { modelOptions } from './naval/modelOptions.js';
 import { crewEvasion, hullLoss } from './naval/encounter.js';
 import {
   ARC_IDS, ARC_LABELS, ARC_NOTE, CLASS_ACTIONS, CLASS_ACTIONS_NOTE, CLASS_NOTE, DRIVE_MODES, ENGINEERING, ENGINEERING_NOTE,
@@ -15,7 +17,7 @@ import {
   QUIRKS_NOTE, RANGE_BANDS, SENSOR_LOCK, SHIP_CLASSES, SHIP_SIZES, STATIONS, SYSTEMS, SYSTEMS_NOTE, WEAPONS_NOTE,
   applyClass, applyCatalog, shipEvasion, shipSheet,
 } from './starshipSheetData.js';
-import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, FAMILIES,
+import { SHIP_CATALOG, CATALOG_GROUPS, SHIP_WEAPONS, SHIP_MODULES, MODULE_STATUS, MOUNT_ARCS, QUIRKS, MODEL_TYPES, visibleModel, FAMILIES,
   familiesFor, scaleOf, mountRatingFor, weaponById, moduleById, shipById, MOUNT_RATINGS, validMountRating } from './naval/shipCatalog.js';
 // Where the Mount Rating comes from, when it is not the hull scale's: the book or the Keeper's choice.
 const mrNote = ship => { const book = shipById(ship.catalogId)?.mr, scale = mountRatingFor(ship.tier); return ship.mountRating === (book || scale) ? (book && book !== scale ? ' (según el libro)' : '') : ' (elegido a mano)'; };
@@ -149,8 +151,8 @@ export class StarshipManager {
       <label class="ss-field"><small>Registry / Transponder</small>${this.text('registry', ship.registry, { label: 'Registry / Transponder' })}</label>
       <label class="ss-field"><small>Captain</small>${this.captainField(ship, crew)}</label>
       <label class="ss-field"><small>Modelo 3D</small>${keeper
-        ? `<vf-select class="hud-select" data-ship-model aria-label="Modelo 3D">${Object.entries(MODEL_TYPES).map(([id, m]) => opt(id, m.label + (m.file ? '' : ' · provisional'), id === ship.model)).join('')}</vf-select>`
-        : `<span class="ss-value">${esc(MODEL_TYPES[ship.model]?.label || '—')}</span>`}</label>
+        ? `<vf-select class="hud-select" data-ship-model aria-label="Modelo 3D">${modelOptions(ship.model)}</vf-select>`
+        : `<span class="ss-value">${esc(MODEL_TYPES[visibleModel(ship.model)]?.label || '—')}</span>`}</label>
       <label class="ss-field"><small>Home Port</small>${this.text('homePort', ship.homePort, { label: 'Home Port' })}</label>
       <label class="ss-field"><small>Tamaño en la mesa</small>${keeper
         ? `<vf-select class="hud-select" data-ship-size aria-label="Tamaño en la mesa">${SHIP_SIZES.map(z => `<option value="${z.value}" ${z.value === ship.size ? 'selected' : ''}>${z.label} ×${String(z.value).replace('.', ',')}</option>`).join('')}</vf-select>`
@@ -259,10 +261,7 @@ export class StarshipManager {
     const silhouette = `<section class="ss-box">${title('Ship Silhouette')}<div class="ss-silhouette">
       <span class="ss-sil-label is-fore">Fore</span><span class="ss-sil-label is-aft">Aft</span><span class="ss-sil-label is-port">Port</span><span class="ss-sil-label is-stbd">Stbd</span>
       ${ARC_IDS.map(arcPips).join('')}
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-dasharray="3 4" opacity=".4"/>
-        ${[[-38, 38], [52, 128], [142, 218], [232, 308]].map(([a, b]) => { const p = d => [60 + 38 * Math.sin(d * Math.PI / 180), 60 - 38 * Math.cos(d * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
-          return `<path d="M ${p(a)} A 38 38 0 0 1 ${p(b)}" fill="none" stroke="currentColor" stroke-width="5"/>`; }).join('')}
-        <path d="M60 30 L74 80 L60 72 L46 80 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 40 L66 70 L60 66 L54 70 Z" fill="none" stroke="currentColor"/></svg>
+      ${shipIcon()}
       </div>${note('Shield arc diagram — mark Armor Slot damage per arc (Fore / Aft / Port / Stbd)')}</section>`;
 
     // A quirk of the Corebook d10 tables, or written by hand.

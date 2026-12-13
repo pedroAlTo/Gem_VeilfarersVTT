@@ -185,22 +185,22 @@
 - **Tamaño de las naves como tokens 2D:** el Keeper define el tamaño de cada miniatura: Caza ×0.5, Nave estándar ×1, Carguero grande ×1.5, Crucero estelar ×2, Gigante espacial ×2.5. Se cambia desde la ficha de la nave seleccionada («Editar»). El tamaño escala el modelo 3D, la burbuja de escudos y las etiquetas.
 - **Manejo 3D intacto:** mover, rotar y elevar naves con los asideros es decisión cerrada del usuario («ahora mismo es perfecto»). No cambiarlo.
 - **Combate tan simple como con tokens 2D (petición del usuario, decisión cerrada):**
-  - **Seleccionar una nave = ver su ficha**, como la barra de un token: Casco, Calor, Evasión, MR, escudos por arco, sistemas dañados, motor y tripulación. No hay paneles fijos de Contactos, Objetivo ni Nave; solo una lista plegable «Naves» para las que quedan fuera de cámara.
-  - **El Keeper edita cualquier nave** desde su ficha («Editar»): nombre, Casco, Calor, Evasión, MR, escudos, sistemas, tamaño, piloto, ocultar o retirar. Las naves nuevas se añaden con «+ Nave» (ya no hay «+ Caza»: el caza es una nave más del libro). En la nave propia también asigna los puestos, el motor y la DC de maniobra.
-  - **Atacar = tocar la nave enemiga y elegir arma** (anillo de acciones, 2 clics). El anillo muestra las armas del artillero (con el motivo si no llega), Sensor Lock, Flanqueo y la acción de clase que apunta a una nave. El Keeper ataca igual: selecciona la nave enemiga, toca la nuestra y elige montura.
+  - **Ficha y roster en Reparto.** En Principal se ven Estado (Evasion, Hull, Heat, Mount Rating), escudos por arco y armas. Flota y Tokens son desplegables independientes, cerrados al inicio. «Ver» permite elegir incluso una nave fuera de cámara.
+  - **El Keeper edita cualquier nave.** Principal reúne valores y escudos. Avanzado reúne identidad, modelo, tamaño, sistemas y controles de escena. En la nave propia también permite asignar tripulación, ajustar el motor y la DC de maniobra y abrir la ficha completa. Se añaden naves y elementos desde Avanzado.
+  - **Secuencia de ataque compartida.** Pulsar un arma, elegir Desventaja, Normal o Ventaja, tocar el objetivo y volver a tocarlo para confirmar. Normal viene seleccionado de inicio. Un toque en otro objetivo cambia la marca y mantiene el arma y el modificador.
   - **El arco no se elige:** el disparo golpea el arco que mira hacia el atacante, según la posición de las naves en la mesa. Flanqueo lo manda al arco declarado con Ventaja.
   - **El daño pasa por la ventana del Keeper** (como en 2D): muestra lo que absorben los escudos y el Casco perdido; el Keeper ajusta daño o arco, aplica o cancela. Los números de las naves enemigas nunca llegan a los jugadores.
-  - **Ataque básico como un token 2D (petición del usuario):** elegir el arma, marcar el enemigo, tirar y, si acierta, el Keeper resuelve el daño. El primer mazo es **«Armas»**: se pulsa un arma, aparece «🎯 toca la nave enemiga» (Esc o Cancelar lo anulan) y al tocar la nave se tira. Si la nave tocada está fuera de alcance avisa y sigue apuntando. El anillo de la nave enemiga sigue siendo el atajo de 2 clics.
-  - **Armas en la ficha, como el ataque de un token 2D (petición del usuario):** la ficha de cada nave lista sus armas (daño × MR y alcance). Se elige el arma, luego **Desventaja / Normal / Ventaja** y se pulsa «Atacar». En la nave de la tripulación (jugadores y Keeper) «🎯 Atacar» pasa a apuntar: el aviso dice «con Ventaja/Desventaja» y se toca la nave enemiga. En la ficha de una nave enemiga (solo Keeper) «Atacar a la tripulación» dispara directamente contra nuestra nave. La elección vuelve a Normal tras cada ataque. **Objetivo en el ataque (petición del usuario):** en la nave de la tripulación, bajo la ventaja aparece «Objetivo»: las naves hostiles activas, con su distancia, y «🎯 Tocar en el mapa». Por defecto está marcada la última nave seleccionada. Con una nave elegida, «Atacar» dispara directamente contra ella, y el arma se comprueba contra su alcance: las que no llegan salen apagadas con el motivo. Con «Tocar en el mapa» se apunta como antes. En la ficha enemiga el objetivo es siempre la nave de la tripulación, que es lo único que admite `enemyFire`. **El objetivo resaltado en el mapa (petición del usuario):**
-    - Funciona tanto si el objetivo se elige en el selector como si se toca la nave en el mapa o en la lista: tocar una nave hostil también la deja como objetivo.
+  - **Ataque básico.** Tanto la ficha como el mazo Armas preparan el disparo en la ficha lateral. Sin arma preparada, seleccionar una miniatura solo abre su ficha. La selección de un arma muestra las tres opciones de tirada.
+  - **Armas y objetivo.** Cada arma indica daño y alcance. Solo el segundo toque sobre el mismo objetivo válido solicita la tirada. El servidor comprueba alcance, permisos y estado.
+    - La retícula aparece después de marcar. El mapa y «Ver» en la flota comparten la selección.
     - En la escena 3D aparece una retícula bajo la nave (anillo doble y cuatro marcas) y una línea de fuego discontinua desde la nave que dispara. En la vista 2D de respaldo, un anillo y una línea.
-    - El color indica si el arma elegida llega: verde si está en alcance, rojo si no, y amarillo si los datos del arma están incompletos. La etiqueta de la nave añade «◎ EN ALCANCE» o «✕ FUERA DE ALCANCE».
-    - Cada opción del selector de objetivo dice «✓ en alcance» o «✕ fuera de alcance» para el arma elegida.
-    - Con la ficha de una nave enemiga abierta, el Keeper ve resaltada nuestra nave como su objetivo, con el alcance del arma enemiga elegida.
-    - Mientras se apunta con «Tocar en el mapa» no se resalta nada.
-    - El cálculo está en `aiming()` de `screen.js` y se pasa a la vista como `aimed: { from, id, weapon, inRange }`. El dibujo está en `map3d.js` (retícula y línea, que siguen a la nave en cada fotograma) y en `map2d.js`. El servidor recibe `edge` ('normal'|'advantage'|'disadvantage', validado en `shotEdge` de `actions.js`). Se suma a las ventajas de reglas (Sensor Lock, Flanqueo, arco expuesto) y a la Desventaja por Casco ≤ 2, y Ventaja y Desventaja se anulan. El d6 se tira en 3D con su papel (Advantage/Disadvantage). El mazo «Armas» y el anillo siguen disparando en Normal.
+    - El color y el texto de la retícula indican si el arma llega.
+    - Fuera de alcance se mantiene la marca para volver a elegir.
+    - Durante la preparación del Keeper se resalta el objetivo elegido para esa nave.
+    - Cancelar o cambiar de pestaña borra la preparación y la retícula.
+    - El cálculo está en `aiming()` de `screen.js` y se pasa a la vista como `aimed: { from, id, weapon, inRange }`. El dibujo está en `map3d.js` (retícula y línea, que siguen a la nave en cada fotograma) y en `map2d.js`. El servidor recibe `edge` ('normal'|'advantage'|'disadvantage', validado en `shotEdge` de `actions.js`). Se suma a las ventajas de reglas (Sensor Lock, Flanqueo, arco expuesto) y a la Desventaja por Casco ≤ 2, y Ventaja y Desventaja se anulan. El d6 se tira en 3D con su papel (Advantage/Disadvantage).
   - **Quién dispara:** el Artillero. **Si no hay Artillero sentado, dispara cualquier tripulante** (decisión tomada para que la mesa nunca se quede sin ataque; el usuario puede cambiarla). El DC (Evasión enemiga) no se muestra; el banner dice IMPACTO o FALLO.
-  - **Lo mismo para los enemigos:** el mazo de la nave enemiga del Keeper incluye sus monturas; se elige una y se toca nuestra nave. Tira el d20 en 3D (y el d6 de Ventaja si el arco está expuesto) y el impacto va a la ventana de daño.
+  - **Naves del Keeper.** La misma secuencia permite disparar sobre la tripulación, otras naves y criaturas. El d20 y el d6 cuando corresponde siguen en el mapa y el impacto va a la ventana de daño.
   - **Las tiradas usan el overlay de la mesa 2D:** dados 3D y después el banner de resultado (`announceRoll`), que también se emite al resto de la mesa. Antes la escena naval tiraba los dados sin cerrar con el banner.
   - **A Casco 0 la nave enemiga explota** (bola de fuego, onda y chispas) y **deja «Chatarra de …»**: un marcador fijo que los jugadores no mueven (el Keeper sí), no se pilota y no es objetivo. Se descartan sus daños pendientes. Pasa igual si el Keeper baja su Casco a 0 desde la ficha. El Keeper puede ocultarla o retirarla. La nave de la tripulación a 0 no explota: queda Dying, como hasta ahora.
   - **Mazos pequeños en lugar del panel de cartas:** una pila por puesto (las cartas que no apuntan a nadie: motor, maniobras, Ingeniería, Dados de mando, clase). Al pasar el ratón se abre el abanico; un clic juega la carta. Solo las cartas con opciones (arco a reforzar, sistema, costado…) abren una ventanita.
@@ -213,16 +213,16 @@
   - **Ficha de la nave:** «Class / Frame» es un selector de naves del libro que rellena Tier, Casco, Armor por arco, Heat Cap, Evasión base, MR, hardpoints, slots de módulos, su rasgo y su modelo 3D; «Personalizada» deja escribir el nombre. Capitán = selector de la tripulación (ocupa también el puesto de Capitán). Selector de modelo 3D. Armas: selector por familia (las que no caben en el Tier salen bloqueadas), arco de montura y daño/alcance/tags del libro; contador de hardpoints. Módulos: selector por tipo con slots y efecto; estado Online/Damaged/Offline; contador de slots. Quirks: selector de las tablas o personalizado.
   - **Mount Rating claro:** recuadro propio en los vitales («×N · escala · Tier»). Sale de la escala del casco (Small ×1 · Standard ×2 · Capital ×3) y se actualiza al cambiar el Tier o la nave del libro. Ya no hay un número suelto en Armas.
   - **«Crear escena de combate espacial» ya no está en la ficha:** se crea desde Escenas.
-- **«+ NAVE» en el Roster (petición del usuario):** abre la ventana «Añadir a la escena» (también «+ Nave» en la lista de naves de la escena): nave del libro, nombre, banda inicial, modelo 3D, tamaño en la mesa y armas montadas (hasta sus hardpoints, de las familias de su Tier). Las armas enemigas salen del catálogo (con alcance mínimo y máximo). Requiere una escena de combate espacial activa.
-- **Cada nave aparece en el control de ronda (petición del usuario):** la nave de la tripulación abre la barra (resume a su tripulación, que es quien actúa) y cada otra nave entra como un adversario: cuenta para cerrar la ronda, queda marcada al actuar el Keeper con ella (maniobra, disparo, sistemas) y el menú del Keeper permite marcarla, dejarla pendiente o quitarla de la ronda. Reiniciar la ronda o el combate también la limpia. La chatarra y los elementos de escena no participan.
-- **Elementos de escena del Keeper:** pestaña «Elemento de escena» de la misma ventana: chatarra espacial, nave destruida, asteroide, campo de asteroides y baliza. Son fijos para los jugadores y nunca son objetivo; **solo el Keeper los arrastra** y los edita.
+- **«+ NAVE» en el Roster (petición del usuario):** abre la ventana «Añadir a la escena» (también «+ Nave» en la ficha lateral): nave del libro, nombre, banda inicial, modelo 3D, tamaño en la mesa y armas montadas (hasta sus hardpoints, de las familias de su Tier). Las armas enemigas salen del catálogo (con alcance mínimo y máximo). Requiere una escena de combate espacial activa.
+- **Cada nave aparece en el control de ronda (petición del usuario):** la nave de la tripulación abre la barra (resume a su tripulación, que es quien actúa) y cada otra nave entra como un adversario: cuenta para cerrar la ronda, queda marcada al actuar el Keeper con ella (maniobra, disparo, sistemas) y el menú del Keeper permite marcarla, dejarla pendiente o quitarla de la ronda. Reiniciar la ronda o el combate también la limpia. Las criaturas vivas también participan. La chatarra y el decorado quedan fuera.
+- **Elementos de escena del Keeper:** pestaña «Elemento de escena» de la misma ventana: chatarra espacial, nave destruida, pecio precursor, asteroide, campo de asteroides y baliza. Son fijos para los jugadores y nunca son objetivo; **solo el Keeper los arrastra** y los edita.
 - **Asteroides con textura:** rocas con relieve (ruido 3D con cráteres) y textura procedural de regolito, en el cinturón y en los elementos de escena. Sin imágenes que descargar.
 - **Escenario completo y editable (petición del usuario, v2.73):**
   - **El cinturón de asteroides es un elemento de escena** (ya no un fondo fijo): se selecciona tocando sus rocas, se arrastra, se escala o se retira. Las escenas anteriores lo muestran igual y lo guardan en su primer cambio (`withScenery` / `materializeScenery`); retirado, no vuelve.
-  - **Nuevos elementos:** nebulosa (violeta, azul, carmesí, esmeralda), estrella (amarilla, enana roja, gigante azul, enana blanca; ilumina lo cercano), planeta (rocoso, gigante gaseoso con anillos, helado, oceánico, volcánico, desértico) y luna. Todo dibujado en código (`src/naval/ships/celestial.js`). Planetas, estrellas y nebulosas entran a distancia Long, por el lado lejano de la mesa. Los brillos y el gas no roban clics a las naves (`userData.noPick`).
-  - **Todo editable en la ficha del elemento, sin pasar por «Editar»:** nombre, tipo, aspecto, **escala libre ×0,2–×12** (deslizador y −/+; las naves siguen con los tamaños de la ficha), ocultar y retirar. Mover y girar: en el mapa.
-  - **Bloquear (petición del usuario):** botón «Bloquear» en la ficha del elemento (campo `pinned`; `locked` ya es el Sensor Lock). Bloqueado no se arrastra y el mapa lo ignora: ni el modelo ni su nombre se seleccionan, y el clic pasa a lo que haya detrás. Se abre desde la lista «Naves» (marcado con 🔒) para editarlo o desbloquearlo.
-- **Paneles movibles en la escena naval (petición del usuario):** la ficha de la nave seleccionada, la lista «Naves», los mazos de la tripulación y la ventana de daño del Keeper se mueven pulsando y arrastrando (mismo `makeMovable` que la barra de personaje y el mazo del 2D). El sitio se recuerda en ese navegador; Alt + doble clic lo devuelve a su lugar. Pulsar sin arrastrar sigue siendo un clic normal.
+  - **Nuevos elementos:** nebulosa (violeta, azul, carmesí, esmeralda), estrella (amarilla, enana roja, gigante azul, enana blanca; ilumina lo cercano), planeta (rocoso, gigante gaseoso con anillos, cibernético, helado, oceánico, volcánico, desértico) y luna. Todo dibujado en código (`src/naval/ships/celestial.js`). Planetas, estrellas y nebulosas entran a distancia Long, por el lado lejano de la mesa. Los brillos y el gas no roban clics a las naves (`userData.noPick`).
+  - **Todo editable desde Avanzado en la ficha del elemento:** nombre, tipo, aspecto, **escala libre ×0,2–×12** (deslizador y −/+; las naves siguen con los tamaños de la ficha), ocultar y retirar. Mover y girar: en el mapa.
+  - **Bloquear (petición del usuario):** botón «Bloquear» en la ficha del elemento (campo `pinned`; `locked` ya es el Sensor Lock). Bloqueado no se arrastra y el mapa lo ignora: ni el modelo ni su nombre se seleccionan, y el clic pasa a lo que haya detrás. Se abre con «Ver» en «Criaturas y elementos» del roster (marcado como «Fijo») para editarlo o desbloquearlo.
+- **Paneles movibles en la escena naval (petición del usuario):** los mazos de la tripulación y la ventana de daño del Keeper se mueven pulsando y arrastrando (mismo `makeMovable` que la barra de personaje y el mazo del 2D). El sitio se recuerda en ese navegador; Alt + doble clic lo devuelve a su lugar. Pulsar sin arrastrar sigue siendo un clic normal.
 - **Tecla V en la escena naval:** muestra u oculta los textos sobre la escena (nombres, arcos, distancias), también con el botón «Textos». Se recuerda en ese navegador. En la escena naval V no cambia la herramienta del 2D.
 - **Dorado en el control de ronda al moverse:** mover una nave (el Keeper o su piloto) cuenta como su Spotlight de la ronda, igual que maniobrar, disparar o enfriar. El chip de nave «ya ha actuado» se pinta en dorado.
 - **Sigilo:** botón «Sigilo» del Keeper en la ficha de cualquier nave (también la de la tripulación). La nave sigue en la mesa, camuflada como un reflejo ondulante con el contorno de su silueta (`src/naval/cloak.js`); en la vista 2D, atenuada. «Ocultar» sigue quitándola de la vista de los jugadores en cualquier caso; una enemiga en sigilo solo la ven si está detectada (siguiente punto). Solo efecto visual y etiqueta «Sigilo»: no cambia tiradas.
@@ -258,12 +258,12 @@
   - Tipo de casco `celeste` («Estación Aguja-Celeste (humana)»), `fallback: 'freighter'`.
     - Lleva `shell: [1.2, 1.7, 1.2]` en `MODEL_TYPES`: radios de su burbuja de escudo, alta en vez de plana. `map3d.js` la usa para la burbuja, los arcos y la altura de su etiqueta. Cualquier tipo puede declararla.
 - **Nada de controles nativos del navegador en la UI (decisión del usuario):** ni barras de scroll, ni desplegables, ni botones, radios o deslizadores con el aspecto del navegador.
-  - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. Los paneles navales con scroll (`.nv-sel`, `.nv-list`, `.nv-rule`) usan ese carril, que sigue al panel cuando se arrastra.
+  - **Barras de scroll:** la app oculta las nativas (`* { scrollbar-width: none }` en `orbital.css`) y dibuja su propio carril (`initScrollRails` en `orbitalUI.js`). Un `scrollbar-width: thin` en un panel vuelve a mostrar la barra del navegador: no usarlo. La ficha naval y el roster comparten el desplazamiento del panel lateral. La ventana de reglas (`.nv-rule`) conserva su propio carril.
   - **Desplegables:** `vf-select`.
   - **Radios de «Añadir elemento»:** quedan invisibles; la tarjeta entera es la opción y conserva el foco de teclado.
   - **Deslizadores:** con estilo propio también en Firefox (`::-moz-range-thumb`).
 - **Anillo de acciones sin parpadeo:** el HUD naval no se redibuja si nada cambió (las sincronizaciones de la sala llegan a menudo) y las opciones del anillo solo animan su entrada al abrirse.
-- **Un modelo 3D por tipo de casco (preparado):** cada nave del catálogo tiene un tipo (`MODEL_TYPES`). Mientras no hay archivo, se dibuja un modelo provisional (caza, carguero o corbeta). Para añadir el de un tipo: copiar el `.glb` en `public/assets/space/models/` y poner su nombre en `file` (convenciones en el `README.md` de esa carpeta). La escena lo carga y sustituye el provisional sola.
+- **Modelos 3D del selector.** `SHIP_MODELS` muestra cada modelo implementado una vez. `MODEL_TYPES` conserva los identificadores antiguos. `visibleModel()` resuelve los alias al casco que ya se dibujaba. Al añadir un modelo, registrar su constructor o archivo en `shipCatalog.js`, enlazarlo en `models.js` y asignarle una ficha en `MODEL_SHEETS`.
 - **Reglas: manda el Corebook** (decisión del usuario):
   - Clases de casco con Evasión base y Mount Rating por escala.
   - Sensor Lock: Adjacent 5, Engagement 10, Standard 15, Long 20, Extreme 25.
@@ -282,10 +282,10 @@
     - El alcance se mide entre las dos naves con `bandBetween` (`formation.js`): la tripulación usa la banda de cada contacto; dos contactos miden la mesa entre ellos.
     - Contra otro contacto se tira contra su Evasión, en el arco que mira hacia el tirador. No se aplica el +2 de «Visible» ni el arco expuesto de la tripulación.
     - El daño pasa por la ventana del Keeper como siempre (`queueDamage` con `target` = id del contacto).
-  - **Ficha de una nave del Keeper:** el «Objetivo» lista la nave de la tripulación y todas las demás naves. Cada una lleva su bando, su banda desde el tirador y si el arma llega.
-    - Por defecto, una hostil apunta a la tripulación y una aliada o neutral, a la primera hostil.
-    - También vale «🎯 Tocar en el mapa», o, con la nave seleccionada, tocar otra nave en el mapa (abre el anillo de sus ataques contra ella).
-  - **Tripulación:** puede disparar a cualquier nave, también a aliadas y neutrales, eligiéndolas en «Objetivo». Las hostiles van primero.
+  - **Objetivo de la nave del Keeper.** Se marca en el mapa o en la flota y se mide desde el atacante.
+    - El objetivo se elige expresamente para cada ataque.
+    - El segundo toque en esa miniatura confirma. La selección de otra miniatura cambia la marca.
+  - **Tripulación.** Puede elegir cualquier nave, incluidas las aliadas y neutrales, y las criaturas activas.
     - Por defecto apunta solo a hostiles. Seleccionar una aliada no la marca como objetivo.
 - **Pantalla completa (decisión del usuario):** icono junto al ⌂ de la cabecera (`#fullscreen_btn`, `languageUI.js`) que entra y sale de pantalla completa de toda la página.
   - El icono, el título y `aria-pressed` siguen el estado real, también si el navegador sale solo (Esc, F11).
@@ -310,12 +310,12 @@
   - **En «Añadir nave»:** elegir un modelo carga su ficha, salvo que el Keeper haya elegido a mano otra nave del libro. El nombre escrito a mano se conserva.
   - **Al crear la nave:** una nave creada sin nave del libro toma la ficha de su modelo. Solo `catalogId: ''` («Nave personalizada») entra sin datos del libro.
   - **Idioma:** las formas inglesas de la ficha (Mount Rating, Heat Cap, Drive Modes, nombres de casco) tienen una identidad antes de su par en español. Corrige «Montura Rating» y «Calor Cap» en español, que había introducido el barrido anterior.
-- **Combate naval 3D: seleccionar no apunta (decisión del usuario, dic. 2026).** El usuario se quejó: «whenever I select a token it automatically tries to target something», «el ataque se queda muy sticky». Esta decisión sustituye a la del §15 «Atacar = tocar la nave enemiga».
+- **Combate naval 3D y selección (diciembre de 2026, PR #50).**
   - **Tocar una nave solo la selecciona.** No abre el anillo ni dibuja la línea de objetivo con su alcance.
-  - **Preparar un ataque** (`intent` en `screen.js`): se prepara al elegir un arma, un objetivo o Ventaja/Desventaja en la ficha de la nave seleccionada. Solo entonces el mapa marca el objetivo con «en alcance» / «fuera de alcance».
-  - **Mientras se prepara:** tocar otra nave la hace objetivo y abre el anillo con los ataques de la nave que dispara.
-  - **Jugadores:** tocar otra vez la nave enemiga ya seleccionada abre el anillo de ataques de la tripulación. Es el atajo de dos toques, ahora a propósito.
-  - **Deshacer:** la misma arma otra vez la deselecciona. Lo mismo en el mazo («🎯» deja de apuntar) y con «🎯 Atacar» / «Tocar en el mapa». Esc, tocar el vacío o disparar terminan la preparación.
+  - **Preparar un ataque** (`aim` en `screen.js`). Elegir arma muestra Normal, Ventaja y Desventaja. Tocar el objetivo muestra la retícula y el alcance.
+  - **Mientras se prepara** un ataque, otra nave o criatura cambia el objetivo. La confirmación es volver a tocar el mismo objetivo.
+  - **Jugadores.** «Elegir arma» vuelve desde el contacto a la nave de la tripulación. Se aplica el mismo gesto de confirmación.
+  - **Cancelar.** Esc, tocar el vacío, volver a pulsar el arma o «Cancelar» termina la preparación.
   - **Esc:** `flightView.js` ya no se queda con la tecla cuando hay una nave tocada en el mapa. Por eso Esc no cancelaba el ataque.
 
 - **Naves 3D menos toscas (petición del usuario, dic. 2026):**
@@ -329,10 +329,45 @@
 1. **Revisar HANDOVER.md** al inicio de cada tarea o prompt antes de proponer cambios.
 2. **Respetar estrictamente todos los puntos anteriores.** Si una petición del usuario entra en aparente conflicto, aclarar o conciliar sin destruir estas bases.
 3. **Validación:** Ejecutar siempre `npm run build` y la suite de tests (`npm test`) antes de dar por cerrada cualquier tarea.
-4. **Git:** Realizar commit descriptivo y push al repositorio remoto al finalizar.
+4. **Continuidad.** Actualizar `HANDOVER.md` con cada cambio en el mismo commit. Revisar las instrucciones anteriores que afecten a la tarea y corregir las que hayan quedado obsoletas. Dejar constancia del comportamiento vigente, los archivos clave, las comprobaciones realizadas y lo que quede pendiente.
+5. **Git.** Comprobar que el commit incluye el handover actualizado y hacer push a la rama de trabajo al finalizar.
 
 ## Continuidad del PR #50 · Combate naval 3D
-- Rama feat/fleet-surface-detail de pedroAlTo/Gem_VeilfarersVTT. Base de este cambio d7914b9, con los soles, anillos y planeta cibernético de la sesión anterior.
-- La ficha de la nave seleccionada está en Roster, sobre la flota y la reserva. «Ficha y roster» abre el panel y «Ver» cambia la ficha. Los mazos y la ventana de daño siguen en el mapa.
-- Esta revisión sustituye el paso de volver a elegir el arma en el anillo al preparar el ataque. Elegir arma, ajustar ventaja si procede, marcar objetivo y pulsar Atacar. El botón de disparo en mapa prepara un tiro directo al tocar una nave. Esc cancela. Se conserva el atajo de dos toques del jugador sin arma preparada.
-- La interfaz se monta en src/naval/screen.js. El listado y sus permisos siguen en src/naval/roster.js. Prueba de interacción en tests/naval-sidebar.test.js con mapa simulado. Pendiente comprobar visualmente en una partida real de Keeper y jugador.
+
+[PR #50](https://github.com/pedroAlTo/Gem_VeilfarersVTT/pull/50) · Rama `feat/fleet-surface-detail` · 13 de diciembre de 2026
+
+### Nave de la tripulación
+
+- El Keeper abre **Ficha y roster → Nuestra nave → Avanzado**. Puede cambiar el nombre, el modelo 3D, el tamaño, la matrícula, el puerto base y la clase de una nave personalizada. Los campos se guardan al salir o pulsar Intro. «Principal» vuelve a los valores de combate. Los jugadores ven el modelo y conservan sus acciones de tripulación.
+- **Ficha completa** abre la pestaña Nave. Desde ahí se elige una clase del libro con sus valores, o se editan los demás detalles, armas y módulos. Cambiar solo el modelo conserva la ficha, el daño y los puestos. Los 14 modelos con geometría propia tienen su ficha por defecto y se ofrecen en los selectores de tripulación, contactos, altas y restos. Los alias de campañas antiguas siguen cargando.
+- `src/naval/screen.js` envía los cambios mediante `NAVAL_KEEPER` con `order: 'edit'` y `contactId: 'own'`. `src/naval/actions.js` comprueba permisos, revisión y datos. `modelOptions.js` comparte las opciones con `starshipManager.js` y `addShipDialog.js`. El mapa incluye el modelo en la clave de actualización y `flightView.js` renueva la referencia a los propulsores al sustituir el casco de la tripulación, incluida la Corbeta.
+- En `c4fb2e1` se trasladaron la ficha y la flota a Reparto y se introdujo la preparación del ataque. Ahora se confirma volviendo a tocar el objetivo. `src/main.js` separa los dos contenedores para que al actualizar el listado de `src/naval/roster.js` se conserve la ficha. Los mazos y la ventana de daño siguen en el mapa.
+
+### Modelos y escenarios hasta `d7914b9`
+
+- En `src/naval/ships/`, los cascos comparten materiales, relieve y desgaste por diseño. Se detallaron cabinas, pilotos, motores y cascos orgánicos. La vista orbital cercana usa sombras locales. La fauna mantiene su propia pose y ajusta la animación de los tentáculos a la distancia y a la preferencia de movimiento reducido.
+- Al destruir una nave, `actions.js` conserva su modelo en el aspecto de los restos. `wreck.js` genera la fractura y los fragmentos. El pecio precursor se puede añadir como elemento de escena.
+- Asteroides y lunas tienen relieve. Las estrellas usan fotosfera y corona, y el gigante gaseoso comparte el perfil de los anillos con su sombra. El Keeper puede añadir **Planeta → Cibernético** con distritos luminosos y estructuras orbitales. Ver `stellar.js`, `ringWorld.js`, `machineWorld.js` y `tests/naval-worlds.test.js`.
+
+### Combate y roster
+
+- En Principal, la ficha permite plegar el estado, los escudos y las armas. En Flota, cada nave del Keeper muestra los cuatro arcos alrededor de la silueta, Hull, Heat, Evasion y MR. El SVG de `src/naval/vitals.js` se comparte con la ficha completa. Las fichas privadas de los contactos y los HP de criaturas se excluyen al proyectar la escena para los jugadores.
+- `fauna.js`, `faunaCombat.js`, `actions.js` y `stationCards.js` incorporan criaturas a los ataques, al daño pendiente y a las rondas. Star-Eater y Void Kraken usan Tentacle, Multi-Limb (tres ataques con confirmación individual), Gaze of the Void y Reality Warping. Star-Eater añade Phase Through e Ink Cloud. Referencias en Alien Species 12.7 y Keeper's Companion 12.7, encuentro 21.
+- Void Leviathan sigue el encuentro 25. El exterior es inmune. El núcleo usa el Core Organism de Rust & Steel 12.7. El Keeper puede exponerlo o resolver Swallow Whole contra la tripulación. El reloj de escape se muestra en el mapa. El ácido y Psychic Song se procesan al cambiar de ronda. El Keeper puede resolver Veil Wake, Silence the Song y Navigate the Wake desde Poderes.
+- Adaptaciones de mesa. Far se trata como alcance hasta Standard. El Keeper interpreta el terreno difícil, la oscuridad de Ink Cloud y los objetivos narrativos. Veil Wake se resuelve en la ficha y conserva el movimiento libre.
+
+### Estrellas
+
+- `src/naval/ships/stellar.js` sustituye los rayos largos por un halo corto. Los arcos de plasma crecen y se disipan en el borde y las células de la fotosfera cambian lentamente de forma y brillo. Se mantiene la luz puntual. `map3d.js` reutiliza el temporizador de la escena cuando la estrella está visible y respeta el movimiento reducido.
+
+### Energía residual de las naves destruidas
+
+- Al llegar a Hull 0, los restos del modelo original tienen descargas y chispas. También se aplican a «Chatarra espacial», «Nave destruida» y «Pecio precursor» del diálogo de elementos. El Keeper puede desmarcar **Rayos y chispas** al colocarlos o cambiarlo después en **Principal → Energía residual**. Se apagan también los puntos luminosos del casco. Los fragmentos conservan su deriva.
+- El ajuste es individual. `residualEnergy: false` se guarda en el contacto y su reserva, se transmite a los jugadores y se elimina al reactivar o cambiar a otro tipo de elemento sin energía. La ausencia del campo equivale a encendido, incluidas las campañas anteriores. Solo el Keeper puede modificarlo.
+- El generador de rayos 2D de `fxEngine.js` se comparte en `src/lightning.js`. Las descargas de `ships/wreckEnergy.js` usan los puntos de rotura de `wreck.js` y `derelict.js`. Se dibujan con una malla compartida por modelo, se excluyen de la selección y se muestran quietas con movimiento reducido. «Enfocar» sigue la miniatura seleccionada, también si es decorado.
+- Pruebas de regresión en `tests/naval-relic.test.js` y `tests/naval-catalog.test.js` para el trazado 2D, los 14 cascos destruidos, la reserva, los permisos y la independencia entre dos instancias del mismo modelo.
+
+### Verificación
+
+- `npm test` con 769 pruebas correctas y `npm run build` completado. Comprobaciones de navegador con `npm run test:visual` y `npm run test:i18n`.
+- En Chrome local se probaron el cambio de modelo y los propulsores de la corbeta, el roster, el bloqueo de disparos fuera de alcance, el segundo toque para tripulación y Kraken, las cuatro estrellas y el cambio de energía en los tres tipos de pecio. La vista de jugador se comprobó cambiando de rol en local. Queda sin probar una partida en dos dispositivos conectados.

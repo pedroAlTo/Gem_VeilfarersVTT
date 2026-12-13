@@ -1,11 +1,12 @@
-import { FAUNA } from './fauna.js';
+import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
+import { faunaPower, hurtFauna, faunaRound } from './faunaCombat.js';
 import { CLASS_ACTIONS } from '../starshipSheetData.js';
 import { requireActive, onRoundChange } from '../combatState.js';
 import { shipWithChanges } from '../starshipJump.js';
 import { rollAdversaryCheck } from '../attackFlow.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons, inRange } from './encounter.js';
 import { arcFacing, bandBetween, freezePositions } from './formation.js';
-import { weaponById } from './shipCatalog.js';
+import { weaponById, shipById, SHIP_MODELS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
 
@@ -75,7 +76,11 @@ function pilotTurn({ n, ship, contact, action, check }) {
   return { result, message };
 }
 // The crew cannot aim at a cloaked ship nobody has detected (the players do not even see it).
-const activeShip = contact => contact?.kind === 'ship' && !contact.hidden && !undetected(contact) && contact.privateShip?.hull > 0;
+const activeShip = contact => !contact?.hidden && (livingFauna(contact) ||
+  contact?.kind === 'ship' && !undetected(contact) && contact.privateShip?.hull > 0);
+const canDamage = c => c?.kind!=='leviathan' || exposedCore(c);
+const defenseOf = c => isFauna(c) ? FAUNA[c.kind] : c.privateShip;
+const hitType = fx => fx==='laser'||fx==='plasma'?'energy':'physical';
 const markStress = (actor, amount = 1) => {
   const stress = actor.stress || { current: 0, max: 6 };
   demand(stress.current + amount <= stress.max, actor.name + ' no tiene Stress libre.');
@@ -155,7 +160,8 @@ function fireTurn(ctx) {
   const weapon = shipWeapons(ship)[action.weapon];
   demand(weapon?.ready, 'Selecciona una montura de la ficha.');
   demand(ship.systems.Weapons > 0, 'El sistema de armas está fuera de servicio.');
-  const target = contact.privateShip;
+  demand(canDamage(contact),'El exterior absorbe los impactos. Accede al núcleo.');
+  const target = defenseOf(contact);
   demand(inRange(weapon, contact.band), 'Arma fuera de alcance.');
   // The shot hits the arc that faces the crew's ship; a Flank sends it to the declared arc with Advantage.
   const flank = n.pilotEffect.flankId === contact.id && has(ARCS, n.pilotEffect.flankArc);
@@ -166,12 +172,12 @@ function fireTurn(ctx) {
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
   ship.firedThisRound = true;
-  const message = weapon.name + (hit ? ' · impacto en ' + ARCS[arc] + ' de ' + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
+  const message = weapon.name + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
     const raw = rollDamage(weapon, ship.mountRating, result.isCritical, false, randomDie);
-    queueDamage(n, { source: 'own', target: contact.id, arc, raw, label: weapon.name + (result.isCritical ? ' · crítico' : '') });
+    queueDamage(n, { source: 'own', target: contact.id, arc, raw, damageType:hitType(weaponFx(weapon)), label: weapon.name + (result.isCritical ? ' · crítico' : '') });
     return { result, message, privateNote: weapon.name + ' · ' + raw + ' de daño en ' + ARCS[arc] + ' · pendiente del Keeper' };
   }
   return { result, message };
@@ -224,7 +230,8 @@ function openBearing(n, band = 'Standard', within) {
 const FAR_PROPS = ['planet', 'star', 'nebula'];
 function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   // Reserve belongs to this scene. Stored contacts never participate in a turn or a public snapshot.
-  if(action.order==='reserve'){
+  if (action.order === 'reserve') {
+    demand(contact?.escape==null,'Resuelve primero la salida del Leviathan.');
     demand(contact,'Selecciona un contacto desplegado.');
     demand((n.reserve?.length||0)<64,'La reserva de esta escena está llena.');
     demand(!n.pending?.some(e=>e.source===contact.id||e.target===contact.id),'Resuelve primero el daño pendiente.');
@@ -272,14 +279,15 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(action.name === undefined || (typeof action.name === 'string' && action.name.length <= 80), 'Nombre inválido.');
     demand(action.size === undefined || validSize(action.prop, action.size), 'Escala inválida.');
     demand(action.look === undefined || validLook(action.prop, action.look), 'Aspecto inválido.');
+    if(action.residualEnergy!==undefined)demand(isWreck(action.prop)&&typeof action.residualEnergy==='boolean','Energía residual inválida.');
     const band = FAR_PROPS.includes(action.prop) ? 'Long' : 'Standard';
-    const added = createPropContact(allocated, action.prop, { name: action.name, size: action.size, look: action.look, band, bearing: openBearing(n, band, band === 'Long' ? [Math.PI / 12, Math.PI * 11 / 12] : undefined) });
+    const added = createPropContact(allocated, action.prop, { residualEnergy: action.residualEnergy, name: action.name, size: action.size, look: action.look, band, bearing: openBearing(n, band, band === 'Long' ? [Math.PI / 12, Math.PI * 11 / 12] : undefined) });
     n.contacts.push(added);
     return { message: added.name + ' · elemento de escena', contactId: added.id };
   }
   // The round control at the top (v2.72): each ship of the scene is in the round like an adversary.
   if (action.order === 'roundMark') {
-    demand(contact?.kind === 'ship', 'Selecciona una nave.');
+    demand(contact?.kind === 'ship'||livingFauna(contact), 'Selecciona una nave.');
     const key = roundKeyOf(store.getActiveMap());
     if (action.mark === 'acted') contact.roundSpotlight = key;
     else if (action.mark === 'pending') delete contact.roundSpotlight;
@@ -318,13 +326,16 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     contact.size = isProp(contact) ? roundScale(action.size) : action.size;
     return { message: contact.name + ' · tamaño ×' + action.size };
   }
+  if (action.order === 'faunaPower') return faunaPower({store,n,ship,contact,action,randomDie});
   if (action.order === 'edit') return editShip({ n, ship, contact, action });
   if (action.order === 'applyDamage' || action.order === 'cancelDamage') return settleDamage({ n, ship, action });
   // The Keeper acts with an enemy ship whenever the fiction calls for it, as with adversary tokens.
-  demand(contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave enemiga activa.');
+  const creature=action.order==='faunaFire';
+  demand(creature ? livingFauna(contact)&&!contact.hidden&&FAUNA[contact.kind].attack
+    : contact?.kind === 'ship' && contact.privateShip?.hull > 0, 'Selecciona una nave enemiga activa.');
   const enemy = contact.privateShip;
   // Acting with a ship is its Spotlight in this round (the round control marks it), and brings it back in.
-  if (['enemyMove', 'enemyFire', 'enemyCool'].includes(action.order)) { contact.roundSpotlight = roundKeyOf(store.getActiveMap()); delete contact.roundOut; }
+  if (['enemyMove', 'enemyFire', 'enemyCool','faunaFire'].includes(action.order)) { contact.roundSpotlight = roundKeyOf(store.getActiveMap()); delete contact.roundOut; }
   if (action.order === 'enemyCool') {
     heat(enemy,-3);
     return { message: contact.name + ' · sistemas' };
@@ -345,29 +356,37 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     }
     return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + (contact.locked ? ' · Sensor Lock' : '') };
   }
-  demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
-  const weapon = WEAPONS[action.weapon], edge = shotEdge(action.edge);
+  const species=FAUNA[contact.kind];
+  if(creature){
+    demand(['tentacle','multi'].includes(action.weapon),'Ataque de criatura inválido.');
+    contact.multiLeft=action.weapon==='multi'?(contact.multiLeft||3)-1:0;
+    delete contact.phase;
+    if(!contact.multiLeft)delete contact.ink;
+  }else demand(action.order === 'enemyFire' && enemy.weapons.includes(action.weapon), 'Orden de nave desconocida.');
+  const weapon = creature ? {...species,name:'Tentacle'} : WEAPONS[action.weapon], edge = shotEdge(action.edge);
   // Any ship fires at any other (v2.74): the crew's ship (by default) or another ship of the scene.
   const targetId = action.targetId === undefined ? 'own' : action.targetId;
   demand(typeof targetId === 'string' && targetId !== contact.id, 'Elige otra nave como objetivo.');
   const other = targetId === 'own' ? null : n.contacts.find(c => c.id === targetId);
-  demand(targetId === 'own' || (other?.kind === 'ship' && !other.hidden && other.privateShip?.hull > 0), 'Elige una nave activa como objetivo.');
-  demand(inRange(weapon, bandBetween(n, contact.id, targetId)), 'Montura fuera de alcance.');
+  demand(targetId==='own' ? ship.hull>0 : activeShip(other), 'Elige una nave activa como objetivo.');
+  demand(canDamage(other),'El exterior absorbe los impactos. Accede al núcleo.');
+  const distance=bandBetween(n,contact.id,targetId);
+  demand(creature?tentacleRange(distance):inRange(weapon,distance),'Montura fuera de alcance.');
   const arc = arcFacing(n, targetId, contact.id);
-  const defense = other ? other.privateShip.evasion : crewEvasion(ship,n,store.state.tokens);
-  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: !other && ship.visible ? 2 : 0,
+  const defense = other ? defenseOf(other).evasion : crewEvasion(ship,n,store.state.tokens);
+  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:0)+(!other && ship.visible ? 2 : 0),
     hasAdvantage: (!other && n.pilotEffect.exposed === arc) || edge === 'advantage', hasDisadvantage: edge === 'disadvantage', ...keeperDice(action.faces) });
-  enemy.firedThisRound = true;
-  const fx = weaponFx(weaponById(action.weapon) || weapon);
+  if(!creature)enemy.firedThisRound = true;
+  const fx = creature ? (species.type==='void'?'plasma':'kinetic') : weaponFx(weaponById(action.weapon) || weapon);
   const against = other ? ' → ' + other.name : '';
   if (!result.isCritical && result.total < defense) {
     n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx, hit: false };
     return { result, message: contact.name + against + ' · disparo fallido' };
   }
   n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx };
-  const raw = rollDamage(weapon,enemy.mountRating,result.isCritical,true,randomDie);
-  queueDamage(n, { source: contact.id, target: targetId, arc, raw, label: contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
-  return { result, message: contact.name + ' · impacto en ' + ARCS[arc] + (other ? ' de ' + other.name : '') + ' · el Keeper resuelve el daño' };
+  const raw = rollDamage(weapon,creature?1:enemy.mountRating,result.isCritical,true,randomDie);
+  queueDamage(n, { source: contact.id, target: targetId, arc, raw, damageType:creature?species.type:hitType(fx), label: contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '') });
+  return { result, message: contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño' };
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
@@ -379,9 +398,10 @@ function settleDamage({ n, ship, action }) {
   const name = own ? ship.name : contact?.name || 'Nave';
   if (action.order === 'cancelDamage') return { message: 'Daño cancelado · ' + name, privateNote: entry.label + ' · cancelado' };
   const target = own ? ship : contact?.privateShip;
-  demand(target, 'La nave ya no está en la escena.');
   const raw = action.raw === undefined ? entry.raw : action.raw;
   demand(int(raw, 999), 'Daño inválido.');
+  if(livingFauna(contact))return hurtFauna(n,contact,raw,entry.damageType);
+  demand(target, 'La nave ya no está en la escena.');
   const arc = has(ARCS, action.arc) ? action.arc : entry.arc;
   const hit = applyImpact(target, arc, raw);
   const detail = ARCS[arc] + ' · ' + hit.absorbed + ' absorbidos · −' + hit.lost + ' Casco';
@@ -418,16 +438,36 @@ function editShip({ n, ship, contact, action }) {
     if (own) ship.name = name; else contact.name = name;
     changes.push('nombre');
   }
+  // A miniature is independent of the book's stats, existing damage and assigned crew.
+  if (p.model !== undefined) {
+    demand((own || contact?.kind==='ship') && has(SHIP_MODELS,p.model), 'Modelo de nave inválido.');
+    if(own)ship.model=p.model;else contact.model=p.model;
+    changes.push('Modelo 3D');
+  }
+  for (const [field, label] of [['registry', 'Matrícula'], ['homePort', 'Puerto base'], ['hullClass', 'Clase de nave']]) {
+    const value = p[field];
+    if (value === undefined) continue;
+    demand(own && typeof value === 'string' && value.length <= 200, 'Datos de nave inválidos.');
+    if (field === 'hullClass') demand(!shipById(ship.catalogId), 'Cambia la clase en la ficha completa.');
+    ship[field] = value.trim();
+    changes.push(label);
+  }
   // A scene element (v2.73): any kind of scenery, its look and a free scale.
   if (!own && isProp(contact) && p.kind !== undefined) {
     demand(has(PROPS, p.kind), 'Elemento de escena desconocido.');
     if (contact.kind !== p.kind) {
       contact.kind = p.kind;
-      delete contact.hp;
-      delete contact.stress;
+      demand(!n.pending?.some(e=>e.source===contact.id||e.target===contact.id),'Resuelve primero el daño pendiente.');
+      clearFauna(contact);
+      if(!isWreck(p.kind))delete contact.residualEnergy;
       if (PROP_LOOKS[p.kind]) contact.look = validLook(p.kind, contact.look) ? contact.look : Object.keys(PROP_LOOKS[p.kind])[0]; else delete contact.look;
     }
     changes.push(PROPS[p.kind]);
+  }
+  if(p.residualEnergy!==undefined){
+    demand(!own && isWreck(contact.kind) && typeof p.residualEnergy==='boolean','Energía residual inválida.');
+    if(p.residualEnergy)delete contact.residualEnergy;else contact.residualEnergy=false;
+    changes.push('energía residual');
   }
   if (!own && isProp(contact) && p.pinned !== undefined) {
     demand(typeof p.pinned === 'boolean', 'Bloqueo inválido.');
@@ -486,6 +526,12 @@ function editShip({ n, ship, contact, action }) {
     return { message: contact.name + ' · retirada de la escena' };
   }
   if (target) {
+    if(p.maxPerArc!==undefined){
+      demand(int(p.maxPerArc,100),'Escudos inválidos.');
+      target.shieldArcs.maxPerArc=p.maxPerArc;
+      for(const arc of Object.keys(ARCS))target.shieldArcs[arc]=Math.min(target.shieldArcs[arc],p.maxPerArc);
+      changes.push('Max Slots');
+    }
     if (p.maxHull !== undefined) { demand(int(p.maxHull, 10000, 1), 'Casco máximo inválido.'); target.maxHull = p.maxHull; target.hull = Math.min(target.hull, p.maxHull); changes.push('Casco máx.'); }
     if (p.hull !== undefined) { demand(int(p.hull, target.maxHull), 'Casco inválido.'); target.hull = p.hull; changes.push('Casco ' + p.hull); }
     if (p.heat !== undefined) { demand(int(p.heat, 10000), 'Calor inválido.'); Object.assign(target, own ? shipWithChanges(target, { heat: p.heat }) : { heat: p.heat }); changes.push('Calor ' + p.heat); }
@@ -539,7 +585,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
         const valid = Array.isArray(faces) && (faces.length === 2 || faces.length === 3) &&
           faces.every((v,i) => Number.isInteger(v) && v >= 1 && v <= (i < 2 ? 12 : 6));
         return resolveCheck({ type: 'CHECK', actorId: actor.id, options: { traitId, dc, customMod: customMod + commandDie, hasAdvantage: !!advantage,
-          hasDisadvantage: ship.hull <= 2 || disadvantage, criticalChoice: 'resolve',
+          hasDisadvantage: ship.hull <= 2 || disadvantage || (action.station==='sensors' && n.contacts.some(c=>c.escape!=null)), criticalChoice: 'resolve',
           ...(valid ? { forcedHope: faces[0], forcedFear: faces[1], forcedAdv: faces[2] } : {}) } }, store, { naval: true, concealDC, unmodified: action.station === 'sensors' });
       };
       const ctx = { n, ship, contact, action, check, randomDie, actor };
@@ -559,7 +605,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   if (ship.systems['Sensor Array'] === 0) n.contacts.forEach(c => { c.locked = false; });
   const roll = turn.result;
   // An attack keeps the enemy's Evasion hidden.
-  const attack = action.type === 'NAVAL_STATION' ? GUNNERS.includes(action.station) || action.order === 'fire' : action.order === 'enemyFire';
+  const attack = action.type === 'NAVAL_STATION' ? GUNNERS.includes(action.station) || action.order === 'fire' : ['enemyFire','faunaFire'].includes(action.order);
   const comparison = roll && !attack ? ' / DC ' + roll.dc : '';
   n.note = turn.message + (roll ? ' · ' + roll.total + comparison : '');
   n.revision++;
@@ -593,7 +639,9 @@ export function closeNavalRound(store) {
   const driveHeat = DRIVES[n.drive]?.heat || 0;
   if (driveHeat) heat(ship, driveHeat);
   n.round++; n.revision++; n.spent = {}; n.commandDice = 0; delete n.overclock;
-  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '');
+  const faunaNote=faunaRound(store,n,ship);
+  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '')+(faunaNote?' · '+faunaNote:'');
+  n.note=n.note.slice(0,500);
   store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
   return true;
 }

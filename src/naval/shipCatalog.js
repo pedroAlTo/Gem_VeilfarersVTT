@@ -51,6 +51,9 @@ export const MODEL_TYPES = {
   celeste: { label: 'Estación Aguja-Celeste (humana)', fallback: 'freighter', build: 'celeste', file: null, shell: [1.2, 1.7, 1.2] },
 };
 export const validModel = id => Object.hasOwn(MODEL_TYPES, id);
+// Old saves and book entries may still identify hull classes that share a miniature.
+export const SHIP_MODELS = Object.fromEntries(Object.entries(MODEL_TYPES).filter(([id,m])=>m.build || m.file || id===m.fallback));
+export const visibleModel = id => Object.hasOwn(SHIP_MODELS,id) ? id : MODEL_TYPES[id]?.fallback || 'freighter';
 // Default table size by Tier (the Keeper changes it like a token's size).
 export const sizeForTier = tier => ({ 1: 0.5, 2: 1, 3: 1.5, 4: 2 }[Number(tier)] || 2.5);
 

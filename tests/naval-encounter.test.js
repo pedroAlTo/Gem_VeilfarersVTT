@@ -42,6 +42,101 @@ async function table() {
   return {store, tokens, id, current, command, run};
 }
 
+test('la tripulación dispara al Kraken y el Keeper aplica sus umbrales sin publicar sus HP',async()=>{
+  const {store,command,current,run}=await table();
+  const contactId=run('addProp',{prop:'voidKraken'}).contactId;
+  const kraken=()=>current().contacts.find(c=>c.id===contactId);
+  kraken().band='Engagement';
+  const hit=resolveNavalAction(store,command('fire',{station:'gunner',contactId,weapon:0}),
+    act=>{assert.equal(act.options.dc,15);return {total:20,dc:15};},()=>5);
+  assert.ok(hit.navalHit);
+  assert.equal(hit.dc,undefined);
+  assert.equal(current().pending[0].target,contactId);
+  assert.ok(validEncounter(current()));
+  run('applyDamage',{pendingId:current().pending[0].id,raw:20});
+  assert.equal(kraken().hp,58);
+  const projected=publicEncounter(current()).contacts.find(c=>c.id===contactId);
+  assert.equal(projected.hp,undefined);
+  assert.ok(projected.visibleDamage);
+  assert.ok(validEncounter(current()));
+  run('edit',{contactId,patch:{hp:0}});
+  assert.equal(publicEncounter(current()).contacts.find(c=>c.id===contactId).defeated,true);
+  assert.throws(()=>run('faunaFire',{contactId,weapon:'tentacle'}),/activa/);
+});
+
+test('Multi-Limb conserva cada ataque y rechaza objetivos inválidos y fuera de alcance',async()=>{
+  const {store,command,current,run}=await table();
+  const contactId=run('addProp',{prop:'voidKraken'}).contactId;
+  const kraken=()=>current().contacts.find(c=>c.id===contactId);
+  const fire=targetId=>resolveNavalAction(store,command('faunaFire',{contactId,targetId,weapon:'multi',faces:[18]}),null,()=>4);
+  kraken().band='Long';
+  assert.throws(()=>fire('own'),/alcance/);
+  assert.throws(()=>fire(contactId),/otra nave/);
+  kraken().band='Standard';
+  const other=current().contacts.find(c=>c.id==='skarrh');
+  other.pose={x:2,y:0,z:0,yaw:0};
+  kraken().pose={x:4,y:0,z:0,yaw:0};
+  for(const [index,id] of ['own',other.id,'own'].entries()){
+    const hit=fire(id);
+    assert.equal(hit.navalHit,true);
+    assert.equal(kraken().multiLeft,2-index);
+    assert.equal(current().pending.at(-1).target,id);
+    assert.equal(current().pending.at(-1).raw,14);
+  }
+  assert.ok(kraken().roundSpotlight);
+  assert.equal(current().pending.length,3);
+});
+
+test('Star-Eater activa Phase Through, Ink Cloud y Gaze of the Void',async()=>{
+  const {store,command,current,run}=await table();
+  const {faunaDamage,hurtFauna}=await import('../src/naval/faunaCombat.js');
+  const contactId=run('addProp',{prop:'starEater'}).contactId;
+  const memberId=current().crew.pilot;
+  const actor=()=>store.state.tokens.find(t=>t.id===memberId);
+  const eater=()=>current().contacts.find(c=>c.id===contactId);
+  const power=power=>{
+    const dice=[1,2];
+    return resolveNavalAction(store,command('faunaPower',{contactId,memberId,power}),null,()=>dice.shift()||1);
+  };
+  assert.throws(()=>power('ink'),/15/);
+  power('phase');
+  assert.equal(faunaDamage(eater(),22,'physical'),0);
+  assert.equal(faunaDamage(eater(),22,'energy'),2);
+  hurtFauna(current(),eater(),22,'energy');
+  power('ink');
+  assert.ok(eater().ink);
+  const before=actor().stress.current;
+  power('gaze');
+  assert.equal(actor().stress.current,before+2);
+  assert.ok(actor().effectClocks.some(c=>c.condition==='Stunned'));
+  assert.ok(!eater().phase);
+  power('gravity');
+  assert.equal(eater().gravity,1);
+  assert.throws(()=>power('gravity'),/resuelta/);
+  assert.ok(validEncounter(current()));
+});
+
+test('Leviathan protege el exterior y tragar la nave abre el núcleo y el reloj de escape',async()=>{
+  const {store,command,current,run}=await table();
+  const contactId=run('addProp',{prop:'leviathan'}).contactId;
+  const levi=()=>current().contacts.find(c=>c.id===contactId);
+  const memberId=current().crew.pilot;
+  const power=(power,dice)=>resolveNavalAction(store,command('faunaPower',{contactId,memberId,power,trait:'knowledge'}),null,()=>dice.shift()||1);
+  levi().band='Engagement';
+  assert.throws(()=>run('fire',{station:'gunner',contactId,weapon:0}),/núcleo/);
+  const before=store.state.starship.hull;
+  power('swallow',[2,3]);
+  assert.equal(levi().escape,0);
+  assert.equal(store.state.starship.hull,before-4);
+  power('escape',[7,7]);
+  assert.equal(levi().escape,2);
+  assert.throws(()=>power('escape',[7,7]),/disponible/);
+  assert.ok(validEncounter(current()));
+  const pub=publicEncounter(current()).contacts.find(c=>c.id===contactId);
+  assert.equal(pub.escape,2);
+  assert.equal(pub.coreHP,undefined);
+});
+
 test('las bandas fijan la distancia y la altura solo cambia la previsualización', async () => {
   const {current} = await table();
   assert.deepEqual(BANDS.map(sensorDC), [5,10,15,20,25]);
@@ -152,6 +247,47 @@ test('el Keeper dispara con la nave enemiga al arco que mira hacia ella y ajusta
   current().pending=[{...fired,id:'dmg-x'}];
   run('cancelDamage',{pendingId:'dmg-x'});
   assert.deepEqual(current().pending,[]);
+});
+
+test('el Keeper cambia la identidad y el modelo de la tripulación sin sustituir sus atributos', async () => {
+  const {store,run,current}=await table();
+  const edit=patch=>run('edit',{contactId:'own',patch});
+  edit({hull:5,heat:3,arcs:{aft:1},systems:{Weapons:2},size:1.5});
+  const ship=structuredClone(store.state.starship),crew=structuredClone(current().crew);
+  edit({model:'gloria'});
+  assert.deepEqual(store.state.starship,{...ship,model:'gloria'});
+  assert.deepEqual(current().crew,crew);
+  edit({hullClass:'Correo',registry:'  VF-018 ',homePort:'Marea'});
+  assert.deepEqual(store.state.starship,{...ship,model:'gloria',hullClass:'Correo',registry:'VF-018',homePort:'Marea'});
+  edit({registry:''});
+  assert.equal(store.state.starship.registry,'');
+  store.state.starship.catalogId='core-hauler';
+  edit({model:'celeste'});
+  const saved=structuredClone(store.state.starship),revision=current().revision;
+  for(const patch of [{model:'???'},{model:['gloria']},{registry:3},{homePort:'a'.repeat(201)},{hullClass:'Otra'}])
+    assert.throws(()=>edit(patch));
+  assert.throws(()=>run('edit',{contactId:'beacon',patch:{model:'gloria'}}));
+  assert.throws(()=>edit({model:'destroyer'}));
+  store.state.userRole='player';
+  assert.throws(()=>edit({model:'fighter'}),/Keeper/);
+  assert.throws(()=>edit({homePort:'Otro'}),/Keeper/);
+  assert.deepEqual(store.state.starship,saved);
+  assert.equal(current().revision,revision);
+});
+
+test('el jugador recibe el modelo del Keeper y la campaña conserva los detalles al reabrir', async () => {
+  const {store,tokens,command}=await table();
+  const network=new NetworkManager({stateStore:store});
+  const patch={model:'predator',registry:'VF-081',homePort:'Marea',hullClass:'Correo'};
+  await network.performAction(command('edit',{contactId:'own',patch}));
+  const guest=network.snapshotFor(tokens[0].ownerId);
+  assert.doesNotThrow(()=>validateCampaign(guest));
+  const restored=await table();
+  assert.equal(await restored.store.importCampaignJSON(JSON.stringify(store.serializeCampaign())),true);
+  for(const [key,value] of Object.entries(patch)){
+    assert.equal(guest.starship[key],value);
+    assert.equal(restored.store.state.starship[key],value);
+  }
 });
 
 test('el Keeper edita cualquier nave desde su ficha', async () => {
@@ -447,22 +583,22 @@ test('acción de clase, armas de la ficha y tamaño de la miniatura', async () =
   void id;
 });
 
-test('presupuesto de clics: disparar son 2 (tocar al enemigo y elegir arma), sin ventana ni arco que elegir', async () => {
+test('el disparo confirmado se resuelve sin una ventana adicional ni elegir arco', async () => {
   const {store,current}=await table();
   performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
   const { stationCards, keeperCards } = await import('../src/naval/stationCards.js');
   const n=current(), contact=n.contacts[0], ship=store.state.starship;
   const gunner=store.state.tokens.find(t=>t.id===n.crew.gunner);
-  // The ring holds the targeted cards; a weapon in range plays straight away (no options to pick).
-  const ring=stationCards({role:'gunner',n,ship,actor:gunner,contact}).filter(c=>c.target);
-  const shot=ring.find(c=>c.ready);
+  // A confirmed shot needs no extra parameters.
+  const attacks=stationCards({role:'gunner',n,ship,actor:gunner,contact}).filter(c=>c.target);
+  const shot=attacks.find(c=>c.ready);
   assert.ok(shot && shot.id.startsWith('weapon:'));
   assert.deepEqual(shot.params||[],[]);
   // Nothing in any hand waits for the drive or for a turn order.
   for (const role of ['captain','pilot','gunner','engineer','sensors']) {
     for (const c of stationCards({role,n:{...n,drive:null},ship,actor:gunner,contact})) assert.doesNotMatch(c.why||'',/motor|Spotlight/i);
   }
-  // The Keeper fires the same way: enemy selected, touch the crew's ship, pick the mount.
+  // The Keeper's mount follows the same flow.
   const enemyShot=keeperCards({n,contact}).filter(c=>c.target).find(c=>c.ready);
   assert.ok(enemyShot); assert.deepEqual(enemyShot.params||[],[]);
 });

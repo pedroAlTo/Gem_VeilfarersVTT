@@ -35,6 +35,36 @@ async function table() {
   return { store, id, current, run, tokens };
 }
 
+test('el Keeper cambia la energía residual de un solo pecio y se conserva al desplegar y recargar',async()=>{
+  const {store,current,run}=await table();
+  const prop=(kind,on)=>run('addProp',{prop:kind,residualEnergy:on}).contactId;
+  const visible=id=>publicEncounter(current()).contacts.find(c=>c.id===id);
+  const a=prop('wreck',false),b=prop('wreck',true);
+  assert.equal(visible(a).residualEnergy,false);
+  assert.equal(visible(b).residualEnergy,undefined);
+  run('reserve',{contactId:a});
+  assert.equal(visible(a),undefined);
+  run('deploy',{contactId:a});
+  assert.equal(visible(a).residualEnergy,false);
+  assert.ok(validEncounter(JSON.parse(JSON.stringify(current()))));
+  assert.ok(validEncounter(publicEncounter(current())));
+  const toggle=(contactId,residualEnergy)=>run('edit',{contactId,patch:{residualEnergy}});
+  toggle(a,true);
+  assert.equal(visible(a).residualEnergy,undefined);
+  assert.throws(()=>toggle('skarrh',false),/residual/);
+  assert.throws(()=>toggle(a,'sí'),/residual/);
+  assert.throws(()=>prop('asteroid',false),/residual/);
+  run('edit',{contactId:'skarrh',patch:{hull:0}});
+  assert.equal(visible('skarrh').kind,'wreck');
+  toggle('skarrh',false);
+  assert.equal(visible('skarrh').residualEnergy,false);
+  run('edit',{contactId:'skarrh',patch:{kind:'asteroid'}});
+  assert.equal(current().contacts.find(c=>c.id==='skarrh').residualEnergy,undefined);
+  store.state.userRole='player';
+  assert.throws(()=>toggle(b,false));
+  assert.equal(visible(b).residualEnergy,undefined);
+});
+
 test('el catálogo trae las naves y armas de los libros con datos completos', () => {
   assert.ok(SHIP_CATALOG.length >= 50);
   for (const s of SHIP_CATALOG) {
@@ -427,6 +457,24 @@ test('reserva naval privada por escena, conserva posición, ficha e identificado
   assert.equal(current().contacts.length,1);
 });
 
+test('cada modelo de nave real tiene una única opción y una ficha seleccionable',async t=>{
+  const {modelOptions}=await import('../src/naval/modelOptions.js');
+  const {SHIP_MODELS,visibleModel}=await import('../src/naval/shipCatalog.js');
+  const fleet=createShipModels();
+  t.after(()=>fleet.dispose());
+  const select=document.createElement('select');
+  const keys=[...new Set(Object.keys(MODEL_TYPES).map(id=>fleet.key(id)))];
+  assert.deepEqual(Object.keys(SHIP_MODELS).sort(),keys.sort());
+  for(const id of Object.keys(MODEL_TYPES)){
+    const model=visibleModel(id);
+    select.innerHTML=modelOptions(id);
+    assert.equal(select.value,fleet.key(id));
+    assert.deepEqual(Array.from(select.options,o=>o.value).sort(),keys);
+    assert.equal(select.selectedOptions.length,1);
+    assert.ok(defaultSheetFor(model),model);
+  }
+});
+
 test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>{
   const {navalRoster,bindNavalRoster}=await import('../src/naval/roster.js');
   const {sanitizeHTML}=await import('../src/ui.js');
@@ -437,9 +485,14 @@ test('roster naval saneado permite retirar y desplegar solo al Keeper',async()=>
     bindNavalRoster(panel,store,{requestAction:a=>performGameAction(a,store)});
   };
   render(true);
+  const metrics=panel.querySelector('[data-contact="skarrh"] .nv-glance');
+  assert.ok(metrics.querySelector('svg'));
+  assert.equal(metrics.querySelectorAll('.nv-compass > span').length,4);
+  assert.match(metrics.textContent,/Hull.*Heat.*Evasion.*MR/s);
   panel.querySelector('[data-contact="skarrh"] [data-fleet="reserve"]').click();
   assert.equal(current().reserve[0].id,'skarrh');
   render(false);
+  assert.equal(panel.querySelector('.nv-glance'),null);
   assert.equal(panel.querySelector('[data-contact="skarrh"],[data-fleet="reserve"]'),null);
   render(true);
   panel.querySelector('[data-fleet="deploy"]').click();

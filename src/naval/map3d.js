@@ -1,3 +1,4 @@
+import { setWreckEnergy } from './ships/wreckEnergy.js';
 import { lightFleet } from './ships/lighting.js';
 import { createFlightView } from './flightView.js';
 import { flightPoses } from './formation.js';
@@ -7,7 +8,7 @@ import { boundaries, layoutEncounter } from './layout.js';
 import { createShipModels, disposeObjects } from './models.js';
 import { createCloak } from './cloak.js';
 import { createWeaponFx } from './weaponFx.js';
-import { ARCS, bandLabel, MODEL_TYPES, sideOf } from './encounter.js';
+import { ARCS, bandLabel, MODEL_TYPES, sideOf, isWreck } from './encounter.js';
 
 const v = a => new T.Vector3(...a);
 // Ships use the sheet's token sizes; scene elements scale freely (validated by the encounter).
@@ -81,7 +82,8 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
   }
   function followTarget() {
     const offset = orbital.position.clone().sub(controls.target);
-    controls.target.fromArray(layout.center);
+    // Inspect the selected miniature even when it cannot be attacked (e.g. a wreck).
+    controls.target.fromArray(layout.points.get(data.selected) || layout.center);
     orbital.position.copy(controls.target).add(offset);
     controls.update();
   }
@@ -150,7 +152,8 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
     boom.visible = age < 1;
     if (age < 1) invalidate(); else boomStarted = null;
   }
-  // One low-frequency idle timer for all visible wrecks and creatures.
+  // One low-frequency idle timer for all visible wrecks, creatures and stars.
+  const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let driftTimer;
   function driftFrame() {
     if (gone || driftTimer !== undefined) return;
@@ -224,7 +227,7 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
       scale:(MODEL_TYPES[ownKind]?.shell ?? [2.04,.94,1.34]).map(k=>k*ownSize),highlight,exposed:[next.n.pilotEffect.exposed]}];
     const aimed = next.aimed, rangeText = aimed && (aimed.inRange === true ? ' · ◎ EN ALCANCE' : aimed.inRange === false ? ' · ✕ FUERA DE ALCANCE' : ' · ◎ OBJETIVO');
     const aimedTone = aimed && (aimed.inRange === true ? ' aimed in' : aimed.inRange === false ? ' aimed out' : ' aimed');
-    label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),null,2.14*ownSize);
+    label(next.ship.name+(next.n.stealth?' · SIGILO':'')+(aimed?.id==='own'?rangeText:''),own.position,'ally'+(aimed?.id==='own'?aimedTone:''),'own',2.14*ownSize);
     let aimRadius = 2.1*ownSize;
     arcs('own',own,2.06*ownSize,next.ship.shieldArcs,highlight);
     for(const [id,m] of contacts) if(!layout.points.has(id)){ships.remove(m);contacts.delete(id);}
@@ -237,7 +240,23 @@ export function createMap3D(root, onPick, onLoss, onDrop) {
         m=models.contact(kind);m.userData.contact=c.id;m.userData.key=key;contacts.set(c.id,m);ships.add(m);
         const drift=m.getObjectByName('drift');
         if (drift) drift.onAfterRender=driftFrame;
+        if(isWreck(c.kind)){
+          const energy=m.getObjectByName('residualEnergy');
+          const offset=(energy.id*.618)%4.7;
+          energy.onBeforeRender=()=>{
+            energy.material.uniforms.phase.value=reducedMotion?.matches ? .21 : (performance.now()*.001+offset)%4.7;
+            energy.material.uniformsNeedUpdate=true;
+          };
+          energy.onAfterRender=()=>{if(!reducedMotion?.matches)driftFrame();};
+        }
+        if(c.kind==='star'){
+          const surface=m.getObjectByName('photosphere');
+          const time=surface.material.uniforms.time;
+          surface.onBeforeRender=()=>{if(!reducedMotion?.matches)time.value=performance.now()*.001;};
+          surface.onAfterRender=()=>{if(!reducedMotion?.matches)driftFrame();};
+        }
       }
+      if(isWreck(c.kind))setWreckEnergy(m,c.residualEnergy!==false);
       const slots=next.keeper?c.privateShip?.shieldArcs:null;
       const active=['gunner','gunner2'].includes(next.role) && next.target===c.id ? next.arc : null;
       const k=sized(c.size);

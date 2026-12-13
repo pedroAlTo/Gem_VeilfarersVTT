@@ -50,7 +50,8 @@ const groupKey = token => token.bestiaryMode === 'minion' ? 'minion:' + baseName
 // every other ship of the scene is in the round like an adversary: it has acted once the Keeper acts
 // with it (maneuver, fire, systems) or marks it, and the Keeper can take it out. Scene elements
 // (debris, asteroids, beacons) never take part.
-export const roundShips = map => (map?.naval?.contacts || []).filter(c => c.kind === 'ship' && !c.hidden);
+import { combatant, isFauna } from './naval/fauna.js';
+export const roundShips = map => (map?.naval?.contacts || []).filter(combatant);
 const shipEntry = (contact, map) => {
   const done = contact.roundSpotlight === roundKeyOf(map);
   return { kind: 'ship', key: 'ship:' + contact.id, contactId: contact.id, ids: [], token: null, name: contact.name, model: contact.model || 'corvette',
@@ -156,7 +157,7 @@ export function resetRoundState(map, maps, tokens, mode = 'round') {
     const { lastSpotlightId, ...rest } = m; // nobody holds the Spotlight now
     // The ships of a naval scene start over too (combat: every mark, also those taken out).
     const naval = m.naval && { ...m.naval, contacts: m.naval.contacts.map(c => {
-      if (c.kind !== 'ship') return c;
+      if (c.kind !== 'ship' && !isFauna(c)) return c;
       const { roundSpotlight, roundOut, ...other } = c;
       return combat ? other : roundSpotlight === key ? { ...other, ...(roundOut ? { roundOut } : {}) } : c;
     }) };

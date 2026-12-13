@@ -100,7 +100,7 @@ export function createMap2D(root, onPick) {
     const primary=points.get(n.contacts.find(c=>c.kind==='ship')?.id) || center;
     // A cloaked ship (stealth) is a faint outline on the 2D view as well.
     ctx.globalAlpha=n.stealth?.4:1;
-    marker(own,ship.name,'#83edfa',null,-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),MODEL_TYPES[ship.model]?.fallback || 'freighter');
+    marker(own,ship.name,'#83edfa','own',-(n.pose?.yaw ?? headingYaw(own,primary,n.heading)),MODEL_TYPES[ship.model]?.fallback || 'freighter');
     for (const c of n.contacts) {
       const shipContact=c.kind==='ship';
       ctx.globalAlpha=c.stealth?.4:1;

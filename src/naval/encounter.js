@@ -1,4 +1,4 @@
-import { FAUNA } from './fauna.js';
+import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
 import { publicFlight, validFlight } from './pose.js';
 import { fighterProfile } from './fighterProfile.js';
 import { SHIP_WEAPONS, weaponById, weaponByName, validModel, shipById, sizeForTier, mountRatingFor, MODEL_TYPES, defaultSheetFor, validMountRating } from './shipCatalog.js';
@@ -150,7 +150,8 @@ export function publicEncounter(scene) {
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(n.stealth === true ? { stealth: true } : {}),
     contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
-      ({ ...publicFlight(rest), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
+      ({ ...publicFlight(rest), ...(isFauna({kind}) ? publicFauna(rest) : {}),
+        ...(isWreck(kind) && rest.residualEnergy===false ? {residualEnergy:false}:{}), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
         ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}),
         ...(kind === 'ship' && typeof side === 'string' && Object.hasOwn(SHIP_SIDES, side) ? { side } : {}), band, locked, visibleDamage, bearing,
         ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
@@ -162,6 +163,8 @@ export const SIZES = [0.5, 1, 1.5, 2, 2.5];
 // Scene elements the Keeper places to build the scene (v2.72): space debris, a destroyed ship,
 // one asteroid and an asteroid field. Only the Keeper moves them; they are never targets.
 // v2.73: the asteroid belt (once a fixed backdrop) is one of them, plus nebulae, stars, planets and moons.
+// Old scenes and newly destroyed ships start with residual energy.
+export const isWreck = kind => ['wreck','hulk','derelict'].includes(kind);
 export const PROPS = { wreck: 'Chatarra espacial', scrap: 'Campo de chatarra',
   ...Object.fromEntries(Object.entries(FAUNA).map(([id,f])=>[id,f.name])), hulk: 'Nave destruida', derelict: 'Pecio precursor', asteroid: 'Asteroide', field: 'Campo de asteroides',
   belt: 'Cinturón de asteroides', nebula: 'Nebulosa', star: 'Estrella', planet: 'Planeta', moon: 'Luna', beacon: 'Baliza' };
@@ -212,7 +215,7 @@ export function validEncounter(n) {
       !(n.maneuverDC == null || int(n.maneuverDC, 40) && n.maneuverDC > 0) || !(n.commandDice === undefined || int(n.commandDice, 20)) ||
       !(n.overclock === undefined || short(n.overclock)) || !(n.scenery === undefined || n.scenery === 1) || !(n.stealth === undefined || typeof n.stealth === 'boolean') ||
       !(n.pending === undefined || Array.isArray(n.pending) && n.pending.length <= 12 && n.pending.every(p => obj(p) && short(p.id) && short(p.source) && short(p.target) &&
-        Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label))) ||
+        Object.hasOwn(ARCS, p.arc) && int(p.raw, 999) && short(p.label) && (p.damageType===undefined || ['physical','void','energy','neural'].includes(p.damageType)))) ||
       !record(n.spent, (key, val) => Object.hasOwn(ROLES, key) && short(val)) || !obj(n.pilotEffect) ||
       typeof n.note !== 'string' || n.note.length > 500 || !Array.isArray(n.contacts) || n.contacts.length > 64 ||
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
@@ -228,7 +231,9 @@ export function validEncounter(n) {
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
         !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
+        (c.residualEnergy !== undefined && (!isWreck(c.kind) || typeof c.residualEnergy !== 'boolean')) ||
         (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || (c.side !== undefined && (c.kind !== 'ship' || typeof c.side !== 'string' || !Object.hasOwn(SHIP_SIDES, c.side))) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
+    if(!validFauna(c))return false;
     for(const key of ['hp','stress']){
       if(c[key]!==undefined && !int(c[key],FAUNA[c.kind]?.[key]))return false;
     }
@@ -277,11 +282,12 @@ export function freeBearing(contacts, band = 'Standard', taken = null, within = 
   return best;
 }
 // A scene element the Keeper places (chatarra, nave destruida, asteroide, campo de asteroides, baliza).
-export function createPropContact(contacts, kind, { name, size, look, band, bearing } = {}) {
+export function createPropContact(contacts, kind, { name, size, look, band, bearing, residualEnergy } = {}) {
   if (!Object.hasOwn(PROPS, kind)) throw new Error('Elemento de escena desconocido.');
   const count = contacts.filter(c => c.kind === kind).length;
   const fallbackLook = PROP_LOOKS[kind] && Object.keys(PROP_LOOKS[kind])[0];
   return { id: freeId(contacts, kind), name: String(name || PROPS[kind] + (count ? ' ' + (count + 1) : '')).trim().slice(0, 80), kind,
+    ...(isWreck(kind) && residualEnergy===false ? {residualEnergy:false}:{}),
     ...(validSize(kind, size) ? { size: roundScale(size) } : {}), ...(fallbackLook ? { look: validLook(kind, look) ? look : fallbackLook } : {}),
     band: BANDS.includes(band) ? band : 'Standard',
     bearing: Number.isFinite(bearing) ? bearing : freeBearing(contacts, band), locked: false, visibleDamage: false };

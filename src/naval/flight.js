@@ -1,3 +1,4 @@
+import { isFauna } from './fauna.js';
 import { crewEligible, isProp, isPinned, materializeScenery } from './encounter.js';
 import { validPose } from './pose.js';
 import { freezePositions, place } from './formation.js';
@@ -60,7 +61,7 @@ export function resolveFlight(store,a) {
   freezePositions(n,ares);
   place(n,item,a.pose,ares);
   // Moving a ship is its Spotlight in this round: the round control shows it in gold (v2.73).
-  if (!ares && item !== n && item.kind === 'ship') { item.roundSpotlight = roundKeyOf(map); delete item.roundOut; }
+  if (!ares && item !== n && (item.kind === 'ship' || isFauna(item))) { item.roundSpotlight = roundKeyOf(map); delete item.roundOut; }
   const reference = n.contacts.find(c=>c.id===n.targetContactId) ||
     n.contacts.find(c=>!c.hidden && !isProp(c));
   const starship = {...ship,rangeBand:reference?.band ?? ship.rangeBand};
