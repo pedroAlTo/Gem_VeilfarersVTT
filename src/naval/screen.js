@@ -195,8 +195,8 @@ export function mountNavalScreen(viewport, store, network) {
     const advantage=aim.edge==='advantage' || shot?.check?.locked || (aim.from==='own'
       ? aim.reading===aim.id || ctx.n.pilotEffect.aim || ctx.n.pilotEffect.flankId===aim.id
       : atCrew && ctx.n.thread?.id!==aim.from && ctx.n.pilotEffect.exposed===arcFacing(ctx.n,'own',aim.from));
-    const tiers=shot?.check?.tiers?`Tier ${shot.check.tiers[0]} contra Tier ${shot.check.tiers[1]} · `:'';
-    const penalty=shot?.check?.modifier ? tiers+(shot.check.tierDisadvantage && !advantage?'−2 · Desventaja':'−2') : '';
+    const sizes=shot?.check?.sizes?`MR ${shot.check.sizes[0]} contra MR ${shot.check.sizes[1]} · `:'';
+    const penalty=shot?.check?.modifier ? sizes+(shot.check.tierDisadvantage && !advantage?'−2 · Desventaja':'−2') : '';
     const close=shot?.inRange && shot.check?.close ? (advantage?'Más cerca que su alcance':'Más cerca que su alcance · Desventaja') : '';
     const blind=shot?.needsLock && !lockStation(ctx) && (aim.from==='own'?!(ctx.ship.systems?.['Sensor Array']>0):ctx.keeper) ? 'Sensor Array fuera de servicio' : '';
     // Height counts for range but the rings lie flat: say so when it changes the band.

@@ -1,4 +1,4 @@
-import { contactTier, covers, tierPenalty } from './mountRules.js';
+import { contactScale, covers, crewScale, tierPenalty } from './mountRules.js';
 import { ARCS, BANDS, BAND_KM, rangeIssue, tooClose, isProp } from './encounter.js';
 import { headingYaw, layoutEncounter, radii, boundaries } from './layout.js';
 import { distance, poseAt, validPose, worldPoint, sceneScale } from './pose.js';
@@ -151,8 +151,9 @@ export function shotRange(n, source, target, weapon, crewShip) {
   const ship = target === 'own' || victim?.kind === 'ship';
   const locked = ship && (source === 'own' ? !!victim?.locked : victim?.lockedBy === source);
   const needsLock = band === 'Extreme' && weapon.guided && weapon.maxBand === 4 && !locked;
-  const tier = id => id === 'own' ? crewShip?.tier ?? 2 : contactTier(n.contacts.find(c => c.id === id));
-  const size = tierPenalty(tier(source), tier(target));
+  // Size by Mount Rating scale (user decision): one step smaller −2, two −2 and Disadvantage.
+  const scale = id => id === 'own' ? crewScale(crewShip) : contactScale(n.contacts.find(c => c.id === id));
+  const size = tierPenalty(scale(source), scale(target));
   const thread=target==='own' && n.thread?.id===source?n.thread:null;
   const facing=thread?.to || arcFacing(n,source,target);
   const blocked=weapon.arc && (!covers(weapon.arc,facing) ||
@@ -164,17 +165,17 @@ export function shotRange(n, source, target, weapon, crewShip) {
   const why = arcWhy || (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked));
   // Closer than the weapon's minimum band: it fires with Disadvantage (user decision).
   const close = tooClose(weapon, band);
-  return { band, locked, why, facing, close, outOfArc: !!blocked, tiers: [tier(source), tier(target)], needsLock: needsLock && ship && !blocked,
+  return { band, locked, why, facing, close, outOfArc: !!blocked, sizes: [scale(source), scale(target)], needsLock: needsLock && ship && !blocked,
     modifier: size.modifier, tierDisadvantage: size.disadvantage,
     disadvantage: size.disadvantage || close || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
 }
 
 // Why a shot rolls with Disadvantage, said in the log and the aim (user report: a Heavy Cruiser
-// fired with Disadvantage and nothing said it came from the Tier gap of the ship it fired at).
+// fired with Disadvantage and nothing said it came from the size gap of the ship it fired at).
 export function disadvantageWhy(range, edge) {
   if (!range) return edge === 'disadvantage' ? 'elegida' : '';
   const out = [];
-  if (range.tierDisadvantage) out.push(`Tier ${range.tiers[0]} contra Tier ${range.tiers[1]}`);
+  if (range.tierDisadvantage) out.push(`MR ${range.sizes[0]} contra MR ${range.sizes[1]}`);
   if (range.close) out.push('más cerca que su alcance');
   if (range.disadvantage && !range.tierDisadvantage && !range.close) out.push('Long-Range en Extreme');
   if (edge === 'disadvantage') out.push('elegida');

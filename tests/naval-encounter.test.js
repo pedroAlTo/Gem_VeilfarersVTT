@@ -91,33 +91,37 @@ test('Overclock reserva una sola repetición para la montura seleccionada',async
 });
 
 
-test('Tier de la nave, cancelación de ventaja y arcos por instalación',async()=>{
+test('tamaño por Mount Rating, cancelación de ventaja y arcos por instalación',async()=>{
   const {store,current,run,command}=await table();
   const enemy=()=>current().contacts[0];
   current().pose={x:0,y:0,z:0,yaw:0};
   enemy().pose={x:5,y:0,z:0,yaw:Math.PI};
-  enemy().privateShip.tier=4;
-  store.state.starship.tier=2;
+  // Capital ×3 at a Small ×1: two steps, −2 and Disadvantage.
+  enemy().privateShip.mountRating=3;
+  store.state.starship.mountRating=1;
   const fire=opts=>run('enemyFire',{weapon:'pulse',...opts});
   const down=fire({faces:[16,4]});
   assert.equal(down.total,10);
-  enemy().privateShip.mountRating=3;
+  assert.match(current().note,/Desventaja: MR 3 contra MR 1/);
   fire({faces:[20,5]});
   assert.equal(current().pending.at(-1).raw,51);
   assert.equal(down.disadvVal,4);
   assert.equal(fire({edge:'advantage',faces:[16]}).total,14);
-  enemy().privateShip.tier=3;
+  // One step (×2 at ×1): only −2. Equal: nothing. The Tier no longer decides it.
+  enemy().privateShip.mountRating=2; enemy().privateShip.tier=4;
   assert.equal(fire({faces:[16]}).total,14);
-  enemy().privateShip.tier=2;
+  enemy().privateShip.mountRating=1;
   assert.equal(fire({faces:[16]}).total,16);
+  enemy().privateShip.tier=2;
   enemy().privateShip.weapons=['pulse','pulse','spinal-weapon'];
   run('edit',{patch:{mount:{index:0,arc:'Port'}}});
   assert.throws(()=>fire({mount:0,faces:[16]}),/arco/);
   assert.equal(fire({mount:1,faces:[16]}).total,16);
   assert.throws(()=>run('edit',{patch:{mount:{index:2,arc:'Turret'}}}),/proa/);
-  store.state.starship.tier=4;
+  store.state.starship.mountRating=3;
   const view=publicEncounter(current()).contacts[0];
   assert.equal(view.tier,2);
+  assert.equal(view.mr,1);
   assert.equal(view.privateShip,undefined);
   let seen;
   resolveNavalAction(store,command('fire',{station:'gunner',weapon:0}),act=>{seen=act.options;return {total:5}},()=>4);
@@ -1203,18 +1207,24 @@ test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y 
   assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });
 
-test('la Desventaja dice de dónde viene: Tier 4 contra Tier 2 sí, contra Tier 3 solo −2',async()=>{
+test('tamaño por Mount Rating: Heavy Cruiser ×3 contra S4M50N ×2 es −2; contra ×1, −2 y Desventaja, que dice su causa',async()=>{
   const {shotRange,disadvantageWhy}=await import('../src/naval/formation.js');
   const {contactWeapon}=await import('../src/naval/encounter.js');
-  const enemy={catalogId:'core-heavy-cruiser',tier:4,weapons:['pulse','missile'],systems:{}};
+  const enemy={catalogId:'core-heavy-cruiser',tier:4,mountRating:3,weapons:['pulse','missile'],systems:{}};
   const n={pose:{x:0,y:0,z:0,yaw:0},contacts:[{id:'hc',kind:'ship',band:'Standard',pose:{x:8,y:0,z:0,yaw:Math.PI},privateShip:enemy}],pilotEffect:{}};
   const missile=contactWeapon(enemy,1);
-  const low=shotRange(n,'hc','own',missile,{tier:2}), mid=shotRange(n,'hc','own',missile,{tier:3});
-  assert.equal(low.why,'');
-  assert.deepEqual([low.modifier,low.disadvantage,low.tiers],[-2,true,[4,2]]);
-  assert.equal(disadvantageWhy(low,'normal'),'Tier 4 contra Tier 2');
-  assert.deepEqual([mid.modifier,mid.disadvantage],[-2,false]);
-  assert.equal(disadvantageWhy(mid,'disadvantage'),'elegida');
+  // The user's case: a Tier 2 crew ship at ×2 (Standard scale) — one step, not two Tiers.
+  const standard=shotRange(n,'hc','own',missile,{tier:2,mountRating:2});
+  assert.equal(standard.why,'');
+  assert.deepEqual([standard.modifier,standard.disadvantage,standard.sizes],[-2,false,[3,2]]);
+  assert.equal(disadvantageWhy(standard,'disadvantage'),'elegida');
+  const small=shotRange(n,'hc','own',missile,{tier:1,mountRating:1});
+  assert.deepEqual([small.modifier,small.disadvantage,small.sizes],[-2,true,[3,1]]);
+  assert.equal(disadvantageWhy(small,'normal'),'MR 3 contra MR 1');
+  // Without a Mount Rating the scale of the Tier stands in (Tier 3: Standard ×2).
+  assert.deepEqual(shotRange(n,'hc','own',missile,{tier:3}).sizes,[3,2]);
+  // Upwards or equal there is no adjustment.
+  assert.equal(shotRange(n,'own','hc',missile,{tier:2,mountRating:2}).modifier,0);
 });
 
 test('fuera de arco se avisa antes que el Sensor Lock, la zona verde es el arco del arma y la altura se señala',async()=>{

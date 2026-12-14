@@ -1,5 +1,5 @@
 import { resolveHullHit } from './hull.js';
-import { contactTier, mountArc } from './mountRules.js';
+import { contactScale, contactTier, mountArc } from './mountRules.js';
 import { MOUNT_ARCS, validThresholds } from './shipCatalog.js';
 import { FAUNA, publicFauna, validFauna, isFauna } from './fauna.js';
 import { publicFlight, validFlight, validSceneScale } from './pose.js';
@@ -198,7 +198,7 @@ export function publicEncounter(scene) {
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(validSceneScale(n.scale) && n.scale !== 1 ? { scale: n.scale } : {}), ...(n.stealth === true ? { stealth: true } : {}),
     contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
-      ({ ...publicFlight(rest), ...(kind === 'ship' ? { tier: contactTier({id,kind,...rest}) } : {}), ...(isFauna({kind}) ? publicFauna(rest) : {}),
+      ({ ...publicFlight(rest), ...(kind === 'ship' ? { tier: contactTier({id,kind,...rest}), mr: contactScale({id,kind,...rest}) } : {}), ...(isFauna({kind}) ? publicFauna(rest) : {}),
         ...(isWreck(kind) && rest.residualEnergy===false ? {residualEnergy:false}:{}), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
         ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}),
         ...(kind === 'ship' && typeof side === 'string' && Object.hasOwn(SHIP_SIDES, side) ? { side } : {}), band, locked, visibleDamage, bearing,
@@ -302,7 +302,7 @@ export function validEncounter(n) {
   if (n.explosion !== undefined && !(obj(n.explosion) && int(n.explosion.revision,n.revision) && short(n.explosion.id))) return false;
   return all.every(c => {
     if (!obj(c) || !validFlight(c) || c.id === 'own' || !short(c.id) || !c.id || !short(c.name) || !KINDS.includes(c.kind) ||
-        (c.tier !== undefined && (!int(c.tier,5) || c.tier<1)) ||
+        (c.tier !== undefined && (!int(c.tier,5) || c.tier<1)) || (c.mr !== undefined && (!int(c.mr,3) || c.mr<1)) ||
         (c.lockedBy !== undefined && (c.kind !== 'ship' || !short(c.lockedBy))) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
