@@ -955,7 +955,7 @@ Properties are listed alphabetically for easy reference.
 ### [NEW] BIOMETRIC
 
 
-**Effect:** The weapon fires only for a registered user. Reprogramming it takes an Action, suitable access, and a **Knowledge (Tech) Roll, DC 15**. Any success adds or removes one registered user. Failure with Hope changes nothing. Failure with Fear leaves it locked until Downtime repair and alerts the registered owner only if an established network connection exists.
+**Effect:** The weapon fires only for a registered user. Reprogramming it takes an Action, suitable access, and a **Knowledge (Tech) Roll** against the weapon's **Tier DC**. Any success adds or removes one registered user. Failure with Hope changes nothing. Failure with Fear leaves it locked until Downtime repair and alerts the registered owner only if an established network connection exists.
 
 **At the table:** Biometric locks prevent enemies from turning your weapon against you and add security against theft. However, they also mean borrowed or salvaged weapons may be useless until hacked.
 
@@ -9915,7 +9915,7 @@ Technical equipment keeps ships flying, equipment functioning, and problems solv
 
 **Description:** A device that scrambles communications within its range, making interception and eavesdropping impossible. The scrambler can be set to scramble all signals or to encrypt only authorized communications.
 
-**Effect:** Communications within range cannot be intercepted without defeating the scrambler first (Knowledge Roll, DC 15). Scrambler can also jam all communications in range if desired.
+**Effect:** Communications within range cannot be intercepted without defeating the scrambler first (Knowledge Roll against its Tier DC, 15). Scrambler can also jam all communications in range if desired.
 
 **Availability:** Security suppliers.
 
@@ -10063,7 +10063,7 @@ Technical equipment keeps ships flying, equipment functioning, and problems solv
 
 **Description:** A detection device that scans for hidden surveillance equipment, cameras, microphones, transmitters, and other monitoring devices. The sweeper detects active and passive devices through various means including RF detection, magnetic field analysis, and optical detection.
 
-**Effect:** Detects ordinary surveillance devices within Close range automatically. A concealed, military, or actively masked device requires a Knowledge (Tech) Roll, DC 15; on Failure with Fear, the device records the sweep.
+**Effect:** Detects ordinary surveillance devices within Close range automatically. A concealed, military, or actively masked device requires a Knowledge (Tech) Roll against that device's Tier DC; on Failure with Fear, the device records the sweep.
 
 **Availability:** Security suppliers.
 
@@ -10188,7 +10188,7 @@ mechanical locks remain common in older facilities, low-tech areas, and as backu
 
 **Description:** A device that generates a false sensor signature at a location up to Far range from the wearer. Security systems detect the ghost rather than the actual person. The device can generate signatures mimicking the wearer or pre-programmed patterns.
 
-**Effect:** Create a false sensor return at chosen location. Sensor systems must beat DC 15 to recognize the ghost as false. Duration: 10 minutes per use; 3 uses before recharge (1 hour).
+**Effect:** Create a false sensor return at chosen location. Sensor systems must beat its Tier DC (20) to recognize the ghost as false. Duration: 10 minutes per use; 3 uses before recharge (1 hour).
 
 **Availability:** Black Market.
 
@@ -10248,7 +10248,7 @@ mechanical locks remain common in older facilities, low-tech areas, and as backu
 
 **Description:** A device (usually a collar or implant) that limits or blocks neural activity, preventing the subject from taking voluntary actions. The inhibitor can be set to various levels, from mild sedation to complete paralysis.
 
-**Effect:** Subject cannot take voluntary actions while inhibitor is active. Removing the inhibitor requires specific authorization or a successful bypass check (DC 20). Forcing removal without bypass causes 2d6 damage to the subject.
+**Effect:** Subject cannot take voluntary actions while inhibitor is active. Removing the inhibitor requires specific authorization or a successful bypass check against its Tier DC (20). Forcing removal without bypass causes 2d6 damage to the subject.
 
 **Availability:** Military and security suppliers (highly restricted); Black Market.
 
@@ -10398,7 +10398,7 @@ mechanical locks remain common in older facilities, low-tech areas, and as backu
 
 **Description:** A hardened container with integrated security features, biometric lock, tamper detection, and optional destruction mechanism for contents if unauthorized access is attempted.
 
-**Effect:** Contents protected as sealed container. Biometric lock (DC 20 to bypass). Optional destruction mechanism destroys contents if bypass fails.
+**Effect:** Contents protected as sealed container. Biometric lock (its Tier DC, 15, to bypass). Optional destruction mechanism destroys contents if bypass fails.
 
 **Availability:** Security suppliers.
 
@@ -14138,7 +14138,7 @@ When overclock ends, the chosen powered system goes offline. Restore it with 1 h
 
 **Effect:** Helmet incorporates an identity mask system. Can appear as any humanoid face (requires reference image or scan). Additionally, broadcasts false biometric data to scanners.
 
-**Risk:** Sophisticated security systems may detect the false data (DC 20 opposed check vs. security system rating).
+**Risk:** Sophisticated security systems may detect the false data (a Roll against the security system's Tier DC).
 
 **Description:** A comprehensive identity-spoofing system that changes facial appearance and defeats biometric security measures. Essential for infiltration operations where identity must be concealed.
 
@@ -18128,7 +18128,7 @@ A Gunner operates one weapon station and rolls Finesse or Knowledge as the weapo
 
 **Sensor Lock:** Spend the Sensors station Spotlight and make an unmodified Knowledge Roll against a target using vehicle- or starship-scale statistics. Personal-scale creatures cannot carry a Lock. Use the target's Tier DC: Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30. A vehicle without a printed Tier uses Tier 1. Range only decides whether the target is in sensor range. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one pending Lock. Evasive movement breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also drops if the locking Sensor Array goes offline. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
 
-**Jam or Decoy:** As a Sensors station Action with a working Sensor Array, select one target ship within Standard range and a mode: Active Scan or Sensor Lock. Roll Knowledge, DC 15. On success, the next Roll of that mode by the target against your ship before your next Spotlight has Disadvantage, then the effect ends. It never removes an established Lock.
+**Jam or Decoy:** As a Sensors station Action with a working Sensor Array, select one target ship within Standard range and a mode: Active Scan or Sensor Lock. Roll Knowledge against the target's Tier DC. On success, the next Roll of that mode by the target against your ship before your next Spotlight has Disadvantage, then the effect ends. It never removes an established Lock.
 
 ### ENGINEER
 
@@ -20139,7 +20139,7 @@ Use this table only instead of, never in addition to, a complication choice in t
 | **1** | The goods are hot, even hotter than expected. +1 Heat. |
 | **2** | The Broker demands 1 Favor before completing the deal. Refusing ends it without another loss. |
 | **3** | Increase Heat by 1 with one faction already connected to the transaction. |
-| **4** | The goods contain a disclosed tracker. Until an Action and Knowledge (Tech), DC 15, removes it, its registered owner can locate the item within the same system. |
+| **4** | The goods contain a disclosed tracker. Until an Action and Knowledge (Tech) against the tracker's Tier DC removes it, its registered owner can locate the item within the same system. |
 | **5** | The price just increased by 25%. Take it or leave it. |
 | **6** | Increase Heat by 1 unless the crew leaves the meeting without another social or technical Roll. |
 | **7** | The goods are Worn under the optional Condition Track; if inactive, their first supported Roll each scene has Disadvantage until Knowledge (Tech), DC 15, during Downtime repairs them. |
@@ -23012,12 +23012,12 @@ What does the client need done?
 
 | D6 | OPPOSITION |
 | --- | --- |
-| **1** | Minimal, Basic locks, maybe one guard. Almost too easy. (DC 10) |
-| **2** | Standard, Normal security for the location type. (DC 15) |
-| **3** | Enhanced, Better than expected. Someone's paranoid. (DC 15) |
-| **4** | Professional, Military-grade security. This is serious. (DC 20) |
-| **5** | Elite, State-of-the-art. They're protecting something important. (DC 20) |
-| **6** | Nearly Impossible, multiple layers, redundant systems, dedicated defenders. (DC 25) |
+| **1** | Minimal, Basic locks, maybe one guard. Almost too easy. (Tier 1, DC 10) |
+| **2** | Standard, Normal security for the location type. (Tier 2, DC 15) |
+| **3** | Enhanced, Better than expected. Someone's paranoid. (Tier 2, DC 15) |
+| **4** | Professional, Military-grade security. This is serious. (Tier 3, DC 20) |
+| **5** | Elite, State-of-the-art. They're protecting something important. (Tier 3, DC 20) |
+| **6** | Nearly Impossible, multiple layers, redundant systems, dedicated defenders. (Tier 4, DC 25) |
 
 
 ### TIME PRESSURE (D6)

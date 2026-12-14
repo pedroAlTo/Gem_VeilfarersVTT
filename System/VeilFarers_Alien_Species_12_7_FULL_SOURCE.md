@@ -7753,9 +7753,9 @@ Trigger: Loud noises, significant pearl extraction, or blood in the water. The d
 
 **Tier 2:** Standard platform. 100 workers, professional security, mixed-grade pearls. DC 15.
 
-**Tier 3:** Major facility. 500+ workers, elite security, high-grade pearls and Leviathan proximity. DC 15.
+**Tier 3:** Major facility. 500+ workers, elite security, high-grade pearls and Leviathan proximity. DC 20.
 
-**Tier 4:** The Prime Platform. Valerius family operations, military-grade security, access to rare pearl types. DC 20.
+**Tier 4:** The Prime Platform. Valerius family operations, military-grade security, access to rare pearl types. DC 25.
 
 
 ### 2\. LEVIATHAN INTERIOR
@@ -7802,13 +7802,13 @@ Trigger: Characters approach or damage the creature's nervous system. The Leviat
 **Tier Scaling:**
 
 
-**Tier 1:** Young Leviathan. Small enough that transit is measured in hours. Weak immune response. DC 15.
+**Tier 1:** Young Leviathan. Small enough that transit is measured in hours. Weak immune response. DC 10.
 
 **Tier 2:** Adult Leviathan. Transit measured in days. Standard immune response. DC 15.
 
 **Tier 3:** Elder Leviathan. Transit measured in weeks without guidance. Strong immune response. DC 20.
 
-**Tier 4:** The Grandfather. A creature so vast its interior contains ecosystems. Transit is an adventure in itself. DC 20.
+**Tier 4:** The Grandfather. A creature so vast its interior contains ecosystems. Transit is an adventure in itself. DC 25.
 
 
 ### 3\. GREAT PACK HUNTING GROUND
@@ -7852,13 +7852,13 @@ Trigger: Characters fail a challenge, insult Pack honor, or are designated as pr
 
 **Tier Scaling:**
 
-**Tier 1:** Young Pack territory. Testing ground for adolescents. DC 15. Challenges are survivable.
+**Tier 1:** Young Pack territory. Testing ground for adolescents. DC 10. Challenges are survivable.
 
 **Tier 2:** Established Pack territory. Full hunting rights. DC 15. Challenges are dangerous.
 
-**Tier 3:** Elder Pack territory. Home of legendary hunters. DC 15. Challenges may be lethal.
+**Tier 3:** Elder Pack territory. Home of legendary hunters. DC 20. Challenges may be lethal.
 
-**Tier 4:** War-Pack territory. Active combat zone. DC 20. All outsiders are prey unless proven otherwise.
+**Tier 4:** War-Pack territory. Active combat zone. DC 25. All outsiders are prey unless proven otherwise.
 
 
 ### 4\. FORGE CATHEDRAL
@@ -7908,9 +7908,9 @@ Trigger: Characters interact with the oldest, deepest forge systems, those conne
 
 **Tier 2:** Regional Cathedral. Complex manufacturing, religious significance. DC 15.
 
-**Tier 3:** Grand Cathedral. Starship-scale manufacturing, major religious site. DC 15.
+**Tier 3:** Grand Cathedral. Starship-scale manufacturing, major religious site. DC 20.
 
-**Tier 4:** The First Forge. The oldest Cathedral, built atop the Deep Forges, connected to the Machine God. DC 20.
+**Tier 4:** The First Forge. The oldest Cathedral, built atop the Deep Forges, connected to the Machine God. DC 25.
 
 
 ### 5\. RESONANCE CHAMBER
@@ -7959,9 +7959,9 @@ Trigger: Extreme emotions are expressed in the Chamber. The crystals can overloa
 
 **Tier 2:** Community Chamber. Shared therapeutic space, moderate amplification. DC 15.
 
-**Tier 3:** Temple Chamber. Major ritual space, strong amplification. DC 15.
+**Tier 3:** Temple Chamber. Major ritual space, strong amplification. DC 20.
 
-**Tier 4:** The Harmonic Sanctum. Most sacred resonance space, overwhelming amplification. DC 20.
+**Tier 4:** The Harmonic Sanctum. Most sacred resonance space, overwhelming amplification. DC 25.
 
 
 ### 6\. CONSENSUS NODE
@@ -8005,13 +8005,13 @@ Trigger: The Node or connected Synthetics are threatened. The collective respond
 
 **Tier Scaling:**
 
-**Tier 1:** Local Node. Community gathering, basic consensus functions. DC 15.
+**Tier 1:** Local Node. Community gathering, basic consensus functions. DC 10.
 
 **Tier 2:** Regional Node. Major decision-making center, substantial collective. DC 15.
 
-**Tier 3:** Sector Node. Covers an entire stellar region, significant political weight. DC 15.
+**Tier 3:** Sector Node. Covers an entire stellar region, significant political weight. DC 20.
 
-**Tier 4:** The First Consensus Node. The original, largest, and most politically significant Node in existence. DC 20.
+**Tier 4:** The First Consensus Node. The original, largest, and most politically significant Node in existence. DC 25.
 
 
 ### 7\. ROOT NETWORK CAVERN
@@ -8061,9 +8061,9 @@ Trigger: Damage to the root network or threat to connected Bloomstriders. The pl
 
 **Tier 2:** Deep roots. Ancient growth, extensive memory, full Bloomstrider access. DC 15.
 
-**Tier 3:** Core network. The oldest growth, deepest memory, sacred access. DC 15.
+**Tier 3:** Core network. The oldest growth, deepest memory, sacred access. DC 20.
 
-**Tier 4:** The Heart. Where the planetary consciousness is most concentrated. DC 20.
+**Tier 4:** The Heart. Where the planetary consciousness is most concentrated. DC 25.
 
 
 ### 8\. TEMPORAL ANCHOR POINT
@@ -8108,13 +8108,13 @@ Trigger: Significant damage to the Anchor Point's structure or prolonged probabi
 
 **Tier Scaling:**
 
-**Tier 1:** Minor Anchor. Stabilizes local probability, limited range. DC 15.
+**Tier 1:** Minor Anchor. Stabilizes local probability, limited range. DC 10.
 
 **Tier 2:** Standard Anchor. Stabilizes regional probability, moderate range. DC 15.
 
 **Tier 3:** Major Anchor. Stabilizes sector probability, essential for navigation. DC 20.
 
-**Tier 4:** Prime Anchor. Stabilizes galaxy-scale probability threads. DC 20.
+**Tier 4:** Prime Anchor. Stabilizes galaxy-scale probability threads. DC 25.
 
 
 ### 9\. PRECURSOR INSTALLATION (ACTIVE)
@@ -8162,9 +8162,9 @@ cause the system to reclassify characters from 'intruder' to 'authorized.' This 
 
 **Tier Scaling:**
 
-**Tier 1:** Automated outpost. Limited systems, minimal defense. DC 15.
+**Tier 1:** Automated outpost. Limited systems, minimal defense. DC 10.
 
-**Tier 2:** Research facility. Complex systems, standard defense. DC 20.
+**Tier 2:** Research facility. Complex systems, standard defense. DC 15.
 
 **Tier 3:** Manufacturing center. Extensive systems, heavy defense. DC 20.
 
@@ -8216,9 +8216,9 @@ Trigger: Significant events in the Sanctum draw the attention of what the cult w
 
 **Tier 2:** Established temple. Significant congregation, real powers. DC 15.
 
-**Tier 3:** Regional seat. Major congregation, powerful leadership. DC 15.
+**Tier 3:** Regional seat. Major congregation, powerful leadership. DC 20.
 
-**Tier 4:** Holy of Holies. The cult's most sacred site, their god's attention guaranteed. DC 20.
+**Tier 4:** Holy of Holies. The cult's most sacred site, their god's attention guaranteed. DC 25.
 
 
 ### 11\. PROBABILITY GAMBLING DEN
@@ -8268,9 +8268,9 @@ Trigger: A character suffers a significant gambling loss. The probability debt c
 
 **Tier 2:** Established den. Significant stakes, professional Ethereal dealers. DC 15.
 
-**Tier 3:** High-roller space. Major probability gambling, powerful Ethereal hosts. DC 15.
+**Tier 3:** High-roller space. Major probability gambling, powerful Ethereal hosts. DC 20.
 
-**Tier 4:** The Nexus Casino. Where the most extreme probability bets are placed, reality itself at stake. DC 20.
+**Tier 4:** The Nexus Casino. Where the most extreme probability bets are placed, reality itself at stake. DC 25.
 
 
 ### 12\. BLACK PEARL MARKET
@@ -8315,13 +8315,13 @@ Trigger: House Valerius has located the Market (various triggers depending on pl
 
 **Tier Scaling:**
 
-**Tier 1:** Back-alley deal. Single transaction, minimal security. DC 15.
+**Tier 1:** Back-alley deal. Single transaction, minimal security. DC 10.
 
 **Tier 2:** Pop-up Market. Multiple vendors, temporary location. DC 15.
 
 **Tier 3:** Established Market. Regular location (heavily encrypted), serious security. DC 20.
 
-**Tier 4:** The Vault. Where the biggest deals happen, where Black Pearls actually trade. DC 20.
+**Tier 4:** The Vault. Where the biggest deals happen, where Black Pearls actually trade. DC 25.
 
 
 ## APPENDIX: LAYERING EXAMPLES

@@ -523,6 +523,46 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
   - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
 - Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
 - **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
+## Tier DC · regla general · 14 de diciembre de 2026
+
+Decisión del usuario: la escala de Sensor Lock pasa a ser el estándar para todo lo que se haga contra algo con Tier («mucho más llevadero una regla general fácil de recordar»). También eligió:
+- unificar los Tier de lugares de Keeper’s Companion y Alien Species;
+- mantener la DC impresa de los Powers.
+
+**Regla** (Corebook, capítulo 9, tras la tabla de Difficulty Classes): una tirada que supera algo con Tier que juega en contra usa Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25 y Tier 5 DC 30.
+- Cuenta como «algo con Tier»: cerradura, seguridad, red, dron, IA, vehículo, nave o lugar con Tier impreso.
+- Sin Tier impreso, lo fija el Keeper; un vehículo es Tier 1.
+- Las circunstancias mueven un peldaño o dan Ventaja o Desventaja.
+- Nunca contra criaturas o personajes.
+- Nunca para el equipo propio.
+- Nunca en lugar de la DC impresa de un Power, salvo Drone Whisper y System Jackknife, que ya escalaban con el objetivo.
+
+**Libros** (paquete `VeilFarers_12.8_Handover_TierDC.zip`, que sustituye a `…_SensorLock.zip`):
+- Corebook: regla, Sacred System Bible (fila «DC ladder»), consulta rápida, glosario, cerradura de drones comunes, los dos Powers y Sensor Lock.
+- Rust & Steel: nueve objetos y acciones, más la tabla Security Level, que ahora indica el Tier. La caja biométrica (Tier 2) baja de 20 a 15 y el emisor de señuelos (Tier 3) sube de 15 a 20.
+- Keeper’s Companion y Alien Species: 144 Tier de lugares, de los que cambian 76; Tier 3 pasa de 15 a 20 y Tier 4 de 20 a 25. Los rasgos Lockdown y Life Support Hack usan la Tier DC del lugar.
+- Mismas páginas en los cinco libros, controles sin errores e historial en los cinco.
+- Las copias de `System/` llevan el mismo texto, sin historial.
+
+**Sin cambios a propósito:**
+- Powers con DC propia.
+- El objeto de reliquia que abre cerraduras.
+- Municipal Interface.
+- Reparación y mejoras propias.
+- Peligros y reacciones de criaturas.
+- Tiradas sociales (Checkpoint).
+- Active Scan.
+- DC de aventura en Hearts in the Void.
+
+**VTT:**
+- Sensor Lock usa `lockDC` (`src/naval/mountRules.js`).
+- La biblioteca de entornos (`scripts/encounter-library.mjs`) lee los Tier de lugares de la copia `System/VeilFarers_Keepers_Companion_12_7_FULL_SOURCE.md` al compilar, así que ya ofrece la nueva DC: los 39 entornos usan 10/15/20/25.
+- `tests/encounter-rules.test.js` comprueba la escala en The Bridge.
+- Las demás tiradas las fija el Keeper.
+- `npm test` (803) y `npm run build` correctos.
+
+**Pendiente:** probar en mesa, sobre todo los lugares de Tier 3 y 4.
+
 ## Sensor Lock por Tier · 14 de diciembre de 2026
 
 Decisión del usuario: «El sensor lock debería ser a dificultad según el tier de la nave». Sustituye la DC por banda de distancia (Adjacent 5 … Extreme 25).
@@ -552,7 +592,7 @@ Decisión del usuario: «El sensor lock debería ser a dificultad según el tier
   - Cambiado en el Corebook (capítulo 17 y Sacred System Bible), Keeper’s Companion, Rust & Steel y Hearts in the Void. Historial en los cuatro. Mismas páginas.
   - Paquete `VeilFarers_12.8_Handover_SensorLock.zip`, que sustituye a `…_SystemDamage.zip`.
   - Las copias de `System/` llevan el mismo texto de regla.
-- **Propuesta abierta del usuario:** usar la misma escala de DC por Tier como estándar para cualquier acción contra algo con Tier (hackear un sistema, abrir una cerradura…). Pendiente de su confirmación y del alcance.
+- **Ampliada a regla general:** ver «Tier DC · regla general».
 
 ## Daño de sistemas · regla opcional · 14 de diciembre de 2026
 

@@ -4377,9 +4377,9 @@ The most famous Bazaar is "**The Gut**" **on Station Kilo**, a lawless zone wher
 
 - **Tier 2 (The Trade Hub):** A dedicated promenade on a space station. Regulated, taxed, and patrolled. **DC** **15**. Hazards: House patrols, rival crews, surveillance drones, customs inspections.
 
-- **Tier 3 (The Black Market):** A hidden, invite-only sector behind a blast door. High-end illegal tech, combat stims, and stolen data. **DC 15**. Hazards: Assassins, illicit tech malfunctions, deadly poisons, undercover agents.
+- **Tier 3 (The Black Market):** A hidden, invite-only sector behind a blast door. High-end illegal tech, combat stims, and stolen data. **DC 20**. Hazards: Assassins, illicit tech malfunctions, deadly poisons, undercover agents.
 
-- **Tier 4 (The Auction):** A high-stakes gathering of warlords, nobles, and guildmasters. Planets are bought and sold here. **DC 20**. Hazards: Psionic security, disintegration barriers, immediate political fallout from a wrong word.
+- **Tier 4 (The Auction):** A high-stakes gathering of warlords, nobles, and guildmasters. Planets are bought and sold here. **DC 25**. Hazards: Psionic security, disintegration barriers, immediate political fallout from a wrong word.
 
 
 ### MECHANICAL FEATURES
@@ -4415,9 +4415,9 @@ House Solari estates are museums of the old empire, filled with statues of ances
 
 - **Tier 2 (System Lord):** A fortified manor with a private landing pad. **DC 15**. Guards are House Marines. Security includes motion sensors and laser tripwires.
 
-- **Tier 3 (Great House Noble):** A spire-top palace above the clouds. **DC 15**. Guards are elite Cyber-Ninjas or gene-coded beasts. Security includes DNA scanners and automated turrets hidden in the ceiling.
+- **Tier 3 (Great House Noble):** A spire-top palace above the clouds. **DC 20**. Guards are elite Cyber-Ninjas or gene-coded beasts. Security includes DNA scanners and automated turrets hidden in the ceiling.
 
-- **Tier 4 (The Imperial Court):** The Emperor's proximity. **DC 20**. Guards are Precursor Drones. Security is psionic, absolute, and unblinking.
+- **Tier 4 (The Imperial Court):** The Emperor's proximity. **DC 25**. Guards are Precursor Drones. Security is psionic, absolute, and unblinking.
 
 
 ### MECHANICAL FEATURES
@@ -4453,9 +4453,9 @@ Low ceilings, smoke that hangs in the air like a physical weight, and bass music
 
 - **Tier 2 (Spacer Bar):** Neon signs, live music, private booths. **DC 15**. Hazards: Gang recruiters, bounty hunters looking for a payday.
 
-- **Tier 3 (The VIP Lounge):** Floating booths, pure oxygen bars, expensive synth-wine. **DC 15**. Hazards: House Spies, experimental drugs, corporate blackmailers.
+- **Tier 3 (The VIP Lounge):** Floating booths, pure oxygen bars, expensive synth-wine. **DC 20**. Hazards: House Spies, experimental drugs, corporate blackmailers.
 
-- **Tier 4 (The Velvet Void):** Zero-G dance floor, sensory deprivation pods, exotic alien dancers. **DC 15**. Hazards: Psionic vampires feeding on the ecstasy, high-level political assassinations.
+- **Tier 4 (The Velvet Void):** Zero-G dance floor, sensory deprivation pods, exotic alien dancers. **DC 25**. Hazards: Psionic vampires feeding on the ecstasy, high-level political assassinations.
 
 
 ### MECHANICAL FEATURES
@@ -4489,9 +4489,9 @@ Transit Hubs are controlled by the Guilds or the Houses. They are the primary fi
 
 - **Tier 2 (City Station):** Mag-lev trains, cargo loaders, metal detectors. **DC 15**.
 
-- **Tier 3 (Orbital Ring):** Thousands of travelers, heavy security, blast shields. **DC 15**. Biometric locks and weapon sniffers.
+- **Tier 3 (Orbital Ring):** Thousands of travelers, heavy security, blast shields. **DC 20**. Biometric locks and weapon sniffers.
 
-- **Tier 4 (Gateway Station):** Interstellar hub connecting sectors. **DC 20**. Neural scans, total surveillance, Precursor gate technology.
+- **Tier 4 (Gateway Station):** Interstellar hub connecting sectors. **DC 25**. Neural scans, total surveillance, Precursor gate technology.
 
 
 ### MECHANICAL FEATURES
@@ -4527,9 +4527,9 @@ The Stacks are where the "non-essential" population lives. They are ignored by t
 
 - **Tier 2 (Hab-Block):** Concrete towers, gang turf. **DC 15**. Hazards: Crossfire, collapsing floors, debt collectors.
 
-- **Tier 3 (The Undercity):** No natural light, mutant populations. **DC 15**. Hazards: Toxic runoff, structural failure, feral ghouls.
+- **Tier 3 (The Undercity):** No natural light, mutant populations. **DC 20**. Hazards: Toxic runoff, structural failure, feral ghouls.
 
-- **Tier 4 (The Deep Sump):** Ancient ruins beneath the city. **DC 20**. Hazards: Forgotten tech, biological horrors, pockets of vacuum.
+- **Tier 4 (The Deep Sump):** Ancient ruins beneath the city. **DC 25**. Hazards: Forgotten tech, biological horrors, pockets of vacuum.
 
 
 ### MECHANICAL FEATURES
@@ -4565,9 +4565,9 @@ In the post-Silence era, medicine is scarce. A functional Med-Ward is a treasure
 
 - **Tier 2 (City Hospital):** Clean rooms, medical droids, triage units. **DC 15**.
 
-- **Tier 3 (House Research Ward):** Experimental treatments, gene-splicing, expensive bacta-tanks. **DC 15**.
+- **Tier 3 (House Research Ward):** Experimental treatments, gene-splicing, expensive bacta-tanks. **DC 20**.
 
-- **Tier 4 (Quarantine Zone):** Bio-hazard Level 4. Deadly plagues, sealed airlocks, "burn" protocols. **DC 20**.
+- **Tier 4 (Quarantine Zone):** Bio-hazard Level 4. Deadly plagues, sealed airlocks, "burn" protocols. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4605,9 +4605,9 @@ Darker and richer than a Cantina. Velvet tables, the clatter of chips, the spin 
 
 - **Tier 2 (Casino Floor):** Regulated games, security bouncers, house rules. **DC 15**.
 
-- **Tier 3 (High Roller Suite):** Fortunes won and lost. House Nobles and Crime Lords only. **DC 15**.
+- **Tier 3 (High Roller Suite):** Fortunes won and lost. House Nobles and Crime Lords only. **DC 20**.
 
-- **Tier 4 (The Void-Wheel):** Betting souls, ships, or memories. The House always wins. **DC 20**.
+- **Tier 4 (The Void-Wheel):** Betting souls, ships, or memories. The House always wins. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4643,9 +4643,9 @@ Temples to the **Eternal Veil** or the **Machine Spirits** are common. They are 
 
 - **Tier 2 (City Temple):** Stone walls, clergy, minor relics. **DC 15**.
 
-- **Tier 3 (Cathedral of the Veil):** Psionic resonance, active miracles, zealot guards. **DC 15**.
+- **Tier 3 (Cathedral of the Veil):** Psionic resonance, active miracles, zealot guards. **DC 20**.
 
-- **Tier 4 (Precursor Sanctum):** The gods are listening. Reality warps in response to prayer. **DC 20**.
+- **Tier 4 (Precursor Sanctum):** The gods are listening. Reality warps in response to prayer. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4681,9 +4681,9 @@ Cells, force fields, and guards who enjoy their jobs too much. The sound of mise
 
 - **Tier 2 (Colony Pen):** Laser fences, labor camps, drone patrols. **DC 15**.
 
-- **Tier 3 (House Dungeon):** Energy cells, interrogation droids, null-cuffs. **DC 15**.
+- **Tier 3 (House Dungeon):** Energy cells, interrogation droids, null-cuffs. **DC 20**.
 
-- **Tier 4 (The Deep Freeze):** Cryo-stasis, suspended animation, mind-wiping tech. **DC 20**.
+- **Tier 4 (The Deep Freeze):** Cryo-stasis, suspended animation, mind-wiping tech. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4693,7 +4693,7 @@ Cells, force fields, and guards who enjoy their jobs too much. The sound of mise
 | --- | --- | --- |
 | **Suppression Field** | Passive | Anti-tech and anti-Void field. Mechanic: Tech and Void users suffer Disadvantage on all rolls. Neural Powers cost double Stress to use. |
 | **Prison Riot** | Action | Chaos erupts. The area becomes Difficult Terrain. Guards are distracted, granting Advantage on Agility Rolls to avoid detection. A character who ends their Spotlight in the open takes 1d6 Physical damage from the melee. |
-| **Lockdown** | Reaction | *Trigger:* An alarm sounds. *Effect:* Blast doors divide the route into Close-range sections. Opening one under pressure requires Knowledge (Tech) DC 15 or Strength Roll, DC 15 with suitable explosives. Crossing the prison takes one additional successful section action. |
+| **Lockdown** | Reaction | *Trigger:* An alarm sounds. *Effect:* Blast doors divide the route into Close-range sections. Opening one under pressure requires Knowledge (Tech) against the location's Tier DC or Strength Roll, DC 15 with suitable explosives. Crossing the prison takes one additional successful section action. |
 
 
 ### THE GRIND & THE WILD " INDUSTRIAL, MILITARY, AND WILDERNESS ENVIRONMENTS
@@ -4729,9 +4729,9 @@ The **Iron-Heart Manufactory** on Hephaestus produces a destroyer every week. Th
 
 - **Tier 2 (Automated Plant):** Robot arms, heavy presses, laser cutters. **DC 15**. Hazards: Crushers, welding arcs.
 
-- **Tier 3 (Starship Foundry):** Building capital ships. Massive scale. Gravity is artificial and variable. **DC 15**. Hazards: Molten metal pours, high-voltage arcs.
+- **Tier 3 (Starship Foundry):** Building capital ships. Massive scale. Gravity is artificial and variable. **DC 20**. Hazards: Molten metal pours, high-voltage arcs.
 
-- **Tier 4 (Nano-Forge):** Molecular assembly. Invisible hazards. **DC 20**. Hazards: Disassembly fields, nanite swarms.
+- **Tier 4 (Nano-Forge):** Molecular assembly. Invisible hazards. **DC 25**. Hazards: Disassembly fields, nanite swarms.
 
 
 ### MECHANICAL FEATURES
@@ -4767,9 +4767,9 @@ The **Deep-Dark** on asteroid K-9 is a mine that breached a Precursor tomb. The 
 
 - **Tier 2 (Deep Tunnels):** Dark, unstable rock, elevator shafts. **DC 15**. Hazards: Cave-ins, pit falls.
 
-- **Tier 3 (The Core):** Magma heat, exotic minerals, toxic gas. **DC 15**. Hazards: Lava bursts, suffocation.
+- **Tier 3 (The Core):** Magma heat, exotic minerals, toxic gas. **DC 20**. Hazards: Lava bursts, suffocation.
 
-- **Tier 4 (Ancient Dig):** Breaching a Precursor tomb. **DC 20**. Hazards: Dormant defenses, psychic residue.
+- **Tier 4 (Ancient Dig):** Breaching a Precursor tomb. **DC 25**. Hazards: Dormant defenses, psychic residue.
 
 
 ### MECHANICAL FEATURES
@@ -4803,11 +4803,11 @@ A lush, humid jungle inside a metal box. Rows of genetically modified crops grow
 ### TIER SCALING: THE FLORA - TIER 1 (GREENHOUSE): VEGETABLES, FRUIT, PEACEFUL. DC 10. HAZARDS: SLIPPERY FLOORS, FERTILIZER CHEMICALS.
 
 
-- **Tier 2 (Algae Vats):** Slippery tanks, biomass, waist-deep water. **DC 10**. Hazards: Drowning, infection.
+- **Tier 2 (Algae Vats):** Slippery tanks, biomass, waist-deep water. **DC 15**. Hazards: Drowning, infection.
 
-- **Tier 3 (Xeno-Flora):** Alien plants, mild toxins, hallucinogenic pollen. **DC 15**. Hazards: Poison, confusion.
+- **Tier 3 (Xeno-Flora):** Alien plants, mild toxins, hallucinogenic pollen. **DC 20**. Hazards: Poison, confusion.
 
-- **Tier 4 (Carnivorous Garden):** The plants eat people. **DC 15**. Hazards: Grappling vines, digestive acid pools.
+- **Tier 4 (Carnivorous Garden):** The plants eat people. **DC 25**. Hazards: Grappling vines, digestive acid pools.
 
 
 ### MECHANICAL FEATURES
@@ -4816,7 +4816,7 @@ A lush, humid jungle inside a metal box. Rows of genetically modified crops grow
 | FEATURE NAME | TYPE | DESCRIPTION & MECHANICS |
 | --- | --- | --- |
 | **Dense Foliage** | Passive | The plants provide cover. Mechanic: Agility Rolls to avoid detection have Advantage. Far-range visibility is blocked (Close range max). |
-| **Life Support Hack** | Action | Make a Knowledge (Tech) Roll, DC 15, at an established control panel and choose one effect for 2 rounds: Zero-G in the room; Vacuum if the room can be sealed, using the Core exposure rule; or every sighted creature in the room makes an Agility Reaction Roll, DC 15, becoming Blinded on failure until the end of its next Spotlight. Failure changes nothing; Failure with Fear also alerts station security. |
+| **Life Support Hack** | Action | Make a Knowledge (Tech) Roll against the location's Tier DC at an established control panel and choose one effect for 2 rounds: Zero-G in the room; Vacuum if the room can be sealed, using the Core exposure rule; or every sighted creature in the room makes an Agility Reaction Roll, DC 15, becoming Blinded on failure until the end of its next Spotlight. Failure changes nothing; Failure with Fear also alerts station security. |
 | **Spore Cloud** | Reaction | *Trigger:* Energy damage with the Fire tag harms the plants. *Effect:* Every unsealed organic character within Close range makes a Strength Reaction Roll, DC 15. On failure the character becomes Dazed; the spores never choose a player's target or Action. |
 
 
@@ -4843,9 +4843,9 @@ Concrete barriers, razor wire, and automated turrets. Guards in heavy armor stan
 
 - **Tier 2 (FOB):** Walls, towers, heavy weapons, APCs. **DC 15**.
 
-- **Tier 3 (Bunker):** Underground, blast doors, elite troops, automated defenses. **DC 15**.
+- **Tier 3 (Bunker):** Underground, blast doors, elite troops, automated defenses. **DC 20**.
 
-- **Tier 4 (Fortress):** Force fields, orbital defense cannons, overlapping kill-zones. **DC 20**.
+- **Tier 4 (Fortress):** Force fields, orbital defense cannons, overlapping kill-zones. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4881,9 +4881,9 @@ Endless rows of humming black monoliths. The room is freezing cold (to cool the 
 
 - **Tier 2 (Corporate Node):** Encrypted, watched by sys-admins, biometric locks. **DC 15**.
 
-- **Tier 3 (AI Core):** Sentient defense protocols, virtual reality interface. **DC 15**.
+- **Tier 3 (AI Core):** Sentient defense protocols, virtual reality interface. **DC 20**.
 
-- **Tier 4 (The Black Vault):** Air-gapped, quantum encryption, lethal countermeasures. **DC 20**.
+- **Tier 4 (The Black Vault):** Air-gapped, quantum encryption, lethal countermeasures. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4919,9 +4919,9 @@ Mountains of rusted metal, crushed ships, and old droids. The ground is jagged a
 
 - **Tier 2 (Orbiting Debris):** Zero-G, collisions, vacuum pockets. **DC 15**.
 
-- **Tier 3 (Ship Graveyard):** Leaking reactors, unexploded ordnance, automated defense systems still active. **DC 15**.
+- **Tier 3 (Ship Graveyard):** Leaking reactors, unexploded ordnance, automated defense systems still active. **DC 20**.
 
-- **Tier 4 (Nanite Waste):** Gray goo consuming the scrap, reshaping it into monsters. **DC 20**.
+- **Tier 4 (Nanite Waste):** Gray goo consuming the scrap, reshaping it into monsters. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4955,9 +4955,9 @@ The **Singing Caves** of Prisma are a pilgrimage site for Mystics. The crystals 
 
 - **Tier 2 (Geode):** Slippery, confusing reflections, minor sonic vibration. **DC 15**.
 
-- **Tier 3 (Singing Crystals):** Sonic resonance hurts ears. Psionic energy is amplified. **DC 15**.
+- **Tier 3 (Singing Crystals):** Sonic resonance hurts ears. Psionic energy is amplified. **DC 20**.
 
-- **Tier 4 (Living Monolith):** The crystals are alive/psionic. They attack intruders. **DC 20**.
+- **Tier 4 (Living Monolith):** The crystals are alive/psionic. They attack intruders. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -4993,9 +4993,9 @@ A narrow walkway of black rock over a river of magma. The heat is a physical wei
 
 - **Tier 2 (Active Flow):** Open lava rivers, ash clouds. **DC 15**.
 
-- **Tier 3 (Caldera):** Inside the volcano. Toxic gas, crumbling platforms. **DC 15**.
+- **Tier 3 (Caldera):** Inside the volcano. Toxic gas, crumbling platforms. **DC 20**.
 
-- **Tier 4 (Planetary Core):** Liquid metal ocean. Intense gravity and pressure. **DC 20**.
+- **Tier 4 (Planetary Core):** Liquid metal ocean. Intense gravity and pressure. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -5033,9 +5033,9 @@ Near a black hole, an artificial gravity generator, or a spun-up space station. 
 
 - **Tier 2 (Zero-G Hub):** No gravity. Floating. Newtonian physics apply. **DC 15**.
 
-- **Tier 3 (Tidal Lock):** Gravity shifts randomly. Zones of high and low G. **DC 15**.
+- **Tier 3 (Tidal Lock):** Gravity shifts randomly. Zones of high and low G. **DC 20**.
 
-- **Tier 4 (Singularity):** Crushing pressure, time dilation, event horizons. **DC 20**.
+- **Tier 4 (Singularity):** Crushing pressure, time dilation, event horizons. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -5076,12 +5076,12 @@ Architecture that defies geometry. Floating platforms made of black stone that a
 **The Library of Eons** is a rumored facility that contains the blueprints for every ship ever built by the Precursors. It is guarded by the Warden, an AI that has gone insane from loneliness.
 
 
-### TIER SCALING: THE ACTIVITY - TIER 1 (DORMANT RUIN): DARK, COLD, DEAD. ONLY PASSIVE TRAPS. DC 15.
+### TIER SCALING: THE ACTIVITY - TIER 1 (DORMANT RUIN): DARK, COLD, DEAD. ONLY PASSIVE TRAPS. DC 10.
 
 
 - **Tier 2 (Awakening):** Lights on, minor maintenance drones active. **DC 15**.
 
-- **Tier 3 (Active Facility):** Defense grid online, fabrication running. **DC 15**.
+- **Tier 3 (Active Facility):** Defense grid online, fabrication running. **DC 20**.
 
 - **Tier 4 (The Vault):** The Warden AI is home and angry. Reality warping. Use **DC 25** for the Vault's defining hazards.
 
@@ -5114,14 +5114,14 @@ A bubble of reality inside the Veil. It looks like a memory"a childhood home, a 
 **The Memory of Reach** is a pocket dimension that endlessly replays the destruction of a colony. Visitors are forced to play the roles of the victims.
 
 
-### TIER SCALING: THE STABILITY - TIER 1 (STABLE ECHO): A STATIC SCENE, GHOSTLY BUT HARMLESS. DC 15.
+### TIER SCALING: THE STABILITY - TIER 1 (STABLE ECHO): A STATIC SCENE, GHOSTLY BUT HARMLESS. DC 10.
 
 
 - **Tier 2 (Lucid Dream):** The environment reacts to thought. Minor hazards. **DC 15**.
 
 - **Tier 3 (Nightmare):** Hostile entities, active psychological attacks. **DC 20**.
 
-- **Tier 4 (Deep Veil):** Reality collapse. Thoughts kill. **DC 20**.
+- **Tier 4 (Deep Veil):** Reality collapse. Thoughts kill. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -5157,9 +5157,9 @@ You are standing on the hull of a station or ship. Below you is the planet; abov
 
 - **Tier 2 (Station Hull):** Rotating sections, debris. **DC** **15**.
 
-- **Tier 3 (Active Battle):** Stray fire, maneuvering thrusters firing. **DC 15**.
+- **Tier 3 (Active Battle):** Stray fire, maneuvering thrusters firing. **DC 20**.
 
-- **Tier 4 (Re-entry):** The platform is falling. Heat shields failing. **DC 20**.
+- **Tier 4 (Re-entry):** The platform is falling. Heat shields failing. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -5190,14 +5190,14 @@ The heartbeat of a starship or city. A pulsing column of blue Cherenkov radiatio
 **The Heart of the Sun** is a massive fusion reactor powering New Byzantium. Terrorists threatening to overload it holds the entire planet hostage.
 
 
-### TIER SCALING: THE INSTABILITY - TIER 1 (STABLE): HUMMING, WARM. DC 15.
+### TIER SCALING: THE INSTABILITY - TIER 1 (STABLE): HUMMING, WARM. DC 10.
 
 
 - **Tier 2 (Leaking):** Radiation zones, hot steam. **DC** **15**.
 
-- **Tier 3 (Critical):** Arcing lightning, melting floor. **DC** **15**.
+- **Tier 3 (Critical):** Arcing lightning, melting floor. **DC** **20**.
 
-- **Tier 4 (Meltdown):** The core is exposed. A character entering or beginning a Spotlight there makes a Strength Reaction Roll, DC 20. On failure take 3d10 Energy damage; on success take half. Damage uses normal Thresholds, Armor Slots, and the Dying procedure.
+- **Tier 4 (Meltdown):** The core is exposed. A character entering or beginning a Spotlight there makes a Strength Reaction Roll, DC 25. On failure take 3d10 Energy damage; on success take half. Damage uses normal Thresholds, Armor Slots, and the Dying procedure.
 
 
 ### MECHANICAL FEATURES
@@ -5233,9 +5233,9 @@ Walls covered in resin and webbing. The floor is soft and spongy. It's warm, wet
 
 - **Tier 2 (Established):** Soldiers, traps, thick resin. **DC 15**.
 
-- **Tier 3 (Queen's Chamber):** Elite guards, environmental attacks. **DC 15**.
+- **Tier 3 (Queen's Chamber):** Elite guards, environmental attacks. **DC 20**.
 
-- **Tier 4 (The Super-Organism):** The walls attack. Acid floods. **DC 20**.
+- **Tier 4 (The Super-Organism):** The walls attack. Acid floods. **DC 25**.
 
 
 ### MECHANICAL FEATURES
@@ -5271,9 +5271,9 @@ The brain of the beast. Screens showing the battle outside. The Captain's chair 
 
 - **Tier 2 (Corvette Bridge):** Security station, comms officer. **DC 15**.
 
-- **Tier 3 (Cruiser Bridge):** Tiered stations, marine guards. **DC 15**.
+- **Tier 3 (Cruiser Bridge):** Tiered stations, marine guards. **DC 20**.
 
-- **Tier 4 (Dreadnought CIC):** A massive amphitheater of war. **DC 20**.
+- **Tier 4 (Dreadnought CIC):** A massive amphitheater of war. **DC 25**.
 
 
 ### MECHANICAL FEATURES

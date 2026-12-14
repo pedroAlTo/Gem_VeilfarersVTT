@@ -3488,6 +3488,8 @@ The Keeper assigns one of six Difficulty Classes. Use only these values. Fiction
 
 Choose the rung that best represents the fiction. Do not round an imagined hidden number; decide whether the task is Routine, Easy, Challenging, Difficult, Extreme, or Nearly Impossible. If circumstances change enough to matter, move by one rung or apply Advantage or Disadvantage. A task with no meaningful uncertainty or consequence does not require a roll.
 
+**Tier DC.** When a Roll overcomes something that has a Tier and works against you, such as a lock, a security system, a network, a drone, an AI, a vehicle, a ship, or a location with a printed Tier, its Tier sets the rung: **Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30**. Use the item's Technology Tier, the Ship Tier, or the location's printed Tier. If nothing prints a Tier, the Keeper fixes one before the Roll; a vehicle without one is Tier 1. Circumstances adjust it as above, by one rung or with Advantage or Disadvantage (tools, time, access codes, an alarm). The Tier DC never applies against creatures or characters, which keep Evasion and their own Traits; never to using, repairing, or modifying your own equipment, which keeps its printed DCs; and never replaces a Power's printed Spellcast DC unless the Power says so.
+
 ## HOPE
 
 Hope is the player's currency. It represents the character's inner reserve, the flicker of conviction, the moment of clarity, the small private store of *yes, I can do this* that experienced characters draw on when the situation demands more than ordinary effort.
@@ -6634,7 +6636,7 @@ Choosing whether to fly or stay grounded is always a tactical decision.
 
 Common drones are sold with hard locks against lethal weapon integration. These locks are legal, technical, and practical: firmware refuses lethal mounts, power draw is capped, targeting software blocks lethal profiles, and commercial frames report illegal changes when scanned.
 
-A character may attempt to bypass these locks with tools, downtime, and a **Knowledge (Tech) Roll at DC 15**.
+A character may attempt to bypass these locks with tools, downtime, and a **Knowledge (Tech) Roll** against the drone's **Tier DC** (DC 15 for a Tier 2 Common Drone).
 
 On a success, the drone can accept one illegal lethal weapon integration. The module must still be acquired, installed, powered, and hidden.
 
@@ -7523,7 +7525,7 @@ A **Critical Hit** uses the same split as personal combat. When a **PC** fires t
 
 ## SENSOR LOCK
 
-Sensor Lock is the ordinary Action of the Sensors station, taken by a Sensor Officer or by a Gunner doubling on sensors. It costs no Stress or path resource and requires a working Sensor Array. Spend your Spotlight and name one eligible target in sensor range. **Sensor Lock can target only a vehicle, starship, or other target using vehicle- or starship-scale statistics. Creatures, characters, and other personal-scale targets cannot carry a Sensor Lock.** Make an unmodified **Knowledge Duality Roll** against the target's Tier: **Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30** (Easy to Nearly Impossible on the Difficulty Class table). A vehicle without a printed Tier uses Tier 1. Range only decides whether the target is in sensor range. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
+Sensor Lock is the ordinary Action of the Sensors station, taken by a Sensor Officer or by a Gunner doubling on sensors. It costs no Stress or path resource and requires a working Sensor Array. Spend your Spotlight and name one eligible target in sensor range. **Sensor Lock can target only a vehicle, starship, or other target using vehicle- or starship-scale statistics. Creatures, characters, and other personal-scale targets cannot carry a Sensor Lock.** Make an unmodified **Knowledge Duality Roll** against the target's **Tier DC** (Chapter 9): **Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30** (Easy to Nearly Impossible on the Difficulty Class table). A vehicle without a printed Tier uses Tier 1. Range only decides whether the target is in sensor range. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
 
 **Success.** The target carries a Sensor Lock. The next Gunner attack against it made from the locking ship gains Advantage; the Lock is then spent. This is the Sensor Lock bonus listed under Attacks and the ship-scale counterpart of personal Aim.
 
@@ -8110,7 +8112,7 @@ Sleeping characters normally use Effort Features and Resolve Moves. The Sleeping
 
 **Drone Whisper** *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope and make a Knowledge Spellcast Roll (DC 10 for civilian units, DC 15 for military units, or DC 20 for advanced AIs). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
+Spend 1 Hope and make a Knowledge Spellcast Roll against the unit's Tier DC (DC 10 for a Tier 1 unit, DC 15 for a Tier 2 unit). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
 
 On Success with Hope, the duration extends to 4 hours and the unit may immediately take one extra ordinary Action from its own stat block. It gains no new capability and cannot override a conscious Synthetic or player-controlled unit.
 
@@ -8128,7 +8130,7 @@ On a failure, the protection fails and leaves a detectable signature. An Inspect
 
 **System Jackknife** *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll (DC 10/15/20 -Simple/Complex/Military). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
+Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll against the system's Tier DC (Tier 1 DC 10 to Tier 5 DC 30). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
 
 ### LEVEL 2: TIER 1
 
@@ -9521,7 +9523,7 @@ When all your HP are marked, you are **Dying**. You cannot take Actions or Maneu
 
 - **Concentration.** Maintain one effect at a time. It ends if you mark Stress, become Incapacitated, Dying or Final, or end it freely on your Spotlight. Its printed duration still applies.
 
-- **Difficulty Class (DC).** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30.
+- **Difficulty Class (DC).** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30. Against something with a Tier, the Tier DC: 5 + 5 × Tier.
 
 When the Quick Start adventure is done and the crew wants more, more powers, more ancestries, more depth, the rest of this book is waiting. Welcome to the Pearl Era.
 
@@ -9608,7 +9610,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Desperation** *(mechanic)*. A phased boss entering its final phase gives the Keeper 3 Fear instead of 2, subject to the hard maximum of 12. **Find it in:** Chapter 9.
 
-**Difficulty Class (DC)** *(mechanic)*. The target number a roll must meet or beat to succeed. **Find it in:** Chapter 9.
+**Difficulty Class (DC)** *(mechanic)*. The target number a roll must meet or beat to succeed. Against something with a Tier, use its Tier DC (Tier 1 DC 10 to Tier 5 DC 30). **Find it in:** Chapter 9.
 
 **Diplomat** *(class)*. The social-mechanical class, expert in negotiation, influence, and **Social** Domain Powers. **Find it in:** Chapter 7.
 
@@ -10150,7 +10152,7 @@ A specific feature may override a general rule only when it states the exception
 | **Total** | Add both d12 results, one relevant Trait, and any explicit modifiers. Compare the final total with the DC. |
 | **Traits** | The only Traits are Agility, Strength, Finesse, Knowledge, Instinct, and Presence. Pilot/Navigate, Tech, and Medicine are Subtraits of Finesse or Knowledge, never separate Traits or skills. |
 | **DC timing** | Fix the DC before the dice come to rest. It may be hidden, never changed after seeing the roll. |
-| **DC ladder** | Use 5 Routine, 10 Easy, 15 Challenging, 20 Difficult, 25 Extreme, or 30 Nearly Impossible. An opposed roll or a rule explicitly identified as a formula exception, such as Sleeping Mystic Uncanny Power, may depart from the fixed ladder. Nothing else may. |
+| **DC ladder** | Use 5 Routine, 10 Easy, 15 Challenging, 20 Difficult, 25 Extreme, or 30 Nearly Impossible. An opposed roll or a rule explicitly identified as a formula exception, such as Sleeping Mystic Uncanny Power, may depart from the fixed ladder. Nothing else may. **Tier DC:** a Roll that overcomes something with a Tier (item, system, vehicle, ship, or location) uses Tier 1 DC 10 to Tier 5 DC 30, never against creatures or characters, never for one's own equipment, and never in place of a Power's printed DC. |
 | **Success** | Final total equal to or above the DC. |
 | **Failure** | Final total below the DC. |
 | **Dominance** | The higher individual d12 determines Hope or Fear. Modifiers and Resolve never change dominance. |
