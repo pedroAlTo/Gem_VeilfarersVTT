@@ -12,6 +12,7 @@ import { MOUNT_ARCS } from './shipCatalog.js';
 import { contactWeapon, ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
 import { canUseReading, gunneryExperiences } from './crewPowers.js';
 import { resolveHullHit } from './hull.js';
+import { systemRule, stageLabel, hasData, SYSTEM_DIE, SYSTEM_DAMAGE_LOSS } from './systemDamage.js';
 import { stationCards, keeperCards, weaponCards } from './stationCards.js';
 import { createMap2D } from './map2d.js';
 import { arcFacing, bandBetween, distanceLabel, flatBand, shotRange } from './formation.js';
@@ -49,7 +50,7 @@ export function mountNavalScreen(viewport, store, network) {
   let camera='orbital', underFire=false, greater=false, useCommand=false;
   const opt={arc:'fore',side:'port',from:'fore',to:'aft',system:'',overclock:'Weapons',vision:'foresee',explore:'cover',restore:'',mount:'',breach:'strike',bridge:'steady'};
   let recoveryTimer, waitingFor='', canRecover=false;
-  let draft={id:'',raw:0,arc:'fore'}; // the Keeper's damage window
+  let draft={id:'',raw:0,arc:'fore',system:'Weapons',informed:false}; // the Keeper's damage window
   let view=null,busy=false,disposed=false,fallback=false,lastMapKey='',lastLive='',lastHud='',typing=false;
   // V shows or hides the texts over the scene (names, arcs, distances), per screen (v2.73, user request).
   let labelsOff=false;
@@ -267,10 +268,14 @@ export function mountNavalScreen(viewport, store, network) {
   const mrPick=ship=>{const book=bookMR(ship), now=ship.mountRating||1;
     return `<div class="nv-row-btns nv-mr" role="group" aria-label="Mount Rating"><small>Mount Rating</small>${MOUNT_RATINGS.map(m=>btn('mr',m.value,'×'+m.value,{active:now===m.value,disabled:busy,cls:book===m.value?'nv-book':'',title:m.label+(book===m.value?' · según el libro':'')})).join('')}${book&&book!==now?`<small class="nv-mr-note">libro ×${book}</small>`:''}</div>`;};
   // The compact sheet lists only the damaged systems; the Keeper's edit view, all of them.
-  const systemsView=(systems,edit)=>{
+  // With the optional System Damage each Integrity step shows what it costs (2: −1, 1: −1 and Disadvantage).
+  const systemsView=(systems,edit,rule=false)=>{
     const rows=Object.entries(systems||{}).filter(([,v])=>edit||v<3);
-    return rows.length?`<div class="nv-systems">${rows.map(([key,v])=>edit?step('systems',v,{max:3,label:key,sub:key}):`<span class="${v?'':'down'}">${text(key)} <b>${v}/3</b></span>`).join('')}</div>`:'';
+    const stage=v=>rule&&stageLabel(v)?' · '+stageLabel(v):'';
+    return rows.length?`<div class="nv-systems">${rows.map(([key,v])=>edit?step('systems',v,{max:3,label:key+stage(v),sub:key}):`<span class="${v?'':'down'}">${text(key)} <b>${v}/3</b>${rule&&v&&stageLabel(v)?` <small>${text(stageLabel(v))}</small>`:''}</span>`).join('')}</div>`:'';
   };
+  // The optional rule, turned on per scene by the Keeper; the players see that it is on.
+  const ruleBtn=on=>btn('systemRule',on?'':'on',on?'Daño de sistemas: activo':'Daño de sistemas: no',{active:!!on,disabled:busy,title:'Regla opcional: un impacto de 3 o más de Casco daña un sistema (d8, o lo elige quien tenga datos). Integrity 2: −1 · 1: −1 y Desventaja · 0: fuera de servicio'});
   // Stealth (v2.73): the ship stays on the table with a cloak; «Ocultar» takes it off the players' view.
   const stealthBtn=on=>btn('stealth',on?'':'on',on?'Salir de sigilo':'Sigilo',{active:!!on,disabled:busy,title:'Camuflaje: la nave se ve como un reflejo con su silueta'});
   // Detected or not: an enemy in stealth stays cloaked; undetected the players do not see it at all.
@@ -397,9 +402,9 @@ export function mountNavalScreen(viewport, store, network) {
     const dc=keeper?`<div class="nv-row-btns"><small>DC maniobra</small>${btn('dc','','Carta',{active:!Number.isInteger(n.maneuverDC),disabled:busy})}${DC_STEPS.map(v=>btn('dc',v,v,{active:n.maneuverDC===v,disabled:busy})).join('')}</div>`:'';
     const identity=keeper?section('identity','Identidad',nameField(ship.name)+crewDetails(ship,busy||ctx.paused))
       :`<span class="nv-meta">${text(MODEL_TYPES[visibleModel(ship.model)]?.label)}</span>`;
-    const systems=`${systemsView(ship.systems,keeper)}
+    const systems=`${systemsView(ship.systems,keeper,systemRule(n))}
       <span class="nv-meta">Base ${ev.base} · Instinct ${ev.instinct} · Motor ${ev.drive}${ev.maneuver?' · Maniobra '+ev.maneuver:''}${n.pilotEffect.exposed?' · '+ARCS[n.pilotEffect.exposed]+' expuesto':''}</span>
-      ${keeper?drive+dc+stealthBtn(n.stealth):`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}</span>`}`;
+      ${keeper?drive+dc+`<div class="nv-row-btns">${stealthBtn(n.stealth)}${ruleBtn(systemRule(n))}</div>`:`<span class="nv-meta">Motor ${text(n.drive||'Cruise')}${Number.isInteger(n.maneuverDC)?' · DC maniobra '+n.maneuverDC:''}${systemRule(n)?' · Daño de sistemas (regla opcional)':''}</span>`}`;
     const seats=`<div class="nv-crew-list">${keeper?btn('seats','',crewOpen?'Listo':'Asignar puestos',{active:crewOpen}):''}<div class="nv-crew-grid">${crew}</div></div>`;
     return identity+section('systems','Sistemas',systems)+section('crew','Tripulación',seats)+
       (movable.includes('own')&&!fallback?'<p class="nv-tip">Arrastra la nave para moverla · Z altura · ↻ giro</p>':'');
@@ -448,7 +453,7 @@ export function mountNavalScreen(viewport, store, network) {
       const opts=MOUNT_ARCS.map(a=>`<option value="${a}" ${w.arc===a?'selected':''}>${a}</option>`).join('');
       return `<label class="nv-size">${text(w.name)}<vf-select data-mount="${index}" class="hud-select" ${fixedForward(w)||busy||ctx.paused?'disabled':''}>${opts}</vf-select></label>`;
     }).join('');
-    return section('identity','Identidad',identity)+(mounts?section('mounts','Arcos de disparo',mounts):'')+section('systems','Sistemas',(c.privateShip?systemsView(c.privateShip.systems,true):'')+controls);
+    return section('identity','Identidad',identity)+(mounts?section('mounts','Arcos de disparo',mounts):'')+section('systems','Sistemas',(c.privateShip?systemsView(c.privateShip.systems,true,systemRule(ctx.n)):'')+controls);
   }
   // --- The Keeper's damage window (as on the 2D table) ---
   function damageWindow(ctx) {
@@ -465,16 +470,25 @@ export function mountNavalScreen(viewport, store, network) {
       return `<aside class="nv-damage nv-card" role="status"><small>Tirando daño · ${entry.dice.qty}d${entry.dice.sides}</small>
         <h3>${text(entry.label)}</h3>${busy||!canRecover?'':btn('recoverDamage',entry.id,'Resolver sin 3D',{title:'Completar la tirada si el atacante se ha desconectado'})}</aside>`;
     }
-    if (draft.id!==entry.id) draft={id:entry.id,raw:entry.raw,arc:entry.arc};
+    if (draft.id!==entry.id) draft={id:entry.id,raw:entry.raw,arc:entry.arc,system:'Weapons',informed:false};
     const own=entry.target==='own', contact=!own&&ctx.n.contacts.find(c=>c.id===entry.target), ship=own?ctx.ship:contact?.privateShip;
     const creature=livingFauna(contact);
     const hit=ship && resolveHullHit(ship,draft.arc,draft.raw,entry.damageType,entry.tags,own?ctx.n:ship,entry.pierceRegen,entry);
+    // Optional System Damage: 3+ Hull in one hit. With data the attacker names the System (the
+    // Keeper picks what the crew says, or for his ship); without data the d8 rolls on «Aplicar».
+    const heavy=!creature&&ship&&systemRule(ctx.n)&&hit.lost>=SYSTEM_DAMAGE_LOSS&&ship.hull-hit.lost>0;
+    const data=heavy&&hasData(ctx.n,entry.source,entry.target);
+    const informed=data||draft.informed;
+    const systemLine=heavy?`<div class="nv-param"><small>Daño de sistemas · ${informed?(entry.source==='own'?'elige la tripulación':'elige el atacante'):'d8 al aplicar (8: elige el atacante)'}</small>
+      ${data?'':`<div class="nv-row-btns">${btn('dmgData','',draft.informed?'Con datos previos ✓':'Datos previos',{active:draft.informed,title:'El atacante conoce la nave (planos, misma clase, informante): elige el sistema en lugar de tirar'})}</div>`}
+      <div class="nv-options">${SYSTEM_DIE.map(id=>btn('dmgSystem',id,id,{active:draft.system===id})).join('')}</div></div>`:'';
     return `<aside class="nv-damage nv-card" role="dialog" aria-label="Aplicar daño"><small>DAÑO PENDIENTE${ctx.n.pending.length>1?' · '+ctx.n.pending.length:''}</small>
       <h3>${text(own?ctx.ship.name:contact?.name||'Nave')}</h3><span class="nv-meta">${text(entry.label)}</span>
       ${entry.breakdown?`<span class="nv-meta">${text(entry.breakdown)}</span>`:''}
       <div class="nv-row-btns"><small>Daño</small>${btn('raw',draft.raw-5,'−5',{disabled:draft.raw<5})}${btn('raw',draft.raw-1,'−1',{disabled:draft.raw<1})}<b class="nv-big">${draft.raw}</b>${btn('raw',draft.raw+1,'+1')}${btn('raw',draft.raw+5,'+5')}</div>
       ${creature?`<p class="nv-preview">HP −${faunaDamage(contact,draft.raw,entry.damageType)} · ${faunaHP(contact)} HP</p>`:`<div class="nv-row-btns"><small>Arco</small>${Object.entries(ARCS).map(([id,label])=>btn('dmgArc',id,label,{active:draft.arc===id})).join('')}</div>
       <p class="nv-preview">${ship?`${entry.weaken?`Fire Discipline −2 Slots${hit.discipline?` · +${entry.fireBonus} ×${entry.fireMR} = +${hit.discipline}`:''}<br>`:''}${entry.breach?'Breach and Board +1<br>':''}Escudos absorben <b>${hit.absorbed}</b> · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere}<br>${hit.severity}${hit.armor?' · <span>Blindaje −1</span>':''}${hit.line?' · Ship of the Line −1':''} · Casco <b>−${hit.lost}</b> (${ship.hull} → ${ship.hull-hit.lost})`:'La nave ya no está en la escena'}</p>`}
+      ${systemLine}
       <div class="nv-row-btns">${btn('apply','','Aplicar',{disabled:busy||(!ship&&!creature),cls:'primary'})}${btn('cancelDamage','','Cancelar',{disabled:busy})}</div></aside>`;
   }
   // --- Card options, asked only when the card needs them ---
@@ -841,7 +855,10 @@ export function mountNavalScreen(viewport, store, network) {
     if(nav==='raw')draft.raw=Math.max(0,Math.min(999,Number(value)||0));
     if(nav==='dmgArc')draft.arc=value;
     if(nav==='recoverDamage'){send('rollDamage',{pendingId:value});return;}
-    if(nav==='apply'){send('applyDamage',{pendingId:draft.id,raw:draft.raw,arc:draft.arc});return;}
+    if(nav==='apply'){send('applyDamage',{pendingId:draft.id,raw:draft.raw,arc:draft.arc,system:draft.system,informed:draft.informed});return;}
+    if(nav==='dmgSystem')draft.system=value;
+    if(nav==='dmgData')draft.informed=!draft.informed;
+    if(nav==='systemRule'){send('systemDamage',{on:value==='on'});return;}
     if(nav==='cancelDamage'){send('cancelDamage',{pendingId:draft.id});return;}
     if(['arc','side','from','to','system','overclock','vision','restore','explore','mount','breach','bridge'].includes(nav))opt[nav]=value;
     if(nav==='greater')greater=!greater;

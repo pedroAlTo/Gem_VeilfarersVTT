@@ -178,6 +178,7 @@ export function publicEncounter(scene) {
   const extra = { maneuverDC: Number.isInteger(n.maneuverDC) ? n.maneuverDC : null, commandDice: n.commandDice || 0, ...(n.overclock ? { overclock: n.overclock } : {}) };
   if (n.cover) extra.cover=true;
   if (n.breach) extra.breach=true;
+  if (n.systemDamage === true) extra.systemDamage = true;
   for (const key of ['reading','discipline']) {
     const effect = n[key];
     if (effect && n.contacts.some(c=>c.id===effect.id && !c.hidden && !undetected(c)))
@@ -197,12 +198,12 @@ export function publicEncounter(scene) {
   return { ...publicFlight(n), version, revision, round, drive, heading, ...(impact ? { impact } : {}),
     crew: Object.fromEntries(stations.map(id => [id,crew[id] || ''])),
     spent: Object.fromEntries(stations.filter(id => spent[id]).map(id => [id,spent[id]])), pilotEffect, note, ...extra, scenery: 1, ...(validSceneScale(n.scale) && n.scale !== 1 ? { scale: n.scale } : {}), ...(n.stealth === true ? { stealth: true } : {}),
-    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, ...rest }) =>
+    contacts: n.contacts.filter(c => !c.hidden && !undetected(c)).map(({ id, name, kind, model, band, locked, visibleDamage, bearing, size, look, stealth, detected, pinned, side, roundSpotlight, roundOut, scanned, ...rest }) =>
       ({ ...publicFlight(rest), ...(kind === 'ship' ? { tier: contactTier({id,kind,...rest}), mr: contactScale({id,kind,...rest}) } : {}), ...(isFauna({kind}) ? publicFauna(rest) : {}),
         ...(isWreck(kind) && rest.residualEnergy===false ? {residualEnergy:false}:{}), id, name, kind, ...(validModel(model) ? { model } : {}), ...(validSize(kind, size) ? { size } : {}),
         ...(validLook(kind, look) ? { look } : {}), ...(stealth === true ? { stealth, detected: true } : {}), ...(pinned === true ? { pinned } : {}),
         ...(kind === 'ship' && typeof side === 'string' && Object.hasOwn(SHIP_SIDES, side) ? { side } : {}), band, locked, visibleDamage, bearing,
-        ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}) })) };
+        ...(typeof roundSpotlight === 'string' ? { roundSpotlight } : {}), ...(roundOut === true ? { roundOut } : {}), ...(kind === 'ship' && scanned === true ? { scanned } : {}) })) };
 }
 const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 // Token sizes of the miniatures (fighter ×0.5 … space giant ×2.5), as in the ship sheet.
@@ -284,6 +285,7 @@ export function validEncounter(n) {
       new Set(n.contacts.map(c => c?.id)).size !== n.contacts.length) return false;
   if (n.lockedBy !== undefined && !short(n.lockedBy)) return false;
   if (n.breach !== undefined && typeof n.breach !== 'boolean') return false;
+  if (n.systemDamage !== undefined && n.systemDamage !== true) return false;
   for (const effect of [n.discipline, n.reading]) {
     if (effect !== undefined && (!obj(effect) || !short(effect.actorId) || !short(effect.id))) return false;
   }
@@ -306,6 +308,7 @@ export function validEncounter(n) {
         (c.lockedBy !== undefined && (c.kind !== 'ship' || !short(c.lockedBy))) ||
         (c.model !== undefined && (c.kind !== 'ship' || !validModel(c.model))) ||
         (c.roundSpotlight !== undefined && !short(c.roundSpotlight)) || (c.roundOut !== undefined && typeof c.roundOut !== 'boolean') ||
+        (c.scanned !== undefined && (c.kind !== 'ship' || c.scanned !== true)) ||
         !BANDS.includes(c.band) || (c.size !== undefined && !validSize(c.kind, c.size)) || (c.look !== undefined && !validLook(c.kind, c.look)) || (c.stealth !== undefined && (c.kind !== 'ship' || typeof c.stealth !== 'boolean')) || (c.detected !== undefined && (c.kind !== 'ship' || typeof c.detected !== 'boolean')) ||
         (c.residualEnergy !== undefined && (!isWreck(c.kind) || typeof c.residualEnergy !== 'boolean')) ||
         (c.pinned !== undefined && (!Object.hasOwn(PROPS, c.kind) || typeof c.pinned !== 'boolean')) || (c.side !== undefined && (c.kind !== 'ship' || typeof c.side !== 'string' || !Object.hasOwn(SHIP_SIDES, c.side))) || !Number.isFinite(c.bearing) || typeof c.locked !== 'boolean' || typeof c.visibleDamage !== 'boolean') return false;
@@ -320,7 +323,8 @@ export function validEncounter(n) {
       Object.keys(ARCS).every(a => int(s.shieldArcs[a],100)) && record(s.systems, (key,val) => short(key) && int(val,3)) &&
       Array.isArray(s.weapons) && s.weapons.length <= 12 && s.weapons.every(w => Object.hasOwn(WEAPONS,w)) && obj(s.acted) &&
       (s.mountArcs === undefined || (Array.isArray(s.mountArcs) && s.mountArcs.length === s.weapons.length && s.mountArcs.every(a => MOUNT_ARCS.includes(a)))) &&
-      (s.catalogId === undefined || short(s.catalogId));
+      (s.catalogId === undefined || short(s.catalogId)) &&
+      (s.scanned === undefined || (Array.isArray(s.scanned) && s.scanned.length <= 64 && s.scanned.every(short)));
   });
 }
 

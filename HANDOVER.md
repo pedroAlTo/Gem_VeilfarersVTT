@@ -523,6 +523,66 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
   - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
 - Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
 - **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
+## Daño de sistemas · regla opcional · 14 de diciembre de 2026
+
+Propuesta del usuario tras comparar con otros sistemas de combate naval (la comparativa no se guardó, a petición suya): «en daños de +3 hp en un solo golpe uno de los sistemas principales sale dañado». Decisiones del usuario:
+- Tabla d8 con más sistemas. Si la tripulación (o el atacante) tiene datos de la nave, elige el sistema; si no, tirada.
+- «Dañado no significa inutilizado»: pierde resistencia (1 de Integrity).
+- Efecto escalonado, como **regla opcional**. «2 aplica un −1».
+
+**Regla:**
+- **Disparo.** Un solo impacto a escala de nave que quita 3 o más de Hull, contado después de escudos, umbrales, Overkill, blindaje de capital y Ship of the Line. Solo naves. No cuentan la pérdida directa ni el Calor. Cada disparo de Rapid Fire es un impacto aparte.
+- **Elección o d8.** Con datos del blanco (Sensor Lock con éxito contra él en esta escena, o conocimiento previo que el Keeper acepte) el atacante elige. Si no, d8: 1 Primary Drive, 2 FTL Drive, 3 Sensor Array, 4 Comms Array, 5 Life Support, 6 Weapons, 7 Cargo, 8 a elección del atacante.
+- **Integrity.** 3 intacto; 2 = −1 a las tiradas de ese sistema; 1 = −1 y Desventaja (se mantiene el −1 para que el efecto nunca baje, porque la Desventaja no se acumula); 0 = fuera de servicio. Con la regla activa el escalonado se aplica a cualquier pérdida de Integrity, también la de críticos.
+- **Efectos por sistema.**
+  - Drive: maniobras de piloto; con 1 o menos no admite Overdrive; a 0 solo Cruise y sin maniobras.
+  - Sensors: Sensor Lock; a 0 no hay fijación.
+  - Weapons: ataques; a 0 no dispara.
+  - FTL, Comms, Life Support y Cargo: recordatorios en el registro, los resuelve el Keeper. Life Support a 1: cada tripulante sin traje sellado marca 1 Stress al final de la escena; a 0, por ronda (el VTT lo anota al cerrar la ronda).
+- **Reparación.** Sin cambios.
+
+**VTT:**
+- `src/naval/systemDamage.js`: tabla, umbral, penalización escalonada, datos (`scanned`) y tirada.
+- `src/naval/actions.js`:
+  - orden del Keeper `systemDamage {on}`, desactivada por defecto en cada escena (`n.systemDamage`);
+  - `settleDamage` daña el sistema al aplicar el daño (campos `system` e `informed`);
+  - penalizaciones en piloto, Sensor Lock y disparos de tripulación y Keeper;
+  - motor fuera de servicio, Overdrive y nota de Life Support al cerrar la ronda.
+- El Sensor Lock con éxito marca `contact.scanned` (tripulación, visible en la vista pública) o `privateShip.scanned` (naves del Keeper, privado). `wreck` lo borra.
+- `encounter.js` valida y filtra los campos nuevos.
+- `screen.js`:
+  - botón «Daño de sistemas» en la ficha propia del Keeper, junto a sigilo;
+  - etiquetas de etapa en las fichas;
+  - en la ventana de daño, si el golpe quita 3+ y el blanco sobrevive: quién elige, «Datos previos» y botones de sistema.
+- La tripulación solo ve el sistema dañado de un contacto si lo eligió con datos.
+- Cargo añadido a la ficha de la nave (`starshipSheetData.js`).
+
+**Simulación:** `node scripts/naval-duels.mjs --system-damage` (añadir `--system-choose` para que ambos bandos elijan Weapons). Sin la opción, la salida es idéntica a la anterior. Con la regla, los sensores solo dan Desventaja al disparar a 0, como en el VTT. Victorias de la Corvette con la regla:
+
+| Rival | Sin regla | d8 | Eligiendo Weapons |
+| --- | --- | --- | --- |
+| Frigate | 52,34 % | 55,81 % | 65,25 % |
+| Heavy Cruiser | 21,47 % | 27,75 % | 43,05 % |
+| Dreadnought (preserved) | 11,18 % | 16,12 % | 30,64 % |
+
+La regla favorece al pequeño, porque la capital encaja más golpes de 3+. Elegir con datos pesa mucho: eso premia el Sensor Lock, que es lo buscado.
+
+**Pruebas:** nuevas pruebas en `tests/naval-encounter.test.js` y `tests/naval-sidebar.test.js` (JSDOM: ventana de daño con d8, «Datos previos» y sistema elegido; interruptor en la pestaña Avanzado de la ficha propia). Cubren:
+- desactivada no hace nada;
+- d8, el 8 y golpe pequeño;
+- elección tras Sensor Lock;
+- −1 y −1 con Desventaja en el Keeper y la tripulación;
+- armas a 0, Overdrive y motor a 0;
+- Life Support.
+
+`npm test` 802, `npm run build` y `npm run test:i18n` (1080 ES / 1019 EN, sin cruces) correctos.
+
+**Pendiente:**
+- Libros 12.8: recuadro «Optional Rule: System Damage» en Corebook cap. 17 y Rust & Steel, con historial y paquete.
+- Conflicto previo: el Corebook dice «Sensor damage imposes Disadvantage on Gunner attacks», mientras que el VTT solo la aplica a 0. No se ha tocado.
+- FTL, Comms, Cargo y Life Support a 1 quedan como recordatorio, sin automatizar.
+- No se ha revisado en un navegador real la ventana de daño con los siete botones de sistema; solo con JSDOM.
+
 ## Blindaje de capitales · ensayo conceptual del 13 de diciembre de 2026
 
 [Comparación de las tres reglas](System/Blindaje_capital.csv). La alternativa más reciente del usuario es restar 1 a la pérdida de Hull por impacto de arma recibido por una capital. Este ensayo precede a la adopción de −1 de Hull por impacto, detallada en la sección siguiente.
