@@ -3,9 +3,10 @@
 import { combatant } from './fauna.js';
 import { actionArt } from '../actionCardArt.js';
 import { classArt } from '../loadoutCards.js';
-import { DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, sensorDC, contactWeapon, shipWeapons, rangeLabel } from './encounter.js';
+import { DRIVES, MOVES, ROLES, GUNNERS, WEAPONS, maneuverDC, contactWeapon, shipWeapons, rangeLabel } from './encounter.js';
 import { ENGINEER_OPS, classActionFor } from './actions.js';
 import { bandBetween, shotRange } from './formation.js';
+import { lockDC, contactTier } from './mountRules.js';
 
 const COLORS = { captain: '#f5c451', pilot: '#5fd4e8', gunner: '#f0718a', gunner2: '#f0718a', engineer: '#f59e4b', sensors: '#9b8cff', keeper: '#c084fc' };
 const art = name => actionArt(name);
@@ -102,7 +103,7 @@ export function stationCards(ctx) {
   }
   if (role === 'sensors') {
     const band = target && bandBetween(n, 'own', contact.id);
-    const dc = band ? sensorDC(band) : null;
+    const dc = band ? lockDC(contactTier(contact)) : null;
     cards.push(card(role, { id: 'lock', name: 'Sensor Lock', art: art('Signal in the Noise'), rollText: dc ? `Knowledge · DC ${dc}` : 'Knowledge',
       text: 'Nombra una nave: con éxito, el próximo disparo de tu tripulación contra ella tiene Ventaja y la fijación se gasta. Requiere el Sensor Array operativo.',
       play: { order: 'act' }, rolls: true, target: true, ready: !!dc && ship.systems?.['Sensor Array'] > 0,

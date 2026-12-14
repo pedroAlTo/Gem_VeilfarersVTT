@@ -523,6 +523,37 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
   - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
 - Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
 - **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
+## Sensor Lock por Tier · 14 de diciembre de 2026
+
+Decisión del usuario: «El sensor lock debería ser a dificultad según el tier de la nave». Sustituye la DC por banda de distancia (Adjacent 5 … Extreme 25).
+
+- **Regla:** Knowledge sin modificar contra el Tier del objetivo, que son los peldaños Easy a Nearly Impossible de la tabla de Difficulty Classes del Corebook.
+
+  | Tier del objetivo | DC |
+  | --- | --- |
+  | 1 | 10 |
+  | 2 | 15 |
+  | 3 | 20 |
+  | 4 | 25 |
+  | 5 | 30 |
+
+  - La distancia solo decide si el blanco está en alcance de sensores.
+  - Siguen igual la ruptura del Lock por bandas, el Lock obligatorio en Extreme y la DC por banda de Active Scan.
+  - Un vehículo sin Tier impreso usa Tier 1.
+- **VTT:**
+  - `lockDC(tier)` y `crewTier(ship)` en `src/naval/mountRules.js`.
+  - `sensorLock` (`actions.js`) usa el Tier del contacto (`contactTier`) o el de la nave de la tripulación cuando la fija una nave del Keeper.
+  - La carta de Sensores (`stationCards.js`) y el botón «Sensor Lock · DC» del aviso de puntería (`screen.js`, antes fijo en 25) muestran esa DC.
+  - Se retiró `sensorDC` de `encounter.js`.
+  - El módulo ARES antiguo (`spaceCombat*`, sin cargar) conserva su tabla por banda.
+- **Pruebas:** prueba nueva en `tests/naval-encounter.test.js` (Tier 2 da DC 15, Tier 4 da DC 25, la nave de la tripulación de Tier 1 da DC 10). Se ajustaron tres pruebas que fijaban la DC por banda. `npm test` (803) y `npm run build` correctos.
+- **Simulador:** `scripts/naval-duels.mjs` usa la DC por Tier; `--band-lock` reproduce la anterior. La Corvette pasa del 21,47 al 20,65 % contra el Heavy Cruiser. El efecto es pequeño porque los duelos empiezan en Standard, con DC 15 en los dos casos. Los estudios de batallas (`naval-famous`, `naval-cinema`) cambian poco y no se han regenerado.
+- **Libros 12.8:**
+  - Cambiado en el Corebook (capítulo 17 y Sacred System Bible), Keeper’s Companion, Rust & Steel y Hearts in the Void. Historial en los cuatro. Mismas páginas.
+  - Paquete `VeilFarers_12.8_Handover_SensorLock.zip`, que sustituye a `…_SystemDamage.zip`.
+  - Las copias de `System/` llevan el mismo texto de regla.
+- **Propuesta abierta del usuario:** usar la misma escala de DC por Tier como estándar para cualquier acción contra algo con Tier (hackear un sistema, abrir una cerradura…). Pendiente de su confirmación y del alcance.
+
 ## Daño de sistemas · regla opcional · 14 de diciembre de 2026
 
 Propuesta del usuario tras comparar con otros sistemas de combate naval (la comparativa no se guardó, a petición suya): «en daños de +3 hp en un solo golpe uno de los sistemas principales sale dañado». Decisiones del usuario:

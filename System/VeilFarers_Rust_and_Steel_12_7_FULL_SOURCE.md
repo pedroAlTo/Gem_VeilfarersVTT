@@ -17209,7 +17209,7 @@ Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists t
 | **Adjacent** | 0 to 100m | Boarding range; most ship weapons are too imprecise |
 | **Engagement** | 100m to 5km | The standard band; most weapons at full effect |
 | **Standard** | 5 to 50km | Mid-range, no automatic penalty |
-| **Long** | 50 to 500 km | Specialized weapons only; Sensor Lock uses Knowledge, DC 20 |
+| **Long** | 50 to 500 km | Specialized weapons only |
 | **Extreme** | 500 to 5,000km | Sensor Lock and Guided or explicit sensor guidance required |
 
 **Damage and Mount Rating.** Roll the complete printed damage expression once, including its flat modifier, then multiply that total by the firing hull's **Mount Rating**. MR is determined by hull scale: Tier 1 ×1, Tier 2-3 ×2, Tier 4-5 ×3. It does not belong to the weapon and is not personal Proficiency. Weapon family controls what size of installation is required; MR controls the power scale available to that installation.
@@ -18126,7 +18126,7 @@ A Gunner operates one weapon station and rolls Finesse or Knowledge as the weapo
 
 **Active Scan:** Use the Chapter 12.1 procedure. Spend the Sensors station Spotlight, roll Knowledge plus Sensors against the range DC, and apply the printed concealment contest if the target is actively hiding. An offline Sensor Array cannot scan.
 
-**Sensor Lock:** Spend the Sensors station Spotlight and make an unmodified Knowledge Roll against a target using vehicle- or starship-scale statistics. Personal-scale creatures cannot carry a Lock. Use the range DC: Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one pending Lock. Evasive movement breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also drops if the locking Sensor Array goes offline. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
+**Sensor Lock:** Spend the Sensors station Spotlight and make an unmodified Knowledge Roll against a target using vehicle- or starship-scale statistics. Personal-scale creatures cannot carry a Lock. Use the target's Tier DC: Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30. A vehicle without a printed Tier uses Tier 1. Range only decides whether the target is in sensor range. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one pending Lock. Evasive movement breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also drops if the locking Sensor Array goes offline. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
 
 **Jam or Decoy:** As a Sensors station Action with a working Sensor Array, select one target ship within Standard range and a mode: Active Scan or Sensor Lock. Roll Knowledge, DC 15. On success, the next Roll of that mode by the target against your ship before your next Spotlight has Disadvantage, then the effect ends. It never removes an established Lock.
 

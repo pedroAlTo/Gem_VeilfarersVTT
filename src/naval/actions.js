@@ -1,5 +1,5 @@
 import { beginStation, canUseReading, crewSupport, gunneryCheck, spendDiscipline, weaponEffects } from './crewPowers.js';
-import { mountArc } from './mountRules.js';
+import { mountArc, lockDC, crewTier, contactTier } from './mountRules.js';
 import { navalType, recoverArcs } from './hull.js';
 import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
 import { faunaPower, hurtFauna, faunaRound } from './faunaCombat.js';
@@ -11,7 +11,7 @@ import { rollCalc } from '../logCalc.js';
 import { rollVeilfarersCheck } from '../rulesEngine.js';
 import { validFaces } from '../tableDice.js';
 import { queueHit, finishHit, logNavalDamage } from './damage.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, shipWeapons } from './encounter.js';
 import { disadvantageWhy, arcFacing, bandBetween, freezePositions, rescaleScene, shotRange } from './formation.js';
 import { sceneScale, validSceneScale } from './pose.js';
 import { weaponById, shipById, SHIP_MODELS, MOUNT_ARCS } from './shipCatalog.js';
@@ -171,7 +171,7 @@ function sensorLock({ n, ship, contact, action, check }) {
   demand((keeperShot ? source.privateShip : ship).systems['Sensor Array'] > 0, 'El Sensor Array está fuera de servicio.');
   const band = bandBetween(n, keeperShot ? contact.id : 'own', target === n ? 'own' : target.id);
   demand(band, 'Fuera de alcance de los sensores.');
-  const dc = sensorDC(band);
+  const dc = lockDC(target === n ? crewTier(ship) : contactTier(target));
   // Knowledge without personal modifiers; a strained Sensor Array (optional rule) still weighs on it.
   const sensors = keeperShot ? source.privateShip : ship, strain = systemPenalty(n, sensors, 'Sensor Array');
   const result = keeperShot ? rollVeilfarersCheck({

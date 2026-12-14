@@ -5,7 +5,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { BANDS, WEAPONS, createEncounter, crewEvasion, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
+import { BANDS, WEAPONS, createEncounter, crewEvasion, inRange, publicEncounter, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
 import { nextSpotlightRound } from '../src/combatState.js';
@@ -359,7 +359,8 @@ test('Extreme requiere guía y Sensor Lock de la propia nave, con desventaja par
   assert.equal(cards()[0].needsLock,true);
   assert.throws(()=>run('fire',{station:'gunner',weapon:0,faces:[9,9]}),/Sensor Lock/);
   const lock=run('sensorLock',{station:'gunner',faces:[4,4]});
-  assert.equal(lock.dc,25);
+  // The DC is the target's Tier, not the band: the Tier 2 Skarrh is DC 15 at Extreme too.
+  assert.equal(lock.dc,15);
   assert.ok(target().locked);
   assert.deepEqual(cards().map(c=>c.ready),[true,false,true]);
   assert.throws(()=>run('fire',{station:'gunner',weapon:1}),/guiada/);
@@ -391,7 +392,7 @@ test('el Keeper mide entre sus dos naves y no usa la fijación de la tripulació
   assert.ok(card().needsLock);
   assert.throws(shoot,/Sensor Lock/);
   const lock=run('sensorLock',{targetId,faces:[5,5]});
-  assert.equal(lock.dc,25);
+  assert.equal(lock.dc,10); // Tier 1 target
   assert.equal(target().locked,false);
   assert.equal(target().lockedBy,'skarrh');
   assert.equal(publicEncounter(current()).contacts.find(c=>c.id===targetId).lockedBy,undefined);
@@ -608,7 +609,6 @@ test('Leviathan protege el exterior y tragar la nave abre el núcleo y el reloj 
 
 test('las bandas fijan la distancia y la altura solo cambia la previsualización', async () => {
   const {current} = await table();
-  assert.deepEqual(BANDS.map(sensorDC), [5,10,15,20,25]);
   const low = layoutEncounter(current(),'skarrh','aggressive',-3,true);
   const high = layoutEncounter(current(),'skarrh','aggressive',3,true);
   assert.deepEqual(low.own,high.own);
@@ -687,8 +687,8 @@ test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco au
   run('cool',{station:'engineer'}); assert.equal(store.state.starship.heat,0);
   const sensor=store.state.tokens.find(t=>t.id===current().crew.sensors);
   store.updateToken(sensor.id,{pendingCheckBonus:7,pendingAdvantage:true});
-  const lock=run('act',{station:'sensors',faces:[8,6]});
-  assert.equal(lock.total,14); assert.equal(current().contacts[0].locked,true);
+  const lock=run('act',{station:'sensors',faces:[9,6]});
+  assert.equal(lock.total,15); assert.equal(current().contacts[0].locked,true);
   assert.equal(store.state.tokens.find(t=>t.id===sensor.id).pendingCheckBonus,7);
   nextSpotlightRound(store);
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0, 'Plasma impide la siguiente regeneración');
@@ -1381,4 +1381,21 @@ test('regla opcional Daño de sistemas: un golpe de 3+ Casco daña un System, co
   assert.match(current().note,/Life Support fuera de servicio/);
   run('systemDamage',{on:false});
   assert.equal(current().systemDamage,undefined);
+});
+
+test('Sensor Lock: la DC la fija el Tier del objetivo (10, 15, 20, 25, 30), no la banda',async()=>{
+  const {lockDC,crewTier}=await import('../src/naval/mountRules.js');
+  assert.deepEqual([1,2,3,4,5].map(lockDC),[10,15,20,25,30]);
+  assert.equal(crewTier({tier:3}),3);
+  const {store,current,command,run}=await table();
+  // The Skarrh is Tier 2: DC 15 whatever its band.
+  let seen;
+  const lock=()=>resolveNavalAction(store,command('sensorLock',{station:'sensors'}),act=>{seen=act.options;return {total:5};},()=>4);
+  lock(); assert.equal(seen.dc,15);
+  current().contacts[0].privateShip.tier=4; current().spent={};
+  lock(); assert.equal(seen.dc,25);
+  // A Keeper ship locking the crew's ship rolls against the crew hull's Tier.
+  store.state.starship.tier=1; delete store.state.starship.catalogId;
+  const keeperLock=run('sensorLock',{targetId:'own',faces:[5,6]});
+  assert.equal(keeperLock.dc,10);
 });

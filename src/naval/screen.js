@@ -7,7 +7,7 @@ import { escapeHTML as esc, sanitizeHTML, notify, deferWhileSelecting } from '..
 import { cardFace } from '../cardHandUI.js';
 import { modelOptions } from './modelOptions.js';
 import { SHIP_SIZES } from '../starshipSheetData.js';
-import { fixedForward, contactTier } from './mountRules.js';
+import { fixedForward, contactTier, lockDC, crewTier } from './mountRules.js';
 import { MOUNT_ARCS } from './shipCatalog.js';
 import { contactWeapon, ARCS, DRIVES, ROLES, GUNNERS, SIZES, PROPS, PROP_LOOKS, PROP_SCALE, MODEL_TYPES, WEAPONS, shipWeapons, crewEvasion, SHIP_SIDES, sideOf, evasionSources, crewEligible, publicEncounter, withScenery, isProp, isWreck } from './encounter.js';
 import { canUseReading, gunneryExperiences } from './crewPowers.js';
@@ -614,7 +614,7 @@ export function mountNavalScreen(viewport, store, network) {
     const html=sanitizeHTML(`<div class="nv-top"><div class="nv-top-left"><span class="nv-overline">Combate espacial · Ronda ${n.round}</span>${modes}
         <div class="nv-card">${btn('list','','Ficha y roster')}</div></div>
       <div class="nv-cam">${btn('camera','orbital','Orbital',{active:camera==='orbital',disabled:fallback})}${btn('camera','top','Cenital',{active:camera==='top'})}${fallback?'':btn('camera','detail','Enfocar',{active:camera==='detail'})}${btn('labels','','Textos',{active:!labelsOff,title:'Mostrar u ocultar los textos de la escena (V)'})}</div></div>
-    ${aim?`<div class="nv-aim nv-card" role="status"><b>${text(aim.name)}</b> · <span>${text(hint(ctx))}</span> ${aimed?.needsLock && lockStation(ctx)?btn('lockTarget','','Sensor Lock · DC 25',{disabled:busy||paused}):''} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
+    ${aim?`<div class="nv-aim nv-card" role="status"><b>${text(aim.name)}</b> · <span>${text(hint(ctx))}</span> ${aimed?.needsLock && lockStation(ctx)?btn('lockTarget','','Sensor Lock · DC '+lockDC(aim.id==='own'?crewTier(ctx.ship):contactTier(ctx.n.contacts.find(c=>c.id===aim.id))),{disabled:busy||paused}):''} ${btn('aimCancel','','Cancelar')}</div>`:note?`<div class="nv-note">${text(note)}</div>`:''}
     <aside class="nv-sel nv-card ${sel?(sel.kind!=='ship'?'beacon':sideOf(sel)):'own'}" aria-label="Ficha de la nave seleccionada">${sheet(ctx,sel,movable)}</aside>
     ${damageWindow(ctx)}${deckHtml(ctx)}${pop?popover(ctx):''}`);
     // Nothing changed (another sync of the room): keep the HUD as it is, hover and all.

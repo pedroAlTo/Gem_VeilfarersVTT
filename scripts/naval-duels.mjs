@@ -13,6 +13,9 @@ const seed = 1271213;
 // 1 = -1 and Disadvantage, 0 = offline. Weapons Integrity is the struck mount's.
 const systemDamage = process.argv.includes('--system-damage');
 const systemChoose = process.argv.includes('--system-choose');
+// Sensor Lock DC by the target's Tier since 14 Dec 2026 (10/15/20/25/30); `--band-lock` reproduces the
+// earlier DC by range band (Adjacent 5 ... Extreme 25).
+const lockDC = (band, tier) => process.argv.includes('--band-lock') ? 5+5*band : 5+5*Math.min(5,tier);
 const strain = value => systemDamage && value > 0 && value < 3 ? { mod: -1, dis: value === 1 } : { mod: 0, dis: false };
 const trials = 10000;
 const standard = ['core-courier','core-corvette','core-frigate','core-heavy-cruiser'];
@@ -160,7 +163,7 @@ function volley(s,t,battle,round,key,cfg,old) {
   const penalty=!old && !cfg.noGap;
   const blur=strain(s.sensors);
   let lock=!cfg.simple && s.pc && s.sensors>0 &&
-    check(s,key+20,5+5*battle.band,2+s.h.sensors+blur.mod,false,blur.dis).hit;
+    check(s,key+20,lockDC(battle.band,t.h.tier),2+s.h.sensors+blur.mod,false,blur.dis).hit;
   const slots=s.pc?Math.min(2,cfg.crew??2):(cfg.npcLimit??s.mounts.length);
   let used=0;
   for(let i=0;i<s.mounts.length && t.hull && used<slots;i++){

@@ -10843,7 +10843,7 @@ Relevant weapon features in this crew:
 
 ### Starship Sensor Lock
 
-The Sensor Officer spends their Spotlight and chooses one vehicle- or starship-scale target in sensor range. Personal-scale creatures and characters cannot carry a Sensor Lock. Make an unmodified Knowledge Roll (do not add Sensors): Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock.
+The Sensor Officer spends their Spotlight and chooses one vehicle- or starship-scale target in sensor range. Personal-scale creatures and characters cannot carry a Sensor Lock. Make an unmodified Knowledge Roll (do not add Sensors) against the target's Tier: Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30. A vehicle without a printed Tier uses Tier 1. It costs no Stress or path resource and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock.
 
 Evasive movement breaks a Lock automatically at Long or Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement or Adjacent. It also drops if the locking Sensor Array goes offline. At Extreme, only Guided or explicitly sensor-guided weapons can exploit it. Guided never creates a Lock.
 

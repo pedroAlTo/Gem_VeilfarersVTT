@@ -26,6 +26,10 @@ export function contactScale(contact) {
   if (s) return validMR(s.mountRating) ? s.mountRating : mountRatingFor(contactTier(contact));
   return validMR(contact.mr) ? contact.mr : mountRatingFor(contact.tier ?? 2);
 }
+// Sensor Lock DC by the target's Tier (user decision, 14 Dec 2026, superseding the range band):
+// Tier 1 DC 10 · 2 DC 15 · 3 DC 20 · 4 DC 25 · 5 DC 30. Range only decides whether it is in sensor range.
+export const lockDC = tier => 5 + 5 * Math.min(5, Math.max(1, Number.isInteger(tier) ? tier : 2));
+export const crewTier = ship => shipById(ship?.catalogId)?.tier ?? (Number.isInteger(ship?.tier) ? ship.tier : 2);
 export const crewScale = ship => validMR(ship?.mountRating) ? ship.mountRating : mountRatingFor(ship?.tier ?? 2);
 
 export function tierPenalty(source, target) {

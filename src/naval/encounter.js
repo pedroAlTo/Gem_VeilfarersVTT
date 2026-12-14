@@ -81,7 +81,6 @@ export function shipWeapons(ship) {
   });
 }
 export const NAVAL_SKY = '/assets/space/veil-orbit.webp';
-export const sensorDC = band => 5 * (BANDS.indexOf(band) + 1);
 export const moveBand = (band, step) => BANDS[BANDS.indexOf(band) + step] ?? null;
 export function contactWeapon(ship, index) {
   const weapon = WEAPONS[ship?.weapons?.[index]];
