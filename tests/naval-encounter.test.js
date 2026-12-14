@@ -1203,6 +1203,20 @@ test('todas las naves atacan a todas: una nave del Keeper dispara a otra nave y 
   assert.ok(!validEncounter({...current(),contacts:current().contacts.map(c=>c.id==='beacon'?{...c,side:'ally'}:c)}));
 });
 
+test('la Desventaja dice de dónde viene: Tier 4 contra Tier 2 sí, contra Tier 3 solo −2',async()=>{
+  const {shotRange,disadvantageWhy}=await import('../src/naval/formation.js');
+  const {contactWeapon}=await import('../src/naval/encounter.js');
+  const enemy={catalogId:'core-heavy-cruiser',tier:4,weapons:['pulse','missile'],systems:{}};
+  const n={pose:{x:0,y:0,z:0,yaw:0},contacts:[{id:'hc',kind:'ship',band:'Standard',pose:{x:8,y:0,z:0,yaw:Math.PI},privateShip:enemy}],pilotEffect:{}};
+  const missile=contactWeapon(enemy,1);
+  const low=shotRange(n,'hc','own',missile,{tier:2}), mid=shotRange(n,'hc','own',missile,{tier:3});
+  assert.equal(low.why,'');
+  assert.deepEqual([low.modifier,low.disadvantage,low.tiers],[-2,true,[4,2]]);
+  assert.equal(disadvantageWhy(low,'normal'),'Tier 4 contra Tier 2');
+  assert.deepEqual([mid.modifier,mid.disadvantage],[-2,false]);
+  assert.equal(disadvantageWhy(mid,'disadvantage'),'elegida');
+});
+
 test('fuera de arco se avisa antes que el Sensor Lock, la zona verde es el arco del arma y la altura se señala',async()=>{
   const {current}=await table();
   const {arcFacing,arcSector,flatBand,bandBetween,shotRange}=await import('../src/naval/formation.js');

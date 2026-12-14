@@ -164,9 +164,21 @@ export function shotRange(n, source, target, weapon, crewShip) {
   const why = arcWhy || (needsLock && !ship ? 'Las criaturas no admiten Sensor Lock' : rangeIssue(weapon, band, locked));
   // Closer than the weapon's minimum band: it fires with Disadvantage (user decision).
   const close = tooClose(weapon, band);
-  return { band, locked, why, facing, close, outOfArc: !!blocked, needsLock: needsLock && ship && !blocked,
+  return { band, locked, why, facing, close, outOfArc: !!blocked, tiers: [tier(source), tier(target)], needsLock: needsLock && ship && !blocked,
     modifier: size.modifier, tierDisadvantage: size.disadvantage,
     disadvantage: size.disadvantage || close || (band === 'Extreme' && weapon.longRange && !(source==='own' && n.overclock==='Sensor Array')) };
+}
+
+// Why a shot rolls with Disadvantage, said in the log and the aim (user report: a Heavy Cruiser
+// fired with Disadvantage and nothing said it came from the Tier gap of the ship it fired at).
+export function disadvantageWhy(range, edge) {
+  if (!range) return edge === 'disadvantage' ? 'elegida' : '';
+  const out = [];
+  if (range.tierDisadvantage) out.push(`Tier ${range.tiers[0]} contra Tier ${range.tiers[1]}`);
+  if (range.close) out.push('más cerca que su alcance');
+  if (range.disadvantage && !range.tierDisadvantage && !range.close) out.push('Long-Range en Extreme');
+  if (edge === 'disadvantage') out.push('elegida');
+  return out.join(', ');
 }
 
 // While a miniature is dragged, the ruler measures it against its counterpart, at the spot it would
