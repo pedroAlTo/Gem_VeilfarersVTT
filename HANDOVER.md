@@ -510,6 +510,19 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
 - Límite del ajuste. Contra seis cazas, el acorazado de 282 no cae en diez rondas, pero cae en el 64,36 % hasta R60. Contra doce, en el 100 % hasta R60, con mediana de 14 rondas. El crucero de 144 contra seis pasa de un 93,70 % de caídas hasta R60 sin escolta a un 0,46 % con cuatro interceptores. Importan la escolta, la retirada, el plazo y las vulnerabilidades que declare el Keeper. Queda probar el ritmo con jugadores. No hay un límite oficial de diez rondas.
 - Verificación. Las 32 variantes del estudio cinematográfico se reprodujeron sin cambios. Pasaron 786 pruebas y la compilación con el aviso de tamaño de paquetes.
 
+
+## Batallas famosas y objetivo cinematográfico · 14 de diciembre de 2026
+
+- **Criterio del usuario:** las simulaciones no tienen que ser realistas. Tienen que dar resultados proporcionados y situaciones cinematográficas, y ese es el objetivo real del combate naval. Con las reglas 12.8 (tamaño por MR y blindaje) lo consiguen. Para valorar futuros cambios de reglas hay que preguntarse si siguen creando escenas así.
+- [Estudio](System/Batallas_famosas.md) y [datos](System/Batallas_famosas.csv). Ejecutar `node scripts/naval-famous.mjs` (JSON) o `--csv`, semilla 1281214, 10.000 partidas por variante. Los dos bandos tiran como PNJ.
+  - Tantive IV contra un Star Destroyer (Corvette contra Dreadnought): 0,04 %, cae en 2 rondas.
+  - Resurrection Ship: 85,32 % de frente, 99,98 % con emboscada.
+  - Talyn contra el Command Carrier (Frigate contra Dreadnought): 6,27 % convencional, 26,16 % desde el hangar.
+  - Balance of Terror: la Enterprise gana el 80,57 % sin camuflaje y el 47,26 % contra el ataque camuflado.
+  - Daedalus Attack (Dreadnought contra Dreadnought): 49,76 % de frente, 96,97 % con embestida.
+  - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
+- Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
+- **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
 ## Blindaje de capitales · ensayo conceptual del 13 de diciembre de 2026
 
 [Comparación de las tres reglas](System/Blindaje_capital.csv). La alternativa más reciente del usuario es restar 1 a la pérdida de Hull por impacto de arma recibido por una capital. Este ensayo precede a la adopción de −1 de Hull por impacto, detallada en la sección siguiente.

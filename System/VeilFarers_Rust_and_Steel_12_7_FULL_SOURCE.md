@@ -17194,9 +17194,9 @@ The ship weapons in this chapter are additional named models, not replacements f
 
 Assign one arc to each mount at installation. Unless specified, assign mounts in order: Turret, Fore, Fore, Port, Starboard, Aft, then repeat. Count mounts, not the Hardpoints they cost. Spinal and Fixed-Forward always use Fore. Only ready mounts covering the target may fire. Guided, Sensor Lock and Flanking do not bypass the firing arc. A Heavy Cruiser with four default mounts can bring three to bear ahead, two to port and only its turret to starboard or astern.
 
-**Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
+**Firing at smaller ships.** Compare the firing hull's Mount Rating to the target hull's Mount Rating: Small Craft ×1, Standard Vessel ×2, Capital Vessel ×3. If the target's MR is one step lower, subtract 2 from the attack Roll. If it is two steps lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. Each hull uses its own MR. Tier, the weapon family and miniature size do not set the comparison. This rule applies only between ships.
 
-A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
+A Tier 4 cruiser (MR ×3) attacks a Tier 3 frigate or a Tier 2 corvette (both MR ×2) at -2, and a Tier 1 interceptor (MR ×1) at -2 with Disadvantage. The corvette attacks that interceptor at -2. Interceptors take neither penalty against the corvette. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
 
 Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists the band or span of bands at which it can engage.
 
@@ -17222,7 +17222,7 @@ Ship weapons use the five range bands of Core Rules Chapter 17. A weapon lists t
 
 **[Blast]:** Make one attack Roll and compare it with every ship except the attacker within Engagement range of the target point, including allies. Roll damage once and apply it to each ship hit.
 
-**[Capital]:** Add +1d6 to the printed damage pool against Tier 4 or Tier 5 targets. Use the hull Tier comparison above for accuracy. This tag adds no further size penalty. Add the die **before applying Mount Rating**.
+**[Capital]:** Add +1d6 to the printed damage pool against Tier 4 or Tier 5 targets. Use the Mount Rating comparison above for accuracy. This tag adds no further size penalty. Add the die **before applying Mount Rating**.
 
 **[Engagement-Only]:** Cannot fire beyond Engagement range.
 
