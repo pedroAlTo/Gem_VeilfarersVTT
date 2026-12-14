@@ -545,7 +545,7 @@ Decisión del usuario: «El sensor lock debería ser a dificultad según el tier
   - `sensorLock` (`actions.js`) usa el Tier del contacto (`contactTier`) o el de la nave de la tripulación cuando la fija una nave del Keeper.
   - La carta de Sensores (`stationCards.js`) y el botón «Sensor Lock · DC» del aviso de puntería (`screen.js`, antes fijo en 25) muestran esa DC.
   - Se retiró `sensorDC` de `encounter.js`.
-  - El módulo ARES antiguo (`spaceCombat*`, sin cargar) conserva su tabla por banda.
+  - ARES está retirado y no forma parte del VTT (aclaración del usuario). Quedan en el repositorio los restos `spaceCombatUI.js`, `spaceCombatState.js`, `spaceScene3d.js` y `spaceCombatRules.js`, con `tests/space-combat.test.js`; siguen con su DC por banda y no se han tocado. `formation.js` y `flight.js` importan aún ayudas de `spaceCombatRules.js`, así que borrarlos exige mover antes esas funciones.
 - **Pruebas:** prueba nueva en `tests/naval-encounter.test.js` (Tier 2 da DC 15, Tier 4 da DC 25, la nave de la tripulación de Tier 1 da DC 10). Se ajustaron tres pruebas que fijaban la DC por banda. `npm test` (803) y `npm run build` correctos.
 - **Simulador:** `scripts/naval-duels.mjs` usa la DC por Tier; `--band-lock` reproduce la anterior. La Corvette pasa del 21,47 al 20,65 % contra el Heavy Cruiser. El efecto es pequeño porque los duelos empiezan en Standard, con DC 15 en los dos casos. Los estudios de batallas (`naval-famous`, `naval-cinema`) cambian poco y no se han regenerado.
 - **Libros 12.8:**
