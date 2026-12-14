@@ -1,4 +1,4 @@
-import { MOUNT_ARCS, shipById } from './shipCatalog.js';
+import { MOUNT_ARCS, shipById, mountRatingFor } from './shipCatalog.js';
 
 // Installation order, independent of MR or the size of the miniature.
 const standard = ['Turret', 'Fore', 'Fore', 'Port', 'Starboard', 'Aft'];
@@ -15,6 +15,18 @@ export function contactTier(contact) {
   return s ? shipById(s.catalogId)?.tier ?? s.tier ?? (contact.id.startsWith('fighter-') ? 1 : 2)
     : contact.tier ?? 2;
 }
+
+// Size for attacks between ships (user decision, 14 Dec 2026, superseding the Tier gap): the
+// Mount Rating scale of each hull, Small ×1 · Standard ×2 · Capital ×3. A Capital ×3 at a Standard
+// ×2 is one step: −2; at a Small ×1, two steps: −2 and Disadvantage.
+const validMR = mr => [1, 2, 3].includes(mr);
+export function contactScale(contact) {
+  if (contact?.kind !== 'ship') return null;
+  const s = contact.privateShip;
+  if (s) return validMR(s.mountRating) ? s.mountRating : mountRatingFor(contactTier(contact));
+  return validMR(contact.mr) ? contact.mr : mountRatingFor(contact.tier ?? 2);
+}
+export const crewScale = ship => validMR(ship?.mountRating) ? ship.mountRating : mountRatingFor(ship?.tier ?? 2);
 
 export function tierPenalty(source, target) {
   const gap = source && target ? Number(source) - Number(target) : 0;

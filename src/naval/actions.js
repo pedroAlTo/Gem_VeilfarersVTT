@@ -12,7 +12,7 @@ import { rollVeilfarersCheck } from '../rulesEngine.js';
 import { validFaces } from '../tableDice.js';
 import { queueHit, finishHit, logNavalDamage } from './damage.js';
 import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
-import { arcFacing, bandBetween, freezePositions, rescaleScene, shotRange } from './formation.js';
+import { disadvantageWhy, arcFacing, bandBetween, freezePositions, rescaleScene, shotRange } from './formation.js';
 import { sceneScale, validSceneScale } from './pose.js';
 import { weaponById, shipById, SHIP_MODELS, MOUNT_ARCS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
@@ -221,7 +221,8 @@ function fireTurn(ctx) {
   ship.firedThisRound = true;
   const repeat = n.repeatMount === weapon.index && !/\bHeavy\b/i.test(weapon.tags);
   if(repeat)delete n.repeatMount;
-  const message = weapon.name + ' · ' + shot.label + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name);
+  const why = (range.disadvantage || edge === 'disadvantage') && disadvantageWhy(range, edge);
+  const message = weapon.name + ' · ' + shot.label + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name) + (why ? ' · Desventaja: ' + why : '');
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
@@ -490,14 +491,15 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   if (range?.locked) delete (other || n).lockedBy;
   if(!creature)enemy.firedThisRound = true;
   const fx = creature ? (species.type==='void'?'plasma':'kinetic') : weaponFx(weaponById(action.weapon) || weapon);
+  const why = (range?.disadvantage || edge === 'disadvantage') ? ' · Desventaja: ' + disadvantageWhy(range, edge) : '';
   const against = other ? ' → ' + other.name : '';
   if (!result.isCritical && result.total < defense) {
     n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx, hit: false };
-    return { result, message: contact.name + against + ' · disparo fallido' };
+    return { result, message: contact.name + against + ' · disparo fallido' + why };
   }
   n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx };
   const label = contact.name + against + ' · ' + weapon.name + (result.isCritical ? ' · crítico' : '');
-  const message = contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño';
+  const message = contact.name + ' · impacto en ' + (isFauna(other)?other.name:ARCS[arc] + (other ? ' de ' + other.name : '')) + ' · el Keeper resuelve el daño' + why;
   return { result, message, hit: { weapon, rating: creature ? 1 : enemy.mountRating, damageType: creature ? species.type : navalType(weapon.tags), label } };
 }
 

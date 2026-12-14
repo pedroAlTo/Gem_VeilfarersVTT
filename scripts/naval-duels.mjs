@@ -3,7 +3,7 @@
 import { pathToFileURL } from 'node:url';
 import { covers, mountArc, tierPenalty } from '../src/naval/mountRules.js';
 import assert from 'node:assert/strict';
-import { shipById, SHIP_CATALOG, SHIP_WEAPONS, familiesFor, BANDS } from '../src/naval/shipCatalog.js';
+import { shipById, SHIP_CATALOG, SHIP_WEAPONS, familiesFor, BANDS, mountRatingFor } from '../src/naval/shipCatalog.js';
 import { WEAPONS, inRange } from '../src/naval/encounter.js';
 import { navalType, recoverArcs, resolveHullHit } from '../src/naval/hull.js';
 
@@ -148,7 +148,10 @@ function volley(s,t,battle,round,key,cfg,old) {
   for(let i=0;i<s.mounts.length && t.hull && used<slots;i++){
     const g=s.mounts[i],w=g.w;
     const minTier={Light:1,Medium:2,Heavy:3,Spinal:4}[w.family]??s.h.tier;
-    const gap=tierPenalty(cfg.byWeapon?minTier:s.h.tier,t.h.tier);
+    // Size by Mount Rating scale since 12.8 (×3 at ×2: −2; ×3 at ×1: −2 and Disadvantage).
+    // `--tier-gap` reproduces the 12.7 studies, which compared Tier.
+    const scale=h=>process.argv.includes('--tier-gap')?h.tier:(h.mr||mountRatingFor(h.tier));
+    const gap=cfg.byWeapon?tierPenalty(minTier,t.h.tier):tierPenalty(scale(s.h),scale(t.h));
     if(!g.hp || g.ready>round)continue;
     const facing = s.pc ? 'fore' : cfg.facing ?? 'fore';
     if(!old && !cfg.concentrated && !covers(g.arc,facing))continue;
