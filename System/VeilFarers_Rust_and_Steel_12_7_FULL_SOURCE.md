@@ -15039,6 +15039,10 @@ If the arc absorbs everything, lose 0 Hull. Otherwise apply any further reductio
 
 On a player attack Critical Success, double the printed weapon dice, add the flat modifier once, then multiply by the firing hull's **MR**. On a Keeper attack Critical Success, maximize the printed dice, add the flat modifier once, then multiply by the firing hull's **MR**. Before every attack Roll, name its targeted arc and at most one target System; the target crew confirms that System is reachable through that arc or names one reachable alternative before dice are rolled. If that Critical Success causes Hull loss, the declared System loses 1 Integrity once. If no System was declared before the Roll, no System Integrity is lost. A noncritical hit causes no System loss unless a printed property says so.
 
+> **GEAR 2, SYSTEM DAMAGE** *(OPTIONAL MODULE)*
+
+If the table adopts the Corebook Chapter 17 System Damage module for a ship scene, one hit that removes 3 or more Hull also costs one System 1 Integrity: the attacker names it with data on the target, otherwise roll 1d8 on the Corebook table. Count Hull after Ship of the Line and capital armor. While the module is adopted, Integrity lost to [EMP], [Ion], Heat overflow, or a Critical uses the same stages: 2 gives -1 to that System's Rolls, 1 gives -1 and Disadvantage, and 0 is offline. A Damage Control System restores Integrity normally.
+
 **Step 3, The Dying Ship:** At 0 Hull, the ship is **Dying**: critically damaged, dead in space, breaking apart. Choose one option before the next enemy Spotlight. If the ship suffers another hit that would remove Hull, resolve the chosen option's immediate trigger. Abandon Ship advances Breakup as specified below:
 
 - **Fight On:** One last spectacular action. Ram the enemy. Fire the overloaded guns. Go down fighting. The ship is destroyed after that Action. Occupants still aboard face the hazard described under Abandon Ship.

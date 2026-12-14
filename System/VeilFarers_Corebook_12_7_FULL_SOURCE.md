@@ -7551,6 +7551,46 @@ The Engineer manages the trade-offs.
 
 **System damage** comes from a ship-scale Critical Success, which costs 1 Integrity from one system established as exposed by that attack; Heat overflow, which costs every system 1 Integrity; or a specific weapon effect. A system at 0 is offline. The Engineer spends a full Action and makes a **Knowledge (Tech) Roll, DC 15**: Critical Success restores full Integrity; any other success restores 1; Failure with Hope leaves it offline; Failure with Fear leaves it offline and the Engineer marks 1 Stress.
 
+> **GEAR 2, SYSTEM DAMAGE** *(OPTIONAL MODULE)*
+
+Heavy hits tear into a ship's working parts. The Keeper adopts this module for a ship scene before that scene begins and tells the players; it cannot be switched on or off during the scene. It applies to starships only, never to vehicles, creatures, or personal scale.
+
+**Trigger.** One hit that removes **3 or more Hull** from a ship that still has Hull afterward also costs one System **1 Integrity**. Count the Hull actually lost after Armor Slots, thresholds, Overkill, capital armor, and any printed reduction. Direct Hull loss and Heat overflow never trigger it. Each attack of a [Rapid Fire] weapon is a separate hit.
+
+**Which System.** If the attacking crew has **data** on the target, the attacker names the System. Data means a Sensor Lock established on that target at any point in this scene, or prior knowledge the Keeper accepts (schematics, a sister ship of the same class, an informant). Otherwise roll 1d8:
+
+| d8 | SYSTEM |
+| --- | --- |
+| 1 | Primary Drive |
+| 2 | FTL Drive |
+| 3 | Sensor Array |
+| 4 | Comms Array |
+| 5 | Life Support |
+| 6 | Weapons (the target crew names one mount reachable through the struck arc) |
+| 7 | Cargo |
+| 8 | Attacker's choice |
+
+**Damaged is not disabled.** A System at 3 is intact. While this module is adopted, every System uses these stages, whatever removed the Integrity (this module, a declared Critical, Heat overflow, Overclock, or a printed effect):
+
+| INTEGRITY | EFFECT ON THAT SYSTEM'S ROLLS |
+| --- | --- |
+| 3 | None |
+| 2 | -1 |
+| 1 | -1 and Disadvantage |
+| 0 | Offline until repaired |
+
+**What each System's Rolls are.** The stage applies even to Rolls the Core otherwise leaves unmodified, such as Sensor Lock.
+
+- **Primary Drive:** Pilot maneuver Rolls. At 1 or less the ship cannot announce Overdrive. At 0 it runs in Cruise only and the Pilot cannot maneuver.
+- **FTL Drive:** Pre-Jump Calculation and Jump Initiation. At 0 the ship cannot jump.
+- **Sensor Array:** Sensor Lock and Active Scan. At 0 the ship cannot lock.
+- **Comms Array:** Rolls to communicate beyond the ship. At 0 it cannot transmit.
+- **Life Support:** no Roll. At 1, each crew member without a sealed suit marks 1 Stress at the end of the scene. At 0, they mark it at the end of each round.
+- **Weapons:** attack Rolls with the damaged mount. At 0 that mount cannot fire.
+- **Cargo:** no Roll. Each loss puts one cargo item at risk, chosen by the Keeper. At 0, one item is lost.
+
+**Interface with the Core engine.** This module adds Integrity loss; it replaces nothing. A Critical Success that removes 3 or more Hull costs its declared System 1 Integrity and also triggers this module, so a ship can lose Integrity in two Systems, or 2 in one, from one hit. Disadvantage from a stage does not stack with other Disadvantage, such as a Critically Damaged hull. Repair uses the normal Engineer procedure above.
+
 ## BOARDING
 
 The signature ship-to-ship encounter; it drops the boarding party into personal-scale combat.
@@ -9670,7 +9710,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Instinct** *(trait)*. One of the six core traits, perception, intuition, environmental reading. **Find it in:** Chapter 9.
 
-**Integrity** *(starship)*. A system's durability track. Ship-scale Criticals, Heat overflow, and specific effects can reduce it; at 0 the system is offline. An Engineer restores it with a Knowledge Roll against DC 15 as a full action. **Find it in:** Chapter 17.
+**Integrity** *(starship)*. A system's durability track. Ship-scale Criticals, Heat overflow, and specific effects can reduce it; at 0 the system is offline. The optional System Damage module adds a loss on heavy hits and stages at 2 and 1. An Engineer restores it with a Knowledge Roll against DC 15 as a full action. **Find it in:** Chapter 17.
 
 **Irrepressible Curiosity** *(ancestry mechanic)*. Once per session, when discoverable hidden information exists, the Keeper points out a lead; the player freely chooses whether to pursue it, pays no refusal cost, and gains 1 path resource only after uncovering the truth. **Find it in:** Chapter 3.
 
@@ -10260,7 +10300,7 @@ Ship scale has Hull, Armor Slots in Fore/Aft/Port/Starboard arcs, Heat, Ship Eva
 
 **Ship states.** An **Exposed arc** gives Advantage only to attacks that target that named arc; it does not stack and ends at the start of the affected ship's next Pilot Spotlight. A **Visible ship** grants +2 on attacks against it; Visible does not stack and ends when its rule states. Neither state changes damage.
 
-Before every ship attack Roll, name the targeted arc and at most one target System. The target crew confirms that System is reachable through the arc or names one reachable alternative before dice are rolled. If a ship-scale Critical Success causes Hull loss, that declared System loses 1 Integrity once. If no System was declared, no System Integrity is lost. A noncritical hit causes no System Integrity loss unless its printed weapon property says so.
+Before every ship attack Roll, name the targeted arc and at most one target System. The target crew confirms that System is reachable through the arc or names one reachable alternative before dice are rolled. If a ship-scale Critical Success causes Hull loss, that declared System loses 1 Integrity once. If no System was declared, no System Integrity is lost. A noncritical hit causes no System Integrity loss unless its printed weapon property says so or the table adopted the optional System Damage module (Chapter 17).
 
 | TIER | CANONICAL SCALE | HULL RANGE | BASE EVASION | MR |
 | --- | --- | ---: | ---: | ---: |

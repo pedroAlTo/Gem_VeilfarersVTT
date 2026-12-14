@@ -577,8 +577,18 @@ La regla favorece al pequeño, porque la capital encaja más golpes de 3+. Elegi
 
 `npm test` 802, `npm run build` y `npm run test:i18n` (1080 ES / 1019 EN, sin cruces) correctos.
 
+**Libros:**
+- Recuadro «GEAR 2, SYSTEM DAMAGE *(OPTIONAL MODULE)*» en el Corebook, capítulo 17, tras el párrafo «System damage» (p. 164). Define adopción, disparo, tabla d8, etapas, tiradas por sistema e interfaz con el Core, como exige la Sacred System Bible para módulos opcionales.
+- Rust & Steel lleva un recuadro corto en Ship Damage Resolution (p. 176). Cuenta el Hull tras Ship of the Line y aplica las etapas a [EMP] e [Ion].
+- También se actualizaron la línea de la Biblia «A noncritical hit causes no System Integrity loss…» y el glosario de Integrity.
+- En los libros, Weapons es una montura: la elige la tripulación objetivo, alcanzable por el arco. En el VTT es un único sistema.
+- Historial 12.8 en el Corebook (Appendix C) y en Rust & Steel.
+- El Corebook pasa a 209 páginas y 138 tablas. Rust & Steel se queda en 304.
+- Los controles no dan errores y el texto solo cambia donde se quería.
+- Paquete `VeilFarers_12.8_Handover_SystemDamage.zip`, sucesor de `…_MR.zip`, con MANIFEST, VALIDATION, DEPLOY_SUMMARY, HANDOVER y SHA256SUMS actualizados.
+- Las copias `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` llevan el mismo texto de regla, sin historial.
+
 **Pendiente:**
-- Libros 12.8: recuadro «Optional Rule: System Damage» en Corebook cap. 17 y Rust & Steel, con historial y paquete.
 - Conflicto previo: el Corebook dice «Sensor damage imposes Disadvantage on Gunner attacks», mientras que el VTT solo la aplica a 0. No se ha tocado.
 - FTL, Comms, Cargo y Life Support a 1 quedan como recordatorio, sin automatizar.
 - No se ha revisado en un navegador real la ventana de daño con los siete botones de sistema; solo con JSDOM.
