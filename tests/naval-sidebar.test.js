@@ -151,3 +151,33 @@ test('solo el Keeper edita la nave de la tripulación y el mapa refleja un cambi
   assert.equal(find('.nv-sel [data-nav="edit"],[data-crew-model],.nv-sel [data-name],.nv-sel [data-crew-field]'),null);
   assert.match(find('.nv-sel.own').textContent,/Kryx-Titán/);
 });
+
+test('regla opcional Daño de sistemas: interruptor del Keeper y elección del sistema en la ventana de daño', async () => {
+  document.querySelector('#tab_pane_roster').innerHTML=''; document.querySelector('main').innerHTML='';
+  const naval=createEncounter([], 'scene');
+  naval.systemDamage=true;
+  naval.pending=[{id:'p1',raw:30,arc:'fore',target:'skarrh',source:'own',label:'Disparo',damageType:'kinetic',tags:''}];
+  const starship={...naval.contacts[0].privateShip,name:'Test ship'};
+  const store={state:{starship,tokens:[],userRole:'keeper'},getActiveMap:()=>({id:'scene',naval}),subscribe:()=>()=>{}};
+  const calls=[];
+  const screen=mountNavalScreen(document.querySelector('main'),store,{async requestAction(action){calls.push(action);return {navalOutcome:'ok'};}});
+  await new Promise(resolve=>setImmediate(resolve));
+  const find=s=>document.querySelector(s);
+  // Without data the d8 rolls on «Aplicar»; «Datos previos» lets the attacker name the System.
+  assert.match(find('.nv-damage').textContent,/d8 al aplicar/);
+  assert.equal(document.querySelectorAll('[data-nav="dmgSystem"]').length,7);
+  find('[data-nav="dmgSystem"][data-value="Cargo"]').click();
+  find('[data-nav="dmgData"]').click();
+  assert.match(find('.nv-damage').textContent,/elige la tripulación/);
+  find('[data-nav="apply"]').click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual([calls.at(-1).order,calls.at(-1).system,calls.at(-1).informed],['applyDamage','Cargo',true]);
+  // The own ship's advanced sheet carries the Keeper's switch.
+  find('.nv-sel.own [data-nav="editing"]').click();
+  const rule=find('[data-nav="systemRule"]');
+  assert.match(rule.textContent,/activo/);
+  rule.click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual([calls.at(-1).order,calls.at(-1).on],['systemDamage',false]);
+  screen.dispose();
+});

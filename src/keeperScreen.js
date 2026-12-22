@@ -18,7 +18,7 @@ const CARDS = {
       ['Failure with Hope', 'Fallo; avance de Path, sin beneficio nuevo.'],
       ['Failure with Fear', 'Fallo, +1 Fear y una sola consecuencia declarada o impresa.'],
     ])}<p>Daño crítico: el jugador dobla los dados de daño (modificadores fijos una vez); el Keeper los pone al máximo sin tirar.</p>`],
-    ['Dificultades (DC)', `${table(['DC', 'Tarea'], [['5', 'Routine'], ['10', 'Easy'], ['15', 'Challenging (estándar)'], ['20', 'Difficult'], ['25', 'Extreme'], ['30', 'Nearly Impossible']])}<p>Solo estos valores. Se fija antes de que los dados se detengan y no cambia después.</p>`],
+    ['Dificultades (DC)', `${table(['DC', 'Tarea'], [['5', 'Routine'], ['10', 'Easy'], ['15', 'Challenging (estándar)'], ['20', 'Difficult'], ['25', 'Extreme'], ['30', 'Nearly Impossible']])}<p><b>Tier DC</b>, contra algo con Tier (cerradura, sistema, red, dron, vehículo, nave o lugar): Tier 1 DC 10 · 2 DC 15 · 3 DC 20 · 4 DC 25 · 5 DC 30. Nunca contra criaturas o personajes, para el equipo propio ni en lugar de la DC impresa de un Power.</p><p>Solo estos valores. Se fija antes de que los dados se detengan y no cambia después.</p>`],
     ['Advantage y tipos de tirada', list([
       '<b>Advantage</b> +d6 · <b>Disadvantage</b> −d6. No se acumulan y se anulan entre sí. El d6 no cambia qué dado domina.',
       '<b>Contested</b>: solo cuando está impreso.',
@@ -99,7 +99,7 @@ const CARDS = {
       ['Failure with Hope', 'Failure; Path progress, no new benefit.'],
       ['Failure with Fear', 'Failure, +1 Fear and exactly one declared or printed consequence.'],
     ])}<p>Critical damage: a player doubles the damage dice (flat modifiers once); the Keeper sets them to maximum without rolling.</p>`],
-    ['Difficulty (DC)', `${table(['DC', 'Task'], [['5', 'Routine'], ['10', 'Easy'], ['15', 'Challenging (standard)'], ['20', 'Difficult'], ['25', 'Extreme'], ['30', 'Nearly Impossible']])}<p>Only these values. Set before the dice come to rest and never changed afterwards.</p>`],
+    ['Difficulty (DC)', `${table(['DC', 'Task'], [['5', 'Routine'], ['10', 'Easy'], ['15', 'Challenging (standard)'], ['20', 'Difficult'], ['25', 'Extreme'], ['30', 'Nearly Impossible']])}<p><b>Tier DC</b>, against something with a Tier (lock, system, network, drone, vehicle, ship or location): Tier 1 DC 10 · 2 DC 15 · 3 DC 20 · 4 DC 25 · 5 DC 30. Never against creatures or characters, for your own equipment, or in place of a Power’s printed DC.</p><p>Only these values. Set before the dice come to rest and never changed afterwards.</p>`],
     ['Advantage and roll types', list([
       '<b>Advantage</b> +d6 · <b>Disadvantage</b> −d6. They do not stack and cancel each other. The d6 does not change which die dominates.',
       '<b>Contested</b>: only when printed.',

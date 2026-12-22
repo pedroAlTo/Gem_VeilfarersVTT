@@ -510,6 +510,175 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
 - Límite del ajuste. Contra seis cazas, el acorazado de 282 no cae en diez rondas, pero cae en el 64,36 % hasta R60. Contra doce, en el 100 % hasta R60, con mediana de 14 rondas. El crucero de 144 contra seis pasa de un 93,70 % de caídas hasta R60 sin escolta a un 0,46 % con cuatro interceptores. Importan la escolta, la retirada, el plazo y las vulnerabilidades que declare el Keeper. Queda probar el ritmo con jugadores. No hay un límite oficial de diez rondas.
 - Verificación. Las 32 variantes del estudio cinematográfico se reprodujeron sin cambios. Pasaron 786 pruebas y la compilación con el aviso de tamaño de paquetes.
 
+
+## Batallas famosas y objetivo cinematográfico · 14 de diciembre de 2026
+
+- **Criterio del usuario:** las simulaciones no tienen que ser realistas. Tienen que dar resultados proporcionados y situaciones cinematográficas, y ese es el objetivo real del combate naval. Con las reglas 12.8 (tamaño por MR y blindaje) lo consiguen. Para valorar futuros cambios de reglas hay que preguntarse si siguen creando escenas así.
+- [Estudio](System/Batallas_famosas.md) y [datos](System/Batallas_famosas.csv). Ejecutar `node scripts/naval-famous.mjs` (JSON) o `--csv`, semilla 1281214, 10.000 partidas por variante. Los dos bandos tiran como PNJ.
+  - Tantive IV contra un Star Destroyer (Corvette contra Dreadnought): 0,04 %, cae en 2 rondas.
+  - Resurrection Ship: 85,32 % de frente, 99,98 % con emboscada.
+  - Talyn contra el Command Carrier (Frigate contra Dreadnought): 6,27 % convencional, 26,16 % desde el hangar.
+  - Balance of Terror: la Enterprise gana el 80,57 % sin camuflaje y el 47,26 % contra el ataque camuflado.
+  - Daedalus Attack (Dreadnought contra Dreadnought): 49,76 % de frente, 96,97 % con embestida.
+  - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
+- Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
+- **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
+
+## Tier DC · fichas del VTT al día · 22 de diciembre de 2026
+
+Revisión pedida por el usuario. La regla estaba en los libros y en la biblioteca de entornos, pero faltaba en datos generados que no se habían regenerado.
+
+- **Regenerado desde `System/`:** `src/creator/data/powers.json` (Drone Whisper y System Jackknife), `src/weaponGlossary.json` (Biometric) y `public/campaigns/hearts-in-the-void.json` (texto de Sensor Lock y ficha de nave por defecto actual; la anterior ya se migraba al cargar). `src/equipmentBooks.json` no cambia.
+- **A mano, porque no tienen generador:** `src/cardSummaries.js`, `scripts/domain-card-text/tech.mjs` (ES y EN; quien tenga cartas impresas debe reimprimir esas dos) y `src/creator/data/humanInheritance.json` (Neural Inhibitor y Sensor Ghost, que pasa de 15 a 20).
+- **Pantalla del Keeper** (`src/keeperScreen.js`): la tarjeta de dificultades explica la Tier DC en ES y EN.
+- **Daño de sistemas:** la etiqueta «Cargo» sale como «Carga» en español. La ventana de daño se probó en Chromium a 1280×800 y 390×844 con un store simulado: se elige sistema y «Datos previos», y la orden sale bien.
+- **Libro:** Hearts in the Void reimprime los dos Powers y tenía el texto antiguo. Corregido en `System/` y en el paquete `VeilFarers_12.8_Handover_TierDC_v2.zip`, que sustituye a `…_TierDC.zip`. Mismas 138 páginas, sin errores.
+- **Al cambiar un texto de `System/`:** ejecutar `python3 scripts/build-powers.py`, `build-weapon-glossary.py`, `build-equipment-books.py` y `npm run build:hearts`, y revisar los tres archivos a mano.
+- `tests/tier-dc-content.test.js` vigila que no vuelva la escala antigua.
+- **Comprobado:** `npm test` (806), `npm run build` y `npm run test:i18n`.
+- **Pendiente:** el trabajo de esta rama desde el PR 52 no está en `main`; probar en mesa los lugares de Tier 3 y 4.
+
+## Tier DC · regla general · 14 de diciembre de 2026
+
+Decisión del usuario: la escala de Sensor Lock pasa a ser el estándar para todo lo que se haga contra algo con Tier («mucho más llevadero una regla general fácil de recordar»). También eligió:
+- unificar los Tier de lugares de Keeper’s Companion y Alien Species;
+- mantener la DC impresa de los Powers.
+
+**Regla** (Corebook, capítulo 9, tras la tabla de Difficulty Classes): una tirada que supera algo con Tier que juega en contra usa Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25 y Tier 5 DC 30.
+- Cuenta como «algo con Tier»: cerradura, seguridad, red, dron, IA, vehículo, nave o lugar con Tier impreso.
+- Sin Tier impreso, lo fija el Keeper; un vehículo es Tier 1.
+- Las circunstancias mueven un peldaño o dan Ventaja o Desventaja.
+- Nunca contra criaturas o personajes.
+- Nunca para el equipo propio.
+- Nunca en lugar de la DC impresa de un Power, salvo Drone Whisper y System Jackknife, que ya escalaban con el objetivo.
+
+**Libros** (paquete `VeilFarers_12.8_Handover_TierDC.zip`, que sustituye a `…_SensorLock.zip`):
+- Corebook: regla, Sacred System Bible (fila «DC ladder»), consulta rápida, glosario, cerradura de drones comunes, los dos Powers y Sensor Lock.
+- Rust & Steel: nueve objetos y acciones, más la tabla Security Level, que ahora indica el Tier. La caja biométrica (Tier 2) baja de 20 a 15 y el emisor de señuelos (Tier 3) sube de 15 a 20.
+- Keeper’s Companion y Alien Species: 144 Tier de lugares, de los que cambian 76; Tier 3 pasa de 15 a 20 y Tier 4 de 20 a 25. Los rasgos Lockdown y Life Support Hack usan la Tier DC del lugar.
+- Mismas páginas en los cinco libros, controles sin errores e historial en los cinco.
+- Las copias de `System/` llevan el mismo texto, sin historial.
+
+**Sin cambios a propósito:**
+- Powers con DC propia.
+- El objeto de reliquia que abre cerraduras.
+- Municipal Interface.
+- Reparación y mejoras propias.
+- Peligros y reacciones de criaturas.
+- Tiradas sociales (Checkpoint).
+- Active Scan.
+- DC de aventura en Hearts in the Void.
+
+**VTT:**
+- Sensor Lock usa `lockDC` (`src/naval/mountRules.js`).
+- La biblioteca de entornos (`scripts/encounter-library.mjs`) lee los Tier de lugares de la copia `System/VeilFarers_Keepers_Companion_12_7_FULL_SOURCE.md` al compilar, así que ya ofrece la nueva DC: los 39 entornos usan 10/15/20/25.
+- `tests/encounter-rules.test.js` comprueba la escala en The Bridge.
+- Las demás tiradas las fija el Keeper.
+- `npm test` (803) y `npm run build` correctos.
+
+**Pendiente:** probar en mesa, sobre todo los lugares de Tier 3 y 4.
+
+## Sensor Lock por Tier · 14 de diciembre de 2026
+
+Decisión del usuario: «El sensor lock debería ser a dificultad según el tier de la nave». Sustituye la DC por banda de distancia (Adjacent 5 … Extreme 25).
+
+- **Regla:** Knowledge sin modificar contra el Tier del objetivo, que son los peldaños Easy a Nearly Impossible de la tabla de Difficulty Classes del Corebook.
+
+  | Tier del objetivo | DC |
+  | --- | --- |
+  | 1 | 10 |
+  | 2 | 15 |
+  | 3 | 20 |
+  | 4 | 25 |
+  | 5 | 30 |
+
+  - La distancia solo decide si el blanco está en alcance de sensores.
+  - Siguen igual la ruptura del Lock por bandas, el Lock obligatorio en Extreme y la DC por banda de Active Scan.
+  - Un vehículo sin Tier impreso usa Tier 1.
+- **VTT:**
+  - `lockDC(tier)` y `crewTier(ship)` en `src/naval/mountRules.js`.
+  - `sensorLock` (`actions.js`) usa el Tier del contacto (`contactTier`) o el de la nave de la tripulación cuando la fija una nave del Keeper.
+  - La carta de Sensores (`stationCards.js`) y el botón «Sensor Lock · DC» del aviso de puntería (`screen.js`, antes fijo en 25) muestran esa DC.
+  - Se retiró `sensorDC` de `encounter.js`.
+  - ARES está retirado y no forma parte del VTT (aclaración del usuario). Quedan en el repositorio los restos `spaceCombatUI.js`, `spaceCombatState.js`, `spaceScene3d.js` y `spaceCombatRules.js`, con `tests/space-combat.test.js`; siguen con su DC por banda y no se han tocado. `formation.js` y `flight.js` importan aún ayudas de `spaceCombatRules.js`, así que borrarlos exige mover antes esas funciones.
+- **Pruebas:** prueba nueva en `tests/naval-encounter.test.js` (Tier 2 da DC 15, Tier 4 da DC 25, la nave de la tripulación de Tier 1 da DC 10). Se ajustaron tres pruebas que fijaban la DC por banda. `npm test` (803) y `npm run build` correctos.
+- **Simulador:** `scripts/naval-duels.mjs` usa la DC por Tier; `--band-lock` reproduce la anterior. La Corvette pasa del 21,47 al 20,65 % contra el Heavy Cruiser. El efecto es pequeño porque los duelos empiezan en Standard, con DC 15 en los dos casos. Los estudios de batallas (`naval-famous`, `naval-cinema`) cambian poco y no se han regenerado.
+- **Libros 12.8:**
+  - Cambiado en el Corebook (capítulo 17 y Sacred System Bible), Keeper’s Companion, Rust & Steel y Hearts in the Void. Historial en los cuatro. Mismas páginas.
+  - Paquete `VeilFarers_12.8_Handover_SensorLock.zip`, que sustituye a `…_SystemDamage.zip`.
+  - Las copias de `System/` llevan el mismo texto de regla.
+- **Ampliada a regla general:** ver «Tier DC · regla general».
+
+## Daño de sistemas · regla opcional · 14 de diciembre de 2026
+
+Propuesta del usuario tras comparar con otros sistemas de combate naval (la comparativa no se guardó, a petición suya): «en daños de +3 hp en un solo golpe uno de los sistemas principales sale dañado». Decisiones del usuario:
+- Tabla d8 con más sistemas. Si la tripulación (o el atacante) tiene datos de la nave, elige el sistema; si no, tirada.
+- «Dañado no significa inutilizado»: pierde resistencia (1 de Integrity).
+- Efecto escalonado, como **regla opcional**. «2 aplica un −1».
+
+**Regla:**
+- **Disparo.** Un solo impacto a escala de nave que quita 3 o más de Hull, contado después de escudos, umbrales, Overkill, blindaje de capital y Ship of the Line. Solo naves. No cuentan la pérdida directa ni el Calor. Cada disparo de Rapid Fire es un impacto aparte.
+- **Elección o d8.** Con datos del blanco (Sensor Lock con éxito contra él en esta escena, o conocimiento previo que el Keeper acepte) el atacante elige. Si no, d8: 1 Primary Drive, 2 FTL Drive, 3 Sensor Array, 4 Comms Array, 5 Life Support, 6 Weapons, 7 Cargo, 8 a elección del atacante.
+- **Integrity.** 3 intacto; 2 = −1 a las tiradas de ese sistema; 1 = −1 y Desventaja (se mantiene el −1 para que el efecto nunca baje, porque la Desventaja no se acumula); 0 = fuera de servicio. Con la regla activa el escalonado se aplica a cualquier pérdida de Integrity, también la de críticos.
+- **Efectos por sistema.**
+  - Drive: maniobras de piloto; con 1 o menos no admite Overdrive; a 0 solo Cruise y sin maniobras.
+  - Sensors: Sensor Lock; a 0 no hay fijación.
+  - Weapons: ataques; a 0 no dispara.
+  - FTL, Comms, Life Support y Cargo: recordatorios en el registro, los resuelve el Keeper. Life Support a 1: cada tripulante sin traje sellado marca 1 Stress al final de la escena; a 0, por ronda (el VTT lo anota al cerrar la ronda).
+- **Reparación.** Sin cambios.
+
+**VTT:**
+- `src/naval/systemDamage.js`: tabla, umbral, penalización escalonada, datos (`scanned`) y tirada.
+- `src/naval/actions.js`:
+  - orden del Keeper `systemDamage {on}`, desactivada por defecto en cada escena (`n.systemDamage`);
+  - `settleDamage` daña el sistema al aplicar el daño (campos `system` e `informed`);
+  - penalizaciones en piloto, Sensor Lock y disparos de tripulación y Keeper;
+  - motor fuera de servicio, Overdrive y nota de Life Support al cerrar la ronda.
+- El Sensor Lock con éxito marca `contact.scanned` (tripulación, visible en la vista pública) o `privateShip.scanned` (naves del Keeper, privado). `wreck` lo borra.
+- `encounter.js` valida y filtra los campos nuevos.
+- `screen.js`:
+  - botón «Daño de sistemas» en la ficha propia del Keeper, junto a sigilo;
+  - etiquetas de etapa en las fichas;
+  - en la ventana de daño, si el golpe quita 3+ y el blanco sobrevive: quién elige, «Datos previos» y botones de sistema.
+- La tripulación solo ve el sistema dañado de un contacto si lo eligió con datos.
+- Cargo añadido a la ficha de la nave (`starshipSheetData.js`).
+
+**Simulación:** `node scripts/naval-duels.mjs --system-damage` (añadir `--system-choose` para que ambos bandos elijan Weapons). Sin la opción, la salida es idéntica a la anterior. Con la regla, los sensores solo dan Desventaja al disparar a 0, como en el VTT. Victorias de la Corvette con la regla:
+
+| Rival | Sin regla | d8 | Eligiendo Weapons |
+| --- | --- | --- | --- |
+| Frigate | 52,34 % | 55,81 % | 65,25 % |
+| Heavy Cruiser | 21,47 % | 27,75 % | 43,05 % |
+| Dreadnought (preserved) | 11,18 % | 16,12 % | 30,64 % |
+
+La regla favorece al pequeño, porque la capital encaja más golpes de 3+. Elegir con datos pesa mucho: eso premia el Sensor Lock, que es lo buscado.
+
+**Pruebas:** nuevas pruebas en `tests/naval-encounter.test.js` y `tests/naval-sidebar.test.js` (JSDOM: ventana de daño con d8, «Datos previos» y sistema elegido; interruptor en la pestaña Avanzado de la ficha propia). Cubren:
+- desactivada no hace nada;
+- d8, el 8 y golpe pequeño;
+- elección tras Sensor Lock;
+- −1 y −1 con Desventaja en el Keeper y la tripulación;
+- armas a 0, Overdrive y motor a 0;
+- Life Support.
+
+`npm test` 802, `npm run build` y `npm run test:i18n` (1080 ES / 1019 EN, sin cruces) correctos.
+
+**Libros:**
+- Recuadro «GEAR 2, SYSTEM DAMAGE *(OPTIONAL MODULE)*» en el Corebook, capítulo 17, tras el párrafo «System damage» (p. 164). Define adopción, disparo, tabla d8, etapas, tiradas por sistema e interfaz con el Core, como exige la Sacred System Bible para módulos opcionales.
+- Rust & Steel lleva un recuadro corto en Ship Damage Resolution (p. 176). Cuenta el Hull tras Ship of the Line y aplica las etapas a [EMP] e [Ion].
+- También se actualizaron la línea de la Biblia «A noncritical hit causes no System Integrity loss…» y el glosario de Integrity.
+- En los libros, Weapons es una montura: la elige la tripulación objetivo, alcanzable por el arco. En el VTT es un único sistema.
+- Historial 12.8 en el Corebook (Appendix C) y en Rust & Steel.
+- El Corebook pasa a 209 páginas y 138 tablas. Rust & Steel se queda en 304.
+- Los controles no dan errores y el texto solo cambia donde se quería.
+- Paquete `VeilFarers_12.8_Handover_SystemDamage.zip`, sucesor de `…_MR.zip`, con MANIFEST, VALIDATION, DEPLOY_SUMMARY, HANDOVER y SHA256SUMS actualizados.
+- Las copias `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` llevan el mismo texto de regla, sin historial.
+
+**Pendiente:**
+- Conflicto previo: el Corebook dice «Sensor damage imposes Disadvantage on Gunner attacks», mientras que el VTT solo la aplica a 0. No se ha tocado.
+- FTL, Comms, Cargo y Life Support a 1 quedan como recordatorio, sin automatizar.
+- No se ha revisado en un navegador real la ventana de daño con los siete botones de sistema; solo con JSDOM.
+
 ## Blindaje de capitales · ensayo conceptual del 13 de diciembre de 2026
 
 [Comparación de las tres reglas](System/Blindaje_capital.csv). La alternativa más reciente del usuario es restar 1 a la pérdida de Hull por impacto de arma recibido por una capital. Este ensayo precede a la adopción de −1 de Hull por impacto, detallada en la sección siguiente.

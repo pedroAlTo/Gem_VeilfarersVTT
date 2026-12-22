@@ -3488,6 +3488,8 @@ The Keeper assigns one of six Difficulty Classes. Use only these values. Fiction
 
 Choose the rung that best represents the fiction. Do not round an imagined hidden number; decide whether the task is Routine, Easy, Challenging, Difficult, Extreme, or Nearly Impossible. If circumstances change enough to matter, move by one rung or apply Advantage or Disadvantage. A task with no meaningful uncertainty or consequence does not require a roll.
 
+**Tier DC.** When a Roll overcomes something that has a Tier and works against you, such as a lock, a security system, a network, a drone, an AI, a vehicle, a ship, or a location with a printed Tier, its Tier sets the rung: **Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30**. Use the item's Technology Tier, the Ship Tier, or the location's printed Tier. If nothing prints a Tier, the Keeper fixes one before the Roll; a vehicle without one is Tier 1. Circumstances adjust it as above, by one rung or with Advantage or Disadvantage (tools, time, access codes, an alarm). The Tier DC never applies against creatures or characters, which keep Evasion and their own Traits; never to using, repairing, or modifying your own equipment, which keeps its printed DCs; and never replaces a Power's printed Spellcast DC unless the Power says so.
+
 ## HOPE
 
 Hope is the player's currency. It represents the character's inner reserve, the flicker of conviction, the moment of clarity, the small private store of *yes, I can do this* that experienced characters draw on when the situation demands more than ordinary effort.
@@ -6634,7 +6636,7 @@ Choosing whether to fly or stay grounded is always a tactical decision.
 
 Common drones are sold with hard locks against lethal weapon integration. These locks are legal, technical, and practical: firmware refuses lethal mounts, power draw is capped, targeting software blocks lethal profiles, and commercial frames report illegal changes when scanned.
 
-A character may attempt to bypass these locks with tools, downtime, and a **Knowledge (Tech) Roll at DC 15**.
+A character may attempt to bypass these locks with tools, downtime, and a **Knowledge (Tech) Roll** against the drone's **Tier DC** (DC 15 for a Tier 2 Common Drone).
 
 On a success, the drone can accept one illegal lethal weapon integration. The module must still be acquired, installed, powered, and hidden.
 
@@ -7469,7 +7471,7 @@ Five bands, all in kilometers:
 
 - **Standard (5 to 50 km).** Mid-range. There is no hidden penalty within the band; the weapon entry and adopted hazards state every modifier.
 
-- **Long (50 to 500 km).** A weapon may fire only if its printed range is Long or Extreme, or it has [Long-Range]. Sensor Lock is Knowledge, DC 20, and follows the complete break procedure below.
+- **Long (50 to 500 km).** A weapon may fire only if its printed range is Long or Extreme, or it has [Long-Range]. A Sensor Lock follows the complete break procedure below.
 
 - **Extreme (500 to 5,000 km).** A weapon may fire only if its printed range is Extreme or [Long-Range] permits it. The target must carry a pending Sensor Lock, and only Guided or explicitly sensor-guided weapons can exploit that Lock. [Long-Range] attacks at Extreme have Disadvantage. Beyond 5,000 km no combat attack is possible.
 
@@ -7495,9 +7497,9 @@ The Pilot declares intent, fixes the targeted movement-facing arc, and fixes a m
 
 Assign one arc to each mount at installation. Unless specified, assign mounts in order: Turret, Fore, Fore, Port, Starboard, Aft, then repeat. Count mounts, not the Hardpoints they cost. Spinal and Fixed-Forward always use Fore. Only ready mounts covering the target may fire. Guided, Sensor Lock and Flanking do not bypass the firing arc. A Heavy Cruiser with four default mounts can bring three to bear ahead, two to port and only its turret to starboard or astern.
 
-**Firing at smaller ships.** Compare the firing hull's Tier to the target hull's Tier. If the target is one Tier lower, subtract 2 from the attack Roll. If the target is two or more Tiers lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. The weapon family, miniature size and Mount Rating do not set Tier. This rule applies only between ships.
+**Firing at smaller ships.** Compare the firing hull's Mount Rating to the target hull's Mount Rating: Small Craft ×1, Standard Vessel ×2, Capital Vessel ×3. If the target's MR is one step lower, subtract 2 from the attack Roll. If it is two steps lower, subtract 2 and attack with Disadvantage. Otherwise apply neither penalty. Advantage cancels Disadvantage normally and leaves the -2 in place. Apply the size modifier only once, including for [Capital]. Each hull uses its own MR. Tier, the weapon family and miniature size do not set the comparison. This rule applies only between ships.
 
-A Tier 4 cruiser attacks a Tier 3 frigate at -2 and a Tier 2 corvette at -2 with Disadvantage. Its Tier 1 interceptors take neither penalty against the corvette. Each ship uses its own Tier. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
+A Tier 4 cruiser (MR ×3) attacks a Tier 3 frigate or a Tier 2 corvette (both MR ×2) at -2, and a Tier 1 interceptor (MR ×1) at -2 with Disadvantage. The corvette attacks that interceptor at -2. Interceptors take neither penalty against the corvette. Apply MR and Overkill before capital armor. Against personnel, use the separate personal-scale procedure.
 
 The Gunner chooses a weapon (each has a damage expression, range band, and tags), rolls **Finesse or a Knowledge Duality Roll** plus any Aim, Sensor Lock, or Captain bonus, and compares to the target's Ship Evasion. Roll the weapon's complete printed damage expression, including its flat modifier, then multiply that total by the firing ship's **Mount Rating (MR)**. Mount Rating is determined by hull scale and is not character Proficiency. Never apply personal weapon Proficiency to a naval weapon unless a specific character Feature explicitly says otherwise. Damage then hits the **targeted arc's Armor Slots first, then Hull**.
 
@@ -7523,7 +7525,7 @@ A **Critical Hit** uses the same split as personal combat. When a **PC** fires t
 
 ## SENSOR LOCK
 
-Sensor Lock is the ordinary Action of the Sensors station, taken by a Sensor Officer or by a Gunner doubling on sensors. It costs no Stress or path resource and requires a working Sensor Array. Spend your Spotlight and name one eligible target in sensor range. **Sensor Lock can target only a vehicle, starship, or other target using vehicle- or starship-scale statistics. Creatures, characters, and other personal-scale targets cannot carry a Sensor Lock.** Make an unmodified **Knowledge Duality Roll** against its current band: **Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25**. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
+Sensor Lock is the ordinary Action of the Sensors station, taken by a Sensor Officer or by a Gunner doubling on sensors. It costs no Stress or path resource and requires a working Sensor Array. Spend your Spotlight and name one eligible target in sensor range. **Sensor Lock can target only a vehicle, starship, or other target using vehicle- or starship-scale statistics. Creatures, characters, and other personal-scale targets cannot carry a Sensor Lock.** Make an unmodified **Knowledge Duality Roll** against the target's **Tier DC** (Chapter 9): **Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30** (Easy to Nearly Impossible on the Difficulty Class table). A vehicle without a printed Tier uses Tier 1. Range only decides whether the target is in sensor range. Only Guided or explicitly sensor-guided weapons can exploit an Extreme Lock.
 
 **Success.** The target carries a Sensor Lock. The next Gunner attack against it made from the locking ship gains Advantage; the Lock is then spent. This is the Sensor Lock bonus listed under Attacks and the ship-scale counterpart of personal Aim.
 
@@ -7550,6 +7552,46 @@ The Engineer manages the trade-offs.
 **Hull 1 to 2, Critically Damaged.** Venting and leaking; all ship-station Rolls have Disadvantage, and repairs may restore Systems but not Hull during combat. **Hull 0, Dying.** Emergency reserves only. The crew chooses one final ship Action before the next enemy Spotlight: Fight On, Abandon Ship, or Survive Scarred as defined in Rust & Steel. If another hit would remove Hull, resolve that chosen option immediately. Abandon Ship starts a visible four-segment Escape clock; each crew Spotlight spent reaching pods, sealing a suit, or transferring to another vessel marks 1 segment, and the ship breaks apart when it fills. Characters still aboard then take 6d10 Energy damage and use normal personal Dying, Final, stabilization, and voluntary Death Move rules. No crew member dies by narration alone.
 
 **System damage** comes from a ship-scale Critical Success, which costs 1 Integrity from one system established as exposed by that attack; Heat overflow, which costs every system 1 Integrity; or a specific weapon effect. A system at 0 is offline. The Engineer spends a full Action and makes a **Knowledge (Tech) Roll, DC 15**: Critical Success restores full Integrity; any other success restores 1; Failure with Hope leaves it offline; Failure with Fear leaves it offline and the Engineer marks 1 Stress.
+
+> **GEAR 2, SYSTEM DAMAGE** *(OPTIONAL MODULE)*
+
+Heavy hits tear into a ship's working parts. The Keeper adopts this module for a ship scene before that scene begins and tells the players; it cannot be switched on or off during the scene. It applies to starships only, never to vehicles, creatures, or personal scale.
+
+**Trigger.** One hit that removes **3 or more Hull** from a ship that still has Hull afterward also costs one System **1 Integrity**. Count the Hull actually lost after Armor Slots, thresholds, Overkill, capital armor, and any printed reduction. Direct Hull loss and Heat overflow never trigger it. Each attack of a [Rapid Fire] weapon is a separate hit.
+
+**Which System.** If the attacking crew has **data** on the target, the attacker names the System. Data means a Sensor Lock established on that target at any point in this scene, or prior knowledge the Keeper accepts (schematics, a sister ship of the same class, an informant). Otherwise roll 1d8:
+
+| d8 | SYSTEM |
+| --- | --- |
+| 1 | Primary Drive |
+| 2 | FTL Drive |
+| 3 | Sensor Array |
+| 4 | Comms Array |
+| 5 | Life Support |
+| 6 | Weapons (the target crew names one mount reachable through the struck arc) |
+| 7 | Cargo |
+| 8 | Attacker's choice |
+
+**Damaged is not disabled.** A System at 3 is intact. While this module is adopted, every System uses these stages, whatever removed the Integrity (this module, a declared Critical, Heat overflow, Overclock, or a printed effect):
+
+| INTEGRITY | EFFECT ON THAT SYSTEM'S ROLLS |
+| --- | --- |
+| 3 | None |
+| 2 | -1 |
+| 1 | -1 and Disadvantage |
+| 0 | Offline until repaired |
+
+**What each System's Rolls are.** The stage applies even to Rolls the Core otherwise leaves unmodified, such as Sensor Lock.
+
+- **Primary Drive:** Pilot maneuver Rolls. At 1 or less the ship cannot announce Overdrive. At 0 it runs in Cruise only and the Pilot cannot maneuver.
+- **FTL Drive:** Pre-Jump Calculation and Jump Initiation. At 0 the ship cannot jump.
+- **Sensor Array:** Sensor Lock and Active Scan. At 0 the ship cannot lock.
+- **Comms Array:** Rolls to communicate beyond the ship. At 0 it cannot transmit.
+- **Life Support:** no Roll. At 1, each crew member without a sealed suit marks 1 Stress at the end of the scene. At 0, they mark it at the end of each round.
+- **Weapons:** attack Rolls with the damaged mount. At 0 that mount cannot fire.
+- **Cargo:** no Roll. Each loss puts one cargo item at risk, chosen by the Keeper. At 0, one item is lost.
+
+**Interface with the Core engine.** This module adds Integrity loss; it replaces nothing. A Critical Success that removes 3 or more Hull costs its declared System 1 Integrity and also triggers this module, so a ship can lose Integrity in two Systems, or 2 in one, from one hit. Disadvantage from a stage does not stack with other Disadvantage, such as a Critically Damaged hull. Repair uses the normal Engineer procedure above.
 
 ## BOARDING
 
@@ -8070,7 +8112,7 @@ Sleeping characters normally use Effort Features and Resolve Moves. The Sleeping
 
 **Drone Whisper** *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope and make a Knowledge Spellcast Roll (DC 10 for civilian units, DC 15 for military units, or DC 20 for advanced AIs). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
+Spend 1 Hope and make a Knowledge Spellcast Roll against the unit's Tier DC (DC 10 for a Tier 1 unit, DC 15 for a Tier 2 unit). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
 
 On Success with Hope, the duration extends to 4 hours and the unit may immediately take one extra ordinary Action from its own stat block. It gains no new capability and cannot override a conscious Synthetic or player-controlled unit.
 
@@ -8088,7 +8130,7 @@ On a failure, the protection fails and leaves a detectable signature. An Inspect
 
 **System Jackknife** *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll (DC 10/15/20 -Simple/Complex/Military). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
+Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll against the system's Tier DC (Tier 1 DC 10 to Tier 5 DC 30). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
 
 ### LEVEL 2: TIER 1
 
@@ -9481,7 +9523,7 @@ When all your HP are marked, you are **Dying**. You cannot take Actions or Maneu
 
 - **Concentration.** Maintain one effect at a time. It ends if you mark Stress, become Incapacitated, Dying or Final, or end it freely on your Spotlight. Its printed duration still applies.
 
-- **Difficulty Class (DC).** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30.
+- **Difficulty Class (DC).** Routine 5, Easy 10, Challenging 15, Difficult 20, Extreme 25, Nearly Impossible 30. Against something with a Tier, the Tier DC: 5 + 5 × Tier.
 
 When the Quick Start adventure is done and the crew wants more, more powers, more ancestries, more depth, the rest of this book is waiting. Welcome to the Pearl Era.
 
@@ -9568,7 +9610,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Desperation** *(mechanic)*. A phased boss entering its final phase gives the Keeper 3 Fear instead of 2, subject to the hard maximum of 12. **Find it in:** Chapter 9.
 
-**Difficulty Class (DC)** *(mechanic)*. The target number a roll must meet or beat to succeed. **Find it in:** Chapter 9.
+**Difficulty Class (DC)** *(mechanic)*. The target number a roll must meet or beat to succeed. Against something with a Tier, use its Tier DC (Tier 1 DC 10 to Tier 5 DC 30). **Find it in:** Chapter 9.
 
 **Diplomat** *(class)*. The social-mechanical class, expert in negotiation, influence, and **Social** Domain Powers. **Find it in:** Chapter 7.
 
@@ -9670,7 +9712,7 @@ This appendix is both glossary and index. Each entry gives a working definition 
 
 **Instinct** *(trait)*. One of the six core traits, perception, intuition, environmental reading. **Find it in:** Chapter 9.
 
-**Integrity** *(starship)*. A system's durability track. Ship-scale Criticals, Heat overflow, and specific effects can reduce it; at 0 the system is offline. An Engineer restores it with a Knowledge Roll against DC 15 as a full action. **Find it in:** Chapter 17.
+**Integrity** *(starship)*. A system's durability track. Ship-scale Criticals, Heat overflow, and specific effects can reduce it; at 0 the system is offline. The optional System Damage module adds a loss on heavy hits and stages at 2 and 1. An Engineer restores it with a Knowledge Roll against DC 15 as a full action. **Find it in:** Chapter 17.
 
 **Irrepressible Curiosity** *(ancestry mechanic)*. Once per session, when discoverable hidden information exists, the Keeper points out a lead; the player freely chooses whether to pursue it, pays no refusal cost, and gains 1 path resource only after uncovering the truth. **Find it in:** Chapter 3.
 
@@ -10110,7 +10152,7 @@ A specific feature may override a general rule only when it states the exception
 | **Total** | Add both d12 results, one relevant Trait, and any explicit modifiers. Compare the final total with the DC. |
 | **Traits** | The only Traits are Agility, Strength, Finesse, Knowledge, Instinct, and Presence. Pilot/Navigate, Tech, and Medicine are Subtraits of Finesse or Knowledge, never separate Traits or skills. |
 | **DC timing** | Fix the DC before the dice come to rest. It may be hidden, never changed after seeing the roll. |
-| **DC ladder** | Use 5 Routine, 10 Easy, 15 Challenging, 20 Difficult, 25 Extreme, or 30 Nearly Impossible. An opposed roll or a rule explicitly identified as a formula exception, such as Sleeping Mystic Uncanny Power, may depart from the fixed ladder. Nothing else may. |
+| **DC ladder** | Use 5 Routine, 10 Easy, 15 Challenging, 20 Difficult, 25 Extreme, or 30 Nearly Impossible. An opposed roll or a rule explicitly identified as a formula exception, such as Sleeping Mystic Uncanny Power, may depart from the fixed ladder. Nothing else may. **Tier DC:** a Roll that overcomes something with a Tier (item, system, vehicle, ship, or location) uses Tier 1 DC 10 to Tier 5 DC 30, never against creatures or characters, never for one's own equipment, and never in place of a Power's printed DC. |
 | **Success** | Final total equal to or above the DC. |
 | **Failure** | Final total below the DC. |
 | **Dominance** | The higher individual d12 determines Hope or Fear. Modifiers and Resolve never change dominance. |
@@ -10260,7 +10302,7 @@ Ship scale has Hull, Armor Slots in Fore/Aft/Port/Starboard arcs, Heat, Ship Eva
 
 **Ship states.** An **Exposed arc** gives Advantage only to attacks that target that named arc; it does not stack and ends at the start of the affected ship's next Pilot Spotlight. A **Visible ship** grants +2 on attacks against it; Visible does not stack and ends when its rule states. Neither state changes damage.
 
-Before every ship attack Roll, name the targeted arc and at most one target System. The target crew confirms that System is reachable through the arc or names one reachable alternative before dice are rolled. If a ship-scale Critical Success causes Hull loss, that declared System loses 1 Integrity once. If no System was declared, no System Integrity is lost. A noncritical hit causes no System Integrity loss unless its printed weapon property says so.
+Before every ship attack Roll, name the targeted arc and at most one target System. The target crew confirms that System is reachable through the arc or names one reachable alternative before dice are rolled. If a ship-scale Critical Success causes Hull loss, that declared System loses 1 Integrity once. If no System was declared, no System Integrity is lost. A noncritical hit causes no System Integrity loss unless its printed weapon property says so or the table adopted the optional System Damage module (Chapter 17).
 
 | TIER | CANONICAL SCALE | HULL RANGE | BASE EVASION | MR |
 | --- | --- | ---: | ---: | ---: |
@@ -10280,7 +10322,7 @@ Roll the complete printed weapon damage expression once, including its printed f
 
 **Ship Heat.** Reaching the Heat Cap has no penalty. When an increase first takes Heat above the Cap, every system loses 1 Integrity, the Pilot makes an Instinct Roll, DC 15, or the Primary Drive loses 1 additional Integrity, and the ship is Visible for one round. Do not retrigger while it remains above the Cap; Heat must fall to the Cap or lower first. The crew does not become Overwhelmed from ship Heat. **Criminal Heat** defaults to one crew-wide 0-10 score; Rust & Steel Chapter 2.3 is its sole procedure. Its Individual and Factional Heat modules may replace that one score only when explicitly adopted before the campaign, never alongside it or each other. Keeper’s Companion expands how to present and manage the adopted procedure; it does not create another Heat track, trigger table, or reduction procedure. Ship Heat and criminal Heat never convert into one another.
 
-**Sensor Lock.** Spend the Sensor station's Spotlight and roll Knowledge: Adjacent DC 5, Engagement DC 10, Standard DC 15, Long DC 20, Extreme DC 25. **Eligible targets are limited to vehicle- or starship-scale stat blocks. Personal-scale creatures and characters cannot carry a Sensor Lock.** It costs no path resource or Stress and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock. Evasive Pattern, Disengage, or opening range breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also ends if the locking Sensor Array goes offline. At Extreme, only Guided or explicitly sensor-guided weapons can exploit it.
+**Sensor Lock.** Spend the Sensor station's Spotlight and roll Knowledge against the target's Tier: Tier 1 DC 10, Tier 2 DC 15, Tier 3 DC 20, Tier 4 DC 25, Tier 5 DC 30; a vehicle without a printed Tier uses Tier 1, and range only decides sensor range. **Eligible targets are limited to vehicle- or starship-scale stat blocks. Personal-scale creatures and characters cannot carry a Sensor Lock.** It costs no path resource or Stress and requires a working Sensor Array. Success places one pending Lock on the target; the next Gunner attack made from the locking ship has Advantage, then spends it. A target carries at most one Lock. Evasive Pattern, Disengage, or opening range breaks it automatically at Long/Extreme, requires Pilot Instinct Roll, DC 15 at Standard, and cannot break it at Engagement/Adjacent. It also ends if the locking Sensor Array goes offline. At Extreme, only Guided or explicitly sensor-guided weapons can exploit it.
 
 **Core naval tags.** Guided permits one missed-attack reroll per mounted weapon per scene and never creates a Lock. Anti-Fighter adds +1 to the attack and +1d6 before Mount Rating against Tier 1 craft and missiles. Plasma suppresses the targeted arc's next end-of-round regeneration after a hit removes a Slot or Hull; it does not stack. Disruptor applies double efficiency against Slots, then only half of remaining unmodified damage to Hull under the exact Chapter 17 formula. Shield-Piercing permits at most half of the arc's current Slots, rounded down, to absorb the hit. Heavy fires at most once per round. Fixed-Forward targets only through the Fore arc. Veil-Aligned permits damage during Veil transit and grants no penetration, damage, or Void type. Identical naval tag names must have identical effects across books; Rust & Steel is the expanded registry.
 

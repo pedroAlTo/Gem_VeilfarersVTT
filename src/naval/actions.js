@@ -1,5 +1,5 @@
 import { beginStation, canUseReading, crewSupport, gunneryCheck, spendDiscipline, weaponEffects } from './crewPowers.js';
-import { mountArc } from './mountRules.js';
+import { mountArc, lockDC, crewTier, contactTier } from './mountRules.js';
 import { navalType, recoverArcs } from './hull.js';
 import { FAUNA, isFauna, livingFauna, exposedCore, tentacleRange, clearFauna } from './fauna.js';
 import { faunaPower, hurtFauna, faunaRound } from './faunaCombat.js';
@@ -11,12 +11,13 @@ import { rollCalc } from '../logCalc.js';
 import { rollVeilfarersCheck } from '../rulesEngine.js';
 import { validFaces } from '../tableDice.js';
 import { queueHit, finishHit, logNavalDamage } from './damage.js';
-import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, sensorDC, shipWeapons } from './encounter.js';
+import { ARCS, ROLES, GUNNERS, DRIVES, MOVES, SIZES, WEAPONS, weaponFx, undetected, crewEligible, crewMember, crewEvasion, contactWeapon, applyImpact, createFighterContact, createShipContact, createPropContact, freeBearing, SHIP_SIDES, PROPS, PROP_LOOKS, isWreck, isProp, validSize, validLook, roundScale, materializeScenery, maneuverDC, shipWeapons } from './encounter.js';
 import { disadvantageWhy, arcFacing, bandBetween, freezePositions, rescaleScene, shotRange } from './formation.js';
 import { sceneScale, validSceneScale } from './pose.js';
 import { weaponById, shipById, SHIP_MODELS, MOUNT_ARCS } from './shipCatalog.js';
 import { layoutEncounter } from './layout.js';
 import { roundKeyOf } from '../roundTracker.js';
+import { systemRule, ensureSystems, systemPenalty, systemOffline, penaltyNote, hasData, recordScan, damageSystem, SYSTEM_DIE, SYSTEM_DAMAGE_LOSS } from './systemDamage.js';
 
 // Engineer operations of the Corebook (Shields and Heat, System damage).
 export const ENGINEER_OPS = { reinforce: 'Reforzar arco', reroute: 'Redirigir escudos', boost: 'Refuerzo de emergencia', cool: 'Enfriar sistemas', compensate: 'Compensar', vent: 'Ventilar', repair: 'Reparar sistema' };
@@ -40,6 +41,11 @@ function recover(ship) {
 function announceDrive(n, ship, mode) {
   demand(has(DRIVES, mode), 'Modo de motor inválido.');
   demand(n.drive !== mode, 'Ese motor ya está activo.');
+  // Optional System Damage: a damaged Primary Drive cannot take Overdrive; offline, only Cruise.
+  if (systemRule(n)) {
+    demand(mode === 'Cruise' || !systemOffline(ship, 'Primary Drive'), 'Primary Drive fuera de servicio: solo Cruise.');
+    demand(mode !== 'Overdrive' || (ship.systems?.['Primary Drive'] ?? 3) >= 2, 'Primary Drive dañado: no admite Overdrive.');
+  }
   n.drive = mode;
   heat(ship, DRIVES[mode].heat);
   return 'Motor ' + mode + (DRIVES[mode].heat ? ' · +' + DRIVES[mode].heat + ' Calor' : '');
@@ -69,9 +75,11 @@ function pilotTurn({ n, ship, contact, action, check, actor }) {
   if (action.move === 'broadside') demand(['port','starboard'].includes(action.arc), 'La andanada requiere Babor o Estribor.');
   const dc = maneuverDC(n, action.move, action.underFire);
   if (action.useReading) demand(activeShip(contact) && canUseReading(n, actor.id, contact.id), 'La lectura ya no se aplica a este objetivo.');
-  const result = check('instinct', dc, driveBonus(n), action.useReading === true);
+  demand(!systemRule(n) || !systemOffline(ship, 'Primary Drive'), 'Primary Drive fuera de servicio: no hay maniobras.');
+  const strain = systemPenalty(n, ship, 'Primary Drive');
+  const result = check('instinct', dc, driveBonus(n) + strain.mod, action.useReading === true, false, strain.disadvantage);
   n.pilotEffect = n.pilotEffect.aim ? { aim: true } : {}; // critical aim lasts until the next shot
-  let message = move.name + (action.useReading ? ' · Read the Enemy' : '');
+  let message = move.name + (action.useReading ? ' · Read the Enemy' : '') + penaltyNote(n, ship, 'Primary Drive');
   if (result.isCritical || result.total >= dc) {
     // Free flight: anyone aboard moves the ship. The maneuver gives only its tactical effect.
     n.heading = action.arc;
@@ -163,21 +171,24 @@ function sensorLock({ n, ship, contact, action, check }) {
   demand((keeperShot ? source.privateShip : ship).systems['Sensor Array'] > 0, 'El Sensor Array está fuera de servicio.');
   const band = bandBetween(n, keeperShot ? contact.id : 'own', target === n ? 'own' : target.id);
   demand(band, 'Fuera de alcance de los sensores.');
-  const dc = sensorDC(band);
-  // Knowledge without modifiers. A ship has no personal path payout.
+  const dc = lockDC(target === n ? crewTier(ship) : contactTier(target));
+  // Knowledge without personal modifiers; a strained Sensor Array (optional rule) still weighs on it.
+  const sensors = keeperShot ? source.privateShip : ship, strain = systemPenalty(n, sensors, 'Sensor Array');
   const result = keeperShot ? rollVeilfarersCheck({
-    actorName: contact.name, traitName: 'Knowledge', dc,
+    actorName: contact.name, traitName: 'Knowledge', dc, traitMod: strain.mod, hasDisadvantage: strain.disadvantage,
     ...(validFaces(action.faces, 2, 12) ? { forcedHope: action.faces[0], forcedFear: action.faces[1] } : {})
-  }) : check('knowledge', dc, 0);
+  }) : check('knowledge', dc, strain.mod, false, false, strain.disadvantage);
   if (keeperShot) result.pathPayout = '';
   const success = result.isCritical || result.total >= dc;
   if (success) {
     if (target !== n) target.locked = !keeperShot;
     if (keeperShot) target.lockedBy = source.id;
     else delete target.lockedBy;
+    // A lock reads the target's layout: data for the optional System Damage for the rest of the scene.
+    recordScan(n, keeperShot ? source.id : 'own', target === n ? 'own' : target.id);
   }
   const name = target === n ? ship.name : target.name;
-  return { result, message: name + (success ? ' · Sensor Lock' : ' · sin fijación') };
+  return { result, message: name + (success ? ' · Sensor Lock' : ' · sin fijación') + penaltyNote(n, sensors, 'Sensor Array') };
 }
 
 function crewTurn(ctx) {
@@ -212,9 +223,10 @@ function fireTurn(ctx) {
   if (pierceRegen) delete thread.next;
   const edge = shotEdge(action.edge);
   const shot = gunneryCheck(ctx.actor, action, n, contact);
-  const result = check(shot.trait, target.evasion, (n.pilotEffect.attack || 0) + range.modifier,
+  const strain = systemPenalty(n, ship, 'Weapons');
+  const result = check(shot.trait, target.evasion, (n.pilotEffect.attack || 0) + range.modifier + strain.mod,
     range.locked || n.pilotEffect.aim || flank || action.useReading === true || edge === 'advantage',
-    true, range.disadvantage || edge === 'disadvantage', shot.exp);
+    true, range.disadvantage || edge === 'disadvantage' || strain.disadvantage, shot.exp);
   const hit = result.isCritical || result.total >= target.evasion;
   contact.locked = false; delete n.pilotEffect.aim;
   if (flank) { delete n.pilotEffect.flankArc; delete n.pilotEffect.flankId; }
@@ -222,7 +234,7 @@ function fireTurn(ctx) {
   const repeat = n.repeatMount === weapon.index && !/\bHeavy\b/i.test(weapon.tags);
   if(repeat)delete n.repeatMount;
   const why = (range.disadvantage || edge === 'disadvantage') && disadvantageWhy(range, edge);
-  const message = weapon.name + ' · ' + shot.label + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name) + (why ? ' · Desventaja: ' + why : '');
+  const message = weapon.name + ' · ' + shot.label + (hit ? ' · impacto en ' + (isFauna(contact)?'':ARCS[arc]+' de ') + contact.name + ' · el Keeper resuelve el daño' : ' · fallo contra ' + contact.name) + (why ? ' · Desventaja: ' + why : '') + penaltyNote(n, ship, 'Weapons');
   // Every shot is seen on the table, hit or miss, drawn as its kind of weapon.
   n.impact = { revision: n.revision + 1, source: 'own', target: contact.id, arc, fx: weaponFx(weapon), ...(hit ? {} : { hit: false }) };
   if (hit) {
@@ -443,7 +455,18 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   }
   if (action.order === 'faunaPower') return faunaPower({store,n,ship,contact,action,randomDie});
   if (action.order === 'edit') return editShip({ n, ship, contact, action });
-  if (action.order === 'applyDamage' || action.order === 'cancelDamage') return settleDamage({ n, ship, action });
+  if (action.order === 'applyDamage' || action.order === 'cancelDamage') return settleDamage({ n, ship, action, randomDie });
+  // Optional rule «System Damage», per scene. Turning it on gives every ship its seven Systems.
+  if (action.order === 'systemDamage') {
+    demand(typeof action.on === 'boolean', 'Valor inválido.');
+    demand(systemRule(n) !== action.on, action.on ? 'La regla ya está activa.' : 'La regla ya está desactivada.');
+    if (action.on) {
+      n.systemDamage = true;
+      ensureSystems(ship);
+      for (const c of [...n.contacts, ...(n.reserve || [])]) if (c.privateShip) ensureSystems(c.privateShip);
+    } else delete n.systemDamage;
+    return { message: 'Daño de sistemas (regla opcional) · ' + (action.on ? 'activado' : 'desactivado') };
+  }
   // The Keeper acts with an enemy ship whenever the fiction calls for it, as with adversary tokens.
   const creature=action.order==='faunaFire';
   demand(creature ? livingFauna(contact)&&!contact.hidden&&FAUNA[contact.kind].attack
@@ -459,10 +482,12 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
     demand(has(MOVES, action.move), 'Maniobra inválida.');
     // The Keeper flies the miniature by hand; the roll only says whether the maneuver comes off.
     const dc = maneuverDC(n, action.move);
-    const result = rollAdversaryCheck({ actorName: contact.name, traitName: MOVES[action.move].name, dc, modifier: 1, ...keeperDice(action.faces) });
+    demand(!systemRule(n) || !systemOffline(enemy, 'Primary Drive'), 'Primary Drive fuera de servicio: no hay maniobras.');
+    const strain = systemPenalty(n, enemy, 'Primary Drive');
+    const result = rollAdversaryCheck({ actorName: contact.name, traitName: MOVES[action.move].name, dc, modifier: 1 + strain.mod, hasDisadvantage: strain.disadvantage, ...keeperDice(action.faces) });
     const success = result.isCritical || result.total >= dc;
     const escape = success ? evadeLock(n, contact, action.move) : '';
-    return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + escape };
+    return { result, message: contact.name + ' · ' + MOVES[action.move].name + (success ? ' · éxito' : ' · fallo') + escape + penaltyNote(n, enemy, 'Primary Drive') };
   }
   const species=FAUNA[contact.kind];
   if(creature){
@@ -485,13 +510,15 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
   else demand(!range.why, range.why === 'Fuera de alcance' ? 'Montura fuera de alcance.' : range.why);
   const arc = arcFacing(n, targetId, contact.id);
   const defense = other ? defenseOf(other).evasion : crewEvasion(ship,n,store.state.tokens);
-  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:range.modifier)+(!other && ship.visible ? 2 : 0),
+  if (!creature) demand(!systemRule(n) || !systemOffline(enemy, 'Weapons'), 'El sistema de armas está fuera de servicio.');
+  const strain = creature ? { mod: 0, disadvantage: false } : systemPenalty(n, enemy, 'Weapons');
+  const result = rollAdversaryCheck({ actorName: contact.name, traitName: weapon.name, dc: defense, modifier: (creature?species.attack:range.modifier)+(!other && ship.visible ? 2 : 0)+strain.mod,
     hasAdvantage: range?.locked || (!other && n.thread?.id !== contact.id && n.pilotEffect.exposed === arc) || edge === 'advantage',
-    hasDisadvantage: range?.disadvantage || edge === 'disadvantage', ...keeperDice(action.faces) });
+    hasDisadvantage: range?.disadvantage || edge === 'disadvantage' || strain.disadvantage, ...keeperDice(action.faces) });
   if (range?.locked) delete (other || n).lockedBy;
   if(!creature)enemy.firedThisRound = true;
   const fx = creature ? (species.type==='void'?'plasma':'kinetic') : weaponFx(weaponById(action.weapon) || weapon);
-  const why = (range?.disadvantage || edge === 'disadvantage') ? ' · Desventaja: ' + disadvantageWhy(range, edge) : '';
+  const why = ((range?.disadvantage || edge === 'disadvantage') ? ' · Desventaja: ' + disadvantageWhy(range, edge) : '') + (creature ? '' : penaltyNote(n, enemy, 'Weapons'));
   const against = other ? ' → ' + other.name : '';
   if (!result.isCritical && result.total < defense) {
     n.impact = { revision: n.revision + 1, source: contact.id, target: targetId, arc, fx, hit: false };
@@ -504,7 +531,7 @@ function keeperTurn({ store, n, ship, contact, action, randomDie }) {
 }
 
 // The Keeper's damage window: apply (with an adjusted amount or arc) or cancel a pending hit.
-function settleDamage({ n, ship, action }) {
+function settleDamage({ n, ship, action, randomDie = die }) {
   const entry = (n.pending || []).find(p => p.id === action.pendingId);
   demand(entry && !entry.dice, 'Ese daño ya se resolvió o faltan los dados.');
   n.pending = n.pending.filter(p => p !== entry);
@@ -529,12 +556,22 @@ function settleDamage({ n, ship, action }) {
   if (entry.weaken) decision.details += ' · Fire Discipline −2 Slots';
   const bonusNote = hit.discipline ? ' · Fire Discipline +' + entry.fireBonus + ' ×' + entry.fireMR + ' = +' + hit.discipline : '';
   if (entry.breach) decision.details += ' · Breach and Board';
-  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}${hit.armor?' · Blindaje −1':''}${hit.line?' · Ship of the Line −1':''}`;
+  // Optional System Damage: a single hit of 3+ Hull costs one System 1 Integrity. With data on the
+  // target the attacker names it (the Keeper sends the choice); without, 1d8 (8: the attacker's choice).
+  demand(action.system === undefined || SYSTEM_DIE.includes(action.system), 'Sistema inválido.');
+  demand(action.informed === undefined || typeof action.informed === 'boolean', 'Valor inválido.');
+  const heavy = systemRule(n) && target.hull > 0 && before - target.hull >= SYSTEM_DAMAGE_LOSS;
+  const informed = heavy && (hasData(n, entry.source, entry.target) || action.informed === true);
+  const struck = heavy ? damageSystem(target, { informed, choice: action.system, randomDie }) : null;
+  const systemNote = struck ? ` · Sistema: ${struck.note}${struck.key === 'Cargo' ? ' · el Keeper decide qué carga corre peligro' : ''}` : '';
+  const detail = `${ARCS[arc]} · ${hit.absorbed} absorbidos · −${before - target.hull} Casco · ${hit.toHull} vs ${hit.effectiveMajor}/${hit.effectiveSevere} · ${hit.severity}${hit.armor?' · Blindaje −1':''}${hit.line?' · Ship of the Line −1':''}${systemNote}`;
   if (own) return { ...decision, message: `Daño aplicado · ${name} · ${detail}` };
   const privateNote = `${name} · ${raw}${bonusNote} en ${detail} · Casco ${target.hull}/${target.maxHull}`;
   if (target.hull === 0) return { ...decision, message: wreck(n, contact), privateNote };
   if (hit.lost > 0) contact.visibleDamage = true;
-  return { ...decision, message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : ''), privateNote };
+  // The crew sees the System it aimed at with data; any other System stays with the Keeper.
+  const aimed = struck && informed && entry.source === 'own' ? ' · ' + struck.key + ' dañado' : '';
+  return { ...decision, message: name + ' · daño aplicado' + (hit.lost > 0 ? ' · daños visibles' : '') + aimed, privateNote };
 }
 
 // At 0 Hull an enemy explodes and leaves space debris where it was: a fixed marker that can't be
@@ -544,7 +581,7 @@ export function wreck(n, contact) {
   if (contact.model === 'fighter' && contact.size === undefined) contact.size = 0.5;
   delete contact.lockedBy;
   Object.assign(contact, { kind: 'wreck', look: validLook('wreck',contact.model) ? contact.model : 'corvette', name: 'Chatarra de ' + name, locked: false, visibleDamage: false });
-  for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected', 'side']) delete contact[key];
+  for (const key of ['privateShip', 'model', 'pilotId', 'stealth', 'detected', 'side', 'scanned']) delete contact[key];
   n.pending = (n.pending || []).filter(e => e.target !== contact.id && e.source !== contact.id);
   if (n.pilotEffect.flankId === contact.id) { delete n.pilotEffect.flankId; delete n.pilotEffect.flankArc; }
   n.explosion = { revision: n.revision + 1, id: contact.id };
@@ -701,6 +738,7 @@ export function resolveNavalAction(store, action, resolveCheck, randomDie = die)
   demand(store.sessionRole !== 'player' && !store.state.roomPaused, 'La sala está en pausa.');
   const n = materializeScenery(structuredClone(current)), ship = structuredClone(store.state.starship);
   ship.systems ||= { 'Primary Drive': 3, 'Sensor Array': 3, Weapons: 3 };
+  if (systemRule(n)) ensureSystems(ship);
   const contact = n.contacts.find(c => c.id === action.contactId);
   // Other ships can act while the physical dice settle. Only the matching outstanding
   // hit can finish, exactly once, even if the scene revision has advanced.
@@ -825,7 +863,10 @@ export function closeNavalRound(store) {
   if (driveHeat) heat(ship, driveHeat);
   n.round++; n.revision++; n.spent = {}; n.commandDice = 0; delete n.overclock; delete n.thread; delete n.cover; delete n.repeatMount;
   const faunaNote=faunaRound(store,n,ship);
-  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '')+(faunaNote?' · '+faunaNote:'');
+  // Optional System Damage: Life Support offline costs each crew member without a sealed suit 1 Stress
+  // per round (the Keeper marks it: only the table knows who is suited).
+  const air = systemRule(n) && systemOffline(ship, 'Life Support') ? ' · Life Support fuera de servicio: cada tripulante sin traje sellado marca 1 Stress' : '';
+  n.note = 'Ronda ' + n.round + ' · escudos +2 por arco' + (driveHeat ? ' · Motor ' + n.drive + ' +' + driveHeat + ' Calor' : '')+(faunaNote?' · '+faunaNote:'')+air;
   n.note=n.note.slice(0,500);
   store.update({ maps: store.state.maps.map(m => m.id === map.id ? { ...m, naval: n } : m), starship: ship });
   return true;

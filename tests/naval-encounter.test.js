@@ -5,7 +5,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { createActor } from '../src/actors.js';
-import { BANDS, WEAPONS, createEncounter, crewEvasion, inRange, publicEncounter, sensorDC, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
+import { BANDS, WEAPONS, createEncounter, crewEvasion, inRange, publicEncounter, shipWeapons, validEncounter, sideOf } from '../src/naval/encounter.js';
 import { layoutEncounter, headingYaw, boundaries } from '../src/naval/layout.js';
 import { resolveNavalAction } from '../src/naval/actions.js';
 import { nextSpotlightRound } from '../src/combatState.js';
@@ -359,7 +359,8 @@ test('Extreme requiere guía y Sensor Lock de la propia nave, con desventaja par
   assert.equal(cards()[0].needsLock,true);
   assert.throws(()=>run('fire',{station:'gunner',weapon:0,faces:[9,9]}),/Sensor Lock/);
   const lock=run('sensorLock',{station:'gunner',faces:[4,4]});
-  assert.equal(lock.dc,25);
+  // The DC is the target's Tier, not the band: the Tier 2 Skarrh is DC 15 at Extreme too.
+  assert.equal(lock.dc,15);
   assert.ok(target().locked);
   assert.deepEqual(cards().map(c=>c.ready),[true,false,true]);
   assert.throws(()=>run('fire',{station:'gunner',weapon:1}),/guiada/);
@@ -391,7 +392,7 @@ test('el Keeper mide entre sus dos naves y no usa la fijación de la tripulació
   assert.ok(card().needsLock);
   assert.throws(shoot,/Sensor Lock/);
   const lock=run('sensorLock',{targetId,faces:[5,5]});
-  assert.equal(lock.dc,25);
+  assert.equal(lock.dc,10); // Tier 1 target
   assert.equal(target().locked,false);
   assert.equal(target().lockedBy,'skarrh');
   assert.equal(publicEncounter(current()).contacts.find(c=>c.id===targetId).lockedBy,undefined);
@@ -608,7 +609,6 @@ test('Leviathan protege el exterior y tragar la nave abre el núcleo y el reloj 
 
 test('las bandas fijan la distancia y la altura solo cambia la previsualización', async () => {
   const {current} = await table();
-  assert.deepEqual(BANDS.map(sensorDC), [5,10,15,20,25]);
   const low = layoutEncounter(current(),'skarrh','aggressive',-3,true);
   const high = layoutEncounter(current(),'skarrh','aggressive',3,true);
   assert.deepEqual(low.own,high.own);
@@ -687,8 +687,8 @@ test('la ronda del ejemplo: motor que se mantiene, acciones sin bloqueo, arco au
   run('cool',{station:'engineer'}); assert.equal(store.state.starship.heat,0);
   const sensor=store.state.tokens.find(t=>t.id===current().crew.sensors);
   store.updateToken(sensor.id,{pendingCheckBonus:7,pendingAdvantage:true});
-  const lock=run('act',{station:'sensors',faces:[8,6]});
-  assert.equal(lock.total,14); assert.equal(current().contacts[0].locked,true);
+  const lock=run('act',{station:'sensors',faces:[9,6]});
+  assert.equal(lock.total,15); assert.equal(current().contacts[0].locked,true);
   assert.equal(store.state.tokens.find(t=>t.id===sensor.id).pendingCheckBonus,7);
   nextSpotlightRound(store);
   assert.equal(current().contacts[0].privateShip.shieldArcs.fore,0, 'Plasma impide la siguiente regeneración');
@@ -1305,4 +1305,97 @@ test('una nave añadida cuando no queda otra en escena entra a su banda desde la
   assert.equal(n.contacts.find(c=>c.id===contactId).band,'Engagement');
   assert.ok(Math.abs(distance(poses.get('own'),poses.get(contactId))-radii[1])<1e-9);
   assert.match(distanceLabel(n,'own',contactId),/Engagement$/);
+});
+
+test('regla opcional Daño de sistemas: un golpe de 3+ Casco daña un System, con datos lo elige el atacante, efectos escalonados',async()=>{
+  const {store,current,command,run}=await table();
+  const ship=()=>current().contacts[0].privateShip;
+  // Off by default: a heavy hit costs no System.
+  const quiet=run('fire',{station:'gunner',weapon:1,faces:[12,12]}).navalDamage.id;
+  run('applyDamage',{pendingId:quiet,raw:20});
+  assert.equal(ship().systems.Weapons,3);
+  assert.equal(current().systemDamage,undefined);
+  assert.equal(publicEncounter(current()).systemDamage,undefined);
+  run('systemDamage',{on:true});
+  assert.equal(current().systemDamage,true);
+  assert.equal(publicEncounter(current()).systemDamage,true);
+  assert.equal(ship().systems['FTL Drive'],3);
+  assert.equal(store.state.starship.systems.Cargo,3);
+  assert.ok(validEncounter(current()));
+  // Without data: 1d8 picks the System (3 = Sensor Array); the crew doesn't see which one.
+  const hull=ship().hull;
+  const blind=run('fire',{station:'gunner',weapon:1,faces:[12,12]}).navalDamage.id;
+  const rolled=[];
+  const out=resolveNavalAction(store,command('applyDamage',{pendingId:blind,raw:20,system:'Weapons'}),null,sides=>{rolled.push(sides);return 3;});
+  assert.ok(hull-ship().hull>=3);
+  assert.deepEqual(rolled,[8]);
+  assert.equal(ship().systems['Sensor Array'],2);
+  assert.equal(ship().systems.Weapons,3);
+  assert.doesNotMatch(out.navalOutcome,/Sensor Array/);
+  // An 8 on the die: the attacker's choice.
+  const eight=run('fire',{station:'gunner',weapon:1,faces:[12,12]}).navalDamage.id;
+  resolveNavalAction(store,command('applyDamage',{pendingId:eight,raw:20,system:'Cargo'}),null,()=>8);
+  assert.equal(ship().systems.Cargo,2);
+  // A small hit (under 3 Hull) costs nothing.
+  const small=run('fire',{station:'gunner',weapon:1,faces:[12,12]}).navalDamage.id;
+  resolveNavalAction(store,command('applyDamage',{pendingId:small,raw:1}),null,()=>{throw new Error('sin tirada');});
+  // With a Sensor Lock the crew has data and chooses: no die.
+  ship().systems.Weapons=3; ship().hull=ship().maxHull;
+  run('sensorLock',{station:'sensors',faces:[12,12]});
+  assert.equal(current().contacts[0].scanned,true);
+  assert.equal(publicEncounter(current()).contacts[0].scanned,true);
+  assert.ok(validEncounter(current()));
+  const aimed=run('fire',{station:'gunner',weapon:1,faces:[12,12]}).navalDamage.id;
+  const told=resolveNavalAction(store,command('applyDamage',{pendingId:aimed,raw:20,system:'Weapons'}),null,()=>{throw new Error('sin tirada');});
+  assert.equal(ship().systems.Weapons,2);
+  assert.match(told.navalOutcome,/Weapons dañado/);
+  assert.throws(()=>run('applyDamage',{pendingId:'x',system:'Bridge'}),/ya se resolvió/);
+  // Staged effects on the Keeper's ship: Integrity 2 = −1, 1 = −1 and Disadvantage, 0 = no fire.
+  performGameAction(flightCommand(store,current(),'naval','own',{x:-3,y:0,z:0,yaw:.71}),store);
+  let seen;
+  const enemy=faces=>run('enemyFire',{weapon:'pulse',faces});
+  ship().systems.Weapons=3;
+  const base=enemy([10]).total;
+  ship().systems.Weapons=2;
+  assert.equal(enemy([10]).total,base-1);
+  ship().systems.Weapons=1;
+  const strained=enemy([10,4]);
+  assert.equal(strained.disadvVal,4); assert.equal(strained.total,base-1-4);
+  ship().systems.Weapons=0;
+  assert.throws(()=>enemy([10]),/fuera de servicio/);
+  // And on the crew: Weapons 2 takes −1 from the gunner's roll.
+  current().pending=[];
+  const crewShot=()=>resolveNavalAction(store,command('fire',{station:'gunner',weapon:0}),act=>{seen=act.options;return {total:5};},()=>4);
+  crewShot(); const crewBase=seen.customMod;
+  store.state.starship.systems.Weapons=2; current().spent={};
+  crewShot(); assert.equal(seen.customMod,crewBase-1);
+  // Primary Drive offline: Cruise only, no maneuvers.
+  store.state.starship.systems['Primary Drive']=1;
+  assert.throws(()=>run('drive',{drive:'Overdrive'}),/no admite Overdrive/);
+  store.state.starship.systems['Primary Drive']=0;
+  assert.throws(()=>run('drive',{drive:'Combat'}),/solo Cruise/);
+  assert.throws(()=>run('act',{station:'pilot',move:'evade',faces:[9,2]}),/no hay maniobras/);
+  // Life Support offline: a reminder at the round's close.
+  store.state.starship.systems['Life Support']=0;
+  nextSpotlightRound(store);
+  assert.match(current().note,/Life Support fuera de servicio/);
+  run('systemDamage',{on:false});
+  assert.equal(current().systemDamage,undefined);
+});
+
+test('Sensor Lock: la DC la fija el Tier del objetivo (10, 15, 20, 25, 30), no la banda',async()=>{
+  const {lockDC,crewTier}=await import('../src/naval/mountRules.js');
+  assert.deepEqual([1,2,3,4,5].map(lockDC),[10,15,20,25,30]);
+  assert.equal(crewTier({tier:3}),3);
+  const {store,current,command,run}=await table();
+  // The Skarrh is Tier 2: DC 15 whatever its band.
+  let seen;
+  const lock=()=>resolveNavalAction(store,command('sensorLock',{station:'sensors'}),act=>{seen=act.options;return {total:5};},()=>4);
+  lock(); assert.equal(seen.dc,15);
+  current().contacts[0].privateShip.tier=4; current().spent={};
+  lock(); assert.equal(seen.dc,25);
+  // A Keeper ship locking the crew's ship rolls against the crew hull's Tier.
+  store.state.starship.tier=1; delete store.state.starship.catalogId;
+  const keeperLock=run('sensorLock',{targetId:'own',faces:[5,6]});
+  assert.equal(keeperLock.dc,10);
 });

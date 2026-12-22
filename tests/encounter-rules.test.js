@@ -23,7 +23,8 @@ test('canonical chapters contain 15 macro, 24 micro and 17 complete boss state p
   assert.equal(catalog.bosses[16].states[1].canAttack, false);
   assert.equal(catalog.bosses[14].requiresTiming, true);
   assert.equal(catalog.bosses[14].states[1].trigger, 'hp0');
-  assert.equal(catalog.environments.find(e=>e.id==='keeper-micro-24').tierRules[3].dc,15);
+  // Tier DC (14 Dec 2026): a location's Tier sets its DC, Tier 3 = DC 20 and Tier 4 = DC 25.
+  assert.deepEqual([1,2,3,4].map(t=>catalog.environments.find(e=>e.id==='keeper-micro-24').tierRules[t].dc),[10,15,20,25]);
 });
 test('Fear prices follow printed expenditure, not mentions of failed Fear rolls', () => {
   assert.equal(fearCost('The Keeper spends a Fear token.'), 1);

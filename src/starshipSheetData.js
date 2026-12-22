@@ -38,6 +38,7 @@ export const SYSTEMS = [
   { key: 'Comms Array', label: 'Comms Array' },
   { key: 'Life Support', label: 'Life Support' },
   { key: 'Weapons', label: 'Weapons' },
+  { key: 'Cargo', label: 'Cargo' },
 ];
 export const SYSTEMS_NOTE = 'Integrity 3 each · at 0: offline until repaired (Knowledge DC 15)';
 

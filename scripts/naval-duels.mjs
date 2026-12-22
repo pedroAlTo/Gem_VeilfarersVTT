@@ -8,6 +8,15 @@ import { WEAPONS, inRange } from '../src/naval/encounter.js';
 import { navalType, recoverArcs, resolveHullHit } from '../src/naval/hull.js';
 
 const seed = 1271213;
+// Optional System Damage (12.8): a single hit that removes 3+ Hull costs one System 1 Integrity
+// (d8; `--system-choose` = the attacker has data and names Weapons). Staged: Integrity 2 = -1,
+// 1 = -1 and Disadvantage, 0 = offline. Weapons Integrity is the struck mount's.
+const systemDamage = process.argv.includes('--system-damage');
+const systemChoose = process.argv.includes('--system-choose');
+// Sensor Lock DC by the target's Tier since 14 Dec 2026 (10/15/20/25/30); `--band-lock` reproduces the
+// earlier DC by range band (Adjacent 5 ... Extreme 25).
+const lockDC = (band, tier) => process.argv.includes('--band-lock') ? 5+5*band : 5+5*Math.min(5,tier);
+const strain = value => systemDamage && value > 0 && value < 3 ? { mod: -1, dis: value === 1 } : { mod: 0, dis: false };
 const trials = 10000;
 const standard = ['core-courier','core-corvette','core-frigate','core-heavy-cruiser'];
 const corvette = standard[1], cruiser = standard[3];
@@ -102,7 +111,8 @@ function pilot(s,key,battle,settings,round) {
   if(!s.drive || settings.noPilot)return;
   const needClose=s.pc && settings.prefer!=null && battle.band>settings.prefer;
   const flank=!needClose && (s.pc?settings.flank:settings.npcFlank);
-  const r=check(s,key,needClose?10:15,(s.pc?2:1)+s.h.maneuver+s.mode);
+  const hurt=strain(s.drive);
+  const r=check(s,key,needClose?10:15,(s.pc?2:1)+s.h.maneuver+s.mode+hurt.mod,false,hurt.dis);
   if(r.hit) {
     if(needClose){battle.band--;s.evade=-1;s.boost=1;}
     else if(flank)s.aim=true;
@@ -125,13 +135,23 @@ function pool(g,s,t,crit,key) {
   for(let i=0;i<bonus*count;i++)points+=crit&&!s.pc?6:die(key+20+i,6);
   return points*s.h.mr;
 }
-function impact(t,w,raw,crit) {
+function impact(t,w,raw,crit,key=0) {
   const hit=resolveHullHit(t,t.facing,raw,w.type,w.tags);
   t.shieldArcs[t.facing]-=hit.spent;
   let loss=w.ion?0:hit.loss;
   if(loss && t.plates){loss--;t.plates--;}
   if(w.tags.includes('Plasma') && (hit.spent || loss))t.plasma[t.facing]=true;
   t.hull=Math.max(0,t.hull-loss);
+  let struck=null;
+  if(systemDamage && loss>=3 && t.hull>0) {
+    // d8: 1 Primary Drive, 2 FTL, 3 Sensor Array, 4 Comms, 5 Life Support, 6 Weapons, 7 Cargo, 8 attacker's choice.
+    const d=systemChoose?6:die(key,8);
+    t.systemHits=(t.systemHits||0)+1;
+    if(d===1)t.drive=dec(t.drive);
+    else if(d===3)t.sensors=dec(t.sensors);
+    else if(d===6 || d===8)struck=t.mounts.find(g=>g.hp);
+    if(struck)struck.hp=dec(struck.hp);
+  }
   // Forward batteries are in arc. Declare the first operating one before each shot.
   const exposed=t.mounts.find(g=>g.hp);
   const damage=Number(crit && loss>0)+Number(w.emp)+(w.ion?Math.floor(hit.toHull/10):0);
@@ -141,8 +161,9 @@ function impact(t,w,raw,crit) {
 function volley(s,t,battle,round,key,cfg,old) {
   const band=BANDS[battle.band];
   const penalty=!old && !cfg.noGap;
+  const blur=strain(s.sensors);
   let lock=!cfg.simple && s.pc && s.sensors>0 &&
-    check(s,key+20,5+5*battle.band,2+s.h.sensors).hit;
+    check(s,key+20,lockDC(battle.band,t.h.tier),2+s.h.sensors+blur.mod,false,blur.dis).hit;
   const slots=s.pc?Math.min(2,cfg.crew??2):(cfg.npcLimit??s.mounts.length);
   let used=0;
   for(let i=0;i<s.mounts.length && t.hull && used<slots;i++){
@@ -161,9 +182,11 @@ function volley(s,t,battle,round,key,cfg,old) {
     for(let j=0;j<(w.rapid?2:1) && t.hull && g.hp;j++){
       const k=key+100+i*200+j*100;
       const adv=!cfg.simple && (lock || t.exposed || s.aim);
-      const dis=(penalty && gap.disadvantage) || !cfg.simple && (s.sensors<3 || (band==='Extreme' && w.longRange));
+      // With the optional rule the VTT's reading holds: Sensor Array only blinds the guns at 0.
+      const worn=strain(g.hp);
+      const dis=(penalty && gap.disadvantage) || worn.dis || !cfg.simple && ((systemDamage?s.sensors<1:s.sensors<3) || (band==='Extreme' && w.longRange));
       const ev=t.h.evasion+(cfg.simple?0:(t.pc?2:0)+t.mode+t.evade);
-      const mod=(s.pc && !cfg.simple?2:0)+(s.boost||0)+(t.visible>=round?2:0)
+      const mod=(s.pc && !cfg.simple?2:0)+worn.mod+(s.boost||0)+(t.visible>=round?2:0)
         +Number(w.accurate)+Number(w.anti && t.h.tier===1)+(penalty?gap.modifier:-2*Number(w.capital && t.h.tier===1))-2*j
         +Number(s.h.id==='interceptor' && t.h.tier===1);
       const roll=offset=>check(s,k+offset,ev,mod,adv,dis,cfg.simple);
@@ -173,7 +196,7 @@ function volley(s,t,battle,round,key,cfg,old) {
       s.shots++;
       if(!r.hit && g.guided){g.guided=false;r=roll(5);}
       if(w.slow)g.ready=round+2;
-      if(r.hit){s.hits++;impact(t,w,pool(g,s,t,r.crit,k+10),r.crit);}
+      if(r.hit){s.hits++;impact(t,w,pool(g,s,t,r.crit,k+10),r.crit,k+90);}
       else if(w.jam && r.fear)g.jammed=true;
       if(!cfg.simple && !cfg.noHeat)warm(s,w.heat,k+60,round);
     }
