@@ -9982,7 +9982,7 @@ Spark is a former Kurogane research engineer who names machines, mistrusts tidy 
 
 *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll (DC 10/15/20 -Simple/Complex/Military). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
+Spend 1 Hope. Choose one electronic system within Close range. Knowledge Spellcast Roll against the system's Tier DC (Tier 1 DC 10 to Tier 5 DC 30). Success: You gain control of the system for 10 minutes, able to use its standard functions. On a Success with Hope: You can issue one simple, permanent command that the system will execute even after the duration ends (e.g., lock a door, send a message, activate an alarm).
 **Rapid Regeneration (Synthesis 1)**
 
 *Ability (Reaction) · 1 Hope · - · RC 1*
@@ -10319,7 +10319,7 @@ Mark 1 Stress. Choose one electronic system or creature in Close range. They suf
 
 *Spell · 1 Hope · DC 10 (Knowledge) · RC 0*
 
-Spend 1 Hope and make a Knowledge Spellcast Roll (DC 10 for civilian units, DC 15 for military units, or DC 20 for advanced AIs). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
+Spend 1 Hope and make a Knowledge Spellcast Roll against the unit's Tier DC (DC 10 for a Tier 1 unit, DC 15 for a Tier 2 unit). On a success, take control of one Tier 1-2 mechanical unit within Close range for 1 hour. The unit follows your instructions within its normal technical capabilities.
 
 On Success with Hope, the duration extends to 4 hours and the unit may immediately take one extra ordinary Action from its own stat block. It gains no new capability and cannot override a conscious Synthetic or player-controlled unit.
 

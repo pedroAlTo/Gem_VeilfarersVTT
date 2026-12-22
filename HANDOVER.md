@@ -523,6 +523,21 @@ El objetivo del usuario es que la diferencia de tamaño se perciba en la mesa. L
   - La sorpresa (sin acción en la primera ronda, Exposed y, opcionalmente, sin escudos) es una hipótesis del estudio, no una regla de los libros.
 - Al repetir `scripts/naval-cinema.mjs` con las reglas actuales, los cazas pierden mucha fuerza contra las capitales: tres cazas contra un Heavy Cruiser pasan del 80,72 al 29,07 %. Las cifras de `System/Batallas_espaciales.*` son de 12.7. Pendiente de probar en mesa si se quiere que los escuadrones sean decisivos.
 - **Copias de los libros en `System/`:** `System/VeilFarers_Corebook_12_7_FULL_SOURCE.md` y `System/VeilFarers_Rust_and_Steel_12_7_FULL_SOURCE.md` ya llevan la regla de tamaño por MR, el ejemplo nuevo y [Capital]. Se mantienen el nombre y la versión 12_7 porque los scripts y las pruebas los usan. La edición 12.8 completa está en el paquete editorial `VeilFarers_12.8_Handover_MR.zip`.
+
+## Tier DC · fichas del VTT al día · 22 de diciembre de 2026
+
+Revisión pedida por el usuario. La regla estaba en los libros y en la biblioteca de entornos, pero faltaba en datos generados que no se habían regenerado.
+
+- **Regenerado desde `System/`:** `src/creator/data/powers.json` (Drone Whisper y System Jackknife), `src/weaponGlossary.json` (Biometric) y `public/campaigns/hearts-in-the-void.json` (texto de Sensor Lock y ficha de nave por defecto actual; la anterior ya se migraba al cargar). `src/equipmentBooks.json` no cambia.
+- **A mano, porque no tienen generador:** `src/cardSummaries.js`, `scripts/domain-card-text/tech.mjs` (ES y EN; quien tenga cartas impresas debe reimprimir esas dos) y `src/creator/data/humanInheritance.json` (Neural Inhibitor y Sensor Ghost, que pasa de 15 a 20).
+- **Pantalla del Keeper** (`src/keeperScreen.js`): la tarjeta de dificultades explica la Tier DC en ES y EN.
+- **Daño de sistemas:** la etiqueta «Cargo» sale como «Carga» en español. La ventana de daño se probó en Chromium a 1280×800 y 390×844 con un store simulado: se elige sistema y «Datos previos», y la orden sale bien.
+- **Libro:** Hearts in the Void reimprime los dos Powers y tenía el texto antiguo. Corregido en `System/` y en el paquete `VeilFarers_12.8_Handover_TierDC_v2.zip`, que sustituye a `…_TierDC.zip`. Mismas 138 páginas, sin errores.
+- **Al cambiar un texto de `System/`:** ejecutar `python3 scripts/build-powers.py`, `build-weapon-glossary.py`, `build-equipment-books.py` y `npm run build:hearts`, y revisar los tres archivos a mano.
+- `tests/tier-dc-content.test.js` vigila que no vuelva la escala antigua.
+- **Comprobado:** `npm test` (806), `npm run build` y `npm run test:i18n`.
+- **Pendiente:** el trabajo de esta rama desde el PR 52 no está en `main`; probar en mesa los lugares de Tier 3 y 4.
+
 ## Tier DC · regla general · 14 de diciembre de 2026
 
 Decisión del usuario: la escala de Sensor Lock pasa a ser el estándar para todo lo que se haga contra algo con Tier («mucho más llevadero una regla general fácil de recordar»). También eligió:

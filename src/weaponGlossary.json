@@ -82,7 +82,7 @@
  "biometric": {
   "name": "Biometric",
   "book": "Rust & Steel 12.7",
-  "rule": "The weapon fires only for a registered user. Reprogramming it takes an Action, suitable access, and a Knowledge (Tech) Roll, DC 15. Any success adds or removes one registered user. Failure with Hope changes nothing. Failure with Fear leaves it locked until Downtime repair and alerts the registered owner only if an established network connection exists."
+  "rule": "The weapon fires only for a registered user. Reprogramming it takes an Action, suitable access, and a Knowledge (Tech) Roll against the weapon's Tier DC. Any success adds or removes one registered user. Failure with Hope changes nothing. Failure with Fear leaves it locked until Downtime repair and alerts the registered owner only if an established network connection exists."
  },
  "black-hole": {
   "name": "Black Hole",

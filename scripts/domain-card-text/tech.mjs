@@ -2,12 +2,12 @@
 // Each line is a paragraph. The card's own header already shows cost, DC (Trait) and RC.
 export default {
   'Drone Whisper': [
-    `DC 10 civilian · 15 military · 20 advanced AI.
+    `The unit's Tier DC: Tier 1 DC 10 · Tier 2 DC 15.
 **Success:** control one Tier 1-2 mechanical unit in Close range for 1 hour; it obeys within its normal capabilities.
 **With Hope:** 4 hours, and it takes one extra ordinary Action from its stat block now. No new capabilities; it never overrides a conscious Synthetic or a player-controlled unit.
 **Failure:** detected: the owner is alerted and the Keeper gains 1 Fear.
 Never on a conscious Synthetic without their consent.`,
-    `DC 10 civil · 15 militar · 20 IA avanzada.
+    `La Tier DC de la unidad: Tier 1 DC 10 · Tier 2 DC 15.
 **Éxito:** controlas una unidad mecánica Tier 1-2 en Close durante 1 hora; obedece dentro de sus capacidades normales.
 **Con Hope:** 4 horas, y hace ya una Action ordinaria extra de su ficha. Sin capacidades nuevas; nunca anula a un Synthetic consciente ni a una unidad de un jugador.
 **Fallo:** te detectan: el dueño recibe una alerta y el Keeper gana 1 Fear.
@@ -22,10 +22,10 @@ Nunca sobre un Synthetic consciente sin su consentimiento.`,
 **Fallo:** deja rastro; un Inspector técnico lo detecta con Knowledge DC 10.`,
   ],
   'System Jackknife': [
-    `One electronic system in Close range. DC 10 simple · 15 complex · 20 military.
+    `One electronic system in Close range. Its Tier DC: Tier 1 DC 10 · 2 DC 15 · 3 DC 20 · 4 DC 25 · 5 DC 30.
 **Success:** control it for 10 minutes (its standard functions).
 **With Hope:** also give it one simple permanent command it keeps after the duration (lock a door, send a message, trigger an alarm).`,
-    `Un sistema electrónico en Close. DC 10 simple · 15 complejo · 20 militar.
+    `Un sistema electrónico en Close. Su Tier DC: Tier 1 DC 10 · 2 DC 15 · 3 DC 20 · 4 DC 25 · 5 DC 30.
 **Éxito:** lo controlas 10 minutos (sus funciones estándar).
 **Con Hope:** además, una orden simple permanente que mantiene al terminar (cerrar una puerta, enviar un mensaje, activar una alarma).`,
   ],

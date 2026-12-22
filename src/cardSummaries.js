@@ -6,9 +6,9 @@ import { TARGET_RULES, areaRule } from './cardResolution.js';
 
 export const SUMMARIES = {
   // Tech
-  'Drone Whisper': 'Hechizo · Knowledge DC 10/15/20 · controlas una máquina T1-2 (Close) 1 h · con Hope 4 h',
+  'Drone Whisper': 'Hechizo · Knowledge contra su Tier DC (T1 10 · T2 15) · controlas una máquina T1-2 (Close) 1 h · con Hope 4 h',
   'Quantum Firewall': 'Hechizo · Knowledge DC 15 · protege un sistema 1 h: hackearlo exige superar tu tirada',
-  'System Jackknife': 'Hechizo · Knowledge DC 10/15/20 · controlas un sistema (Close) 10 min',
+  'System Jackknife': 'Hechizo · Knowledge contra su Tier DC (T1 10 … T5 30) · controlas un sistema (Close) 10 min',
   'Data Ghost': 'Hechizo · Knowledge DC 15 · borras tu rastro en un sistema · con Hope, pruebas falsas',
   'Emergency Repair': 'Reparación · toque · dron, vehículo o sintético +1d8 + Knowledge HP',
   'Digital Cascade': 'Hechizo · Knowledge DC 15 · virus en una red 1 h: apaga seguridad o copia datos',

@@ -492,6 +492,7 @@ export const PAIRS = [
   ['Matriz de sensores', 'Sensor Array'],
   ['Comunicaciones de la nave', 'Comms Array'],
   ['Soporte vital', 'Life Support'],
+  ['Carga', 'Cargo'],
   ['Armas', 'Weapons'],
   ['Armas disparadas esta ronda', 'Weapons fired this round'],
   ['Firma estable.', 'Signature stable.'],
